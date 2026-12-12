@@ -182,6 +182,8 @@ class QuizIntegrityTests(ProductionTestCase):
             )
             db.session.commit()
             deck_id = deck.deck_id
+            # Multiple choice requires at least one real alternative.
+            cards_app.add_card(deck_id, "Ocean east of Florida?", ["Atlantic Ocean"])
 
         response = self._start_quiz(f"deck:{deck_id}")
         page = response.get_data(as_text=True)

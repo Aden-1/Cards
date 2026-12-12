@@ -32,9 +32,25 @@ class QuizReviewModeTests(CardsTestCase):
                 )
                 options = questions[0]['options']
                 correct_options = [option for option in options if option['is_correct']]
-                self.assertEqual(len(options), 4)
-                self.assertEqual(len({option['text'] for option in options}), 4)
+                self.assertEqual(len(options), len(correct_options) + 1)
+                self.assertEqual(len({option['text'] for option in options}), len(options))
+                self.assertIn({'text': 'Wrong answer', 'is_correct': False}, options)
                 self.assertIn(len(correct_options), (1, 2))
+
+    def test_no_real_alternatives_uses_typed_recall(self):
+        with self.app.app_context():
+            user = create_user('solo_owner', 'password12345')
+            deck = create_deck(user.user_id, 'Solo')
+            add_card(deck.deck_id, 'Water', ['H2O', 'Water'])
+            question = generate_quiz_data(deck_id=deck.deck_id)[0]
+            self.assertEqual(question['answer_mode'], 'typed')
+            self.assertEqual({opt['text'] for opt in question['options']}, {'H2O', 'Water'})
+            quiz = Quiz(owned_by=user.user_id, title='One question')
+            quiz.questions = [QuizQuestion(question='Planet?', type='dynamic',
+                options=[QuizOption(text='Mars', is_correct=True)])]
+            db.session.add(quiz)
+            db.session.commit()
+            self.assertEqual(generate_quiz_data(custom_quiz_id=quiz.quiz_id)[0]['answer_mode'], 'typed')
 
     def _typed_quiz(self):
         user = create_user('typed_quiz_owner', 'password12345')

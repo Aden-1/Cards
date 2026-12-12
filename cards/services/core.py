@@ -3841,6 +3841,27 @@ def score_quiz_attempt(attempt_token, user_id, session_id, submitted_answers):
         raise
 
 
+def _practice_options(answers, candidates, max_correct=1):
+    """Use real alternatives only. With no alternatives, accept any correct typed answer."""
+    valid = {answer.strip().casefold() for answer in answers}
+    wrong = {}
+    for candidate in candidates:
+        key = candidate.strip().casefold()
+        if key and key not in valid:
+            wrong[key] = candidate
+    if not wrong:
+        return 'typed', [{'text': answer, 'is_correct': True} for answer in answers]
+
+    # A short list is preferable to making up choices for a small deck.
+    unique = list({answer.strip().casefold(): answer for answer in answers}.values())
+    count = random.randint(1, min(max_correct, len(unique)))
+    options = [{'text': answer, 'is_correct': True} for answer in random.sample(unique, count)]
+    for answer in random.sample(list(wrong.values()), min(4 - count, len(wrong))):
+        options.append({'text': answer, 'is_correct': False})
+    random.shuffle(options)
+    return 'choice', options
+
+
 def _generate_deck_quiz_questions(deck_id, question_ids=None):
     """Build multiple-choice questions from one deck's cards and answers."""
     deck = get_deck_with_content(deck_id)
@@ -3848,45 +3869,20 @@ def _generate_deck_quiz_questions(deck_id, question_ids=None):
     deck_answers = list(dict.fromkeys(
         answer.answer for card in cards for answer in card.answers
     ))
-    if not deck_answers:
-        deck_answers = ['Option A', 'Option B', 'Option C', 'Option D', 'No other answers available']
-
     quiz_questions = []
     allowed_ids = {str(question_id) for question_id in question_ids} if question_ids else None
     for card in cards:
         if allowed_ids is not None and str(card.card_id) not in allowed_ids:
             continue
         correct_answers = list(dict.fromkeys(answer.answer for answer in card.answers))
-        correct_count = random.randint(1, min(2, len(correct_answers))) if correct_answers else 0
-        chosen_correct = random.sample(correct_answers, correct_count)
-        wrong_needed = 4 - len(chosen_correct)
-
-        safe_distractors = list(dict.fromkeys(
-            answer for answer in deck_answers if answer not in correct_answers
-        ))
-        if len(safe_distractors) >= wrong_needed:
-            chosen_wrong = random.sample(safe_distractors, wrong_needed)
-        else:
-            chosen_wrong = list(safe_distractors)
-            generic_index = 1
-            excluded_options = set(correct_answers) | set(chosen_wrong)
-            while len(chosen_wrong) < wrong_needed:
-                candidate = f'Generic Distractor {generic_index}'
-                generic_index += 1
-                if candidate not in excluded_options:
-                    chosen_wrong.append(candidate)
-                    excluded_options.add(candidate)
-
-        options = (
-            [{'text': answer, 'is_correct': True} for answer in chosen_correct]
-            + [{'text': answer, 'is_correct': False} for answer in chosen_wrong]
-        )
-        random.shuffle(options)
+        if not correct_answers:
+            continue
+        mode, options = _practice_options(correct_answers, deck_answers, max_correct=2)
         quiz_questions.append({
             'id': card.card_id,
             'question': card.question,
             'options': options,
-            'answer_mode': 'choice',
+            'answer_mode': mode,
         })
     return quiz_questions
 
@@ -3907,7 +3903,8 @@ def _generate_custom_quiz_questions(custom_quiz_id, pool=None, question_ids=None
             continue
         if requested_pool and (question.pool or '').casefold() != requested_pool:
             continue
-        if question.answer_mode == 'typed':
+        mode = question.answer_mode
+        if mode == 'typed':
             options = [
                 {'text': option.text, 'is_correct': option.is_correct}
                 for option in question.options if option.is_correct
@@ -3921,24 +3918,15 @@ def _generate_custom_quiz_questions(custom_quiz_id, pool=None, question_ids=None
             for other_question_id, options_for_question in all_quiz_options.items():
                 if other_question_id != question.question_id:
                     distractor_pool.extend(options_for_question)
-            chosen_correct = [random.choice(correct_answers)] if correct_answers else []
-            safe_distractors = list(set(answer for answer in distractor_pool if answer not in correct_answers))
-            if len(safe_distractors) >= 3:
-                chosen_wrong = random.sample(safe_distractors, 3)
-            else:
-                chosen_wrong = safe_distractors + [f'Distractor {index}' for index in range(3 - len(safe_distractors))]
-
-            options = (
-                [{'text': answer, 'is_correct': True} for answer in chosen_correct]
-                + [{'text': answer, 'is_correct': False} for answer in chosen_wrong]
-            )
-            random.shuffle(options)
+            if not correct_answers:
+                continue
+            mode, options = _practice_options(correct_answers, distractor_pool)
 
         quiz_questions.append({
             'id': question_key,
             'question': question.question,
             'options': options,
-            'answer_mode': question.answer_mode,
+            'answer_mode': mode,
             'pool': question.pool,
             'explanation': question.explanation,
         })
