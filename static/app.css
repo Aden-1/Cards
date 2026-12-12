@@ -1037,7 +1037,7 @@ summary.btn-summary.primary {
 .form-control,
 .form-select,
 textarea.form-control {
-  background: color-mix(in srgb, var(--surface) 96%, white 4%);
+  background-color: color-mix(in srgb, var(--surface) 96%, white 4%);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1045,13 +1045,19 @@ textarea.form-control {
   box-shadow: none;
 }
 
+/* Keep the selected text clear of the dropdown arrow. */
+.form-select {
+  padding-right: 2.5rem;
+}
+
+/* Leave Bootstrap's check marks, radio dots and select arrows intact. */
 :root[data-theme="dark"] .form-control,
 :root[data-theme="dark"] .form-select,
 :root[data-theme="dark"] textarea.form-control,
-:root[data-theme="dark"] input,
+:root[data-theme="dark"] input:not(.form-check-input),
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea {
-  background: #ffffff;
+  background-color: #ffffff;
   color: #111111;
   border-color: #d0d7e2;
 }
