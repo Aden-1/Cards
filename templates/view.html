@@ -174,7 +174,20 @@ starButton?.addEventListener('click', async () => {
         });
         if (!response.ok) throw new Error();
         card.starred = (await response.json()).starred;
-        if (starredOnly.checked && !card.starred) rebuildSession();
+        // Keep the current order when removing a star, even after a swipe.
+        if (starredOnly.checked && !card.starred && currentCards.includes(card)) {
+            const visible = currentCards[currentCardIndex];
+            currentCards.splice(currentCards.indexOf(card), 1);
+            if (!currentCards.length) {
+                rebuildSession();
+            } else {
+                currentCardIndex = visible === card ? Math.min(currentCardIndex, currentCards.length - 1)
+                                                    : currentCards.indexOf(visible);
+                document.getElementById('totalCards').textContent = currentCards.length;
+                if (visible === card) displayCurrentCard();
+                else updateProgress();
+            }
+        }
     } catch {
         window.cardsApp.showToast('Could not update this star. Please try again.', 'error');
     } finally {
@@ -296,8 +309,18 @@ function displayCurrentCard() {
     document.getElementById('recallPanel').hidden = !typeAnswers.checked;
     recallInput.value = '';
     recallResult.textContent = '';
-    savePosition();
+    updateProgress();
     updateStar();
+    const currentCard = currentCards[currentCardIndex];
+    const sides = studySides(currentCard);
+    document.getElementById('answerLabel').textContent = reverseCards?.checked ? 'Original question' : 'Accepted answers';
+    window.cardsApp.renderRichText(document.getElementById('cardQuestion'), sides.prompt);
+    hideAnswer();
+}
+
+// Keep typed input intact when a previous card's save finishes late.
+function updateProgress() {
+    savePosition();
     const currentCard = currentCards[currentCardIndex];
     document.getElementById('currentCardNumber').textContent = currentCardIndex + 1;
     document.getElementById('card_counter').textContent = `Card ${currentCardIndex + 1} of ${currentCards.length}`;
@@ -307,10 +330,6 @@ function displayCurrentCard() {
     document.getElementById('progressText').textContent = Math.round(progress) + '%';
     // Keep the source visible without duplicating any cards into a new deck.
     if (currentCard.source) document.getElementById('promptSource').textContent = currentCard.source;
-    const sides = studySides(currentCard);
-    document.getElementById('answerLabel').textContent = reverseCards?.checked ? 'Original question' : 'Accepted answers';
-    window.cardsApp.renderRichText(document.getElementById('cardQuestion'), sides.prompt);
-    hideAnswer();
     document.getElementById('prevBtn').disabled = currentCardIndex === 0;
     const nextBtn = document.getElementById('nextBtn');
     const isLastCard = currentCardIndex === currentCards.length - 1;
