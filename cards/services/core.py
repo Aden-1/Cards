@@ -589,8 +589,14 @@ def _quiz_query_with_question_counts():
 
 def _quiz_query_with_content():
     return Quiz.query.options(
-        selectinload(Quiz.questions).selectinload(QuizQuestion.options)
+        # Fetch options with their questions in the second query.
+        selectinload(Quiz.questions).joinedload(QuizQuestion.options)
     )
+
+
+def public_quiz_by_slug(slug):
+    """Check publication before loading content, without a separate ID lookup."""
+    return _quiz_query_with_content().filter_by(slug=slug, is_public=True, is_suspended=False).first()
 
 
 def get_quiz_with_content(quiz_id):
@@ -1675,8 +1681,14 @@ def import_deck(user_id, description, raw_text, sortable=False, is_public=False,
 
 def _deck_query_with_content():
     return Deck.query.options(
-        selectinload(Deck.cards).selectinload(Card.answers)
+        # Join the answers only to cards, keeping the deck text out of each row.
+        selectinload(Deck.cards).joinedload(Card.answers)
     )
+
+
+def public_deck_by_slug(slug):
+    """Check publication before loading content, without a separate ID lookup."""
+    return _deck_query_with_content().filter_by(slug=slug, is_public=True, is_suspended=False).first()
 
 
 def get_deck_with_content(deck_id):
@@ -2370,35 +2382,28 @@ def get_public_deck_preview_state(deck_ids, user_id=None):
     if not deck_ids:
         return {}
 
-    summary_rows = db.session.query(
-        Deck.deck_id,
-        func.count(func.distinct(Card.card_id)),
-        func.count(func.distinct(DeckRating.user_id)),
-        func.avg(DeckRating.rating),
-    ).outerjoin(
-        Card, Card.deck_id == Deck.deck_id,
-    ).outerjoin(
-        DeckRating, DeckRating.deck_id == Deck.deck_id,
-    ).filter(
+    # Count cards separately so a deck with many ratings never builds a
+    # cards-by-ratings product. Bookmark membership uses the composite key.
+    card_count = db.select(func.count(Card.card_id)).where(Card.deck_id == Deck.deck_id).scalar_subquery()
+    favorite = db.literal(False)
+    if user_id is not None:
+        favorite = db.select(DeckFavorite.deck_id).where(
+            DeckFavorite.user_id == user_id, DeckFavorite.deck_id == Deck.deck_id,
+        ).exists()
+    rows = db.session.query(
+        Deck.deck_id, card_count, func.count(DeckRating.user_id), func.avg(DeckRating.rating), favorite,
+    ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).filter(
         Deck.deck_id.in_(deck_ids),
-    ).group_by(
-        Deck.deck_id,
-    ).all()
-    state = {
+    ).group_by(Deck.deck_id).all()
+    return {
         deck_id: {
-            'card_count': int(card_count or 0),
-            'rating_count': int(rating_count or 0),
-            'average_rating': round(float(average_rating or 0), 1),
-            'is_favorite': False,
+            'card_count': int(cards),
+            'rating_count': int(ratings),
+            'average_rating': round(float(average or 0), 1),
+            'is_favorite': bool(saved),
         }
-        for deck_id, card_count, rating_count, average_rating in summary_rows
+        for deck_id, cards, ratings, average, saved in rows
     }
-
-    for deck_id in _public_deck_favorite_ids(deck_ids, user_id):
-        if deck_id in state:
-            state[deck_id]['is_favorite'] = True
-
-    return state
 
 
 def _enrich_public_deck_community_state(deck_results, user_id=None):
@@ -2502,19 +2507,16 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                     Deck.tags,
                     Deck.sortable,
                     Deck.is_public,
-                    db.func.count(Card.card_id).label('card_count'),
+                    # Return preview statistics with the indexed results.
+                    db.select(func.count(Card.card_id)).where(
+                        Card.deck_id == Deck.deck_id,
+                    ).scalar_subquery().label('card_count'),
+                    func.count(DeckRating.user_id).label('rating_count'),
+                    func.avg(DeckRating.rating).label('average_rating'),
                 )
-                .outerjoin(Card, Card.deck_id == Deck.deck_id)
+                .outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id)
                 .filter(Deck.deck_id.in_(deck_ids))
-                .group_by(
-                    Deck.deck_id, Deck.slug,
-                    Deck.owned_by,
-                    Deck.description,
-                    Deck.detailed_description,
-                    Deck.tags,
-                    Deck.sortable,
-                    Deck.is_public,
-                )
+                .group_by(Deck.deck_id)
                 .all()
             }
 
@@ -2573,6 +2575,8 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                     'sortable': deck.sortable,
                     'is_public': deck.is_public,
                     'card_count': int(deck.card_count or 0),
+                    'rating_count': int(deck.rating_count),
+                    'average_rating': round(float(deck.average_rating or 0), 1),
                     'score': score,
                     'match_reasons': reasons,
                 })
@@ -3179,6 +3183,18 @@ def list_cards_from_deck(deck_id, detailed=False, shuffle=False):
     if not deck:
         return []
     return _serialize_deck(deck, detailed_cards=detailed, shuffle_cards=shuffle, shuffle_answers=False)['cards']
+
+
+def study_deck_by_slug(slug, user_id):
+    """Load a directly readable deck with its cards in two queries."""
+    return _deck_query_with_content().filter(
+        Deck.slug == slug, current_deck_read_filter(user_id),
+    ).first()
+
+
+def study_payload(deck):
+    """Reuse the authorized deck already loaded for this study page."""
+    return _serialize_deck(deck, detailed_cards=True)
 
 
 def get_deck_details(deck_id, shuffle_cards=False, shuffle_answers=False):

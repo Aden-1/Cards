@@ -7,6 +7,37 @@ from models import DeckFavorite, DeckRating, QuizFavorite
 
 
 class AccessPerformanceTests(ProductionTestCase):
+    def test_study_and_public_pages_reuse_loaded_records(self):
+        with cards_app.app.app_context():
+            owner = cards_app.create_user('public_owner', 'password12345')
+            deck = cards_app.create_deck(owner.user_id, 'Study budget', is_public=True)
+            cards_app.add_card(deck.deck_id, 'Question', ['Answer'])
+            db.session.add(DeckRating(user_id=owner.user_id, deck_id=deck.deck_id, rating=4))
+            db.session.add(DeckFavorite(user_id=owner.user_id, deck_id=deck.deck_id))
+            db.session.commit()
+            owner_id, slug = owner.user_id, deck.slug
+            engine = db.engine
+
+        # A direct guest visit needs the deck, its cards with answers and neighbors.
+        statements = []
+        def record(_conn, _cursor, sql, *_args):
+            if sql.lstrip().upper().startswith('SELECT'):
+                statements.append(sql)
+
+        event.listen(engine, 'before_cursor_execute', record)
+        self.addCleanup(event.remove, engine, 'before_cursor_execute', record)
+        response = self.client.get(f'/decks/{slug}/study')
+        self.assertIn(b'Question', response.data)
+        self.assertLessEqual(len(statements), 3)
+
+        self._login_session(owner_id)
+        statements.clear()
+        response = self.client.get(f'/decks/{slug}')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'4.0', response.data)
+        # User, deck, cards with answers, and the combined rating/bookmark query.
+        self.assertLessEqual(len(statements), 4, statements)
+
     def test_public_deck_preview_state_uses_constant_query_budget(self):
         with cards_app.app.app_context():
             owner = cards_app.create_user('preview_state_owner', 'password12345')
@@ -56,7 +87,7 @@ class AccessPerformanceTests(ProductionTestCase):
                 event.remove(db.engine, 'before_cursor_execute', record_statement)
 
         self.assertEqual(len(state), 20)
-        self.assertLessEqual(len(statements), 2)
+        self.assertEqual(len(statements), 1)
         self.assertTrue(all(item['card_count'] == 1 for item in state.values()))
         self.assertTrue(all(item['average_rating'] == 4.0 for item in state.values()))
         self.assertTrue(all(item['rating_count'] == 2 for item in state.values()))
@@ -409,7 +440,7 @@ class AccessPerformanceTests(ProductionTestCase):
             statement for statement in statements if statement.startswith("SELECT ")
         ]
         self.assertEqual(len(payload["cards"]), 25)
-        self.assertEqual(len(select_statements), 3)
+        self.assertEqual(len(select_statements), 2)
 
     def test_quiz_counts_and_content_have_constant_query_budgets(self):
         with cards_app.app.app_context():
@@ -476,4 +507,4 @@ class AccessPerformanceTests(ProductionTestCase):
         self.assertEqual(question_counts, [1] * 10)
         self.assertEqual(option_text, "Answer")
         self.assertEqual(len(count_selects), 1)
-        self.assertEqual(len(content_selects), 3)
+        self.assertEqual(len(content_selects), 2)

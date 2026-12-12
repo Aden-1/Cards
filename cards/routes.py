@@ -479,7 +479,12 @@ def _current_user():
     user_id = session.get('user_id')
     if not user_id:
         return None
-    user = get_user_by_id(user_id)
+    # Hold a strong reference only for this request. SQLAlchemy can otherwise
+    # discard the user between the route, template and response header checks.
+    user = request.environ.get('cards.current_user')
+    if user is None or user not in db.session or user.user_id != user_id:
+        user = get_user_by_id(user_id)
+        request.environ['cards.current_user'] = user
     if not user or not user.is_active:
         session.clear()
         return None
@@ -728,7 +733,7 @@ def api_v1_deck_detail_route(deck_id):
     from models import Card, Deck
 
     deck = Deck.query.options(
-        selectinload(Deck.cards).selectinload(Card.answers),
+        selectinload(Deck.cards).joinedload(Card.answers),
     ).filter_by(deck_id=deck_id, is_public=True).first()
     if not deck:
         return api_error('Public deck not found.', 404)
@@ -2389,16 +2394,24 @@ def study_together():
 
 def view(deck_slug=None):
     user_id = _current_user_id()
-    from services import get_deck_details, get_user_decks_page
+    from services import get_deck_details, get_user_decks_page, study_deck_by_slug, study_payload
 
     deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
-    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
-    selected_deck_record = current_readable_deck(
-        selected_deck_id, user_id, request.args.get('share_token'),
-    )
+    # Unlisted links still require a token bound to the exact deck.
+    direct = deck_slug and 'share_token' not in request.args
+    if direct:
+        if len(deck_slug) > 110:
+            abort(404)
+        selected_deck_record = study_deck_by_slug(deck_slug, user_id)
+        selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
+    else:
+        selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
+        selected_deck_record = current_readable_deck(
+            selected_deck_id, user_id, request.args.get('share_token'),
+        )
     if not selected_deck_record:
         if deck_slug:
             abort(404)
@@ -2406,7 +2419,9 @@ def view(deck_slug=None):
     elif not deck_slug:
         return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
-    study_deck = get_deck_details(selected_deck_id, shuffle_cards=False, shuffle_answers=False) if selected_deck_id else None
+    study_deck = None
+    if selected_deck_id:
+        study_deck = study_payload(selected_deck_record) if direct else get_deck_details(selected_deck_id)
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
     can_star = bool(user_id and study_deck and 'share_token' not in request.args)
@@ -3344,10 +3359,11 @@ def public_quiz_route():
 
 
 def public_quiz_detail_route(quiz_slug):
-    from services import get_quiz_with_content
+    from services import get_quiz_with_content, public_quiz_by_slug
 
-    quiz_id = id_from_url_slug(quiz_slug) or _slug_id('quiz', quiz_slug)
-    quiz = get_quiz_with_content(quiz_id) if quiz_id else None
+    # Legacy links still redirect to the canonical public URL.
+    quiz_id = id_from_url_slug(quiz_slug)
+    quiz = get_quiz_with_content(quiz_id) if quiz_id else public_quiz_by_slug(quiz_slug)
     if not quiz or not quiz.is_public or quiz.is_suspended:
         abort(404)
     canonical_slug = quiz_url_slug(quiz)
@@ -3356,21 +3372,32 @@ def public_quiz_detail_route(quiz_slug):
     return _render_public_quiz(quiz, can_copy=True)
 
 
+def _community_summary(ratings, favorites, key, item_id, user_id):
+    """Read the public totals and this visitor's own choices in one round trip."""
+    mine = db.literal(None)
+    saved = db.literal(False)
+    if user_id is not None:
+        mine = db.func.max(db.case((ratings.user_id == user_id, ratings.rating)))
+        saved = db.select(favorites.user_id).where(
+            getattr(favorites, key) == item_id, favorites.user_id == user_id,
+        ).exists()
+    return db.session.query(
+        db.func.count(ratings.user_id), db.func.avg(ratings.rating), mine, saved,
+    ).filter(getattr(ratings, key) == item_id).one()
+
+
 def _render_public_quiz(quiz, *, can_copy, **extra):
     from models import QuizFavorite, QuizRating
 
     user_id = _current_user_id()
-    rating_count, average_rating = db.session.query(
-        db.func.count(QuizRating.user_id), db.func.avg(QuizRating.rating),
-    ).filter_by(quiz_id=quiz.quiz_id).one()
-    rating = db.session.get(QuizRating, (user_id, quiz.quiz_id)) if user_id else None
+    rating_count, average_rating, my_rating, saved = _community_summary(
+        QuizRating, QuizFavorite, 'quiz_id', quiz.quiz_id, user_id,
+    )
     return render_template(
         'public_quiz.html', quiz=quiz, user_id=user_id, can_copy=can_copy,
         can_edit=bool(_owned_quiz(quiz.quiz_id, user_id)),
-        is_favorite=bool(
-            user_id and db.session.get(QuizFavorite, (user_id, quiz.quiz_id))
-        ),
-        my_rating=rating.rating if rating else None,
+        is_favorite=saved,
+        my_rating=my_rating,
         rating_count=int(rating_count or 0),
         average_rating=round(float(average_rating or 0), 1), **extra,
     )
@@ -3528,10 +3555,11 @@ def public_deck_route():
 
 
 def public_deck_detail_route(deck_slug):
-    from services import get_deck_with_content
+    from services import get_deck_with_content, public_deck_by_slug
 
-    deck_id = id_from_url_slug(deck_slug) or _slug_id('deck', deck_slug)
-    deck = get_deck_with_content(deck_id) if deck_id else None
+    # Legacy links still redirect to the canonical public URL.
+    deck_id = id_from_url_slug(deck_slug)
+    deck = get_deck_with_content(deck_id) if deck_id else public_deck_by_slug(deck_slug)
     if not deck or not deck.is_public or deck.is_suspended:
         abort(404)
     canonical_slug = deck_url_slug(deck)
@@ -3543,13 +3571,12 @@ def public_deck_detail_route(deck_slug):
 def _render_public_deck(deck, *, can_copy, **extra):
     from models import DeckFavorite, DeckRating
     user_id = _current_user_id()
-    rating_count, average_rating = db.session.query(
-        db.func.count(DeckRating.user_id), db.func.avg(DeckRating.rating)
-    ).filter_by(deck_id=deck.deck_id).one()
-    my_rating = db.session.get(DeckRating, (user_id, deck.deck_id)).rating if user_id and db.session.get(DeckRating, (user_id, deck.deck_id)) else None
+    rating_count, average_rating, my_rating, saved = _community_summary(
+        DeckRating, DeckFavorite, 'deck_id', deck.deck_id, user_id,
+    )
     return render_template(
         'public_deck.html', deck=deck, user_id=user_id, can_copy=can_copy,
-        is_favorite=bool(user_id and db.session.get(DeckFavorite, (user_id, deck.deck_id))),
+        is_favorite=saved,
         my_rating=my_rating, rating_count=int(rating_count or 0), average_rating=round(float(average_rating or 0), 1), **extra,
     )
 
