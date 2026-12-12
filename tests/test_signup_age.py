@@ -7,6 +7,13 @@ from tests.support import CardsTestCase
 
 
 class SignupAgeTests(CardsTestCase):
+    def test_header_checks_do_not_submit_account_forms(self):
+        # Link checkers can inspect both pages without logging a failed login.
+        for path in ('/login', '/register'):
+            self.assertEqual(self.client.head(path).status_code, 200)
+        with self.app.app_context():
+            self.assertEqual(AuditLog.query.count(), 0)
+
     def signup(self, **changes):
         # Exercise the real form with valid credentials unless a test overrides them.
         fields = dict(username='age_test', password='password12345',

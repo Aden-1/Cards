@@ -895,7 +895,8 @@ def register():
     age_group = session.get('signup_age_group')
     if age_group == 'under13':
         return _registration_error('You cannot create a Cards account at this age.', 403)
-    if request.method == 'GET':
+    # Header-only requests must not advance the age check.
+    if request.method in ('GET', 'HEAD'):
         return render_template('register.html')
 
     # Only the submitted body can supply age and agreement fields.
@@ -952,7 +953,8 @@ def register():
 def login():
     from services import get_user
 
-    if request.method == 'GET':
+    # A crawler checking the login URL is not submitting credentials.
+    if request.method in ('GET', 'HEAD'):
         return render_template('login.html', next=request.args.get('next', ''))
 
     data = _request_data()
