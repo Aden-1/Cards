@@ -16,6 +16,9 @@
         <div><h2 class="h3 mb-1">Decks</h2><p class="muted-copy mb-0">{{ entries|length }} visible deck{{ '' if entries|length == 1 else 's' }}</p></div>
         {% if is_owner %}<a class="btn-surface" href="{{ url_for('collections', collection_id=collection.collection_id) }}">Manage Collection</a>{% endif %}
     </div>
+    {% if entries|length > 1 %}
+    {% with choices=entries|map(attribute='deck')|list %}{% include "_study_together.html" %}{% endwith %}
+    {% endif %}
     {% if entries %}
     <div class="deck-grid stagger">
         {% for entry in entries %}

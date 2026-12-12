@@ -47,3 +47,24 @@ class StudyToolsTests(CardsTestCase):
         from services import parse_import_file
         parsed, _ = parse_import_file(b'#separator:tab\n#html:false\nMars\tRed planet', 1, 0)
         self.assertEqual(parsed['cards'], [{'question': 'Red planet', 'answers': ['Mars']}])
+
+    def test_combined_study_respects_selection_and_current_access(self):
+        with self.app.app_context():
+            deck = create_deck(self.owner, 'Cities', is_public=True)
+            add_card(deck.deck_id, 'Capital', ['Paris'])
+        self.assertIn(b'Study multiple decks', self.client.get('/view').data)
+        path = '/study/together?deck=cities&deck=ocean&deck=ocean'
+        guest = self.app.test_client()
+        page = guest.get(path)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'2 decks', page.data)
+        self.assertIn(b'"source": "Cities"', page.data)
+        self.assertLess(page.data.index(b'Capital'), page.data.index(b'First prompt'))
+        self.assertNotIn(b'id="starCard"', page.data)
+        self.assertIn(b'noindex', page.data)
+        with self.app.app_context():
+            db.session.get(Deck, self.deck_id).is_public = False
+            db.session.commit()
+        self.assertEqual(guest.get(path).status_code, 404)
+        self.assertEqual(self.client.get(path).status_code, 200)
+        self.assertEqual(self.client.get('/study/together?deck=ocean&deck=ocean').status_code, 302)

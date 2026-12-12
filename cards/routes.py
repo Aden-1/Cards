@@ -157,6 +157,7 @@ def _deck_summary_payload(deck, user_id):
     """Build the common deck summary payload used across deck-oriented pages."""
     return {
         'deck_id': deck.deck_id,
+        'slug': deck.slug,
         'description': deck.description,
         'detailed_description': deck.detailed_description,
         'tags': deck.tags,
@@ -2345,6 +2346,45 @@ def _study_neighbors(deck, user_id):
     newer = eligible.filter(Deck.deck_id > deck.deck_id).order_by(Deck.deck_id).limit(1)
     before, after = db.session.query(older.scalar_subquery(), newer.scalar_subquery()).one()
     return (before, after) if personal else (after, before)
+
+
+def study_together():
+    from .models import Card, Deck
+    from .services.authorization import current_deck_read_filter
+
+    # Never trust the picker alone. Recheck every deck when a link is revisited.
+    user_id = _current_user_id()
+    slugs = list(dict.fromkeys(request.args.getlist('deck')))
+    if not 2 <= len(slugs) <= 20:
+        return redirect(url_for('view', notice='Select 2 to 20 decks to study together.', level='error'))
+    decks = Deck.query.filter(Deck.slug.in_(slugs), current_deck_read_filter(user_id)).all()
+    if len(decks) != len(slugs):
+        abort(404)
+    by_slug = {deck.slug: deck for deck in decks}
+    ids = [by_slug[slug].deck_id for slug in slugs]
+
+    # Bound the size of a combined page on mobile and load answers in batches.
+    rows = Card.query.filter(Card.deck_id.in_(ids)).options(
+        selectinload(Card.answers)
+    ).order_by(Card.deck_id, Card.position).limit(1001).all()
+    if len(rows) > 1000:
+        return redirect(url_for('view', notice='Choose fewer decks for a session of up to 1,000 cards.', level='error'))
+    grouped = {deck_id: [] for deck_id in ids}
+    for card in rows:
+        grouped[card.deck_id].append(card)
+    cards = [
+        {'card_id': card.card_id, 'question': card.question, 'source': by_slug[slug].description,
+         'answers': [answer.answer for answer in card.answers]}
+        for slug in slugs for card in grouped[by_slug[slug].deck_id]
+    ]
+    if user_id:
+        _mark_stars(cards, user_id)
+    session_deck = {'description': f'{len(ids)} decks', 'cards': cards, 'card_count': len(cards)}
+    return render_template(
+        'view.html', study_deck=session_deck, can_star=bool(user_id), user_id=user_id,
+        selected_deck_id=None, mixed_decks=[by_slug[slug] for slug in slugs],
+        mix_key='mix-' + '-'.join(map(str, ids)),
+    )
 
 
 def view(deck_slug=None):
@@ -4645,6 +4685,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/quizzes/<quiz_slug>/take', endpoint='quiz', view_func=quiz_route)
     app.add_url_rule('/cards/<int:card_id>/star', endpoint='set_card_star',
                      view_func=_limit(set_card_star, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/study/together', view_func=study_together)
     app.add_url_rule('/view', endpoint='view', view_func=view)
     app.add_url_rule('/master', endpoint='master', view_func=master, methods=['GET'])
     app.add_url_rule('/review', endpoint='review_queue', view_func=review_queue_route, methods=['GET'])

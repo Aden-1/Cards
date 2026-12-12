@@ -20,7 +20,10 @@
             <a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>
             {% endif %}
         </div>
-        {% if current_user and decks %}
+        {% if mixed_decks %}
+        <a class="btn-surface" href="{{ url_for('view') }}">Choose other decks</a>
+        {% with choices=mixed_decks %}{% include "_study_together.html" %}{% endwith %}
+        {% elif current_user and decks %}
         <form method="get" action="{{ url_for('view') }}" class="section-stack">
             {% if request.args.get('share_token') and selected_deck_id %}
             <input type="hidden" id="studyShareToken" name="share_token" value="{{ request.args.get('share_token') }}">
@@ -39,6 +42,9 @@
             </div>
             </form>
             {{ controls(deck_page, pagination_endpoint, pagination_args) }}
+            {% if decks|length > 1 and not request.args.get('share_token') %}
+            {% with choices=decks %}{% include "_study_together.html" %}{% endwith %}
+            {% endif %}
         {% elif not current_user %}
         <div class="section-stack">
             <div class="small-muted">Guests can still study a public deck when they open it from the library.</div>
@@ -104,7 +110,7 @@
                     {% if can_star %}
                     <button type="button" class="btn-surface float-end" id="starCard" aria-pressed="false">Star</button>
                     {% endif %}
-                    <span class="page-kicker">Prompt</span>
+                    <span class="page-kicker" id="promptSource">Prompt</span>
                     <div id="cardQuestion" class="h4 mt-2 mb-0">Loading...</div>
                 </article>
                 <article class="flash-pane" id="answerInteractiveCard" role="button" tabindex="0" aria-live="polite">
@@ -217,7 +223,7 @@ function studySides(card) {
 }
 
 // Save only IDs and settings on this device. Never persist shared links or card text.
-const resumeKey = {{ (('study:' ~ (user_id or 'guest') ~ ':' ~ selected_deck_id) if 'share_token' not in request.args else none) | tojson }};
+const resumeKey = {{ (('study:' ~ (user_id or 'guest') ~ ':' ~ (mix_key or selected_deck_id)) if 'share_token' not in request.args else none) | tojson }};
 const restart = document.getElementById('studyRestart');
 
 function savePosition() {
@@ -299,6 +305,8 @@ function displayCurrentCard() {
     document.getElementById('progressBar').style.width = progress + '%';
     document.getElementById('progressBar').setAttribute('aria-valuenow', progress);
     document.getElementById('progressText').textContent = Math.round(progress) + '%';
+    // Keep the source visible without duplicating any cards into a new deck.
+    if (currentCard.source) document.getElementById('promptSource').textContent = currentCard.source;
     const sides = studySides(currentCard);
     document.getElementById('answerLabel').textContent = reverseCards?.checked ? 'Original question' : 'Accepted answers';
     window.cardsApp.renderRichText(document.getElementById('cardQuestion'), sides.prompt);
