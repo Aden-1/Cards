@@ -86,6 +86,11 @@
             {% if study_deck.card_count == 0 %}
             <div class="empty-card">This deck is empty. Add some cards to study.</div>
             {% else %}
+            <div class="toolbar-row study-settings" aria-label="Study options">
+                {% if can_star %}
+                <label><input type="checkbox" id="starredOnly"> Starred only</label>
+                {% endif %}
+            </div>
             <div class="progress-shell">
                 <div id="progressBar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
@@ -123,6 +128,9 @@
 {% if study_deck and study_deck.card_count > 0 %}
 <script nonce="{{ csp_nonce }}">
 const currentCards = {{ (study_deck.cards if study_deck else []) | tojson }};
+// Keep the original order and share each card's star state across filters.
+const allCards = currentCards.slice();
+const starredOnly = document.getElementById('starredOnly');
 let currentCardIndex = 0;
 let isAnswerVisible = false;
 
@@ -148,6 +156,7 @@ starButton?.addEventListener('click', async () => {
         });
         if (!response.ok) throw new Error();
         card.starred = (await response.json()).starred;
+        if (starredOnly.checked && !card.starred) rebuildSession();
     } catch {
         window.cardsApp.showToast('Could not update this star. Please try again.', 'error');
     } finally {
@@ -155,6 +164,25 @@ starButton?.addEventListener('click', async () => {
         updateStar();
     }
 });
+
+function rebuildSession() {
+    const previous = currentCards[currentCardIndex];
+    let cards = allCards.slice();
+    if (starredOnly?.checked) {
+        cards = cards.filter(card => card.starred);
+        if (!cards.length) {
+            starredOnly.checked = false;
+            window.cardsApp.showToast('No starred cards in this deck. Showing all cards.', 'info');
+            cards = allCards.slice();
+        }
+    }
+    currentCards.splice(0, currentCards.length, ...cards);
+    currentCardIndex = Math.max(0, currentCards.indexOf(previous));
+    document.getElementById('totalCards').textContent = currentCards.length;
+    displayCurrentCard();
+}
+
+starredOnly?.addEventListener('change', rebuildSession);
 
 function displayCurrentCard() {
     updateStar();

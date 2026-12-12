@@ -54,7 +54,7 @@ const document = {
 };
 const elements = new Map();
 for (const id of [
-  'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
+  'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
 ]) elements.set(id, new Element('DIV', document));
@@ -139,3 +139,14 @@ assert.equal(elements.get('cardQuestion').textContent, 'Question B');
 fire(elements.get('nextBtn'), 'click');
 assert.equal(elements.get('cardQuestion').textContent, 'Question A', 'restart');
 console.log('Study script interaction checks passed');
+
+ // The filter should show just the marked card and preserve it on return.
+vm.runInContext('allCards[1].starred = true', context);
+const filter = elements.get('starredOnly');
+filter.checked = true;
+fire(filter, 'change');
+assert.equal(elements.get('totalCards').textContent, 1);
+assert.equal(elements.get('cardQuestion').textContent, 'Question B');
+filter.checked = false;
+fire(filter, 'change');
+assert.equal(elements.get('totalCards').textContent, 2);
