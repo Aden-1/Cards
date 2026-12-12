@@ -59,6 +59,10 @@ jobs:
       - name: Lint
         run: python -m ruff check .
 
+      # Exercise the shipped scripts with Node's built-in test runner.
+      - name: Test quiz recovery and offline caching
+        run: node --test tests/*.test.js
+
       - name: Run unit and integration tests
         env:
           APP_ENV: testing
@@ -88,7 +92,9 @@ jobs:
         run: python -m unittest tests.test_postgres_smoke -v
 
       - name: Dependency vulnerability scan
-        run: python -m pip_audit --require-hashes --requirement requirements.txt
+        run: |
+          python -m pip_audit --require-hashes --requirement requirements.txt
+          python -m pip_audit --require-hashes --requirement requirements-dev.txt
 
       - name: Generate CycloneDX SBOM for locked runtime dependencies
         run: >-

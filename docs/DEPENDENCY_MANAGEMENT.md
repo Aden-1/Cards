@@ -26,6 +26,7 @@ pip-compile --resolver=backtracking --allow-unsafe --generate-hashes --output-fi
 python -m pip install --require-hashes -r requirements-dev.txt
 python -m pip check
 python -m pip_audit --require-hashes -r requirements.txt
+python -m pip_audit --require-hashes -r requirements-dev.txt
 ```
 
 The compiler runs under Python 3.13 so environment markers and artifact hashes
@@ -35,9 +36,9 @@ hash fails before tests run.
 
 ## SBOM, audit, and license policy
 
-CI strictly audits the checked-in production lockfile, not the ambient virtual
-environment, using `pip-audit --require-hashes -r requirements.txt`. The same
-locked production set is emitted as a CycloneDX JSON SBOM artifact.
+CI audits both checked-in lockfiles with `pip-audit --require-hashes` so the
+development tools receive the same checks as runtime packages. The production
+set is also emitted as a CycloneDX JSON SBOM artifact.
 
 The application is GPL-3.0. Runtime dependency licenses must therefore be
 GPL-3.0-compatible. The automated policy allows MIT, BSD-2/3-Clause, Apache-2.0,
