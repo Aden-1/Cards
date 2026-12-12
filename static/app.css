@@ -42,9 +42,10 @@
   --primary-ink: #ffffff;
   --accent: #5f67d6;
   --accent-2: #129178;
-  --danger: #d9486c;
-  --warning: #b45309;
-  --success: #0f9b72;
+  /* These colors also carry small text on tinted chips and action buttons. */
+  --danger: #a72147;
+  --warning: #8d4108;
+  --success: #096449;
   --focus: #c2410c;
 }
 
@@ -740,7 +741,7 @@ summary.btn-summary.primary {
 .status-chip.new,
 .status-chip.info {
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 65%, var(--ink));
 }
 
 .status-chip.danger {
@@ -809,7 +810,7 @@ summary.btn-summary.primary {
 }
 
 .preview-rating-star {
-  color: #f4b400;
+  color: var(--warning);
   font-size: 1.15rem;
   line-height: 1;
 }
@@ -950,7 +951,7 @@ summary.btn-summary.primary {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: color-mix(in srgb, var(--muted) 48%, transparent);
+  color: var(--muted);
   cursor: pointer;
   font-size: 1.65rem;
   line-height: 1;
@@ -958,12 +959,21 @@ summary.btn-summary.primary {
   transition: color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
 }
 
+/* Outlined and filled stars make the selected score clear without color. */
+.star-rating-button:not(.is-selected) span::before {
+  content: "☆";
+}
+
+.star-rating-button.is-selected span::before {
+  content: "★";
+}
+
 .star-rating-button.is-selected,
 .star-rating-button:hover,
 .star-rating-button:has(~ .star-rating-button:hover),
 .star-rating-button:focus-visible,
 .star-rating-button:has(~ .star-rating-button:focus-visible) {
-  color: #f4b400;
+  color: var(--warning);
 }
 
 .star-rating-button:hover,
@@ -1049,6 +1059,11 @@ textarea.form-control {
   border-radius: 16px;
   padding: 0.82rem 0.9rem;
   box-shadow: none;
+}
+
+/* Distinguish editable fields from pale panels and white cards. */
+:root[data-theme="light"] :is(.form-control, .form-select, .form-check-input:not(:checked)) {
+  border-color: #7888a0;
 }
 
 /* Keep the selected text clear of the dropdown arrow. */
