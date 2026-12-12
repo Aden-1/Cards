@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Cards | Rating paused{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <h1 class="page-title">Your last rating was not saved</h1>
+    <p>You've reached the study limit. Wait a moment, then return to practice and rate the card again.</p>
+    <a class="btn-primary-surface" href="{{ url_for(endpoint, deck_id=deck_id) }}">Return to practice</a>
+</section>
+{% endblock %}

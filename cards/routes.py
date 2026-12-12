@@ -348,7 +348,13 @@ def _rate_limit_response(error):
     message = 'Too many requests. Please try again later.'
     original_response = error.get_response()
     retry_after = original_response.headers.get('Retry-After')
-    if is_api_request():
+    if request.endpoint in {'master_rate', 'review_queue_rate'} and not wants_json_success_response():
+        # Keep the learner in the study flow and make it clear the rating was lost.
+        endpoint = 'master' if request.endpoint == 'master_rate' else 'review_queue'
+        response = current_app.make_response((render_template(
+            'study_limit.html', endpoint=endpoint, deck_id=_int_value(request.form.get('deck_id')),
+        ), 429))
+    elif is_api_request():
         response = api_error(message, 429)
     else:
         response = current_app.response_class(message, status=429, mimetype='text/plain')
@@ -4328,9 +4334,9 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/edit_quiz_question', endpoint='edit_quiz_question', view_func=_limit(edit_quiz_question_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/delete_quiz_question', endpoint='delete_quiz_question', view_func=_limit(delete_quiz_question_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/score_quiz', endpoint='score_quiz', view_func=_limit(score_quiz_route, 'content_mutation', ['POST']), methods=['POST'])
-    app.add_url_rule('/master/rate', endpoint='master_rate', view_func=_limit(master_rate_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/master/rate', endpoint='master_rate', view_func=_limit(master_rate_route, 'study_rating', ['POST']), methods=['POST'])
     app.add_url_rule('/master/reset', endpoint='master_reset', view_func=_limit(master_reset_route, 'content_mutation', ['POST']), methods=['POST'])
-    app.add_url_rule('/review/rate', endpoint='review_queue_rate', view_func=_limit(review_queue_rate_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/review/rate', endpoint='review_queue_rate', view_func=_limit(review_queue_rate_route, 'study_rating', ['POST']), methods=['POST'])
 
     # Deck operations
     app.add_url_rule('/create_deck', endpoint='create_deck', view_func=_limit(create_deck_route, 'content_mutation', ['POST']), methods=['POST'])
@@ -4346,7 +4352,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/add_card', endpoint='add_card', view_func=_limit(add_card_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/delete_card', endpoint='delete_card', view_func=_limit(delete_card_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/match_answer', endpoint='match_answer', view_func=_limit(match_answer_route, 'api', ['POST']), methods=['POST'])
-    app.add_url_rule('/match_attempt', endpoint='match_attempt', view_func=_limit(match_attempt_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/match_attempt', endpoint='match_attempt', view_func=_limit(match_attempt_route, 'study_rating', ['POST']), methods=['POST'])
     app.add_url_rule('/delete_answer', endpoint='delete_answer', view_func=_limit(delete_answer_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/list_cards', endpoint='list_cards', view_func=_limit(list_cards_route, 'api', ['POST']), methods=['POST'])
     app.add_url_rule('/get_card', endpoint='get_card', view_func=_limit(get_card_route, 'api', ['POST']), methods=['POST'])
