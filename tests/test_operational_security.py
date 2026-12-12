@@ -30,6 +30,52 @@ from tests.support import CardsTestCase
 
 
 class OperationalSecurityTests(CardsTestCase):
+    def test_email_setup_explains_prerequisites_and_queue_failures(self):
+        user_id = self.user_session()
+        self.app.config['PASSWORD_RESET_EMAILS_ENABLED'] = True
+        page = self.client.get('/account')
+        self.assertIn(b'Add a recovery email', page.data)
+        self.assertNotIn(b'Enable Email 2FA', page.data)
+        with self.app.app_context():
+            db.session.get(User, user_id).email = 'member@example.test'
+            db.session.commit()
+        page = self.client.get('/account')
+        self.assertIn(b'Send verification link', page.data)
+        self.assertNotIn(b'Enable Email 2FA', page.data)
+        with patch('cards.routes._queue_account_email', return_value=False):
+            failed = self.client.post('/account/verify-email', headers=self.csrf())
+        self.assertEqual(failed.status_code, 503)
+        self.assertIn(b'Could not queue', failed.data)
+
+    def test_email_setup_shows_feedback_and_preserves_recovery_codes(self):
+        user_id = self.user_session()
+        self.app.config['PASSWORD_RESET_EMAILS_ENABLED'] = True
+        with self.app.app_context():
+            user = db.session.get(User, user_id)
+            user.email = 'member@example.test'
+            user.email_verified_at = db.func.now()
+            db.session.commit()
+
+        def enable(password):
+            return self.client.post('/account/two-factor/email', headers=self.csrf(),
+                                    data={'current_password': password})
+
+        self.assertIn(b'Enable Email 2FA', self.client.get('/account').data)
+        wrong = enable('incorrect')
+        self.assertEqual(wrong.status_code, 400)
+        self.assertLess(wrong.data.index(b'was incorrect'), wrong.data.index(b'Enable Email 2FA'))
+        result = enable('password12345')
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(b'Save these recovery codes now', result.data)
+        with self.app.app_context():
+            user = db.session.get(User, user_id)
+            self.assertEqual(user.two_factor_method, 'email')
+            hashes = user.two_factor_recovery_code_hashes
+        # Replaying the form must not invalidate the codes that were just saved.
+        self.assertEqual(enable('password12345').status_code, 302)
+        with self.app.app_context():
+            self.assertEqual(db.session.get(User, user_id).two_factor_recovery_code_hashes, hashes)
+
     def test_email_verifies_server_identity_before_sending(self):
         self.app.config.update(
             IS_PRODUCTION=True, MAIL_SERVER='smtp.example.test', MAIL_DEFAULT_SENDER='cards@example.test',

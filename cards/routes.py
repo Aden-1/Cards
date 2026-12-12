@@ -1225,20 +1225,29 @@ def resend_email_verification():
         return redirect(url_for('account', notice='Add an email address before requesting verification.', level='error'))
     if user.email_verified_at:
         return redirect(url_for('account', notice='Your email is already verified.', level='success'))
-    _queue_account_email(user.user_id, 'verification')
+    # A queue failure needs a visible retry message, not a delivery promise.
+    if not _queue_account_email(user.user_id, 'verification'):
+        return render_template(
+            'account.html', user=user, error='Could not queue your verification email. Please try again later.',
+        ), 503
     audit_event('email_verification_resent', user, 'info')
-    return redirect(url_for('account', notice='If delivery is configured, a verification link is on its way.', level='success'))
+    return redirect(url_for('account', notice='Verification email queued. Check your inbox.', level='success'))
 
 
 @login_required
 def enable_email_two_factor_route():
     from services import enable_email_two_factor
     user = _current_user()
+    # A refreshed setup response must not replace the recovery codes just shown.
+    if user.two_factor_method != 'none':
+        return redirect(url_for('account', notice='Two-factor authentication is already enabled.'))
     if not current_app.config.get('PASSWORD_RESET_EMAILS_ENABLED'):
         return render_template('account.html', user=user, error='Email delivery is not configured.'), 400
+    if not user.email or not user.email_verified_at:
+        return render_template('account.html', user=user, error='Verify your email before enabling email 2FA.'), 400
     recovery_codes = enable_email_two_factor(user, _request_data().get('current_password') or '')
     if not recovery_codes:
-        return render_template('account.html', user=user, error='Verify your email and enter your current password to enable email 2FA.'), 400
+        return render_template('account.html', user=user, error='The current password for email 2FA was incorrect. Try again.'), 400
     audit_event('two_factor_enabled', user, 'success', method='email')
     session['auth_version'] = user.auth_version
     return render_template(

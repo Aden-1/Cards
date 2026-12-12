@@ -7,6 +7,20 @@
     <span class="page-kicker">Profile Controls</span>
     <h1 class="page-title">Your account settings</h1>
     <p class="page-description">Update your identity details and password.</p>
+    {# Keep the result visible after a form submission, including on phones. #}
+    {% if error or delete_error %}
+    <div class="alert alert-danger mb-0" role="alert">{{ error or delete_error }}</div>
+    {% elif success %}
+    <div class="alert alert-success mb-0" role="status">{{ success }}</div>
+    {% endif %}
+    {% if recovery_codes %}
+    <div class="alert alert-warning mb-0">
+        <strong>Save these recovery codes now.</strong> Each works once and will only be shown here.
+        <div class="row row-cols-2 row-cols-md-4 g-2 mt-1">
+            {% for recovery_code in recovery_codes %}<code class="col">{{ recovery_code }}</code>{% endfor %}
+        </div>
+    </div>
+    {% endif %}
 </section>
 <section class="auth-grid fade-in">
     <article class="info-panel">
@@ -26,13 +40,45 @@
         </form>
     </article>
     <article class="auth-card">
-        <div><span class="page-kicker">Security</span><h2 class="h3 mb-2">Email verification</h2>{% if user.email_verified_at %}<p class="muted-copy mb-0">{{ user.email }} is verified.</p>{% elif user.email %}<p class="muted-copy mb-2">{{ user.email }} has not been verified yet.</p><form method="post" action="{{ url_for('resend_email_verification') }}"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><button class="btn-surface" type="submit">Send verification link</button></form>{% else %}<p class="muted-copy mb-0">Add an email address to verify it and use email two-factor authentication.</p>{% endif %}</div>
+        <div id="email-verification">
+            <span class="page-kicker">Security</span>
+            <h2 class="h3 mb-2">Email verification</h2>
+            {% if user.email_verified_at %}
+            <p class="muted-copy mb-0">{{ user.email }} is verified.</p>
+            {% elif not user.email %}
+            <a href="#email">Add a recovery email</a>
+            {% elif config.PASSWORD_RESET_EMAILS_ENABLED %}
+            <p class="muted-copy mb-2">Verify {{ user.email }} to enable email 2FA.</p>
+            <form method="post" action="{{ url_for('resend_email_verification') }}">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <button class="btn-surface" type="submit">Send verification link</button>
+            </form>
+            {% else %}
+            <p class="muted-copy mb-0">Email verification is unavailable right now.</p>
+            {% endif %}
+        </div>
     </article>
     <article class="auth-card">
         <div><span class="page-kicker">Security</span><h2 class="h3 mb-2">Two-factor authentication</h2><p class="muted-copy">{% if user.two_factor_method == 'email' %}Email 2FA is enabled.{% elif user.two_factor_method == 'totp' %}Authenticator-app 2FA is enabled.{% else %}Add an optional second sign-in check with your email or an authenticator app.{% endif %}</p></div>
-        {% if recovery_codes %}<div class="alert alert-warning"><strong>Save these recovery codes now.</strong> Each code works once, and they will not be shown again.<div class="section-stack mt-3">{% for recovery_code in recovery_codes %}<code>{{ recovery_code }}</code>{% endfor %}</div></div>{% endif %}
         {% if user.two_factor_method == 'none' %}
-        <form method="post" action="{{ url_for('enable_email_two_factor') }}" class="section-stack"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><div><label class="form-label">Current Password</label><input class="form-control" name="current_password" type="password" autocomplete="current-password" required></div><button class="btn-surface" type="submit" {% if not user.email_verified_at %}disabled{% endif %}>Enable Email 2FA</button></form>
+        {# Only ask for a password when the server can enable email 2FA. #}
+        {% if not config.PASSWORD_RESET_EMAILS_ENABLED %}
+        <p class="muted-copy mb-0">Email 2FA is unavailable right now. You can still use an authenticator app.</p>
+        {% elif not user.email %}
+        <p class="mb-0"><a href="#email">Add a recovery email</a> and verify it before enabling email 2FA.</p>
+        {% elif not user.email_verified_at %}
+        <p class="mb-0"><a href="#email-verification">Verify your email</a> to enable email 2FA.</p>
+        {% else %}
+        <form method="post" action="{{ url_for('enable_email_two_factor') }}" class="section-stack">
+            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+            <div>
+                <label class="form-label" for="email2faPassword">Current password for email 2FA</label>
+                <input class="form-control" id="email2faPassword" name="current_password" type="password" autocomplete="current-password" required>
+                <div class="form-text">You will receive a code by email the next time you sign in.</div>
+            </div>
+            <button class="btn-surface" type="submit">Enable Email 2FA</button>
+        </form>
+        {% endif %}
         <form method="post" action="{{ url_for('begin_totp_setup') }}" class="section-stack mt-3"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><div><label class="form-label">Current Password</label><input class="form-control" name="current_password" type="password" autocomplete="current-password" required></div><button class="btn-primary-surface" type="submit">Set up Authenticator App</button></form>
         {% if totp_setup_secret %}<div class="detail-panel mt-3"><p class="small-muted">Add this secret (or the provisioning URI) to your authenticator app, then enter its current code to finish setup.</p><code>{{ totp_setup_secret }}</code><textarea class="form-control mt-2" rows="2" readonly>{{ totp_provisioning_uri }}</textarea><form method="post" action="{{ url_for('confirm_totp_setup') }}" class="section-stack mt-3"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><input class="form-control" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit app code" required><button class="btn-primary-surface" type="submit">Confirm Authenticator App</button></form></div>{% endif %}
         {% else %}
@@ -41,8 +87,6 @@
         {% endif %}
     </article>
     <article class="auth-card">
-        {% if error %}<div class="alert alert-danger mb-0">{{ error }}</div>{% endif %}
-        {% if success %}<div class="alert alert-success mb-0">{{ success }}</div>{% endif %}
         <form method="post" action="{{ url_for('account') }}" class="section-stack">
             <div>
                 <label class="form-label" for="username">Username</label>
@@ -76,7 +120,6 @@
             <h2 class="h3 mb-2">Delete account</h2>
             <p class="muted-copy mb-0">This permanently deletes your account, decks, quizzes, and saved progress.</p>
         </div>
-        {% if delete_error %}<div class="alert alert-danger mb-0">{{ delete_error }}</div>{% endif %}
         <form method="post" action="{{ url_for('delete_account') }}" class="section-stack">
             <div>
                 <label class="form-label" for="delete_current_password">Current Password</label>
