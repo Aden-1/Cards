@@ -1999,6 +1999,14 @@ summary::-webkit-details-marker {
 }
 
 @media (max-width: 820px) {
+  /* Show page content on the first paint, without waiting for staggered fades.
+     Game actions and other interactive animations keep their own styles. */
+  .page-intro,
+  .fade-in,
+  .stagger > * {
+    animation-name: none;
+  }
+
   /* Keep mobile/tablet scrolling and compositing inexpensive. */
   body {
     background-attachment: scroll;
