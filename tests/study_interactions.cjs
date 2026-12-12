@@ -54,7 +54,7 @@ const document = {
 };
 const elements = new Map();
 for (const id of [
-  'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
+  'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
 ]) elements.set(id, new Element('DIV', document));
@@ -160,3 +160,13 @@ assert.equal(vm.runInContext('currentCards[0].question', context), 'Question B')
 shuffle.checked = false;
 fire(shuffle, 'change');
 assert.equal(vm.runInContext('currentCards[0].question', context), 'Question A');
+
+// Reverse must accept the original prompt and reset the reveal state.
+const reverse = elements.get('reverseCards');
+reverse.checked = true;
+fire(reverse, 'change');
+assert.equal(elements.get('cardQuestion').textContent, 'Answer B');
+assert.equal(vm.runInContext('studySides(currentCards[currentCardIndex]).answers[0]', context), 'Question B');
+reverse.checked = false;
+fire(reverse, 'change');
+assert.equal(elements.get('cardQuestion').textContent, 'Question B');

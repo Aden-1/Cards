@@ -88,6 +88,7 @@
             {% else %}
             <div class="toolbar-row study-settings" aria-label="Study options">
                 <label><input type="checkbox" id="shuffleCards"> Shuffle</label>
+                <label><input type="checkbox" id="reverseCards"> Reverse</label>
                 {% if can_star %}
                 <label><input type="checkbox" id="starredOnly"> Starred only</label>
                 {% endif %}
@@ -105,7 +106,7 @@
                     <div id="cardQuestion" class="h4 mt-2 mb-0">Loading...</div>
                 </article>
                 <article class="flash-pane" id="answerInteractiveCard" role="button" tabindex="0" aria-live="polite">
-                    <span class="page-kicker">Accepted Answers</span>
+                    <span class="page-kicker" id="answerLabel">Accepted Answers</span>
                     <div id="answerCardContent" class="mt-3"><p class="muted-copy mb-0">Click to reveal answers</p></div>
                 </article>
             </div>
@@ -195,6 +196,16 @@ function rebuildSession() {
 
 starredOnly?.addEventListener('change', rebuildSession);
 
+// Reversing changes only this pass. Keep all accepted answers visible together.
+const reverseCards = document.getElementById('reverseCards');
+reverseCards?.addEventListener('change', displayCurrentCard);
+function studySides(card) {
+    if (reverseCards?.checked && card.answers.length) {
+        return {prompt: card.answers.join('\n'), answers: [card.question]};
+    }
+    return {prompt: card.question, answers: card.answers};
+}
+
 function displayCurrentCard() {
     updateStar();
     const currentCard = currentCards[currentCardIndex];
@@ -204,7 +215,9 @@ function displayCurrentCard() {
     document.getElementById('progressBar').style.width = progress + '%';
     document.getElementById('progressBar').setAttribute('aria-valuenow', progress);
     document.getElementById('progressText').textContent = Math.round(progress) + '%';
-    window.cardsApp.renderRichText(document.getElementById('cardQuestion'), currentCard.question);
+    const sides = studySides(currentCard);
+    document.getElementById('answerLabel').textContent = reverseCards?.checked ? 'Original question' : 'Accepted answers';
+    window.cardsApp.renderRichText(document.getElementById('cardQuestion'), sides.prompt);
     hideAnswer();
     document.getElementById('prevBtn').disabled = currentCardIndex === 0;
     const nextBtn = document.getElementById('nextBtn');
@@ -226,7 +239,7 @@ function revealAnswer() {
     const answerContent = document.getElementById('answerCardContent');
     const answersDiv = document.createElement('div');
     answersDiv.className = 'master-answer-list';
-    currentCard.answers.forEach((answer) => {
+    studySides(currentCard).answers.forEach((answer) => {
         const answerDiv = document.createElement('div');
         answerDiv.className = 'master-answer-item';
         window.cardsApp.renderRichText(answerDiv, answer);
