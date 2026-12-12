@@ -10,8 +10,10 @@ SENSITIVE_KEY_PARTS = frozenset({
     'authorization', 'cookie', 'csrf', 'password', 'confirm_password',
     'token', 'code', 'secret', 'email', 'mail_password',
 })
+# Share and attempt identifiers also occur in paths, outside the query string.
+PRIVATE_PATH = re.compile(r'(/(?:s|sq|quiz/attempt)/)[^/?#\s]+')
 SENSITIVE_VALUE_PATTERN = re.compile(
-    r'(?i)\b(authorization|cookie|csrf(?:_token)?|password|token|code|secret|email)'
+    r'(?i)\b(authorization|cookie|csrf(?:_token)?|password|(?:\w+_)?token|code|secret|email)'
     r'(\s*[:=]\s*)([^\s&,;]+)'
 )
 EMAIL_PATTERN = re.compile(r'(?i)(?<![\w.+-])[\w.+-]+@[\w.-]+\.[a-z]{2,}(?![\w.-])')
@@ -31,10 +33,12 @@ def _scrub_url(value):
         parts = urlsplit(str(value))
     except ValueError:
         return '[Filtered URL]'
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, '', ''))
+    path = PRIVATE_PATH.sub(r'\1[Filtered]', parts.path)
+    return urlunsplit((parts.scheme, parts.netloc, path, '', ''))
 
 
 def _scrub_string(value):
+    value = PRIVATE_PATH.sub(r'\1[Filtered]', value)
     value = EMAIL_PATTERN.sub('[Filtered Email]', value)
     return SENSITIVE_VALUE_PATTERN.sub(
         lambda match: f'{match.group(1)}{match.group(2)}[Filtered]',

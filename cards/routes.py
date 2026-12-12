@@ -406,12 +406,17 @@ def _set_security_headers(response):
         "connect-src 'self'"
     )
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-    if request.endpoint in {'reset_password', 'verify_email', 'shared_deck', 'quiz_attempt'} or request.args.get('share_token') or request.args.get('quiz_share_token'):
+    # Both unlisted previews and resumable quizzes carry secrets in their URLs.
+    private_link = (
+        request.endpoint in {'shared_deck', 'shared_quiz', 'quiz_attempt'}
+        or 'share_token' in request.args or 'quiz_share_token' in request.args
+    )
+    if private_link or request.endpoint in {'reset_password', 'verify_email'}:
         response.headers['Referrer-Policy'] = 'no-referrer'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Permissions-Policy'] = 'camera=(), geolocation=(), microphone=()'
-    if request.endpoint in {'shared_deck', 'quiz_attempt', 'score_quiz', 'save_quiz_answers', 'start_quiz'} or request.args.get('share_token') or request.args.get('quiz_share_token'):
+    if private_link or request.endpoint in {'score_quiz', 'save_quiz_answers', 'start_quiz'}:
         response.headers['Cache-Control'] = 'no-store, private'
         response.headers.pop('X-Cards-Public', None)
     elif request.endpoint == 'static':

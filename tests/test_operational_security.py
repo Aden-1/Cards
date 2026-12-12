@@ -234,6 +234,14 @@ class OperationalSecurityTests(CardsTestCase):
         self.assertNotIn('person@example.test', event['message'])
         self.assertNotIn('reset-secret', event['message'])
 
+    def test_private_urls_are_filtered_in_error_reports_and_breadcrumbs(self):
+        # These values can appear in URLs, request descriptions and breadcrumbs.
+        for path in ('/s/', '/sq/', '/quiz/attempt/'):
+            url = f'https://cards.example.test{path}private-id?quiz_share_token=private-query'
+            event = _before_send({'url': url, 'message': f'GET {url}'}, None)
+            self.assertNotIn('private-id', str(event))
+            self.assertNotIn('private-query', str(event))
+
     def test_authenticator_rejects_used_and_older_steps(self):
         with self.app.app_context(), patch('cards.services.core.time.time', return_value=1800000000):
             user = self._user('one_time_login')

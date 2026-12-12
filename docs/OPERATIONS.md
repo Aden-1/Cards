@@ -2,6 +2,10 @@
 
 ## Error tracking
 
+Gunicorn logs only method, status, response size and duration. Keep full URLs
+and referrers out of proxy and platform logs too. Share links and quiz attempts
+can include private tokens in their paths or query strings.
+
 Set `SENTRY_DSN` to enable Sentry.  The app sends the deployment environment
 and optional `RELEASE_VERSION`, while filtering request credentials, email
 addresses, codes, tokens, and cookies. Keep `SENTRY_TRACES_SAMPLE_RATE=0`

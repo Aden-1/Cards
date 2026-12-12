@@ -679,6 +679,8 @@ class SharingAndUrlTests(CardsTestCase):
         viewer_id = self.user_session('quiz-sharing-viewer')
         shared = self.client.get(f'/sq/{share_token}')
         self.assertEqual(shared.status_code, 200)
+        self.assertEqual(shared.headers['Referrer-Policy'], 'no-referrer')
+        self.assertEqual(shared.headers['Cache-Control'], 'no-store, private')
         self.assertIn(b'Co-authored Quiz', shared.data)
         copied = self.client.post(
             '/copy_public_quiz',
