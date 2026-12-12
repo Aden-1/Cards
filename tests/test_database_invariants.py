@@ -9,6 +9,7 @@ from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from app import create_app
+from cards.config import normalize_database_url
 from models import Card, CardAnswer, CardMasteryProgress, Deck, Quiz, QuizAttempt, QuizOption, QuizQuestion, User, db
 from services import (
     add_card,
@@ -23,6 +24,19 @@ from services import (
     swap_cards_in_deck,
 )
 from tests.support import CardsTestCase
+
+
+class DatabaseTlsTests(unittest.TestCase):
+    def test_production_rejects_plaintext_fallback_and_preserves_verification(self):
+        base = 'postgresql+psycopg://db.example.test/cards?'
+        for mode in ('disable', 'allow', 'prefer', '', 'require&sslmode=disable'):
+            with self.assertRaisesRegex(RuntimeError, 'TLS'):
+                normalize_database_url(base + 'sslmode=' + mode, require_ssl=True)
+        # Keep stricter settings supplied by deployments with a trusted CA.
+        verified = base + 'sslmode=verify-full'
+        self.assertEqual(normalize_database_url(verified, require_ssl=True), verified)
+        self.assertTrue(normalize_database_url(base + 'application_name=cards', True).endswith('&sslmode=require'))
+        self.assertEqual(normalize_database_url(base + 'sslmode=disable'), base + 'sslmode=disable')
 
 
 class DatabaseInvariantTests(CardsTestCase):

@@ -6,6 +6,7 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlsplit
 
 from limits import parse_many
 
@@ -118,8 +119,15 @@ def normalize_database_url(url, require_ssl=False):
         url = url.replace('postgres://', 'postgresql+psycopg://', 1)
     elif url.startswith('postgresql://'):
         url = url.replace('postgresql://', 'postgresql+psycopg://', 1)
-    if require_ssl and url.startswith('postgresql+psycopg://') and 'sslmode=' not in url:
-        url = f"{url}{'&' if '?' in url else '?'}sslmode=require"
+    if require_ssl and url.startswith('postgresql+psycopg://'):
+        # Read the actual connection option, not a substring in a password or
+        # another parameter. Reject ambiguous modes and plaintext fallback.
+        options = parse_qs(urlsplit(url).query, keep_blank_values=True)
+        modes = options.get('sslmode', [])
+        if not modes:
+            url = f"{url}{'&' if '?' in url else '?'}sslmode=require"
+        elif len(modes) != 1 or modes[0] not in {'require', 'verify-ca', 'verify-full'}:
+            raise RuntimeError('Production DATABASE_URL must require PostgreSQL TLS.')
     return url
 
 

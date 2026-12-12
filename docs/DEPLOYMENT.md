@@ -36,7 +36,10 @@ Recommended connection/runtime settings:
 - `MAX_ACTIVE_QUIZ_ATTEMPTS=5`
 - `MAX_QUIZ_QUESTIONS=50`
 
-Production startup rejects non-PostgreSQL databases. PostgreSQL URLs are normalized to the Psycopg 3 driver automatically, and startup appends `sslmode=require` when it is missing.
+Production startup requires PostgreSQL and normalizes URLs to the Psycopg 3 driver.
+It adds `sslmode=require` when absent and rejects duplicate or weaker modes.
+Use [`sslmode=verify-full`](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNECT-SSLMODE)
+when your provider supplies a trusted CA and matching hostname.
 Production startup also fails when `TRUSTED_HOSTS` is absent so untrusted host headers cannot influence redirects or generated URLs.
 
 ## Release Flow
