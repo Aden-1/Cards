@@ -4,7 +4,7 @@
 
 ## What to fix next
 
-Prioritize recovery from interrupted saves. A learner who loses their session can still see their work but receives “Invalid request.” Signing back in through the same tab can cost them the draft. Next, fix browser history after a failed search and make errors available long enough to read.
+Prioritize recovery from interrupted saves. A learner who loses their session can still see their work but receives “Invalid request.” Signing back in through the same tab can cost them the draft. Next, fix browser history after a failed search.
 
 ## Results at a glance
 
@@ -31,6 +31,10 @@ Prioritize recovery from interrupted saves. A learner who loses their session ca
 | Drafts | Quiz edits now trigger the same leave-page warning as deck edits. Tested both editors’ unload handlers. Browser policies can suppress prompts, especially on mobile. | 0695d8c |
 | Keyboard shortcuts | A/D shortcuts can be disabled on this device. Verified the preference survives reload, D stops moving cards and Right Arrow still works. | cd44431 |
 
+### Follow-up fix · Persistent error messages
+
+Failed background saves now show a dismissible alert near the form. Compact controls use a shared stack. A successful retry clears its own error, and success confirmations still fade. Chrome tests on desktop and at 320 pixels verified that errors remained visible beyond the old timeout, separate errors could be dismissed with the keyboard, an unrelated save preserved the failed draft, and a modal error stayed inside the dialog. This change does not recover expired sessions or fix failed history navigation.
+
 ## Open issues by effort
 
 Impact and implementation effort are separate. The estimates assume one developer with the existing test fixtures and include regression testing.
@@ -43,15 +47,9 @@ Impact and implementation effort are separate. The estimates assume one develope
 
 ### Medium · High impact · Keep search results and history consistent
 
-**Observed in Chrome.** Search for Biology, then Geography. Interrupt only the request for Biology and press Back. The URL says Biology while the search field and results still show Geography. The error disappears, leaving an incorrect link to copy.
+**Observed in Chrome.** Search for Biology, then Geography. Interrupt only the request for Biology and press Back. The URL says Biology while the search field and results still show Geography. The error now stays visible, but the link still points to the wrong results.
 
 **Recommended work, 4–8 hours.** Track the last successfully rendered URL, handle failed history navigation without adding duplicate entries and prevent stale requests from winning. Test offline Back, rapid Back/Forward, retries, filters and unsaved editor navigation. The URL, search field, displayed results and page title must agree.
-
-### Medium · High impact · Make failures available until resolved
-
-**Observed in Chrome and code.** Interrupt a background request. The current toast begins fading after 2.4 seconds and is gone about 260 ms later. On busy screens a user may miss the reason or need more time to read it. The saved-state feedback is especially important when a request fails after a button was disabled.
-
-**Recommended work, 4–8 hours.** Keep actionable errors beside the relevant form, associate field errors with their inputs and provide an accessible retry or dismiss action appropriate to the operation. Keep brief success notifications. Test several failures in sequence, keyboard-only dismissal and an error while a dialog is open.
 
 ### Medium · Moderate impact · Make timed recovery more flexible
 

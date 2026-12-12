@@ -175,6 +175,7 @@ starButton?.addEventListener('click', async () => {
         });
         if (!response.ok) throw new Error();
         card.starred = (await response.json()).starred;
+        window.cardsApp.clearError('star');
         // Keep the current order when removing a star, even after a swipe.
         if (starredOnly.checked && !card.starred && currentCards.includes(card)) {
             const visible = currentCards[currentCardIndex];
@@ -190,7 +191,7 @@ starButton?.addEventListener('click', async () => {
             }
         }
     } catch {
-        window.cardsApp.showToast('Could not update this star. Please try again.', 'error');
+        window.cardsApp.showError('Could not update this star. Please try again.', 'star', starButton);
     } finally {
         card.saving = false;
         updateStar();

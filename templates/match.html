@@ -374,7 +374,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function showFeedback(message, isSuccess) {
-        if (window.cardsApp) { window.cardsApp.showToast(message, isSuccess ? 'success' : 'error'); }
+        // A confirmed match resolves the previous instruction or failed attempt.
+        if (!window.cardsApp) return;
+        if (!isSuccess) return window.cardsApp.showError(message, 'match');
+        window.cardsApp.clearError('match');
+        window.cardsApp.showToast(message, 'success');
     }
 
     function recordMatchAttempt(answerId, questionId, timedOut = false) {

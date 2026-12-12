@@ -199,15 +199,83 @@
     });
   }
 
+  // Keep floating notices in one scrollable stack so they never cover each other.
+  function noticeStack() {
+    let stack = document.getElementById('cardsNotices');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'cardsNotices';
+      document.body.append(stack);
+    }
+    return stack;
+  }
+
+  let errorNumber = 0;
+  const errors = new Map();
+
+  function clearError(source) {
+    const notice = errors.get(source);
+    if (!notice) return;
+    if (source instanceof HTMLFormElement) {
+      const ids = (source.getAttribute('aria-describedby') || '').split(' ').filter(id => id !== notice.id);
+      if (ids.length) source.setAttribute('aria-describedby', ids.join(' '));
+      else source.removeAttribute('aria-describedby');
+    }
+    notice.remove();
+    errors.delete(source);
+  }
+
+  // A retry replaces only its own error. Dismiss never submits the form.
+  function showError(message, source = 'page', button = null) {
+    clearError(source);
+    const form = source instanceof HTMLFormElement ? source : null;
+    const notice = document.createElement('div');
+    notice.className = 'feedback-message error';
+    notice.id = 'cardsError' + (++errorNumber);
+    const text = document.createElement('span');
+    text.setAttribute('role', 'alert');
+    text.textContent = message;
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'btn-surface';
+    dismiss.textContent = 'Dismiss';
+    dismiss.setAttribute('aria-label', 'Dismiss error');
+    dismiss.addEventListener('click', () => {
+      clearError(source);
+      const target = button?.isConnected ? button : form?.querySelector('[type=submit]');
+      target?.focus();
+    });
+    notice.append(text, dismiss);
+    errors.set(source, notice);
+
+    // Keep modal errors inside the focus trap. Compact icons have no room
+    // for a paragraph, so use the shared stack for those actions.
+    if (form && !form.matches('.bookmark-form, .nav-search, .deck-star-rating, #masterResetForm')) {
+      form.append(notice);
+      notice.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    } else {
+      const stack = noticeStack();
+      stack.prepend(notice);
+      stack.scrollTop = 0;
+    }
+    if (form) {
+      const ids = form.getAttribute('aria-describedby') || '';
+      form.setAttribute('aria-describedby', (ids + ' ' + notice.id).trim());
+    }
+  }
+
   window.cardsApp = {
     enhanceRichText,
     renderRichText,
+    showError,
+    clearError,
     showToast(message, level) {
+      if (level === 'error') return showError(message);
       const toast = document.createElement('div');
-      toast.className = `feedback-message ${level === 'error' ? 'error' : 'success'}`;
-      toast.setAttribute('role', level === 'error' ? 'alert' : 'status');
+      toast.className = 'feedback-message success';
+      toast.setAttribute('role', 'status');
       toast.textContent = message;
-      document.body.appendChild(toast);
+      noticeStack().append(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 260ms ease';
@@ -291,6 +359,11 @@
         if (field.dataset.edited) target.dataset.edited = 'true';
       });
       if (form.dataset.dirty) replacement.dataset.dirty = 'true';
+      // Saving another form must not erase this draft's unresolved error.
+      const existing = errors.get(form);
+      if (existing && form !== submitted) {
+        showError(existing.querySelector('[role=alert]').textContent, replacement);
+      }
     }
     // Bulk selections are associated with a form outside their card rows.
     if (submitted?.id !== 'bulkCardForm') {
@@ -373,6 +446,11 @@
       const position = window.scrollY;
       const oldUrl = new URL(location.href);
       next.querySelectorAll('script').forEach(script => script.remove());
+      // Release references to removed forms, including any old dialog controls.
+      for (const source of errors.keys()) {
+        if (source instanceof HTMLFormElement && main.contains(source)) clearError(source);
+      }
+      clearError('navigation');
       main.replaceChildren(...next.childNodes);
       main.classList.add('updated-content');
       // A password change rotates the session token, including forms outside main.
@@ -450,6 +528,7 @@
         } else {
           await updatePage(url, form, data, 'replaceState', button);
         }
+        clearError(form);
         return;
       }
       const response = await fetch(url, {
@@ -461,10 +540,11 @@
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error?.message || result.error || 'Unable to save.');
+      clearError(form);
       showCommunityResult(form, result);
     } catch (error) {
       const message = error instanceof TypeError ? 'Could not confirm the change. Check your connection.' : error.message;
-      window.cardsApp.showToast(message, 'error');
+      showError(message, form, button);
     } finally {
       controls.forEach(control => { control.disabled = false; });
       form.removeAttribute('aria-busy');
@@ -558,7 +638,8 @@
     });
     message.addEventListener('input', function () {
       count.textContent = message.value.length;
-      error.hidden = true;
+      // Keep delivery failures visible while the visitor edits their draft.
+      if (message.value.trim() && error.dataset.validation) error.hidden = true;
     });
 
     form.addEventListener('submit', async function (event) {
@@ -566,6 +647,7 @@
       if (submit.disabled) return;
       const body = { message: message.value.trim() };
       if (!body.message) {
+        error.dataset.validation = 'true';
         error.textContent = 'Write a message before sending.';
         error.hidden = false;
         message.focus();
@@ -576,7 +658,7 @@
         body.include_page = true;
         body.page = page.value;
       }
-      error.hidden = true;
+      delete error.dataset.validation;
       submit.disabled = true;
       submit.textContent = 'Saving…';
       message.readOnly = true;
@@ -595,6 +677,7 @@
           error.hidden = false;
           return;
         }
+        error.hidden = true;
         form.reset();
         count.textContent = '0';
         if (dialog.open) {
@@ -634,7 +717,7 @@
     const listPages = ['admin_feedback', 'library', 'creator_profile', 'saved_decks', 'saved_quizzes'];
     if (main.querySelector('form[data-ajax="page"]') || listPages.includes(main.dataset.page)) {
       const navigate = (url, mode) => updatePage(url, null, null, mode)
-        .catch(error => window.cardsApp.showToast(error.message, 'error'));
+        .catch(() => showError('Could not load the requested page. Check your connection and try again.', 'navigation'));
       main.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
         if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
@@ -857,9 +940,10 @@
         }
         try {
           await navigator.clipboard.writeText(target.value || target.textContent || '');
+          clearError('clipboard');
           window.cardsApp.showToast('Copied to clipboard', 'success');
         } catch (error) {
-          window.cardsApp.showToast('Could not copy right now', 'error');
+          showError('Could not copy right now.', 'clipboard', button);
         }
     });
 

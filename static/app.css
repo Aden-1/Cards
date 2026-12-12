@@ -1288,13 +1288,22 @@ nav[aria-label="Feedback folders"] .form-select {
   }
 }
 
-.feedback-message {
+/* Form errors stay in the document. Only short notices and compact actions float. */
+#cardsNotices {
   position: fixed;
   right: 1rem;
   bottom: calc(5rem + env(safe-area-inset-bottom));
-  z-index: 100;
-  min-width: 240px;
-  max-width: min(360px, calc(100vw - 2rem));
+  z-index: 1040;
+  width: min(360px, calc(100vw - 2rem));
+  max-height: 40dvh;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.feedback-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0.95rem 1rem;
   border-radius: 18px;
   border: 1px solid var(--line);
@@ -1307,7 +1316,17 @@ nav[aria-label="Feedback folders"] .form-select {
 }
 
 .feedback-message.error {
-  border-color: color-mix(in srgb, var(--danger) 44%, var(--line));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-basis: 100%;
+  border-color: var(--danger);
+}
+
+.feedback-message.error > span {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .empty-card {

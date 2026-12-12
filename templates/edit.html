@@ -328,11 +328,12 @@ function bindDeckEditor() {
             const selected = question.value.slice(question.selectionStart, question.selectionEnd);
             const phrase = selected.trim();
             if (!phrase || phrase.includes(',') || question.value.includes('____')) {
-                window.cardsApp.showToast('Select one phrase without commas in a question with no blanks.', 'error');
+                window.cardsApp.showError('Select one phrase without commas in a question with no blanks.', button.form, button);
                 return;
             }
             if (answers.value.trim() && answers.value.trim() !== phrase &&
                 !window.confirm('Replace the current answers with the selected phrase?')) return;
+            window.cardsApp.clearError(button.form);
             question.setRangeText(selected.replace(phrase, () => '____'));
             answers.value = phrase;
             answers.dispatchEvent(new Event('input', {bubbles: true}));
@@ -381,7 +382,7 @@ function bindDeckEditor() {
             const selectedCount = bulkCheckboxes.filter((checkbox) => checkbox.checked).length;
             if (!selectedCount) {
                 event.preventDefault();
-                if (window.cardsApp) { window.cardsApp.showToast('Select at least one card.', 'error'); }
+                if (window.cardsApp) { window.cardsApp.showError('Select at least one card.', bulkForm, event.submitter); }
                 return;
             }
             if (bulkAction.value === 'delete' && !window.confirm(`Delete ${selectedCount} selected card${selectedCount === 1 ? '' : 's'} permanently?`)) {
@@ -462,11 +463,12 @@ function bindDeckEditor() {
                     item.replaceWith(marker);
                     target.replaceWith(item);
                     marker.replaceWith(target);
+                    window.cardsApp.clearError('swap');
                     updatePositionLabels();
                 }
-                else if (window.cardsApp) { window.cardsApp.showToast(data.error || 'Unable to swap cards.', 'error'); }
+                else if (window.cardsApp) { window.cardsApp.showError(data.error || 'Unable to swap cards.', 'swap'); }
             }).catch(() => {
-                if (window.cardsApp) { window.cardsApp.showToast('Unable to swap cards right now.', 'error'); }
+                if (window.cardsApp) { window.cardsApp.showError('Unable to swap cards right now.', 'swap'); }
             }).finally(() => { saving = false; });
         }
         activeDrag = null;
