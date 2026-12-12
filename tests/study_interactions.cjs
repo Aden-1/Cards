@@ -23,6 +23,8 @@ class Element {
     this.listeners.set(type, listeners);
   }
 
+  querySelector() { return this.children[0]; }
+  focus() {}
   replaceChildren() { this.children = []; }
 
   appendChild(child) {
@@ -56,6 +58,7 @@ const document = {
 };
 const elements = new Map();
 for (const id of [
+  'speedControls', 'speedStart', 'speedClock', 'speedScore',
   'practiceMode', 'practiceOptions', 'practiceStatus', 'retryMissed',
   'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'typeAnswers', 'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
@@ -217,3 +220,17 @@ assert.equal(options.children[1].textContent, 'True');
 assert.equal(options.children[2].textContent, 'False');
 fire(options.children[options.children[0].textContent.endsWith('Answer B') ? 1 : 2], 'click');
 assert.match(elements.get('practiceStatus').textContent, /Correct!/);
+
+// Simulate the deadline without waiting a minute or relying on the timer callback.
+context.setInterval = () => 1;
+context.clearInterval = () => {};
+mode.value = 'speed';
+fire(mode, 'change');
+fire(elements.get('speedStart'), 'click');
+fire(options.children.find(button => button.textContent === 'Answer B'), 'click');
+assert.match(elements.get('speedScore').textContent, /1 \/ 1/);
+assert.equal(elements.get('cardQuestion').textContent, 'Question A');
+vm.runInContext('speedDeadline = Date.now() - 1', context);
+fire(options.children[0], 'click');
+assert.match(elements.get('speedScore').textContent, /Time up! 1 \/ 1/);
+assert.equal(options.hidden, true);

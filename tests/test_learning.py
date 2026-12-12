@@ -64,7 +64,7 @@ class LearningTests(CardsTestCase):
             db.session.get(Deck, self.deck).sortable = True
             db.session.commit()
         path = f'/cards/{self.first}/practice'
-        for mode in ('typed', 'choice', 'truefalse', 'reverse', 'flip'):
+        for mode in ('speed', 'typed', 'choice', 'truefalse', 'reverse', 'flip'):
             for correct in (True, False):
                 response = self.client.post(path, json=dict(mode=mode, correct=correct), headers=self.csrf())
                 self.assertEqual(response.status_code, 204)

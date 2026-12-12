@@ -100,6 +100,7 @@
                 <label for="practiceMode">Practice</label>
                 <select class="form-select w-auto" id="practiceMode">
                     <option value="flip">Flashcards</option>
+                    <option value="speed">Speed round</option>
                     <option value="choice">Multiple choice</option>
                     <option value="truefalse">True or false</option>
                 </select>
@@ -126,6 +127,11 @@
                 </div>
             </div>
             <div class="toolbar-row">
+                <div id="speedControls" hidden>
+                    <button type="button" id="speedStart" class="btn-primary-surface">Start 60 seconds</button>
+                    <span id="speedClock" role="timer" class="score-chip"></span>
+                    <span id="speedScore" role="status"></span>
+                </div>
                 <div class="w-100" id="practiceOptions" hidden></div>
                 <div id="practiceStatus" role="status" class="small-muted"></div>
                 <button class="btn-surface" type="button" id="retryMissed" hidden>Retry missed</button>
@@ -263,7 +269,7 @@ const resumeKey = {{ (('study:' ~ (user_id or 'guest') ~ ':' ~ (mix_key or selec
 const restart = document.getElementById('studyRestart');
 
 function savePosition() {
-    if (!resumeKey || retrying) return;
+    if (!resumeKey || retrying || mode.value === 'speed') return;
     if (restart) restart.hidden = currentCardIndex === 0;
     try {
         localStorage.setItem(resumeKey, JSON.stringify({
@@ -326,6 +332,65 @@ let attempted = false;
 let attempts = 0;
 let hits = 0;
 
+// Use an absolute deadline so switching tabs cannot extend the round.
+const speedControls = document.getElementById('speedControls');
+const speedStart = document.getElementById('speedStart');
+const speedClock = document.getElementById('speedClock');
+const speedScore = document.getElementById('speedScore');
+let speedDeadline = 0;
+let speedTimer;
+let speedAttempts = 0;
+let speedHits = 0;
+
+function finishSpeed() {
+    clearInterval(speedTimer);
+    speedDeadline = 0;
+    speedStart.hidden = false;
+    speedStart.textContent = 'Play again';
+    speedClock.textContent = '0s';
+    speedScore.textContent = 'Time up! ' + speedHits + ' / ' + speedAttempts + ' correct.';
+    displayCurrentCard();
+}
+
+function speedActive() {
+    if (!speedDeadline) return false;
+    const seconds = Math.ceil((speedDeadline - Date.now()) / 1000);
+    if (seconds <= 0) {
+        finishSpeed();
+        return false;
+    }
+    speedClock.textContent = seconds + 's';
+    return true;
+}
+
+speedStart.addEventListener('click', () => {
+    speedAttempts = speedHits = 0;
+    speedStart.hidden = true;
+    speedScore.textContent = '0 / 0 correct';
+    speedDeadline = Date.now() + 60000;
+    speedActive();
+    speedTimer = setInterval(speedActive, 250);
+    displayCurrentCard();
+    focusSpeedAnswer();
+});
+
+function submitPractice(correct) {
+    if (mode.value !== 'speed') {
+        scorePractice(correct, correct ? 'Correct!' : 'Try again or reveal the answer.');
+        return;
+    }
+    if (!speedActive() || attempted) return;
+    scorePractice(correct, '');
+    nextCard();
+    focusSpeedAnswer();
+}
+
+// Restore keyboard focus after the previous options have been replaced.
+function focusSpeedAnswer() {
+    if (optionsPanel.hidden) recallInput.focus();
+    else optionsPanel.querySelector('button')?.focus({preventScroll: true});
+}
+
 function updateRetry() {
     retryButton.hidden = !retrying && !missed.size;
     retryButton.textContent = retrying ? 'Return to deck' : 'Retry missed (' + missed.size + ')';
@@ -359,7 +424,14 @@ function scorePractice(correct, message) {
     // Count only the first answer for each presentation, even after another guess.
     if (!attempted) {
         attempted = true;
-        savePractice(optionsPanel.hidden ? 'typed' : mode.value, correct);
+        if (mode.value === 'speed') {
+            speedAttempts++;
+            if (correct) speedHits++;
+            speedScore.textContent = (correct ? 'Correct! ' : 'Missed. ') + speedHits + ' / ' + speedAttempts;
+            savePractice('speed', correct);
+        } else {
+            savePractice(optionsPanel.hidden ? 'typed' : mode.value, correct);
+        }
         attempts++;
         if (correct) hits++;
         const id = currentCards[currentCardIndex].card_id;
@@ -375,6 +447,17 @@ function renderPractice(sides) {
     practiceStatus.textContent = '';
     optionsPanel.replaceChildren();
     optionsPanel.hidden = true;
+    speedControls.hidden = mode.value !== 'speed';
+    if (speedControls.hidden && speedDeadline) {
+        clearInterval(speedTimer);
+        speedDeadline = 0;
+        speedScore.textContent = speedClock.textContent = '';
+        speedStart.hidden = false;
+    }
+    if (mode.value === 'speed' && !speedDeadline) {
+        practiceStatus.textContent = 'Start the clock to answer as many as you can. Revealing an answer counts as a miss.';
+        return;
+    }
     if (!mode.value || mode.value === 'flip') return;
 
     // Never offer a valid synonym or an answer to a duplicate prompt as a wrong option.
@@ -407,7 +490,7 @@ function renderPractice(sides) {
         button.className = 'btn-surface m-1 text-break';
         button.textContent = label;
         button.addEventListener('click', () => {
-            scorePractice(correct, correct ? 'Correct!' : 'Try again or reveal the answer.');
+            submitPractice(correct);
         });
         optionsPanel.appendChild(button);
     }
@@ -435,7 +518,8 @@ function checkRecall() {
     if (!typed) recallResult.textContent = 'Enter an answer first.';
     else {
         recallResult.textContent = correct ? 'Correct!' : 'Try again or reveal the answer.';
-        scorePractice(correct, '');
+        if (mode.value === 'speed') submitPractice(correct);
+        else scorePractice(correct, '');
     }
 }
 
@@ -495,12 +579,13 @@ function animateAnswerCard() {
 
 function revealAnswer() {
     // Seeing the answer ends this attempt. Flipping back cannot count twice.
+    if (mode.value === 'speed' && speedDeadline && !speedActive()) return;
     if (!attempted) {
         if (!optionsPanel.hidden || !document.getElementById('recallPanel').hidden) {
             scorePractice(false, 'Answer revealed. Added to retry.');
         } else {
             attempted = true;
-            savePractice(reverseCards.checked ? 'reverse' : 'flip', false);
+            if (mode.value !== 'speed') savePractice(reverseCards.checked ? 'reverse' : 'flip', false);
         }
     }
     const currentCard = currentCards[currentCardIndex];

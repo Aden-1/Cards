@@ -7,6 +7,7 @@ from ..extensions import db
 from ..models import CardMasteryProgress, MatchPairProgress, PracticeTotal, QuizResult
 
 FLASH_MODES = {
+    'speed': 'Speed round answers',
     'flip': 'Flashcard reveals',
     'reverse': 'Reverse reveals',
     'typed': 'Typed answers',
