@@ -125,7 +125,7 @@
                         <div id="cardQuestion" aria-live="polite" aria-atomic="true" class="h4 mb-0">Loading...</div>
                     </article>
                     <div class="flash-pane" id="answerInteractiveCard" role="button" aria-expanded="false" tabindex="0">
-                        <div id="answerCardContent" aria-live="polite"><p class="muted-copy mb-0">Select to show the answer</p></div>
+                        <div id="answerCardContent" aria-live="polite"></div>
                     </div>
                 </div>
                 <p class="study-reader-hint small-muted mb-0">Swipe to change cards · Scroll up for settings</p>
@@ -615,7 +615,12 @@ function revealAnswer() {
 
 function hideAnswer() {
     const answerContent = document.getElementById('answerCardContent');
-    answerContent.innerHTML = '<p class="muted-copy mb-0">Select to show the answer</p>';
+    // Use the primary pointer so touch tablets and narrow desktop windows get the right hint.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const hint = document.createElement('p');
+    hint.className = 'muted-copy mb-0';
+    hint.textContent = touch ? 'Tap to show the answer' : 'Click to show the answer';
+    answerContent.replaceChildren(hint);
     isAnswerVisible = false;
     animateAnswerCard();
 }

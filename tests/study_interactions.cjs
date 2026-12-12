@@ -25,7 +25,7 @@ class Element {
 
   querySelector() { return this.children[0]; }
   focus() {}
-  replaceChildren() { this.children = []; }
+  replaceChildren(...children) { this.children = children; }
 
   appendChild(child) {
     child.parent = this;
@@ -92,7 +92,11 @@ assert.equal(elements.get('cardQuestion').textContent, '', 'must wait for shared
 context.window.cardsApp = {
   renderRichText: (element, value) => { element.textContent = value; },
 };
+// Simulate a touch screen for the single-card run and a mouse for the multi-card run.
+context.window.matchMedia = query => ({ matches: query === '(pointer: coarse)' && input.single });
 fire(document, 'DOMContentLoaded');
+assert.equal(elements.get('answerCardContent').children[0].textContent,
+  input.single ? 'Tap to show the answer' : 'Click to show the answer');
 assert.equal(elements.get('cardQuestion').textContent, input.single ? 'Only question' : 'Question A');
 assert.equal(elements.get('nextBtn').textContent, input.single ? 'Start again' : 'Next card');
 if (input.single) {
