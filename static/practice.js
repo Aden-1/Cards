@@ -52,6 +52,57 @@
     else if (active()) setFocus(false);
   });
 
+  // On phones, place the controls before the cards in both visual and keyboard order.
+  const reader = document.querySelector('.study-reader');
+  if (reader) {
+    const phone = window.matchMedia('(max-width: 768px), (max-height: 500px) and (pointer: coarse)');
+    const mode = document.getElementById('practiceMode');
+    const star = document.getElementById('starCard');
+    const prompt = document.querySelector('#studySection article');
+    const controls = document.querySelector('.study-navigation');
+    const response = document.querySelector('.study-response');
+    const header = document.querySelector('.study-deck-title');
+
+    function layoutCards() {
+      const reading = phone.matches && mode.value === 'flip';
+      document.body.classList.toggle('mobile-flashcards', reading);
+      if (reading) {
+        reader.before(controls);
+        if (star) header.append(star);
+      } else {
+        response.after(controls);
+        if (star) prompt.prepend(star);
+      }
+    }
+
+    function showCards() {
+      if (document.body.classList.contains('mobile-flashcards')) {
+        reader.scrollIntoView({block: 'start', behavior: 'instant'});
+      }
+    }
+
+    // Keep the feedback launcher available above the cards without covering answers.
+    const observer = new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('reading-cards', !entry.isIntersecting);
+    });
+    observer.observe(controls);
+    phone.addEventListener('change', layoutCards);
+    mode.addEventListener('change', () => {
+      layoutCards();
+      showCards();
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      // The page restores its saved study mode before choosing the initial position.
+      layoutCards();
+    });
+    // Wait for the mobile menu and restored deck picker to finish sizing.
+    window.addEventListener('load', () => {
+      if (!location.hash || location.hash === '#focus') requestAnimationFrame(showCards);
+    });
+    document.querySelector('.focus-start').addEventListener('click', showCards);
+    controls.addEventListener('click', showCards);
+  }
+
   // Only commit a deliberate horizontal swipe. Ignore taps, scrolling and zooming.
   function bindSwipe(surface, previous, next) {
     if (!surface) return;

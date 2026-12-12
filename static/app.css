@@ -2586,6 +2586,55 @@ summary::-webkit-details-marker {
   .study-gestures { display: block; }
 }
 
+/* Flip mode can use the whole phone screen. Other modes need space for inputs. */
+.study-reader { display: grid; gap: 1rem; min-width: 0; }
+.study-reader-hint { display: none; }
+/* The header scrolls away, so no sticky-header offset is needed here. */
+html:has(body.mobile-flashcards) { scroll-padding-top: 0; }
+/* Don't animate the reader's position while entering focus or switching modes. */
+@media (prefers-reduced-motion: reduce) {
+  body:has(.study-reader) :is(main, .app-shell, .selection-grid, .selection-grid *, .feedback-launcher) {
+    transition: none !important;
+  }
+}
+body.mobile-flashcards .site-header { position: relative; }
+.mobile-flashcards :is(.selection-grid, .flash-stage) { animation: none; }
+.mobile-flashcards .selection-grid > .selection-panel { order: 0; }
+.mobile-flashcards .study-reader {
+  order: 2;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: max(.8rem, env(safe-area-inset-top)) max(.8rem, env(safe-area-inset-bottom));
+  grid-template-rows: auto 1fr auto;
+  gap: .8rem;
+}
+.mobile-flashcards .study-reader-hint { display: block; text-align: center; }
+.mobile-flashcards #studySection {
+  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .8rem;
+}
+.mobile-flashcards #studySection .flash-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.25rem;
+  border-style: solid;
+}
+.mobile-flashcards :is(#cardQuestion, #answerCardContent) {
+  font-size: clamp(1.45rem, 6vw, 2rem);
+  line-height: 1.35;
+  max-width: 100%;
+}
+.mobile-flashcards #answerCardContent .muted-copy { font-size: 1.1rem; }
+.mobile-flashcards .study-deck-title > div { flex-basis: 100%; }
+.mobile-flashcards .study-deck-links a { flex: 1 1 auto; justify-content: center; }
+.mobile-flashcards .study-deck-title #starCard { margin-right: auto; }
+body.mobile-flashcards .focus-exit { position: absolute; }
+.mobile-flashcards.reading-cards .feedback-launcher { visibility: hidden; }
+
 /* A plain canvas keeps the active game centered without clipping long activities. */
 .focus-start,
 .focus-exit {
