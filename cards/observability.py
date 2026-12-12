@@ -9,11 +9,13 @@ from urllib.parse import urlsplit, urlunsplit
 SENSITIVE_KEY_PARTS = frozenset({
     'authorization', 'cookie', 'csrf', 'password', 'confirm_password',
     'token', 'code', 'secret', 'email', 'mail_password',
+    'age_group', 'guardian_permission', 'accept_terms',
 })
 # Share and attempt identifiers also occur in paths, outside the query string.
 PRIVATE_PATH = re.compile(r'(/(?:s|sq|quiz/attempt)/)[^/?#\s]+')
 SENSITIVE_VALUE_PATTERN = re.compile(
-    r'(?i)\b(authorization|cookie|csrf(?:_token)?|password|(?:\w+_)?token|code|secret|email)'
+    r'(?i)\b(authorization|cookie|csrf(?:_token)?|password|(?:\w+_)?token|code|secret|email|'
+    r'age_group|guardian_permission|accept_terms)'
     r'(\s*[:=]\s*)([^\s&,;]+)'
 )
 EMAIL_PATTERN = re.compile(r'(?i)(?<![\w.+-])[\w.+-]+@[\w.-]+\.[a-z]{2,}(?![\w.-])')
@@ -86,6 +88,10 @@ def configure_error_tracking(app):
         release=app.config.get('RELEASE_VERSION') or None,
         traces_sample_rate=app.config['SENTRY_TRACES_SAMPLE_RATE'],
         send_default_pii=False,
+        # Form bodies and stack locals can contain age answers or private study
+        # material under generic names. Keep them out of error reports entirely.
+        max_request_body_size='never',
+        include_local_variables=False,
         before_send=_before_send,
         before_send_transaction=_before_send,
     )

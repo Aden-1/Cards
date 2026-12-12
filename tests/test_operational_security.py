@@ -230,6 +230,24 @@ class OperationalSecurityTests(CardsTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("'=malicious_event", response.get_data(as_text=True))
 
+    def test_error_reports_exclude_signup_fields_and_private_form_data(self):
+        from cards.observability import configure_error_tracking
+
+        # Inspect the SDK configuration without sending any events.
+        self.app.config['SENTRY_DSN'] = 'test'
+        with patch('sentry_sdk.init') as initialize:
+            configure_error_tracking(self.app)
+            self.assertEqual(initialize.call_args.kwargs['max_request_body_size'], 'never')
+            self.assertFalse(initialize.call_args.kwargs['include_local_variables'])
+
+        event = _before_send({
+            'extra': {'age_group': 'minor', 'guardian_permission': 'yes', 'accept_terms': 'yes'},
+            'message': 'age_group=minor guardian_permission=yes',
+        }, None)
+        self.assertEqual(set(event['extra'].values()), {'[Filtered]'})
+        self.assertNotIn('minor', event['message'])
+        self.assertNotIn('yes', event['message'])
+
     def test_sentry_scrubber_removes_credentials_and_email(self):
         event = _before_send({
             'request': {
