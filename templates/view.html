@@ -94,6 +94,7 @@
             {% else %}
             <div class="toolbar-row study-settings" aria-label="Study options">
                 <label><input type="checkbox" id="shuffleCards"> Shuffle</label>
+                <label><input type="checkbox" id="letterShortcuts" checked> A/D shortcuts</label>
                 <button class="btn-surface" type="button" id="studyRestart" hidden>Start over</button>
                 <label><input type="checkbox" id="reverseCards"> Reverse</label>
                 <label><input type="checkbox" id="typeAnswers"> Type answers</label>
@@ -423,7 +424,19 @@ function nextCard() {
     displayCurrentCard();
 }
 
+// Letter keys can conflict with speech input. Arrow keys work either way.
+const letterShortcuts = document.getElementById('letterShortcuts');
+if (letterShortcuts) {
+    try { letterShortcuts.checked = localStorage.getItem('cards-letter-shortcuts') !== 'off'; }
+    catch { /* The checkbox still works when storage is disabled. */ }
+    letterShortcuts.addEventListener('change', () => {
+        try { localStorage.setItem('cards-letter-shortcuts', letterShortcuts.checked ? 'on' : 'off'); }
+        catch { /* Use the current setting for this visit. */ }
+    });
+}
+
 function handleStudyShortcut(event) {
+    if (letterShortcuts && !letterShortcuts.checked && /^[ad]$/i.test(event.key)) return;
     if (studyKeyUnavailable(event) || isInteractiveStudyTarget(event.target)) {
         return;
     }
