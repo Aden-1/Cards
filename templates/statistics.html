@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Game statistics | Cards{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <span class="page-kicker">Your dashboard</span>
+    <h1 class="page-title">Game statistics</h1>
+    <p class="page-description">Flashcards count your first try each time a card appears. Reveals are ungraded. Mastery counts “Understood” ratings and includes due reviews and exam practice. Mock exams count as deck quizzes.</p>
+</section>
+<section class="surface p-3">
+    <table class="w-100">
+        <caption>Private totals for signed-in practice. Existing Mastery, Match and quiz history is included. Other counters start when tracking is enabled.</caption>
+        <thead><tr><th scope="col">Mode</th><th scope="col" class="text-end">Attempts</th><th scope="col" class="text-end">Correct or understood</th></tr></thead>
+        <tbody>
+        {% for label, attempts, correct in rows %}
+        <tr class="border-bottom">
+            <th scope="row" class="py-2">{{ label }}</th>
+            <td class="text-end">{{ attempts }}</td>
+            <td class="text-end">{% if attempts and correct is not none %}{{ correct }} ({{ (100 * correct / attempts)|round|int }}%){% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <a class="btn-surface mt-3" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+</section>
+{% endblock %}

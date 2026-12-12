@@ -252,6 +252,14 @@ class CardStar(db.Model):
     card_id = db.Column(db.Integer, db.ForeignKey('card.card_id', ondelete='CASCADE'), primary_key=True)
 
 
+class PracticeTotal(db.Model):
+    """Compact account totals, independent of deck edits."""
+    user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)
+    mode = db.Column(db.String(24), primary_key=True)
+    attempts = db.Column(db.Integer, nullable=False)
+    correct = db.Column(db.Integer, nullable=False)
+
+
 class ExamPlan(db.Model):
     """One private study window per learner and deck."""
     user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)

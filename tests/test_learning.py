@@ -55,3 +55,34 @@ class LearningTests(CardsTestCase):
         from cards.models import ExamPlan
         with self.app.app_context():
             self.assertEqual(ExamPlan.query.one().user_id, self.uid)
+
+    def test_account_totals_and_access_checks(self):
+        from cards.models import Deck
+        from cards.services.statistics import game_statistics
+
+        with self.app.app_context():
+            db.session.get(Deck, self.deck).sortable = True
+            db.session.commit()
+        path = f'/cards/{self.first}/practice'
+        for mode in ('typed', 'choice', 'truefalse', 'reverse', 'flip'):
+            for correct in (True, False):
+                response = self.client.post(path, json=dict(mode=mode, correct=correct), headers=self.csrf())
+                self.assertEqual(response.status_code, 204)
+        invalid = dict(mode='exam', correct=True)
+        self.assertEqual(self.client.post(path, json=invalid, headers=self.csrf()).status_code, 400)
+        order = dict(deck_id=self.deck, ordered_card_ids=[self.first, self.second])
+        self.assertEqual(self.client.post('/check_reorder', json=order, headers=self.csrf()).status_code, 200)
+        with self.app.app_context():
+            record_mastery_rating(self.uid, self.deck, self.first, 'understood', practice_mode='exam')
+            rows = game_statistics(self.uid)
+            self.assertIn(('Typed answers', 2, 1), rows)
+            self.assertIn(('Flashcard reveals', 2, None), rows)
+            self.assertIn(('Reorder rounds', 1, 1), rows)
+            self.assertIn(('Exam practice', 1, 1), rows)
+            db.session.get(Deck, self.deck).is_public = False
+            db.session.commit()
+        self.assertIn(b'1 (50%)', self.client.get('/statistics').data)
+        self.user_session('another')
+        self.assertNotIn(b'1 (50%)', self.client.get('/statistics').data)
+        response = self.client.post(path, json=dict(mode='typed', correct=True), headers=self.csrf())
+        self.assertEqual(response.status_code, 404)

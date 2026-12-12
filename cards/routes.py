@@ -2295,6 +2295,34 @@ def edit():
 
 
 @login_required
+def statistics():
+    from .services.statistics import game_statistics
+
+    return render_template('statistics.html', rows=game_statistics(_current_user_id()))
+
+
+@login_required
+def flash_attempt(card_id):
+    from .models import Card, Deck
+    from .services.authorization import current_deck_read_filter
+    from .services.statistics import FLASH_MODES, count_practice
+
+    data = _request_data()
+    mode, correct = data.get('mode'), data.get('correct')
+    if not isinstance(mode, str) or mode not in FLASH_MODES or not isinstance(correct, bool):
+        return api_error('Invalid practice result.', 400)
+    uid = _current_user_id()
+    # Check access in one query, including for mixed-deck sessions.
+    if not db.session.query(Card.card_id).join(Deck, Card.deck_id == Deck.deck_id).filter(
+        Card.card_id == card_id, current_deck_read_filter(uid),
+    ).first():
+        abort(404)
+    count_practice(uid, mode, correct)
+    db.session.commit()
+    return '', 204
+
+
+@login_required
 def set_card_star(card_id):
     from .models import Card, CardStar
 
@@ -2673,7 +2701,7 @@ def master_rate_route():
     if strategy != 'exam':
         user.mastery_strategy_preference = strategy
 
-    result = record_mastery_rating(user_id=user_id, deck_id=deck_id, card_id=card_id, rating=rating)
+    result = record_mastery_rating(user_id, deck_id, card_id, rating, practice_mode=strategy)
     if not result.get('success'):
         return _redirect_with_fragment('master', deck_id=deck_id, strategy=strategy, fragment='mastery-practice', notice=result.get('error', 'Could not save rating.'), level='error')
 
@@ -2774,7 +2802,7 @@ def review_queue_rate_route():
     ):
         return jsonify({'error': 'Due review not found'}), 404
 
-    result = record_mastery_rating(_current_user_id(), deck_id, card_id, rating)
+    result = record_mastery_rating(_current_user_id(), deck_id, card_id, rating, practice_mode='review')
     if not result.get('success'):
         return redirect(url_for(
             'review_queue',
@@ -3366,6 +3394,11 @@ def check_reorder_route():
     result = check_deck_order(deck_id, normalized_card_ids)
     if not result.get('valid'):
         return jsonify({'error': result.get('error', 'Unable to validate order')}), 400
+
+    if user_id:
+        from .services.statistics import count_practice
+        count_practice(user_id, 'reorder', result['is_correct'])
+        db.session.commit()
 
     return jsonify({
         'success': True,
@@ -4876,6 +4909,8 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/edit_quiz_question', endpoint='edit_quiz_question', view_func=_limit(edit_quiz_question_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/delete_quiz_question', endpoint='delete_quiz_question', view_func=_limit(delete_quiz_question_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/score_quiz', endpoint='score_quiz', view_func=_limit(score_quiz_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/statistics', view_func=statistics)
+    app.add_url_rule('/cards/<int:card_id>/practice', endpoint='flash_attempt', view_func=_limit(flash_attempt, 'api', ['POST']), methods=['POST'])
     app.add_url_rule('/master/exam', endpoint='save_exam', view_func=_limit(save_exam, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/master/rate', endpoint='master_rate', view_func=_limit(master_rate_route, 'study_rating', ['POST']), methods=['POST'])
     app.add_url_rule('/master/reset', endpoint='master_reset', view_func=_limit(master_reset_route, 'content_mutation', ['POST']), methods=['POST'])

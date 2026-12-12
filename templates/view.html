@@ -306,7 +306,7 @@ restart?.addEventListener('click', () => {
     displayCurrentCard();
 });
 
-// Practice checks stay on the device and never affect graded quiz results.
+// Typed text stays on the device and never affects graded quiz results.
 const typeAnswers = document.getElementById('typeAnswers');
 const recallInput = document.getElementById('recallAnswer');
 const recallResult = document.getElementById('recallResult');
@@ -342,10 +342,24 @@ mode.addEventListener('change', () => {
     displayCurrentCard();
 });
 
+// Send only a mode and outcome. Guest sessions and private share links stay local.
+function savePractice(kind, correct) {
+    if (!starButton || !resumeKey || !window.cardsCsrfToken) return;
+    const card = currentCards[currentCardIndex];
+    fetch('/cards/' + card.card_id + '/practice', {
+        method: 'POST', keepalive: true,
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken},
+        body: JSON.stringify({mode: kind, correct})
+    }).then(response => {
+        if (!response.ok || response.redirected) throw new Error('Practice total unavailable');
+    }).catch(() => window.cardsApp.showToast('Practice continues, but this result was not saved.', 'error'));
+}
+
 function scorePractice(correct, message) {
     // Count only the first answer for each presentation, even after another guess.
     if (!attempted) {
         attempted = true;
+        savePractice(optionsPanel.hidden ? 'typed' : mode.value, correct);
         attempts++;
         if (correct) hits++;
         const id = currentCards[currentCardIndex].card_id;
@@ -480,6 +494,15 @@ function animateAnswerCard() {
 }
 
 function revealAnswer() {
+    // Seeing the answer ends this attempt. Flipping back cannot count twice.
+    if (!attempted) {
+        if (!optionsPanel.hidden || !document.getElementById('recallPanel').hidden) {
+            scorePractice(false, 'Answer revealed. Added to retry.');
+        } else {
+            attempted = true;
+            savePractice(reverseCards.checked ? 'reverse' : 'flip', false);
+        }
+    }
     const currentCard = currentCards[currentCardIndex];
     const answerContent = document.getElementById('answerCardContent');
     const answersDiv = document.createElement('div');

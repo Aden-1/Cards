@@ -3511,7 +3511,7 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
     }
 
 
-def record_mastery_rating(user_id, deck_id, card_id, rating):
+def record_mastery_rating(user_id, deck_id, card_id, rating, practice_mode=None):
     card = db.session.get(Card, card_id)
     if not card or card.deck_id != deck_id or not current_readable_deck(deck_id, user_id):
         return {'success': False, 'error': 'Card not found in deck'}
@@ -3577,6 +3577,9 @@ def record_mastery_rating(user_id, deck_id, card_id, rating):
             synchronize_session=False,
         )
         if updated:
+            if practice_mode in ('review', 'exam'):
+                from .statistics import count_practice
+                count_practice(user_id, practice_mode, rating == 'understood')
             db.session.commit()
             return {'success': True}
         db.session.rollback()
