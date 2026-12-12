@@ -156,6 +156,20 @@ class RateLimitingTests(ProductionTestCase):
                 "rediss://explicit-redis.example.test/0",
             )
 
+    def test_external_database_takes_priority_during_cutover(self):
+        # The selected database must stay the same when Heroku removes its URL.
+        external = "postgresql://external.example.test/cards?sslmode=verify-full"
+        with mock.patch.dict(os.environ, {
+            "APP_ENV": "production", "SECRET_KEY": secrets.token_urlsafe(32),
+            "TRUSTED_HOSTS": "cards.example.test", "PASSWORD_RESET_EMAILS_ENABLED": "false",
+            "RATELIMIT_STORAGE_URI": "rediss://queue.example.test",
+            "CARDS_DATABASE_URL": external, "DATABASE_URL": "postgres://old.example.test/cards",
+        }, clear=True):
+            expected = external.replace("postgresql://", "postgresql+psycopg://")
+            self.assertEqual(load_config()["SQLALCHEMY_DATABASE_URI"], expected)
+            del os.environ["DATABASE_URL"]
+            self.assertEqual(load_config()["SQLALCHEMY_DATABASE_URI"], expected)
+
     def test_production_config_uses_heroku_redis_url_fallback(self):
         with mock.patch.dict(
             os.environ,

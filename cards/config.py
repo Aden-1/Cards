@@ -307,10 +307,15 @@ def load_config(overrides=None):
     if not 0 <= config['TRUST_PROXY_HOPS'] <= 5:
         raise RuntimeError('TRUST_PROXY_HOPS must be between 0 and 5.')
 
-    database_url = config.get('SQLALCHEMY_DATABASE_URI') or config.get('DATABASE_URL') or os.environ.get('DATABASE_URL') or 'sqlite:///cards.db'
-    if config['IS_PRODUCTION'] and not (config.get('DATABASE_URL') or os.environ.get('DATABASE_URL')):
+    # Heroku manages DATABASE_URL while its add-on is attached. Allow a verified
+    # external database to take over before the old add-on is removed.
+    database_url = (
+        config.get('SQLALCHEMY_DATABASE_URI') or config.get('DATABASE_URL')
+        or _env_str('CARDS_DATABASE_URL') or _env_str('DATABASE_URL')
+    )
+    if config['IS_PRODUCTION'] and not database_url:
         raise RuntimeError('DATABASE_URL must be set in production.')
-    database_url = normalize_database_url(database_url, require_ssl=config['IS_PRODUCTION'])
+    database_url = normalize_database_url(database_url or 'sqlite:///cards.db', require_ssl=config['IS_PRODUCTION'])
     if config['IS_PRODUCTION'] and not database_url.startswith('postgresql+psycopg://'):
         raise RuntimeError('DATABASE_URL must use PostgreSQL in production.')
     config['SQLALCHEMY_DATABASE_URI'] = database_url
