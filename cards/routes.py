@@ -3397,7 +3397,13 @@ def _render_public_quiz(quiz, *, can_copy, **extra):
     )
 
 
-# Copy a public quiz to the current user's account.
+def _copy_failed(kind):
+    # Use the same error for missing, private and invalid sources.
+    if _wants_json():
+        return jsonify(error=f'This {kind} cannot be copied.'), 400
+    return redirect(url_for('search'))
+
+
 def copy_public_quiz_route():
     if not _current_user():
         return _login_required_response()
@@ -3406,7 +3412,7 @@ def copy_public_quiz_route():
     data = _request_data()
     source_quiz_id = _int_value(data.get('quiz_id'))
     if not source_quiz_id:
-        return redirect(url_for('search'))
+        return _copy_failed('quiz')
 
     try:
         copied_quiz = copy_public_quiz_to_user(
@@ -3414,10 +3420,13 @@ def copy_public_quiz_route():
             share_token=(data.get('share_token') or '').strip() or None,
         )
     except ValueError:
-        return redirect(url_for('search'))
+        return _copy_failed('quiz')
     if not copied_quiz:
-        return redirect(url_for('search'))
+        return _copy_failed('quiz')
 
+    # Leave the visitor on the source page and offer the editor as an option.
+    if _wants_json():
+        return jsonify(edit_url=url_for('edit_quiz_route', quiz_id=copied_quiz.quiz_id))
     return _redirect_with_fragment(
         'edit_quiz_route',
         quiz_id=copied_quiz.quiz_id,
@@ -3758,16 +3767,19 @@ def copy_public_deck_route():
     data = _request_data()
     source_deck_id = _int_value(data.get('deck_id'))
     if not source_deck_id:
-        return redirect(url_for('search'))
+        return _copy_failed('deck')
 
     share_token = (data.get('share_token') or '').strip()
     try:
         copied_deck = copy_public_deck_to_user(source_deck_id, user_id=_current_user_id(), share_token=share_token or None)
     except ValueError:
-        return redirect(url_for('search'))
+        return _copy_failed('deck')
     if not copied_deck:
-        return redirect(url_for('search'))
+        return _copy_failed('deck')
 
+    # Leave the visitor on the source page and offer the editor as an option.
+    if _wants_json():
+        return jsonify(edit_url=url_for('edit', deck_id=copied_deck.deck_id))
     return _redirect_with_fragment(
         'edit',
         deck_id=copied_deck.deck_id,

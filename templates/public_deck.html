@@ -111,7 +111,7 @@
             {% if deck.owned_by == user_id %}
             <a class="btn-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}">Edit Deck</a>
             {% elif current_user and can_copy %}
-            <form method="post" action="{{ url_for('copy_public_deck') }}">
+            <form method="post" action="{{ url_for('copy_public_deck') }}" data-ajax="copy">
                 <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                 {% if share_token %}<input type="hidden" name="share_token" value="{{ share_token }}">{% endif %}
                 <button class="btn-surface" type="submit">Copy Deck</button>

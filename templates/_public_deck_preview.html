@@ -61,7 +61,7 @@
         <a class="btn-primary-surface" href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(deck)) }}">View</a>
         <a class="btn-surface" href="{{ url_for('match', deck_slug=deck_url_slug(deck)) }}">Match</a>
         {% if current_user %}
-        <form method="post" action="{{ url_for('copy_public_deck') }}">
+        <form method="post" action="{{ url_for('copy_public_deck') }}" data-ajax="copy">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
             <button class="btn-surface" type="submit">Copy Deck</button>

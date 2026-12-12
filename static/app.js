@@ -218,6 +218,16 @@
 
   // Small interactions only need the confirmed state, not another HTML page.
   function showCommunityResult(form, result) {
+    if (form.dataset.ajax === 'copy') {
+      // Avoid sending a second copy request when the visitor wants to edit it.
+      const link = document.createElement('a');
+      link.href = result.edit_url;
+      link.className = 'btn-surface';
+      link.textContent = 'Edit my copy';
+      form.replaceWith(link);
+      window.cardsApp.showToast('Copy saved to your account.', 'success');
+      return;
+    }
     if (form.dataset.ajax === 'bookmark') {
       const button = form.querySelector('button');
       form.dataset.saved = String(result.saved);
