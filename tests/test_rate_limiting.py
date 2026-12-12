@@ -161,6 +161,7 @@ class RateLimitingTests(ProductionTestCase):
             os.environ,
             {
                 "APP_ENV": "production",
+                "DYNO": "web.1",
                 "SECRET_KEY": secrets.token_urlsafe(32),
                 "DATABASE_URL": "postgresql://postgres.example.test/cards",
                 "TRUSTED_HOSTS": "cards.example.test",
@@ -183,6 +184,7 @@ class RateLimitingTests(ProductionTestCase):
             os.environ,
             {
                 "APP_ENV": "production",
+                "DYNO": "web.1",
                 "SECRET_KEY": secrets.token_urlsafe(32),
                 "DATABASE_URL": "postgresql://postgres.example.test/cards",
                 "TRUSTED_HOSTS": "cards.example.test",
@@ -203,6 +205,7 @@ class RateLimitingTests(ProductionTestCase):
             os.environ,
             {
                 "APP_ENV": "production",
+                "DYNO": "worker.1",
                 "SECRET_KEY": secrets.token_urlsafe(32),
                 "DATABASE_URL": "postgresql://postgres.example.test/cards",
                 "TRUSTED_HOSTS": "cards.example.test",
@@ -216,6 +219,18 @@ class RateLimitingTests(ProductionTestCase):
 
         self.assertEqual(loaded["RATELIMIT_STORAGE_OPTIONS"], {"ssl_cert_reqs": None})
         self.assertEqual(loaded["PASSWORD_RESET_REDIS_OPTIONS"], {"ssl_cert_reqs": None})
+
+    def test_redis_tls_exception_does_not_follow_unrelated_connections(self):
+        # A generic Redis URL outside Heroku must keep certificate verification.
+        with mock.patch.dict(os.environ, {'REDIS_URL': 'rediss://example.test/0'}, clear=True):
+            config = load_config()
+            self.assertEqual(config['RATELIMIT_STORAGE_OPTIONS'], {})
+            self.assertEqual(config['PASSWORD_RESET_REDIS_OPTIONS'], {})
+            os.environ['DYNO'] = 'web.1'
+            os.environ['PASSWORD_RESET_QUEUE_URL'] = 'rediss://queue.example.test/0'
+            config = load_config()
+            self.assertEqual(config['RATELIMIT_STORAGE_OPTIONS'], {'ssl_cert_reqs': None})
+            self.assertEqual(config['PASSWORD_RESET_REDIS_OPTIONS'], {})
 
     def test_production_rejects_weak_or_placeholder_secrets(self):
         base = {

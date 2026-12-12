@@ -177,9 +177,6 @@ def load_config(overrides=None):
         else _env_str('RATELIMIT_STORAGE_URI')
     )
     heroku_redis_uri = _env_str('REDIS_URL')
-    uses_heroku_redis = bool(heroku_redis_uri) and (
-        not explicit_storage_uri or explicit_storage_uri == heroku_redis_uri
-    )
     storage_uri = explicit_storage_uri or heroku_redis_uri
     if not storage_uri:
         storage_uri = 'memory://'
@@ -231,20 +228,6 @@ def load_config(overrides=None):
         'TWO_FACTOR_EMAIL_CODE_MAX_AGE_SECONDS': _env_int('TWO_FACTOR_EMAIL_CODE_MAX_AGE_SECONDS', 600),
         'TWO_FACTOR_CHALLENGE_MAX_AGE_SECONDS': _env_int('TWO_FACTOR_CHALLENGE_MAX_AGE_SECONDS', 600),
         'RATELIMIT_STORAGE_URI': storage_uri,
-        # Heroku KVS uses TLS with a self-signed certificate and documents
-        # disabling certificate verification in redis-py. Restrict that
-        # exception to Heroku's managed REDIS_URL fallback; explicit Redis
-        # providers retain normal certificate verification.
-        'RATELIMIT_STORAGE_OPTIONS': (
-            {'ssl_cert_reqs': None}
-            if uses_heroku_redis and storage_uri.startswith('rediss://')
-            else {}
-        ),
-        'PASSWORD_RESET_REDIS_OPTIONS': (
-            {'ssl_cert_reqs': None}
-            if uses_heroku_redis and storage_uri.startswith('rediss://')
-            else {}
-        ),
         'RATELIMIT_KEY_PREFIX': _env_str('RATELIMIT_KEY_PREFIX', 'cards'),
         'RATELIMIT_HEADERS_ENABLED': True,
         'RATELIMIT_HEADER_RETRY_AFTER_VALUE': 'delta-seconds',
@@ -296,6 +279,15 @@ def load_config(overrides=None):
     config['RATE_LIMITS'] = validate_rate_limits(config['RATE_LIMITS'])
     if not config['PASSWORD_RESET_QUEUE_URL'] and storage_uri.startswith(('redis://', 'rediss://')):
         config['PASSWORD_RESET_QUEUE_URL'] = storage_uri
+    # Heroku KVS uses self-signed TLS. A separate queue must never inherit
+    # the limiter's exception, and REDIS_URL alone does not identify Heroku.
+    def redis_options(uri):
+        if _env_str('DYNO') and uri and uri == heroku_redis_uri and uri.startswith('rediss://'):
+            return {'ssl_cert_reqs': None}
+        return {}
+
+    config.setdefault('RATELIMIT_STORAGE_OPTIONS', redis_options(storage_uri))
+    config.setdefault('PASSWORD_RESET_REDIS_OPTIONS', redis_options(config['PASSWORD_RESET_QUEUE_URL']))
     if config['PASSWORD_RESET_EMAILS_ENABLED'] and not config['PASSWORD_RESET_QUEUE_URL']:
         raise RuntimeError('PASSWORD_RESET_QUEUE_URL or RATELIMIT_STORAGE_URI must be set when email is enabled.')
     if config['IS_PRODUCTION'] and config['PASSWORD_RESET_EMAILS_ENABLED'] and not config['PASSWORD_RESET_URL_BASE']:
