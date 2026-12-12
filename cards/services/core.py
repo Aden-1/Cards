@@ -18,7 +18,7 @@ from email.message import EmailMessage
 import click
 from flask import current_app
 from itsdangerous import BadSignature, BadTimeSignature, SignatureExpired, URLSafeTimedSerializer
-from sqlalchemy import and_, case, func, insert, or_, text
+from sqlalchemy import and_, case, func, insert, or_, text, update
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -3450,7 +3450,50 @@ def reset_mastery_progress(user_id, deck_id):
 def _quiz_attempt_cutoff(max_age_seconds=None):
     if max_age_seconds is None:
         max_age_seconds = current_app.config['QUIZ_ATTEMPT_MAX_AGE_SECONDS']
-    return datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=max_age_seconds)
+    return _quiz_now() - timedelta(seconds=max_age_seconds)
+
+
+def _quiz_now():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _quiz_deadline(attempt):
+    if attempt.deadline_at:
+        return attempt.deadline_at
+    if attempt.time_limit_seconds:
+        return attempt.created_at + timedelta(seconds=attempt.time_limit_seconds)
+    return None
+
+
+def _quiz_owner_filter(attempt_token, user_id, session_id):
+    conditions = [QuizAttempt.attempt_token == attempt_token]
+    if user_id is None:
+        if not session_id:
+            return None
+        conditions.extend((QuizAttempt.user_id.is_(None), QuizAttempt.session_id == session_id))
+    else:
+        conditions.append(QuizAttempt.user_id == user_id)
+    return and_(*conditions)
+
+
+def _bounded_quiz_answers(answers):
+    """Bound client snapshots; correctness still comes from the attempt's answer key."""
+    if not isinstance(answers, dict) or len(answers) > 50:
+        raise ValueError('Quiz answers are invalid.')
+    bounded = {}
+    total_length = 0
+    for question_id, values in answers.items():
+        if not isinstance(question_id, str) or len(question_id) > 64:
+            raise ValueError('Quiz answers are invalid.')
+        if not isinstance(values, list) or len(values) > 10:
+            raise ValueError('Quiz answers are invalid.')
+        if any(not isinstance(value, str) or len(value) > 2000 for value in values):
+            raise ValueError('Quiz answers are invalid.')
+        total_length += sum(len(value) for value in values)
+        bounded[question_id] = values
+    if total_length > 100000:
+        raise ValueError('Quiz answers are too large.')
+    return bounded
 
 
 def delete_expired_quiz_attempts(max_age_seconds=None):
@@ -3510,18 +3553,19 @@ def create_quiz_attempt(
             QuizAttempt.session_id == session_id,
         )
 
+    active_query = owner_query.filter(QuizAttempt.finalized_at.is_(None))
     keep_count = max_active_attempts - 1
     kept_tokens = []
     if keep_count:
         kept_tokens = [
             token
-            for (token,) in owner_query.with_entities(QuizAttempt.attempt_token)
+            for (token,) in active_query.with_entities(QuizAttempt.attempt_token)
             .order_by(QuizAttempt.created_at.desc(), QuizAttempt.attempt_token.desc())
             .limit(keep_count)
             .all()
         ]
 
-    displaced_query = owner_query
+    displaced_query = active_query
     if kept_tokens:
         displaced_query = displaced_query.filter(
             ~QuizAttempt.attempt_token.in_(kept_tokens)
@@ -3537,20 +3581,6 @@ def create_quiz_attempt(
         }
         for question in quiz_questions
     }
-    attempt = QuizAttempt(
-        attempt_token=secrets.token_urlsafe(32),
-        user_id=user_id,
-        session_id=session_id,
-        correct_answers_json=json.dumps(correct_answers),
-        question_count=len(quiz_questions),
-        time_limit_seconds=time_limit_seconds,
-        source_type=source_type,
-        source_id=source_id,
-        source_title=source_title,
-    )
-    db.session.add(attempt)
-    db.session.commit()
-
     display_questions = [
         {
             'id': question['id'],
@@ -3564,93 +3594,195 @@ def create_quiz_attempt(
         }
         for question in quiz_questions
     ]
-    active_tokens = list(reversed(kept_tokens)) + [attempt.attempt_token]
+    now = _quiz_now()
+    attempt = QuizAttempt(
+        attempt_token=secrets.token_urlsafe(32),
+        user_id=user_id,
+        session_id=session_id,
+        correct_answers_json=json.dumps(correct_answers),
+        question_count=len(quiz_questions),
+        time_limit_seconds=time_limit_seconds,
+        created_at=now,
+        deadline_at=now + timedelta(seconds=time_limit_seconds) if time_limit_seconds else None,
+        display_questions_json=json.dumps(display_questions),
+        saved_answers_json='{}',
+        source_type=source_type,
+        source_id=source_id,
+        source_title=source_title,
+    )
+    db.session.add(attempt)
+    db.session.commit()
+
+    recent_final_tokens = [
+        token for (token,) in owner_query.with_entities(QuizAttempt.attempt_token)
+        .filter(QuizAttempt.finalized_at.isnot(None))
+        .order_by(QuizAttempt.finalized_at.desc(), QuizAttempt.attempt_token.desc())
+        .limit(10).all()
+    ]
+    active_tokens = list(reversed(recent_final_tokens)) + list(reversed(kept_tokens)) + [attempt.attempt_token]
     return attempt.attempt_token, display_questions, active_tokens
 
 
-def score_quiz_attempt(attempt_token, user_id, session_id, submitted_answers):
-    """Consume one rendered quiz attempt and calculate its result from server-held data."""
-    attempt = db.session.get(QuizAttempt, attempt_token)
-    if not attempt or attempt.user_id != user_id:
+def get_quiz_attempt_state(attempt_token, user_id, session_id):
+    """Return only the owner's resumable questions, saved draft, or final result."""
+    owner_filter = _quiz_owner_filter(attempt_token, user_id, session_id)
+    if owner_filter is None:
         return None
-    if user_id is None and attempt.session_id != session_id:
+    attempt = QuizAttempt.query.filter(owner_filter).first()
+    if not attempt:
         return None
     if attempt.created_at < _quiz_attempt_cutoff():
         db.session.delete(attempt)
         db.session.commit()
         return None
-
-    correct_answers = json.loads(attempt.correct_answers_json)
-    timed_out = bool(
-        attempt.time_limit_seconds
-        and attempt.created_at < datetime.now(timezone.utc).replace(tzinfo=None)
-        - timedelta(seconds=attempt.time_limit_seconds)
-    )
-    results = []
-    score = 0
-    for question_id, answer_spec in correct_answers.items():
-        # Attempts created before advanced modes stored a bare answer list.
-        if isinstance(answer_spec, list):
-            answer_spec = {
-                'answers': answer_spec, 'answer_mode': 'choice',
-                'explanation': '', 'question': '',
-            }
-        answers = answer_spec.get('answers', [])
-        answer_mode = answer_spec.get('answer_mode', 'choice')
-        selected_values = submitted_answers.get(question_id, [])
-        if answer_mode == 'typed':
-            selected = [value for value in selected_values if value.strip()]
-            normalized_answers = {_normalize_typed_answer(answer) for answer in answers}
-            is_correct = (
-                not timed_out and len(selected) == 1
-                and _normalize_typed_answer(selected[0]) in normalized_answers
-            )
-        else:
-            selected = set(selected_values)
-            correct = set(answers)
-            is_correct = not timed_out and bool(selected) and selected == correct
-        if is_correct:
-            score += 1
-        results.append({
-            'id': question_id,
-            'is_correct': is_correct,
-            'correct_answers': list(answers),
-            'explanation': answer_spec.get('explanation') or '',
-            'question': answer_spec.get('question') or '',
-        })
-
-    result = {
-        'success': True,
-        'score': score,
-        'total': attempt.question_count,
-        'results': results,
-        'timed_out': timed_out,
-        'missed_question_ids': [result['id'] for result in results if not result['is_correct']],
+    return {
+        'attempt_token': attempt.attempt_token,
+        'quiz_data': json.loads(attempt.display_questions_json) if attempt.display_questions_json else None,
+        'saved_answers': json.loads(attempt.saved_answers_json or '{}'),
+        'result': json.loads(attempt.final_result_json) if attempt.final_result_json else None,
+        'deadline_at': _quiz_deadline(attempt),
+        'time_limit_seconds': attempt.time_limit_seconds,
+        'source_type': attempt.source_type,
+        'source_id': attempt.source_id,
+        'source_title': attempt.source_title,
     }
-    if user_id is not None and attempt.source_type and attempt.source_id and attempt.source_title:
-        history = QuizResult(
-            user_id=user_id,
-            source_type=attempt.source_type,
-            source_id=attempt.source_id,
-            source_title=attempt.source_title,
-            score=score,
-            question_count=attempt.question_count,
-            timed_out=timed_out,
-            question_results_json=json.dumps([
-                {
-                    'id': item['id'],
-                    'question': item['question'],
-                    'is_correct': item['is_correct'],
-                }
-                for item in results
-            ]),
+
+
+def save_quiz_answers(attempt_token, user_id, session_id, answers):
+    """Persist a bounded full snapshot only while the server deadline is open."""
+    bounded = _bounded_quiz_answers(answers)
+    owner_filter = _quiz_owner_filter(attempt_token, user_id, session_id)
+    if owner_filter is None:
+        return None
+    now = _quiz_now()
+    try:
+        updated = db.session.execute(
+            update(QuizAttempt).where(
+                owner_filter,
+                QuizAttempt.finalized_at.is_(None),
+                QuizAttempt.created_at >= _quiz_attempt_cutoff(),
+                or_(QuizAttempt.deadline_at.is_(None), QuizAttempt.deadline_at > now),
+            ).values(saved_answers_json=json.dumps(bounded)).execution_options(
+                synchronize_session=False,
+            )
+        ).rowcount
+        if updated:
+            attempt = QuizAttempt.query.populate_existing().filter(owner_filter).one()
+            deadline = _quiz_deadline(attempt)
+            if deadline and _quiz_now() >= deadline:
+                db.session.rollback()
+                return {'success': False, 'expired': True}
+            db.session.commit()
+            return {'success': True, 'saved': True}
+        db.session.rollback()
+        state = get_quiz_attempt_state(attempt_token, user_id, session_id)
+        if not state:
+            return None
+        if state['result']:
+            return {'success': True, 'finalized': True, 'result': state['result']}
+        return {'success': False, 'expired': True}
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def score_quiz_attempt(attempt_token, user_id, session_id, submitted_answers):
+    """Claim, score, and persist exactly one recoverable result in one transaction."""
+    owner_filter = _quiz_owner_filter(attempt_token, user_id, session_id)
+    if owner_filter is None:
+        return None
+    accepted_at = _quiz_now()
+    try:
+        claimed = db.session.execute(
+            update(QuizAttempt).where(
+                owner_filter,
+                QuizAttempt.finalized_at.is_(None),
+                QuizAttempt.created_at >= _quiz_attempt_cutoff(),
+            ).values(finalized_at=accepted_at).execution_options(
+                synchronize_session=False,
+            )
+        ).rowcount
+        if not claimed:
+            db.session.rollback()
+            state = get_quiz_attempt_state(attempt_token, user_id, session_id)
+            return state['result'] if state else None
+        attempt = QuizAttempt.query.populate_existing().filter(owner_filter).one()
+        deadline = _quiz_deadline(attempt)
+        timed_out = bool(deadline and accepted_at >= deadline)
+        selected_answers = (
+            json.loads(attempt.saved_answers_json or '{}') if timed_out
+            else _bounded_quiz_answers(submitted_answers)
         )
-        db.session.add(history)
-        db.session.flush()
-        result['result_id'] = history.result_id
-    db.session.delete(attempt)
-    db.session.commit()
-    return result
+        correct_answers = json.loads(attempt.correct_answers_json)
+        results = []
+        score = 0
+        for question_id, answer_spec in correct_answers.items():
+            # Attempts created before advanced modes stored a bare answer list.
+            if isinstance(answer_spec, list):
+                answer_spec = {
+                    'answers': answer_spec, 'answer_mode': 'choice',
+                    'explanation': '', 'question': '',
+                }
+            answers = answer_spec.get('answers', [])
+            answer_mode = answer_spec.get('answer_mode', 'choice')
+            selected_values = selected_answers.get(question_id, [])
+            if answer_mode == 'typed':
+                selected = [value for value in selected_values if value.strip()]
+                normalized_answers = {_normalize_typed_answer(answer) for answer in answers}
+                is_correct = (
+                    len(selected) == 1
+                    and _normalize_typed_answer(selected[0]) in normalized_answers
+                )
+            else:
+                selected = set(selected_values)
+                correct = set(answers)
+                is_correct = bool(selected) and selected == correct
+            if is_correct:
+                score += 1
+            results.append({
+                'id': question_id,
+                'is_correct': is_correct,
+                'correct_answers': list(answers),
+                'explanation': answer_spec.get('explanation') or '',
+                'question': answer_spec.get('question') or '',
+            })
+
+        result = {
+            'success': True,
+            'score': score,
+            'total': attempt.question_count,
+            'results': results,
+            'timed_out': timed_out,
+            'missed_question_ids': [item['id'] for item in results if not item['is_correct']],
+        }
+        if user_id is not None and attempt.source_type and attempt.source_id and attempt.source_title:
+            history = QuizResult(
+                attempt_token=attempt.attempt_token,
+                user_id=user_id,
+                source_type=attempt.source_type,
+                source_id=attempt.source_id,
+                source_title=attempt.source_title,
+                score=score,
+                question_count=attempt.question_count,
+                timed_out=timed_out,
+                question_results_json=json.dumps([
+                    {
+                        'id': item['id'],
+                        'question': item['question'],
+                        'is_correct': item['is_correct'],
+                    }
+                    for item in results
+                ]),
+            )
+            db.session.add(history)
+            db.session.flush()
+            result['result_id'] = history.result_id
+        attempt.final_result_json = json.dumps(result)
+        db.session.commit()
+        return result
+    except Exception:
+        db.session.rollback()
+        raise
 
 
 def _generate_deck_quiz_questions(deck_id, question_ids=None):

@@ -78,6 +78,7 @@ class QuizReviewModeTests(CardsTestCase):
             )
             attempt = db.session.get(QuizAttempt, token)
             attempt.created_at = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=301)
+            attempt.deadline_at = attempt.created_at + timedelta(seconds=300)
             db.session.commit()
 
             result = score_quiz_attempt(

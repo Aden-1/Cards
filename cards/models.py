@@ -394,6 +394,11 @@ class QuizAttempt(db.Model):
     correct_answers_json = db.Column(db.Text, nullable=False)
     question_count = db.Column(db.Integer, nullable=False)
     time_limit_seconds = db.Column(db.Integer, nullable=True)
+    deadline_at = db.Column(db.DateTime, nullable=True)
+    display_questions_json = db.Column(db.Text, nullable=True)
+    saved_answers_json = db.Column(db.Text, nullable=False, default='{}', server_default=db.text("'{}'"))
+    finalized_at = db.Column(db.DateTime, nullable=True)
+    final_result_json = db.Column(db.Text, nullable=True)
     source_type = db.Column(db.String(10), nullable=True)
     source_id = db.Column(db.Integer, nullable=True)
     source_title = db.Column(db.String(255), nullable=True)
@@ -410,6 +415,7 @@ class QuizAttempt(db.Model):
 
 class QuizResult(db.Model):
     result_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    attempt_token = db.Column(db.String(64), nullable=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)
     source_type = db.Column(db.String(10), nullable=False)
     source_id = db.Column(db.Integer, nullable=False)
@@ -427,6 +433,7 @@ class QuizResult(db.Model):
         CheckConstraint('timed_out IS TRUE OR timed_out IS FALSE', name='ck_quiz_result_timed_out_boolean'),
         db.Index('ix_quiz_result_user_completed_at', 'user_id', 'completed_at'),
         db.Index('ix_quiz_result_source', 'source_type', 'source_id'),
+        db.Index('ux_quiz_result_attempt_token', 'attempt_token', unique=True),
     )
 
 

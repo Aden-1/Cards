@@ -546,6 +546,7 @@ def _page_needs_csrf_token(user=None):
         'reorder',
         'quiz',
         'start_quiz',
+        'quiz_attempt',
     }
 
 
@@ -3755,7 +3756,7 @@ def remove_quiz_collaborator_route():
 
 
 def start_quiz_route():
-    from services import create_quiz_attempt, generate_quiz_data
+    from services import create_quiz_attempt, generate_quiz_data, get_quiz_attempt_state
 
     context = _quiz_launcher_context(_request_data())
     if not context['selected_source']:
@@ -3824,16 +3825,87 @@ def start_quiz_route():
             quiz_error=str(exc),
         ), 400
     session['quiz_attempt_tokens'] = active_tokens
+    attempt_state = get_quiz_attempt_state(
+        attempt_token, context['user_id'], quiz_session_id,
+    )
+    attempt_url = url_for(
+        'quiz_attempt', attempt_token=attempt_token,
+        **({'quiz_share_token': context['quiz_share_token']} if context['quiz_share_token'] else {}),
+    )
     response = current_app.make_response(render_template(
         'quiz.html',
         **context,
         quiz_data=display_questions,
         attempt_token=attempt_token,
         time_limit_seconds=time_limit_seconds,
+        deadline_at=_quiz_deadline_iso(attempt_state['deadline_at']),
+        saved_answers={},
+        initial_result=None,
+        attempt_url=attempt_url,
         quiz_error=None,
     ))
     response.headers['Cache-Control'] = 'no-store'
     return response
+
+
+def _quiz_deadline_iso(deadline):
+    return deadline.replace(tzinfo=timezone.utc).isoformat().replace('+00:00', 'Z') if deadline else None
+
+
+def quiz_attempt_route(attempt_token):
+    from services import get_quiz_attempt_state
+
+    if attempt_token not in session.get('quiz_attempt_tokens', []):
+        abort(404)
+    state = get_quiz_attempt_state(attempt_token, _current_user_id(), session.get('quiz_session_id'))
+    if not state:
+        abort(404)
+    deadline_at = _quiz_deadline_iso(state['deadline_at'])
+    if request.args.get('format') == 'json':
+        return jsonify({
+            'success': True,
+            'finalized': bool(state['result']),
+            'result': state['result'],
+            'saved_answers': state['saved_answers'],
+            'deadline_at': deadline_at,
+        })
+    if not state['quiz_data']:
+        abort(404)
+    source = f"{state['source_type']}:{state['source_id']}" if state['source_type'] and state['source_id'] else ''
+    share_token = request.args.get('quiz_share_token', '')
+    context = _quiz_launcher_context({'quiz_source': source, 'quiz_share_token': share_token})
+    return render_template(
+        'quiz.html', **context,
+        quiz_data=state['quiz_data'], attempt_token=attempt_token,
+        time_limit_seconds=state['time_limit_seconds'], deadline_at=deadline_at,
+        saved_answers=state['saved_answers'], initial_result=state['result'],
+        attempt_url=url_for(
+            'quiz_attempt', attempt_token=attempt_token,
+            **({'quiz_share_token': share_token} if share_token else {}),
+        ),
+        quiz_error=None,
+    )
+
+
+def save_quiz_answers_route():
+    from services import save_quiz_answers
+
+    data = _request_data()
+    attempt_token = str(data.get('attempt_token', '')).strip()
+    if not attempt_token or attempt_token not in session.get('quiz_attempt_tokens', []):
+        return jsonify({'error': 'Quiz attempt is missing or expired.'}), 404
+    try:
+        result = save_quiz_answers(
+            attempt_token, _current_user_id(), session.get('quiz_session_id'),
+            data.get('answers'),
+        )
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    if not result:
+        return jsonify({'error': 'Quiz attempt is missing or expired.'}), 404
+    if result.get('expired'):
+        return jsonify({'error': 'Time is up. Submit to score your saved answers.'}), 409
+    return jsonify(result)
 
 
 # Score a submitted quiz.
@@ -3843,31 +3915,24 @@ def score_quiz_route():
     submitted_answers = data.get('answers', {})
     attempt_token = str(data.get('attempt_token', '')).strip()
     active_attempt_tokens = list(session.get('quiz_attempt_tokens', []))
-    answer_payload_valid = (
-        isinstance(submitted_answers, dict)
-        and all(
-            isinstance(answer_values, list)
-            and all(isinstance(answer, str) for answer in answer_values)
-            for answer_values in submitted_answers.values()
-        )
-    )
-    if not attempt_token or attempt_token not in active_attempt_tokens or not answer_payload_valid:
+    if not attempt_token or attempt_token not in active_attempt_tokens:
         return jsonify({'error': 'Quiz attempt is missing or expired.'}), 400
 
-    result = score_quiz_attempt(
-        attempt_token,
-        _current_user_id(),
-        session.get('quiz_session_id'),
-        submitted_answers,
-    )
+    try:
+        result = score_quiz_attempt(
+            attempt_token,
+            _current_user_id(),
+            session.get('quiz_session_id'),
+            submitted_answers,
+        )
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
     if not result:
         if attempt_token in active_attempt_tokens:
             active_attempt_tokens.remove(attempt_token)
             session['quiz_attempt_tokens'] = active_attempt_tokens
         return jsonify({'error': 'Quiz attempt is missing or expired.'}), 400
 
-    active_attempt_tokens.remove(attempt_token)
-    session['quiz_attempt_tokens'] = active_attempt_tokens
     return jsonify(result)
 
 
@@ -4253,6 +4318,8 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/quiz/history', endpoint='quiz_history', view_func=quiz_history_route, methods=['GET'])
     app.add_url_rule('/quiz/history/<int:result_id>', endpoint='quiz_result_detail', view_func=quiz_result_detail_route, methods=['GET'])
     app.add_url_rule('/quiz/start', endpoint='start_quiz', view_func=_limit(start_quiz_route, 'start_quiz', ['POST']), methods=['POST'])
+    app.add_url_rule('/quiz/attempt/<attempt_token>', endpoint='quiz_attempt', view_func=quiz_attempt_route, methods=['GET'])
+    app.add_url_rule('/quiz/answers', endpoint='save_quiz_answers', view_func=_limit(save_quiz_answers_route, 'quiz_answer_saves', ['POST']), methods=['POST'])
     app.add_url_rule('/edit_quiz', endpoint='edit_quiz_route', view_func=edit_quiz_route, methods=['GET'])
     
     # Custom Quiz operations

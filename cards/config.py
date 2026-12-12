@@ -24,6 +24,7 @@ DEFAULT_RATE_LIMITS = {
     'import_deck': '10 per hour',
     'public_copy': '20 per hour',
     'content_mutation': '120 per hour',
+    'quiz_answer_saves': '120 per minute',
     'api': '120 per minute',
 }
 

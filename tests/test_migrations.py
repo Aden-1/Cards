@@ -2,6 +2,7 @@
 
 import logging
 import os
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -36,6 +37,31 @@ def _run_flask(database_url, *arguments):
 
 
 class MigrationPortabilityTests(unittest.TestCase):
+    def test_quiz_deadline_migration_backfills_existing_timed_attempts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / 'legacy-quiz.db'
+            database_url = f'sqlite:///{database_path.as_posix()}'
+            prior = _run_flask(database_url, 'db', 'upgrade', '20260715070000')
+            self.assertEqual(prior.returncode, 0, prior.stdout + prior.stderr)
+            with closing(sqlite3.connect(database_path)) as connection:
+                connection.execute(
+                    'INSERT INTO quiz_attempt '
+                    '(attempt_token, session_id, correct_answers_json, question_count, '
+                    'time_limit_seconds, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+                    ('legacy-timed-attempt', 'legacy-session', '{}', 1, 300,
+                     '2030-09-17 12:00:00'),
+                )
+                connection.commit()
+            upgraded = _run_flask(database_url, 'db', 'upgrade')
+            self.assertEqual(upgraded.returncode, 0, upgraded.stdout + upgraded.stderr)
+            with closing(sqlite3.connect(database_path)) as connection:
+                deadline, answers = connection.execute(
+                    'SELECT deadline_at, saved_answers_json FROM quiz_attempt '
+                    'WHERE attempt_token = ?', ('legacy-timed-attempt',),
+                ).fetchone()
+            self.assertEqual(deadline, '2030-09-17 12:05:00')
+            self.assertEqual(answers, '{}')
+
     def test_canonical_identity_migration_aborts_without_merging_collisions(self):
         from app import create_app
 
@@ -105,6 +131,8 @@ class MigrationPortabilityTests(unittest.TestCase):
         self.assertIn('UPDATE "user" SET role', output)
         self.assertNotIn('SELECT 1 FROM user WHERE user.user_id', output)
         self.assertNotIn('UPDATE user SET', output)
+        self.assertIn('ALTER TABLE quiz_attempt ADD COLUMN deadline_at', output)
+        self.assertIn('CREATE UNIQUE INDEX ux_quiz_result_attempt_token', output)
         self.assertIn(
             'Run this revision online with flask db upgrade against the populated PostgreSQL database.',
             output,

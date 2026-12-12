@@ -127,7 +127,9 @@ class QuizIntegrityTests(ProductionTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["score"], 0)
         with cards_app.app.app_context():
-            self.assertIsNone(db.session.get(QuizAttempt, attempt_token))
+            finalized = db.session.get(QuizAttempt, attempt_token)
+            self.assertIsNotNone(finalized.finalized_at)
+            self.assertIsNotNone(finalized.final_result_json)
 
     def test_match_progress_ignores_client_claimed_correctness(self):
         with cards_app.app.app_context():

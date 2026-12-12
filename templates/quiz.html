@@ -87,7 +87,7 @@
 {% if quiz_data %}
 <section class="surface p-4 fade-in mt-4" id="quizGameSection">
     <div class="panel-header mb-3">
-        <div><span class="page-kicker">Live Quiz</span><h2 class="h3 mb-1">Answer every question, then score the run.</h2>{% if time_limit_seconds %}<p class="muted-copy mb-0" id="quizTimer" data-seconds="{{ time_limit_seconds }}">Time remaining: {{ time_limit_seconds // 60 }}:00</p>{% endif %}</div>
+        <div><span class="page-kicker">Live Quiz</span><h2 class="h3 mb-1">Answer every question, then score the run.</h2>{% if deadline_at %}<p class="muted-copy mb-0" id="quizTimer">Time remaining: {{ time_limit_seconds // 60 }}:00</p>{% endif %}</div>
     </div>
     <div class="quiz-stack" id="quizForm">
         {% for q in quiz_data %}
@@ -110,8 +110,11 @@
         </article>
         {% endfor %}
         <div id="quizScore"></div>
+        <p id="quizSaveStatus" class="small-muted" role="status" aria-live="polite"></p>
+        <p id="quizError" class="small-muted" role="alert" hidden></p>
         <div class="quiz-actions mt-2">
             <button id="submitQuiz" class="btn-primary-surface" type="button">Submit Quiz</button>
+            <button id="retryQuizSave" class="btn-surface" type="button" hidden>Retry saving answers</button>
             <form id="retakeQuizForm" method="post" action="{{ url_for('start_quiz') }}" hidden>
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <input type="hidden" name="quiz_source" value="{{ selected_source }}">
@@ -134,89 +137,16 @@
 {% block scripts %}
 {% if quiz_data %}
 <script nonce="{{ csp_nonce }}">
-const quizAttemptToken = {{ attempt_token|tojson }};
-let quizSubmitted = false;
-let quizTimer = null;
-function submitQuiz() {
-    if (quizSubmitted) { return; }
-    quizSubmitted = true;
-    const answers = {};
-    document.querySelectorAll('.quiz-question').forEach((el) => {
-        const qId = el.dataset.questionId;
-        const selected = [];
-        el.querySelectorAll('.option-checkbox:checked').forEach((cb) => selected.push(cb.value));
-        const typedAnswer = el.querySelector('.typed-answer');
-        if (typedAnswer && typedAnswer.value.trim()) { selected.push(typedAnswer.value); }
-        answers[qId] = selected;
-    });
-    fetch('{{ url_for("score_quiz") }}', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken },
-        body: JSON.stringify({ answers: answers, attempt_token: quizAttemptToken })
-    })
-    .then((r) => r.json())
-    .then((data) => {
-        if (!data.success) { quizSubmitted = false; return; }
-        if (quizTimer) { window.clearInterval(quizTimer); }
-        const quizScore = document.getElementById('quizScore');
-        const scoreBanner = document.createElement('div');
-        scoreBanner.className = 'quiz-score-banner';
-        scoreBanner.textContent = data.timed_out
-            ? `Time is up — Your Score: ${data.score} / ${data.total}`
-            : `Your Score: ${data.score} / ${data.total}`;
-        quizScore.replaceChildren(scoreBanner);
-        data.results.forEach((res) => {
-            const qEl = document.querySelector(`.quiz-question[data-question-id="${res.id}"]`);
-            if (!qEl) { return; }
-            const feedback = qEl.querySelector('.feedback');
-            feedback.hidden = false;
-            feedback.replaceChildren();
-            const status = document.createElement('span');
-            if (res.is_correct) {
-                qEl.classList.add('correct');
-                feedback.className = 'feedback mt-3';
-                status.className = 'status-chip public';
-                status.textContent = 'Correct';
-                feedback.appendChild(status);
-            } else {
-                qEl.classList.add('incorrect');
-                feedback.className = 'feedback mt-3';
-                status.className = 'status-chip danger';
-                status.textContent = 'Incorrect';
-                const correctAnswerText = document.createElement('span');
-                correctAnswerText.className = 'small-muted';
-                window.cardsApp.renderRichText(correctAnswerText, `Correct answers: ${res.correct_answers.join(', ')}`);
-                feedback.append(status, document.createTextNode(' '), correctAnswerText);
-            }
-            if (res.explanation) {
-                const explanation = document.createElement('p');
-                explanation.className = 'small-muted mb-0 mt-2';
-                window.cardsApp.renderRichText(explanation, `Explanation: ${res.explanation}`);
-                feedback.append(explanation);
-            }
-        });
-        document.getElementById('submitQuiz').hidden = true;
-        document.getElementById('retakeQuizForm').hidden = false;
-        if (data.missed_question_ids.length) {
-            document.getElementById('retryQuestionIds').value = data.missed_question_ids.join(',');
-            document.getElementById('retryMissedQuizForm').hidden = false;
-        }
-    });
-}
-document.getElementById('submitQuiz')?.addEventListener('click', submitQuiz);
-const timerElement = document.getElementById('quizTimer');
-if (timerElement) {
-    let secondsLeft = Number(timerElement.dataset.seconds || 0);
-    const updateTimer = () => {
-        const minutes = Math.floor(secondsLeft / 60);
-        const seconds = String(secondsLeft % 60).padStart(2, '0');
-        timerElement.textContent = `Time remaining: ${minutes}:${seconds}`;
-        if (secondsLeft <= 0) { submitQuiz(); return; }
-        secondsLeft -= 1;
-    };
-    updateTimer();
-    quizTimer = window.setInterval(updateTimer, 1000);
-}
+window.quizConfig = {
+    attemptToken: {{ attempt_token | tojson }},
+    attemptUrl: {{ attempt_url | tojson }},
+    deadlineAt: {{ deadline_at | tojson }},
+    initialAnswers: {{ saved_answers | tojson }},
+    initialResult: {{ initial_result | tojson }},
+    scoreUrl: {{ url_for('score_quiz') | tojson }},
+    saveUrl: {{ url_for('save_quiz_answers') | tojson }}
+};
 </script>
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('quiz.js') }}" defer></script>
 {% endif %}
 {% endblock %}
