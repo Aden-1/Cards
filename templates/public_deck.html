@@ -104,6 +104,10 @@
 
         <div class="public-deck-row public-deck-actions-row">
             <a class="btn-primary-surface" href="{{ url_for('view', deck_slug=deck.slug, share_token=share_token) if share_token else url_for('view', deck_slug=deck.slug) }}">Study</a>
+            {# Public play does not require a copy or editor access. #}
+            {% if deck.is_public and not deck.is_suspended %}
+            <a class="btn-surface" href="{{ url_for('match', deck_slug=deck.slug) }}">Match</a>
+            {% endif %}
             {% if deck.owned_by == user_id %}
             <a class="btn-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}">Edit Deck</a>
             {% elif current_user and can_copy %}

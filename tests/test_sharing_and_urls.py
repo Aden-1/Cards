@@ -159,7 +159,7 @@ class SharingAndUrlTests(CardsTestCase):
                 self.assertIn('>View<', preview)
                 self.assertIn('action="/copy_public_deck"', preview)
                 self.assertIn('>Copy Deck<', preview)
-                self.assertNotIn('>Match<', preview)
+                self.assertIn('href="/decks/universal-preview-layout/match">Match</a>', preview)
 
         copied = self.client.post(
             '/copy_public_deck', data={'deck_id': deck_id}, headers=self.csrf(),
@@ -472,6 +472,17 @@ class SharingAndUrlTests(CardsTestCase):
         with self.client.session_transaction() as current_session:
             current_session.clear()
         self.assertEqual(self.client.get('/saved').status_code, 302)
+
+    def test_public_deck_matching_works_for_guests_and_non_owners(self):
+        owner_id = self.user_session('match-creator')
+        with self.app.app_context():
+            deck = create_deck(owner_id, 'Public pairs', is_public=True)
+            add_card(deck.deck_id, 'Planet', ['Mars'])
+        self.user_session('match-visitor')
+        for visitor in (self.client, self.app.test_client()):
+            preview = visitor.get('/decks/public-pairs')
+            self.assertIn(b'href="/decks/public-pairs/match">Match</a>', preview.data)
+            self.assertIn(b'Mars', visitor.get('/decks/public-pairs/match').data)
 
     def test_match_payload_omits_explicit_answer_mapping_and_uses_server_validator(self):
         owner_id = self.user_session('match-payload-owner')
