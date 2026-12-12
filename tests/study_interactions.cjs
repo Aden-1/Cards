@@ -54,7 +54,7 @@ const document = {
 };
 const elements = new Map();
 for (const id of [
-  'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
+  'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'typeAnswers', 'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
 ]) elements.set(id, new Element('DIV', document));
@@ -178,3 +178,14 @@ assert.equal(elements.get('cardQuestion').textContent, 'Question B');
 vm.runInContext('savePosition(); currentCardIndex = 0; resumePosition()', context);
 assert.equal(vm.runInContext('currentCardIndex', context), 1);
 assert.ok(!JSON.stringify([...localStorage.values()]).includes('Question B'));
+
+// Practice accepts casing and spacing changes but preserves numeric punctuation.
+elements.get('typeAnswers').checked = true;
+fire(elements.get('typeAnswers'), 'change');
+elements.get('recallAnswer').value = '  ANSWER   b ';
+fire(elements.get('checkRecall'), 'click');
+assert.equal(elements.get('recallResult').textContent, 'Correct!');
+elements.get('recallAnswer').value = 'Other';
+fire(elements.get('recallAnswer'), 'keydown', {key: 'Enter'});
+assert.match(elements.get('recallResult').textContent, /Try again/);
+assert.notEqual(vm.runInContext("normalAnswer('-1.5')", context), '15');

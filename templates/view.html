@@ -90,6 +90,7 @@
                 <label><input type="checkbox" id="shuffleCards"> Shuffle</label>
                 <button class="btn-surface" type="button" id="studyRestart" hidden>Start over</button>
                 <label><input type="checkbox" id="reverseCards"> Reverse</label>
+                <label><input type="checkbox" id="typeAnswers"> Type answers</label>
                 {% if can_star %}
                 <label><input type="checkbox" id="starredOnly"> Starred only</label>
                 {% endif %}
@@ -112,6 +113,14 @@
                 </article>
             </div>
             <div class="toolbar-row">
+                <div id="recallPanel" class="w-100" hidden>
+                    <label for="recallAnswer" class="form-label">Type one accepted answer</label>
+                    <div class="input-group">
+                        <input id="recallAnswer" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000">
+                        <button type="button" class="btn-primary-surface" id="checkRecall">Check</button>
+                    </div>
+                    <div class="small-muted mt-1" id="recallResult" role="status"></div>
+                </div>
                 <button type="button" class="btn-surface" id="prevBtn" disabled>Previous</button>
                 <span class="score-chip" id="card_counter">Card 0/0</span>
                 <button type="button" class="btn-primary-surface" id="revealAnswerBtn">Reveal / Hide</button>
@@ -219,6 +228,7 @@ function savePosition() {
             card: currentCards[currentCardIndex].card_id,
             starred: Boolean(starredOnly?.checked),
             reverse: reverseCards.checked,
+            typed: typeAnswers.checked,
             order: shuffleCards.checked ? currentCards.map(card => card.card_id) : null
         }));
     } catch { /* Study still works when browser storage is disabled. */ }
@@ -240,6 +250,7 @@ function resumePosition() {
         }
         if (starredOnly) starredOnly.checked = Boolean(saved.starred);
         reverseCards.checked = Boolean(saved.reverse);
+        typeAnswers.checked = Boolean(saved.typed);
         currentCards.splice(0, currentCards.length, ...cards);
         currentCardIndex = cards.findIndex(card => card.card_id === saved.card);
         document.getElementById('totalCards').textContent = cards.length;
@@ -251,7 +262,34 @@ restart?.addEventListener('click', () => {
     displayCurrentCard();
 });
 
+// Practice checks stay on the device and never affect graded quiz results.
+const typeAnswers = document.getElementById('typeAnswers');
+const recallInput = document.getElementById('recallAnswer');
+const recallResult = document.getElementById('recallResult');
+function normalAnswer(value) {
+    // Preserve meaningful punctuation such as minus signs and decimal points.
+    return value.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+
+function checkRecall() {
+    const typed = normalAnswer(recallInput.value);
+    const choices = studySides(currentCards[currentCardIndex]).answers;
+    const correct = choices.some(answer => normalAnswer(answer) === typed);
+    if (!typed) recallResult.textContent = 'Enter an answer first.';
+    else recallResult.textContent = correct ? 'Correct!' : 'Try again or reveal the answer.';
+}
+
+typeAnswers?.addEventListener('change', displayCurrentCard);
+document.getElementById('checkRecall')?.addEventListener('click', checkRecall);
+recallInput?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) checkRecall();
+});
+recallInput?.addEventListener('input', () => { recallResult.textContent = ''; });
+
 function displayCurrentCard() {
+    document.getElementById('recallPanel').hidden = !typeAnswers.checked;
+    recallInput.value = '';
+    recallResult.textContent = '';
     savePosition();
     updateStar();
     const currentCard = currentCards[currentCardIndex];
