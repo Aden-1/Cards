@@ -307,9 +307,31 @@
     if (event.target.tagName === 'SELECT') event.target.dataset.edited = 'true';
   });
 
+  // Find the corresponding control before replacing the old form. If the
+  // action removed its own row, move to the updated section instead.
+  function nextFocus(next, submitted, button) {
+    const active = document.activeElement;
+    if (active !== document.body && !active.closest('main')) return null;
+    const origin = active === document.body ? button : active;
+    if (origin?.id && next.querySelector('#' + CSS.escape(origin.id))) {
+      return next.querySelector('#' + CSS.escape(origin.id));
+    }
+    if (next.dataset.page === 'review_queue' || next.dataset.page === 'master') {
+      return next.querySelector('[data-practice], .completion-message');
+    }
+    const source = origin?.form || submitted;
+    if (!source) return null;
+    const key = formKey(source);
+    const match = [...next.querySelectorAll('form')].find(form => formKey(form) === key);
+    if (!match) return next.querySelector('#deck-editor, #quiz-editor, h1');
+    if (match.closest('details:not([open])')) return match.closest('details').querySelector('summary');
+    const buttons = [...match.querySelectorAll('button:enabled')];
+    return buttons.find(el => el.name === origin?.name && el.value === origin?.value) || buttons[0];
+  }
+
   // Reuse the server's validation and rendered lists. Only mount the matching
   // main region, never the response scripts, header or feedback dialog.
-  async function updatePage(url, submitted = null, data = null, historyMode = 'replaceState') {
+  async function updatePage(url, submitted = null, data = null, historyMode = 'replaceState', button = null) {
     const main = document.querySelector('main');
     if (main.hasAttribute('aria-busy')) {
       window.cardsApp.showToast('Please wait for the current change to finish.', 'info');
@@ -347,6 +369,7 @@
         });
       }
       preserveDrafts(main, next, submitted);
+      const focusTarget = next.querySelector('[data-recovery-codes]') || nextFocus(next, submitted, button);
       const position = window.scrollY;
       const oldUrl = new URL(location.href);
       next.querySelectorAll('script').forEach(script => script.remove());
@@ -385,6 +408,13 @@
       } else {
         window.scrollTo({top: data ? position : 0, behavior: 'instant'});
       }
+      if (focusTarget && focusTarget.getClientRects().length) {
+        if (focusTarget.tabIndex < 0) focusTarget.tabIndex = -1;
+        focusTarget.focus({preventScroll: true});
+        if (focusTarget.matches(':focus-visible')) {
+          focusTarget.scrollIntoView({block: 'nearest', behavior: 'instant'});
+        }
+      }
     } finally {
       main.removeAttribute('aria-busy');
     }
@@ -416,9 +446,9 @@
       if (form.dataset.ajax === 'page') {
         if (form.method === 'get') {
           url.search = new URLSearchParams(data);
-          await updatePage(url, form, null, 'pushState');
+          await updatePage(url, form, null, 'pushState', button);
         } else {
-          await updatePage(url, form, data);
+          await updatePage(url, form, data, 'replaceState', button);
         }
         return;
       }
