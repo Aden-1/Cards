@@ -120,12 +120,12 @@
                             </svg>
                         </button>
                         {% endif %}
-                        <span class="page-kicker" id="promptSource">Prompt</span>
-                        <div id="cardQuestion" aria-live="polite" aria-atomic="true" class="h4 mt-2 mb-0">Loading...</div>
+                        {# Only mixed sessions need a deck name above the card. #}
+                        {% if mixed_decks %}<span class="page-kicker mb-2" id="promptSource"></span>{% endif %}
+                        <div id="cardQuestion" aria-live="polite" aria-atomic="true" class="h4 mb-0">Loading...</div>
                     </article>
                     <div class="flash-pane" id="answerInteractiveCard" role="button" aria-expanded="false" tabindex="0">
-                        <span class="page-kicker" id="answerLabel">Accepted Answers</span>
-                        <div id="answerCardContent" aria-live="polite" class="mt-3"><p class="muted-copy mb-0">Select to show the answer</p></div>
+                        <div id="answerCardContent" aria-live="polite"><p class="muted-copy mb-0">Select to show the answer</p></div>
                     </div>
                 </div>
                 <p class="study-reader-hint small-muted mb-0">Swipe to change cards · Scroll up for settings</p>
@@ -553,7 +553,6 @@ function displayCurrentCard() {
     const currentCard = currentCards[currentCardIndex];
     const sides = studySides(currentCard);
     renderPractice(sides);
-    document.getElementById('answerLabel').textContent = reverseCards?.checked ? 'Original question' : 'Accepted answers';
     window.cardsApp.renderRichText(document.getElementById('cardQuestion'), sides.prompt);
     hideAnswer();
 }

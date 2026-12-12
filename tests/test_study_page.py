@@ -94,6 +94,9 @@ class StudyPageTests(CardsTestCase):
         response = self.client.get(f'/view?deck_id={self.one_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Single study deck (1 card)', response.data)
+        # A single deck needs no extra headings above the question and answer.
+        self.assertNotIn(b'id="promptSource"', response.data)
+        self.assertNotIn(b'id="answerLabel"', response.data)
         scripts = self._scripts(response)
         shared_index = next(index for index, (attrs, _) in enumerate(scripts)
                             if 'app.js' in attrs.get('src', ''))

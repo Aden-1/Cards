@@ -60,7 +60,7 @@ const elements = new Map();
 for (const id of [
   'speedControls', 'speedStart', 'speedClock', 'speedScore',
   'practiceMode', 'practiceOptions', 'practiceStatus', 'retryMissed',
-  'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'progressBar',
+  'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'reverseCards', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
 ]) elements.set(id, new Element('DIV', document));
