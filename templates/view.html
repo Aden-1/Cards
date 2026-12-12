@@ -97,6 +97,12 @@
                 <label><input type="checkbox" id="letterShortcuts" checked> A/D shortcuts</label>
                 <button class="btn-surface" type="button" id="studyRestart" hidden>Start over</button>
                 <label><input type="checkbox" id="reverseCards"> Reverse</label>
+                <label for="practiceMode">Practice</label>
+                <select class="form-select w-auto" id="practiceMode">
+                    <option value="flip">Flashcards</option>
+                    <option value="choice">Multiple choice</option>
+                    <option value="truefalse">True or false</option>
+                </select>
                 <label><input type="checkbox" id="typeAnswers"> Type answers</label>
                 {% if can_star %}
                 <label><input type="checkbox" id="starredOnly"> Starred only</label>
@@ -120,6 +126,9 @@
                 </div>
             </div>
             <div class="toolbar-row">
+                <div class="w-100" id="practiceOptions" hidden></div>
+                <div id="practiceStatus" role="status" class="small-muted"></div>
+                <button class="btn-surface" type="button" id="retryMissed" hidden>Retry missed</button>
                 <div id="recallPanel" class="w-100" hidden>
                     <label for="recallAnswer" class="form-label">Type one accepted answer</label>
                     <div class="input-group">
@@ -204,6 +213,14 @@ shuffleCards?.addEventListener('change', rebuildSession);
 function rebuildSession() {
     const previous = currentCards[currentCardIndex];
     let cards = allCards.slice();
+    if (retrying) {
+        cards = cards.filter(card => missed.has(card.card_id));
+        if (!cards.length) {
+            retrying = false;
+            cards = allCards.slice();
+        }
+        updateRetry();
+    }
     if (starredOnly?.checked) {
         cards = cards.filter(card => card.starred);
         if (!cards.length) {
@@ -225,7 +242,11 @@ function rebuildSession() {
     displayCurrentCard();
 }
 
-starredOnly?.addEventListener('change', rebuildSession);
+starredOnly?.addEventListener('change', () => {
+    retrying = false;
+    updateRetry();
+    rebuildSession();
+});
 
 // Reversing changes only this pass. Keep all accepted answers visible together.
 const reverseCards = document.getElementById('reverseCards');
@@ -242,7 +263,7 @@ const resumeKey = {{ (('study:' ~ (user_id or 'guest') ~ ':' ~ (mix_key or selec
 const restart = document.getElementById('studyRestart');
 
 function savePosition() {
-    if (!resumeKey) return;
+    if (!resumeKey || retrying) return;
     if (restart) restart.hidden = currentCardIndex === 0;
     try {
         localStorage.setItem(resumeKey, JSON.stringify({
@@ -250,6 +271,7 @@ function savePosition() {
             starred: Boolean(starredOnly?.checked),
             reverse: reverseCards.checked,
             typed: typeAnswers.checked,
+            mode: mode.value,
             order: shuffleCards.checked ? currentCards.map(card => card.card_id) : null
         }));
     } catch { /* Study still works when browser storage is disabled. */ }
@@ -272,6 +294,7 @@ function resumePosition() {
         if (starredOnly) starredOnly.checked = Boolean(saved.starred);
         reverseCards.checked = Boolean(saved.reverse);
         typeAnswers.checked = Boolean(saved.typed);
+        mode.value = ['choice', 'truefalse'].includes(saved.mode) ? saved.mode : 'flip';
         currentCards.splice(0, currentCards.length, ...cards);
         currentCardIndex = cards.findIndex(card => card.card_id === saved.card);
         document.getElementById('totalCards').textContent = cards.length;
@@ -292,15 +315,120 @@ function normalAnswer(value) {
     return value.normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
 }
 
+// A retry pass uses a snapshot so correcting one card never moves the next one.
+const mode = document.getElementById('practiceMode');
+const optionsPanel = document.getElementById('practiceOptions');
+const practiceStatus = document.getElementById('practiceStatus');
+const retryButton = document.getElementById('retryMissed');
+const missed = new Set();
+let retrying = false;
+let attempted = false;
+let attempts = 0;
+let hits = 0;
+
+function updateRetry() {
+    retryButton.hidden = !retrying && !missed.size;
+    retryButton.textContent = retrying ? 'Return to deck' : 'Retry missed (' + missed.size + ')';
+}
+
+retryButton.addEventListener('click', () => {
+    retrying = !retrying;
+    if (starredOnly) starredOnly.checked = false;
+    rebuildSession();
+    updateRetry();
+});
+mode.addEventListener('change', () => {
+    typeAnswers.checked = false;
+    displayCurrentCard();
+});
+
+function scorePractice(correct, message) {
+    // Count only the first answer for each presentation, even after another guess.
+    if (!attempted) {
+        attempted = true;
+        attempts++;
+        if (correct) hits++;
+        const id = currentCards[currentCardIndex].card_id;
+        if (correct) missed.delete(id);
+        else missed.add(id);
+        updateRetry();
+    }
+    practiceStatus.textContent = message + ' First tries · ' + hits + ' / ' + attempts;
+}
+
+function renderPractice(sides) {
+    attempted = false;
+    practiceStatus.textContent = '';
+    optionsPanel.replaceChildren();
+    optionsPanel.hidden = true;
+    if (!mode.value || mode.value === 'flip') return;
+
+    // Never offer a valid synonym or an answer to a duplicate prompt as a wrong option.
+    const prompt = normalAnswer(sides.prompt);
+    const accepted = new Set();
+    const alternatives = new Map();
+    for (const card of allCards) {
+        const other = studySides(card);
+        const same = normalAnswer(other.prompt) === prompt;
+        for (const answer of other.answers) {
+            const key = normalAnswer(answer);
+            if (same) accepted.add(key);
+            else if (key) alternatives.set(key, answer);
+        }
+    }
+    for (const key of accepted) alternatives.delete(key);
+    const pool = Array.from(alternatives.values());
+    if (!pool.length) {
+        document.getElementById('recallPanel').hidden = false;
+        practiceStatus.textContent = 'No distinct alternatives. Type your answer instead.';
+        return;
+    }
+
+    optionsPanel.hidden = false;
+    const answer = sides.answers[0];
+    const draw = list => list.splice(Math.floor(Math.random() * list.length), 1)[0];
+    function addOption(label, correct) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn-surface m-1 text-break';
+        button.textContent = label;
+        button.addEventListener('click', () => {
+            scorePractice(correct, correct ? 'Correct!' : 'Try again or reveal the answer.');
+        });
+        optionsPanel.appendChild(button);
+    }
+    if (mode.value === 'truefalse') {
+        const matches = Math.random() < 0.5;
+        const statement = document.createElement('p');
+        statement.textContent = 'Does this answer match? ' + (matches ? answer : draw(pool));
+        optionsPanel.appendChild(statement);
+        addOption('True', matches);
+        addOption('False', !matches);
+    } else {
+        const choices = [answer];
+        while (pool.length && choices.length < 4) choices.push(draw(pool));
+        while (choices.length) {
+            const value = draw(choices);
+            addOption(value, value === answer);
+        }
+    }
+}
+
 function checkRecall() {
     const typed = normalAnswer(recallInput.value);
     const choices = studySides(currentCards[currentCardIndex]).answers;
     const correct = choices.some(answer => normalAnswer(answer) === typed);
     if (!typed) recallResult.textContent = 'Enter an answer first.';
-    else recallResult.textContent = correct ? 'Correct!' : 'Try again or reveal the answer.';
+    else {
+        recallResult.textContent = correct ? 'Correct!' : 'Try again or reveal the answer.';
+        scorePractice(correct, '');
+    }
 }
 
-typeAnswers?.addEventListener('change', displayCurrentCard);
+typeAnswers?.addEventListener('change', () => {
+    mode.value = 'flip';
+    displayCurrentCard();
+});
 document.getElementById('checkRecall')?.addEventListener('click', checkRecall);
 recallInput?.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) checkRecall();
@@ -315,6 +443,7 @@ function displayCurrentCard() {
     updateStar();
     const currentCard = currentCards[currentCardIndex];
     const sides = studySides(currentCard);
+    renderPractice(sides);
     document.getElementById('answerLabel').textContent = reverseCards?.checked ? 'Original question' : 'Accepted answers';
     window.cardsApp.renderRichText(document.getElementById('cardQuestion'), sides.prompt);
     hideAnswer();

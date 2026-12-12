@@ -23,6 +23,8 @@ class Element {
     this.listeners.set(type, listeners);
   }
 
+  replaceChildren() { this.children = []; }
+
   appendChild(child) {
     child.parent = this;
     this.children.push(child);
@@ -54,6 +56,7 @@ const document = {
 };
 const elements = new Map();
 for (const id of [
+  'practiceMode', 'practiceOptions', 'practiceStatus', 'retryMissed',
   'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'typeAnswers', 'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
@@ -192,3 +195,25 @@ elements.get('recallAnswer').value = 'Other';
 fire(elements.get('recallAnswer'), 'keydown', {key: 'Enter'});
 assert.match(elements.get('recallResult').textContent, /Try again/);
 assert.notEqual(vm.runInContext("normalAnswer('-1.5')", context), '15');
+
+// A miss creates a retry pass and a successful retry clears it.
+const mode = elements.get('practiceMode');
+mode.value = 'choice';
+fire(mode, 'change');
+const options = elements.get('practiceOptions');
+assert.equal(options.children.length, 2);
+fire(options.children.find(button => button.textContent === 'Answer A'), 'click');
+const retry = elements.get('retryMissed');
+assert.equal(retry.hidden, false);
+fire(retry, 'click');
+assert.equal(elements.get('totalCards').textContent, 1);
+fire(options.children.find(button => button.textContent === 'Answer B'), 'click');
+fire(retry, 'click');
+assert.equal(retry.hidden, true);
+assert.equal(elements.get('totalCards').textContent, 2);
+mode.value = 'truefalse';
+fire(mode, 'change');
+assert.equal(options.children[1].textContent, 'True');
+assert.equal(options.children[2].textContent, 'False');
+fire(options.children[options.children[0].textContent.endsWith('Answer B') ? 1 : 2], 'click');
+assert.match(elements.get('practiceStatus').textContent, /Correct!/);
