@@ -243,6 +243,51 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertIn('aria-label="Collection pages"', response_text)
             self.assertIn("Previous page", response_text)
 
+    def test_homepage_cache_keeps_visibility_and_bookmarks_live(self):
+        app = cards_app.app
+        self.addCleanup(app.extensions.pop, 'cards_homepage', None)
+        with app.app_context(), mock.patch.dict(app.config, HOMEPAGE_CACHE_SECONDS=300):
+            owner = cards_app.create_user('home_cache_owner', 'password12345')
+            deck = cards_app.create_deck(owner.user_id, 'Cache example', is_public=True,
+                                         is_featured=True, tags='distinctive')
+            db.session.add(DeckFavorite(user_id=owner.user_id, deck_id=deck.deck_id))
+            db.session.commit()
+            deck_id, owner_id = deck.deck_id, owner.user_id
+            first = cards_app.get_homepage_public_data(user_id=owner_id)
+            self.assertTrue(first['deck_preview_state'][deck_id]['is_favorite'])
+            self.assertTrue(first['featured_tags'])
+
+            # A second visitor should pay for just one live visibility query.
+            statements = []
+            def record(_conn, _cursor, sql, *_args):
+                statements.append(sql)
+
+            event.listen(db.engine, 'before_cursor_execute', record)
+            try:
+                guest = cards_app.get_homepage_public_data()
+            finally:
+                event.remove(db.engine, 'before_cursor_execute', record)
+            self.assertEqual(len(statements), 1)
+            self.assertFalse(guest['deck_preview_state'][deck_id]['is_favorite'])
+            deck.description = 'New title'
+            db.session.commit()
+            self.assertEqual(cards_app.get_homepage_public_data()['featured_decks'][0]['description'], 'New title')
+
+            # Simulate another process hiding the deck without clearing this cache.
+            deck.is_public = False
+            db.session.commit()
+            hidden = cards_app.get_homepage_public_data()
+            self.assertEqual(hidden['featured_decks'], [])
+            self.assertEqual(hidden['featured_tags'], [])
+            self.assertEqual(hidden['deck_preview_state'], {})
+
+            # Even empty results expire so newly added content becomes visible.
+            cards_app.get_homepage_public_data()
+            deck.is_public = True
+            db.session.commit()
+            app.extensions['cards_homepage']['expires'] = 0
+            self.assertTrue(cards_app.get_homepage_public_data()['featured_decks'])
+
     def test_homepage_uses_bounded_feature_queries_and_normalized_tag_aggregate(self):
         with cards_app.app.app_context():
             owner = cards_app.create_user(

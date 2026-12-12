@@ -43,6 +43,14 @@ class PostgresSmokeTests(unittest.TestCase):
             tags='postgres,smoke',
         )
 
+        # Exercise PostgreSQL's grouped preview and tag queries on real rows.
+        deck.is_featured = True
+        db.session.commit()
+        home = cards_app.get_homepage_public_data(user_id=user.user_id)
+        self.assertTrue(home['featured_decks'])
+        self.assertTrue(home['featured_tags'])
+        self.assertTrue(cards_app.get_homepage_public_data()['deck_preview_state'])
+
         cards_app._rebuild_content_fts_index()
         results = cards_app.search_public_content(suffix)
 

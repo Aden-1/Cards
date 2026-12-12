@@ -1555,6 +1555,8 @@ def admin_featured_content_route():
 
         deck.is_featured = should_feature
         db.session.commit()
+        # Reflect the administrator's new selection immediately on this worker.
+        current_app.extensions.pop('cards_homepage', None)
         audit_event(
             'deck_featured_changed', _current_user(), 'success',
             target_type='deck', target_id=deck.deck_id, featured=should_feature,
@@ -1918,18 +1920,10 @@ def _practice_redirect(item, kind='deck'):
 # Page routes.
 # Render the home page.
 def index():
-    from services import get_homepage_public_data, get_public_deck_preview_state
+    from services import get_homepage_public_data
 
-    homepage_data = get_homepage_public_data(featured_limit=3, tag_limit=5)
-    featured_decks = homepage_data['featured_decks']
-    return render_template(
-        'index.html',
-        featured_decks=featured_decks,
-        featured_tags=homepage_data['featured_tags'],
-        deck_preview_state=get_public_deck_preview_state(
-            (deck['deck_id'] for deck in featured_decks), _current_user_id(),
-        ),
-    )
+    # Only the public selection is shared. Every visitor gets fresh page data.
+    return render_template('index.html', **get_homepage_public_data(user_id=_current_user_id()))
 
 
 @login_required

@@ -1909,7 +1909,44 @@ def _replace_deck_tags(deck, tags):
         db.session.add(DeckTag(deck_id=deck.deck_id, tag_normalized=normalized, tag_display=display))
 
 
-def get_homepage_public_data(featured_limit=3, tag_limit=5):
+def _homepage_selection(featured_limit, tag_limit, day):
+    """Cache only the daily rotation and tag rankings, never rendered content."""
+    ttl = current_app.config['HOMEPAGE_CACHE_SECONDS']
+    key = (featured_limit, tag_limit, day)
+    cached = current_app.extensions.get('cards_homepage')
+    if ttl > 0 and cached and cached['key'] == key and time.monotonic() < cached['expires']:
+        return cached
+
+    # Fetch just the IDs in daily order, wrapping around at the end.
+    featured = db.session.query(Deck.deck_id).filter_by(
+        is_public=True, is_featured=True, is_suspended=False,
+    ).order_by(Deck.deck_id)
+    total = featured.count() if featured_limit else 0
+    limit = min(total, featured_limit)
+    rows = featured.offset(day % total).limit(limit).all() if limit else []
+    if len(rows) < limit:
+        rows += featured.limit(limit - len(rows)).all()
+
+    tags = db.session.query(
+        DeckTag.tag_normalized, func.count(DeckTag.deck_id).label('total'),
+    ).join(Deck).filter(
+        Deck.is_public, ~Deck.is_suspended,
+    ).group_by(DeckTag.tag_normalized).order_by(
+        func.count(DeckTag.deck_id).desc(), DeckTag.tag_normalized,
+    ).limit(tag_limit).all()
+
+    selection = {
+        'key': key, 'expires': time.monotonic() + ttl,
+        'ids': [row.deck_id for row in rows],
+        'tags': {row.tag_normalized: row.total for row in tags},
+    }
+    # One bounded entry per web process avoids a network request to Valkey.
+    if ttl > 0:
+        current_app.extensions['cards_homepage'] = selection
+    return selection
+
+
+def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
     try:
         featured_limit = max(0, min(int(featured_limit), MAX_PAGE_SIZE))
     except (TypeError, ValueError):
@@ -1918,54 +1955,46 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5):
         tag_limit = max(0, min(int(tag_limit), MAX_PAGE_SIZE))
     except (TypeError, ValueError):
         tag_limit = 5
-    featured_query = Deck.query.filter(
-        Deck.is_public == True, Deck.is_featured == True
-    ).order_by(Deck.deck_id.asc())
-    featured_count = featured_query.count() if featured_limit else 0
-    featured_limit = min(featured_limit, featured_count)
-    # The daily rotation must be deterministic across web workers regardless
-    # of their host locale or daylight-saving setting.
-    offset = datetime.now(timezone.utc).date().toordinal() % featured_count if featured_count else 0
-    featured_decks = featured_query.limit(featured_limit).offset(offset).all() if featured_count else []
-    # Wrap around without ever reading more than the requested feature limit.
-    if len(featured_decks) < featured_limit and featured_count > len(featured_decks):
-        featured_decks += featured_query.limit(featured_limit - len(featured_decks)).all()
-    featured_ids = [deck.deck_id for deck in featured_decks]
-    if featured_ids:
-        counted_decks = _attach_deck_card_counts(
-            _deck_query_with_card_counts().filter(Deck.deck_id.in_(featured_ids)).all()
-        )
-        by_id = {deck.deck_id: deck for deck in counted_decks}
-        featured_decks = [by_id[deck_id] for deck_id in featured_ids]
+    day = datetime.now(timezone.utc).date().toordinal()
+    selection = _homepage_selection(featured_limit, tag_limit, day)
+    ids, tags = selection['ids'], selection['tags']
+    if not ids and not tags:
+        return {'featured_decks': [], 'featured_tags': [], 'deck_preview_state': {}}
 
-    tag_rows = (
-        db.session.query(
-            DeckTag.tag_normalized,
-            db.func.min(DeckTag.tag_display).label('tag'),
-            db.func.count(DeckTag.deck_id).label('count'),
-        )
-        .join(Deck, Deck.deck_id == DeckTag.deck_id)
-        .filter(Deck.is_public == True)
-        .group_by(DeckTag.tag_normalized)
-        .order_by(db.func.count(DeckTag.deck_id).desc(), DeckTag.tag_normalized.asc())
-        .limit(tag_limit)
-        .all()
-    )
-    featured_tags = [{'tag': row.tag, 'count': int(row.count)} for row in tag_rows]
+    # Resolve both lists in one database round trip. A cached ID or tag cannot
+    # reveal text from a deck that has since been deleted, hidden or suspended.
+    decks = db.select(
+        Deck.deck_id, Deck.slug, Deck.description, Deck.detailed_description,
+        *_preview_columns(user_id),
+    ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).where(
+        Deck.deck_id.in_(ids), Deck.is_public, Deck.is_featured, ~Deck.is_suspended,
+    ).group_by(Deck.deck_id)
+    # Tag rows have no deck ID. Only a currently public spelling can be shown.
+    live_tags = db.select(
+        db.null(), DeckTag.tag_normalized, func.min(DeckTag.tag_display), db.null(),
+        db.null(), db.null(), db.null(), db.null(),
+    ).join_from(DeckTag, Deck).where(
+        DeckTag.tag_normalized.in_(tags.keys()), Deck.is_public, ~Deck.is_suspended,
+    ).group_by(DeckTag.tag_normalized)
+    by_id, previews, labels = {}, {}, {}
+    for row in db.session.execute(decks.union_all(live_tags)):
+        if row.deck_id is None:
+            labels[row.slug] = row.description
+            continue
+        previews[row.deck_id] = _preview_values(*row[4:])
+        by_id[row.deck_id] = {
+            'deck_id': row.deck_id, 'slug': row.slug, 'description': row.description,
+            'detailed_description': row.detailed_description,
+            'card_count': previews[row.deck_id]['card_count'], 'is_featured': True,
+        }
 
+    # Replace missing selections on the next visit, even across web processes.
+    if len(by_id) != len(ids) or len(labels) != len(tags):
+        current_app.extensions.pop('cards_homepage', None)
     return {
-        'featured_decks': [
-            {
-                'deck_id': deck.deck_id,
-                'slug': deck.slug,
-                'description': deck.description,
-                'detailed_description': deck.detailed_description,
-                'card_count': getattr(deck, 'card_count', 0),
-                'is_featured': deck.is_featured,
-            }
-            for deck in featured_decks
-        ],
-        'featured_tags': featured_tags,
+        'featured_decks': [by_id[key] for key in ids if key in by_id],
+        'featured_tags': [{'tag': labels[key], 'count': tags[key]} for key in tags if key in labels],
+        'deck_preview_state': previews,
     }
 
 
@@ -2374,14 +2403,7 @@ def _public_deck_favorite_ids(deck_ids, user_id):
     }
 
 
-def get_public_deck_preview_state(deck_ids, user_id=None):
-    """Return card, rating, and bookmark state with a fixed query count."""
-    deck_ids = list(dict.fromkeys(
-        int(deck_id) for deck_id in deck_ids if deck_id is not None
-    ))
-    if not deck_ids:
-        return {}
-
+def _preview_columns(user_id):
     # Count cards separately so a deck with many ratings never builds a
     # cards-by-ratings product. Bookmark membership uses the composite key.
     card_count = db.select(func.count(Card.card_id)).where(Card.deck_id == Deck.deck_id).scalar_subquery()
@@ -2390,20 +2412,30 @@ def get_public_deck_preview_state(deck_ids, user_id=None):
         favorite = db.select(DeckFavorite.deck_id).where(
             DeckFavorite.user_id == user_id, DeckFavorite.deck_id == Deck.deck_id,
         ).exists()
+    return card_count, func.count(DeckRating.user_id), func.avg(DeckRating.rating), favorite
+
+
+def _preview_values(cards, ratings, average, saved):
+    return {
+        'card_count': int(cards), 'rating_count': int(ratings),
+        'average_rating': round(float(average or 0), 1), 'is_favorite': bool(saved),
+    }
+
+
+def get_public_deck_preview_state(deck_ids, user_id=None):
+    """Return card, rating, and bookmark state with a fixed query count."""
+    deck_ids = list(dict.fromkeys(
+        int(deck_id) for deck_id in deck_ids if deck_id is not None
+    ))
+    if not deck_ids:
+        return {}
+
     rows = db.session.query(
-        Deck.deck_id, card_count, func.count(DeckRating.user_id), func.avg(DeckRating.rating), favorite,
+        Deck.deck_id, *_preview_columns(user_id),
     ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).filter(
         Deck.deck_id.in_(deck_ids),
     ).group_by(Deck.deck_id).all()
-    return {
-        deck_id: {
-            'card_count': int(cards),
-            'rating_count': int(ratings),
-            'average_rating': round(float(average or 0), 1),
-            'is_favorite': bool(saved),
-        }
-        for deck_id, cards, ratings, average, saved in rows
-    }
+    return {row.deck_id: _preview_values(*row[1:]) for row in rows}
 
 
 def _enrich_public_deck_community_state(deck_results, user_id=None):

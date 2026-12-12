@@ -206,6 +206,8 @@ def load_config(overrides=None):
         'IS_PRODUCTION': is_production,
         'PREFERRED_URL_SCHEME': 'https' if is_production else 'http',
         'MAX_CONTENT_LENGTH': _env_int('MAX_CONTENT_LENGTH', 2 * 1024 * 1024),
+        # Set to zero to bypass the small per-process homepage cache.
+        'HOMEPAGE_CACHE_SECONDS': _env_int('HOMEPAGE_CACHE_SECONDS', 300 if is_production else 0),
         'COMPRESS_ALGORITHM': ['br', 'gzip'],
         'COMPRESS_ALGORITHM_STREAMING': ['br', 'gzip'],
         'COMPRESS_BR_LEVEL': _env_int('COMPRESS_BR_LEVEL', 6),
