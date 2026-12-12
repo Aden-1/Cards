@@ -12,9 +12,10 @@
     <article class="metric-card"><span class="metric-value">{{ remaining_count }}</span><span class="metric-label">Remaining this pass</span></article>
 </section>
 {% if current_review %}
-<section class="master-card current fade-in">
+<section class="master-card current fade-in" data-practice>
     <div class="panel-header">
         <div><span class="page-kicker">{{ current_review.card.deck.description }}</span><h2 class="h4 mb-0" data-rich-text>{{ current_review.card.question }}</h2></div>
+        {% include "_focus.html" %}
         <span class="score-chip">{{ remaining_count }} remaining</span>
     </div>
     <details class="detail-panel mt-4">

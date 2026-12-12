@@ -156,6 +156,10 @@ window.cardsConfig = {
 };
 </script>
 <script nonce="{{ csp_nonce }}" src="{{ asset_url('app.js') }}" defer></script>
+{% if study_deck or match_deck or reorder_deck or mastery_snapshot or quiz_data or current_review %}
+<button type="button" class="btn-surface focus-exit" hidden>Exit focus</button>
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('practice.js') }}" defer></script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

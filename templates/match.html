@@ -34,9 +34,14 @@
         <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit') }}">Create one</a>.</div>
         {% endif %}
     </aside>
-    <section class="flash-stage" id="matchGameSection">
+    <section class="flash-stage" data-practice id="matchGameSection">
         {% if match_deck %}
-        <div class="panel-header"><div><span class="page-kicker">Live Match</span><h2 class="h3 mb-1">{{ match_deck.description }}</h2><p class="muted-copy mb-0">{{ match_deck.card_count }} questions and {{ match_deck.answer_count }} answer tiles</p></div><button class="btn-surface" type="button" id="shuffleMatchBtn">Shuffle</button></div>
+        <div class="panel-header"><div><span class="page-kicker">Live Match</span><h2 class="h3 mb-1">{{ match_deck.description }}</h2><p class="muted-copy mb-0">{{ match_deck.card_count }} questions and {{ match_deck.answer_count }} answer tiles</p></div>
+            <div class="toolbar-row">
+                {% if match_deck.card_count %}{% include "_focus.html" %}{% endif %}
+                <button class="btn-surface" type="button" id="shuffleMatchBtn">Shuffle</button>
+            </div>
+        </div>
         {% if error_message %}<div class="alert alert-danger mb-0">{{ error_message }}</div>{% endif %}
         {% if match_deck.card_count == 0 %}
         <div class="empty-card">This deck is empty. Add some cards to play.</div>

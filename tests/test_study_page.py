@@ -51,6 +51,15 @@ class StudyPageTests(CardsTestCase):
         parser.feed(response.get_data(as_text=True))
         return parser.scripts
 
+    def test_focus_controls_only_appear_with_playable_cards(self):
+        # The deck picker stays usable before a session starts.
+        self.assertNotIn(b'focus-start', self.client.get('/view').data)
+        for mode in ('study', 'master', 'match'):
+            page = self.client.get('/decks/two-study-cards/' + mode)
+            self.assertIn(b'focus-start', page.data)
+            self.assertIn(b'focus-exit', page.data)
+            self.assertIn(b'/static/practice.js?v=', page.data)
+
     def test_empty_deck_has_no_active_study_script(self):
         response = self.client.get(f'/view?deck_id={self.empty_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)

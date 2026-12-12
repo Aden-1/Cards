@@ -51,7 +51,7 @@
         <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit') }}">Create one</a>.</div>
         {% endif %}
     </aside>
-    <section class="flash-stage" aria-live="polite">
+    <section class="flash-stage" data-practice aria-live="polite">
         {% if study_deck %}
             <div class="panel-header">
                 <div>
@@ -59,10 +59,13 @@
                     <h2 class="h3 mb-1">{{ study_deck.description }}</h2>
                     <p class="muted-copy mb-0">Card <span id="currentCardNumber">0</span> of <span id="totalCards">{{ study_deck.card_count }}</span></p>
                 </div>
-                <a class="btn-surface" href="{{ url_for('view') }}">Clear</a>
+                <div class="toolbar-row">
+                    {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
+                    <a class="btn-surface focus-hide" href="{{ url_for('view') }}">Clear</a>
+                </div>
             </div>
             {% if study_deck.tags or study_deck.detailed_description %}
-            <div>
+            <div class="focus-hide">
                 {% if study_deck.detailed_description %}<p class="muted-copy mb-2">{{ study_deck.detailed_description }}</p>{% endif %}
                 {% if study_deck.tags %}
                 <div class="card-rail">
@@ -98,7 +101,7 @@
                 <button type="button" class="btn-primary-surface" id="revealAnswerBtn">Reveal / Hide</button>
                 <button type="button" class="btn-surface" id="nextBtn">Next</button>
             </div>
-            <div class="small-muted">Shortcuts: Left or A for previous, Right or D for next, Space to reveal or hide.</div>
+            <div class="small-muted focus-hide">Shortcuts: Left or A for previous, Right or D for next, Space to reveal or hide.</div>
             {% endif %}
         {% else %}
         <div class="empty-card">Choose a deck to open the redesigned study session.</div>
@@ -178,6 +181,8 @@ function studyKeyUnavailable(event) {
 }
 
 function isInteractiveStudyTarget(target) {
+    // The focus container itself accepts the normal study shortcuts.
+    if (target instanceof Element && target.hasAttribute?.('data-practice')) return false;
     return target instanceof Element && Boolean(target.closest(
         'input, textarea, select, button, a[href], label, summary, [contenteditable], ' +
         '[tabindex], [role="button"], [role="link"], [role="tab"], [role="switch"], ' +

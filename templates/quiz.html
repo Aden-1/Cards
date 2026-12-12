@@ -87,9 +87,10 @@
 </section>
 {% endif %}
 {% if quiz_data %}
-<section class="surface p-4 fade-in mt-4" id="quizGameSection">
+<section class="surface p-4 fade-in mt-4" data-practice id="quizGameSection">
     <div class="panel-header mb-3">
         <div><span class="page-kicker">Live Quiz</span><h2 class="h3 mb-1">Answer every question, then score the run.</h2>{% if deadline_at %}<p class="muted-copy mb-0" id="quizTimer">Time remaining: {{ time_limit_seconds // 60 }}:00</p>{% endif %}</div>
+        {% include "_focus.html" %}
     </div>
     <div class="quiz-stack" id="quizForm">
         {% for q in quiz_data %}

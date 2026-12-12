@@ -27,9 +27,14 @@
         <div class="empty-card">You do not have any sorted decks yet.</div>
         {% endif %}
     </aside>
-    <section class="flash-stage" id="reorderSection">
+    <section class="flash-stage" data-practice id="reorderSection">
         {% if reorder_deck %}
-        <div class="panel-header"><div><span class="page-kicker">Live Sequence</span><h2 class="h3 mb-1">{{ reorder_deck.description }}</h2><p class="muted-copy mb-0">Rebuild the original card order using drag and drop or arrow controls.</p></div><button type="button" class="btn-surface" id="reshuffleBtn">Reshuffle</button></div>
+        <div class="panel-header"><div><span class="page-kicker">Live Sequence</span><h2 class="h3 mb-1">{{ reorder_deck.description }}</h2><p class="muted-copy mb-0">Rebuild the original card order using drag and drop or arrow controls.</p></div>
+            <div class="toolbar-row">
+                {% if reorder_deck.card_count %}{% include "_focus.html" %}{% endif %}
+                <button class="btn-surface" type="button" id="reshuffleBtn">Reshuffle</button>
+            </div>
+        </div>
         {% if reorder_deck.card_count == 0 %}
         <div class="empty-card">This deck is empty. Add some cards to play.</div>
         {% else %}

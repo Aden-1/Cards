@@ -2432,3 +2432,98 @@ summary::-webkit-details-marker {
   padding-inline: 0.12em;
   border-top: 1px solid currentColor;
 }
+
+/* A plain canvas keeps the active game centered without clipping long activities. */
+.focus-start,
+.focus-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  white-space: nowrap;
+}
+
+.focus-exit {
+  position: fixed;
+  z-index: 1030;
+  top: max(.6rem, env(safe-area-inset-top));
+  right: max(.75rem, env(safe-area-inset-right));
+  background: var(--bg);
+}
+
+body.practice-focus {
+  background: #fff;
+}
+
+[data-theme="dark"] body.practice-focus {
+  background: #000;
+}
+
+.practice-focus::before,
+.practice-focus :is(.site-header, .site-footer, .feedback-launcher, #studyReminder, .focus-hide, .focus-start),
+.practice-focus main .app-shell > :not(.selection-grid, .master-grid, [data-practice]),
+.practice-focus .selection-panel {
+  display: none !important;
+}
+
+.practice-focus main {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.75rem)) 0;
+}
+
+.practice-focus main .app-shell {
+  margin: auto;
+  max-width: 64rem;
+  min-width: 0;
+}
+
+.practice-focus :is(.selection-grid, .master-grid, [data-practice]) {
+  grid-template-columns: minmax(0, 1fr);
+  animation: none;
+  opacity: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0 !important;
+}
+
+.practice-focus :is(.flash-stage, .master-card, #quizGameSection) {
+  box-shadow: none;
+}
+
+.practice-focus [data-practice]:focus {
+  outline: none;
+}
+
+.practice-focus .game-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.practice-focus :is(#card_counter, #matchGameSection .game-stats .stat:last-child) {
+  display: none;
+}
+
+/* Leave room for both halves of each pair on touch screens. */
+@media (max-width: 960px) {
+  .practice-focus .match-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .practice-focus .match-tile {
+    min-height: 4rem;
+    padding: .6rem;
+  }
+  .practice-focus .flash-pane {
+    min-height: 7rem;
+    padding: .85rem;
+  }
+  .practice-focus .toolbar-row > button,
+  .practice-focus .master-actions form {
+    width: auto;
+    flex: 1 1 auto;
+  }
+  .practice-focus :is(.flash-stage, .master-card, #quizGameSection) {
+    padding: .75rem !important;
+    gap: .65rem;
+  }
+}

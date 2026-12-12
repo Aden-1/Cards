@@ -60,7 +60,7 @@
         <article class="surface p-3 mt-3"><span class="page-kicker">Due now</span><h3 class="h5 mb-2">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3><div class="section-stack">{% for progress in due_reviews %}<a class="small-muted" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">{{ progress.card.deck.description }} · {{ progress.card.question }}</a>{% endfor %}</div><a class="btn-primary-surface mt-3" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a></article>
         {% endif %}
     </aside>
-    <section class="section-stack" id="mastery-practice">
+    <section class="section-stack" data-practice id="mastery-practice">
         {% if mastery_snapshot %}
             {% if round_restarted %}
             <div class="alert alert-success mb-0">One full review pass is complete. A new round has started using your unmastered cards.</div>
@@ -74,6 +74,7 @@
                         <span class="page-kicker">Current Card</span>
                         <p class="muted-copy mb-0">Reviewed {{ selected_master_card.reviewed_count }} time{{ '' if selected_master_card.reviewed_count == 1 else 's' }}. Status: <span class="status-chip {{ 'public' if selected_master_card.status == 'mastered' else ('warning' if selected_master_card.status == 'learning' else 'info') }}">{{ selected_master_card.status }}</span></p>
                     </div>
+                    {% include "_focus.html" %}
                 </div>
                 <div class="flash-panels mt-3">
                     <article class="flash-pane">
@@ -113,7 +114,7 @@
             {% else %}
             <div class="completion-message"><h2 class="h3">Everything in this deck is mastered.</h2><p class="mb-0">Reset progress if you want to run the full set again.</p></div>
             {% endif %}
-            <article class="master-card">
+            <article class="master-card focus-hide">
                 <details>
                     <summary class="panel-header">
                         <div>
@@ -319,6 +320,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     currentSidebar.replaceWith(nextSidebar);
                     currentPractice.replaceWith(nextPractice);
+                    // Reconnect focus controls on the newly rendered card.
+                    document.dispatchEvent(new Event('masteryUpdated'));
                     if (response.url) {
                         window.history.replaceState({}, document.title, response.url);
                     }
