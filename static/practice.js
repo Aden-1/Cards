@@ -57,21 +57,16 @@
   if (reader) {
     const phone = window.matchMedia('(max-width: 768px), (max-height: 500px) and (pointer: coarse)');
     const mode = document.getElementById('practiceMode');
-    const star = document.getElementById('starCard');
-    const prompt = document.querySelector('#studySection article');
     const controls = document.querySelector('.study-navigation');
     const response = document.querySelector('.study-response');
-    const header = document.querySelector('.study-deck-title');
 
     function layoutCards() {
       const reading = phone.matches && mode.value === 'flip';
       document.body.classList.toggle('mobile-flashcards', reading);
       if (reading) {
         reader.before(controls);
-        if (star) header.append(star);
       } else {
         response.after(controls);
-        if (star) prompt.prepend(star);
       }
     }
 

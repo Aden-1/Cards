@@ -2631,7 +2631,24 @@ body.mobile-flashcards .site-header { position: relative; }
 .mobile-flashcards #answerCardContent .muted-copy { font-size: 1.1rem; }
 .mobile-flashcards .study-deck-title > div { flex-basis: 100%; }
 .mobile-flashcards .study-deck-links a { flex: 1 1 auto; justify-content: center; }
-.mobile-flashcards .study-deck-title #starCard { margin-right: auto; }
+/* Keep the icon compact and the tap target large, even in the phone reader. */
+#starCard {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+}
+#starCard:hover { background: var(--surface-soft); }
+#starCard[aria-pressed="true"] svg { fill: currentColor; }
+.mobile-flashcards #studySection article:has(#starCard) {
+  position: relative;
+  padding-top: 3.25rem;
+}
+.mobile-flashcards #starCard { position: absolute; right: .4rem; top: .4rem; }
 body.mobile-flashcards .focus-exit { position: absolute; }
 .mobile-flashcards.reading-cards .feedback-launcher { visibility: hidden; }
 

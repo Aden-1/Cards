@@ -113,7 +113,12 @@
                 <div class="flash-panels" id="studySection">
                     <article class="flash-pane">
                         {% if can_star %}
-                        <button type="button" class="btn-surface float-end" id="starCard" aria-pressed="false">Star</button>
+                        <button type="button" class="float-end" id="starCard" aria-label="Star card" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                                <path d="M12 2 15 8.4 22 9.4 17 14.4 18.2 21.5 12 18.1 5.8 21.5 7 14.4 2 9.4 9 8.4Z"/>
+                            </svg>
+                        </button>
                         {% endif %}
                         <span class="page-kicker" id="promptSource">Prompt</span>
                         <div id="cardQuestion" aria-live="polite" aria-atomic="true" class="h4 mt-2 mb-0">Loading...</div>
@@ -186,7 +191,7 @@ const starButton = document.getElementById('starCard');
 function updateStar() {
     if (!starButton) return;
     const card = currentCards[currentCardIndex];
-    starButton.textContent = card.starred ? '★ Starred' : '☆ Star';
+    // The icon fill follows the same pressed state announced to screen readers.
     starButton.setAttribute('aria-pressed', String(card.starred));
     starButton.disabled = Boolean(card.saving);
 }
