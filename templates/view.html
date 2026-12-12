@@ -10,7 +10,7 @@
     <p class="page-description">Pick a deck, reveal answers on demand, and move through the session with keyboard-friendly controls.</p>
 </section>
 <section class="selection-grid fade-in">
-    <aside class="selection-panel">
+    <section aria-label="Deck selection" class="selection-panel">
         <div class="panel-header">
             <div>
                 <h2 class="h4 mb-1">Choose Deck</h2>
@@ -56,8 +56,8 @@
         {% else %}
         <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit') }}">Create one</a>.</div>
         {% endif %}
-    </aside>
-    <section class="flash-stage" data-practice aria-live="polite">
+    </section>
+    <section class="flash-stage" data-practice>
         {% if study_deck %}
             <div class="panel-header">
                 <div>
@@ -102,7 +102,7 @@
                 {% endif %}
             </div>
             <div class="progress-shell">
-                <div id="progressBar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Flashcard progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
             </div>
             <div class="small-muted"><span id="progressText">0%</span> complete in this pass</div>
             <div class="flash-panels" id="studySection">
@@ -111,12 +111,12 @@
                     <button type="button" class="btn-surface float-end" id="starCard" aria-pressed="false">Star</button>
                     {% endif %}
                     <span class="page-kicker" id="promptSource">Prompt</span>
-                    <div id="cardQuestion" class="h4 mt-2 mb-0">Loading...</div>
+                    <div id="cardQuestion" aria-live="polite" aria-atomic="true" class="h4 mt-2 mb-0">Loading...</div>
                 </article>
-                <article class="flash-pane" id="answerInteractiveCard" role="button" tabindex="0" aria-live="polite">
+                <div class="flash-pane" id="answerInteractiveCard" role="button" aria-expanded="false" tabindex="0">
                     <span class="page-kicker" id="answerLabel">Accepted Answers</span>
-                    <div id="answerCardContent" class="mt-3"><p class="muted-copy mb-0">Click to reveal answers</p></div>
-                </article>
+                    <div id="answerCardContent" aria-live="polite" class="mt-3"><p class="muted-copy mb-0">Click to reveal answers</p></div>
+                </div>
             </div>
             <div class="toolbar-row">
                 <div id="recallPanel" class="w-100" hidden>
@@ -129,7 +129,7 @@
                 </div>
                 <button type="button" class="btn-surface" id="prevBtn" disabled>Previous</button>
                 <span class="score-chip" id="card_counter">Card 0/0</span>
-                <button type="button" class="btn-primary-surface" id="revealAnswerBtn">Reveal / Hide</button>
+                <button type="button" class="btn-primary-surface" id="revealAnswerBtn" aria-expanded="false" aria-controls="answerCardContent">Reveal / Hide</button>
                 <button type="button" class="btn-surface" id="nextBtn">Next</button>
             </div>
             <div class="small-muted focus-hide study-keys">Shortcuts: Left or A for previous, Right or D for next, Space to reveal or hide.</div>
@@ -343,6 +343,9 @@ function animateAnswerCard() {
         return;
     }
     answerCard.classList.toggle('answer-visible', isAnswerVisible);
+    // The card and the separate reveal button control the same answer.
+    answerCard.setAttribute('aria-expanded', String(isAnswerVisible));
+    document.getElementById('revealAnswerBtn')?.setAttribute('aria-expanded', String(isAnswerVisible));
 }
 
 function revealAnswer() {

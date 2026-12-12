@@ -10,7 +10,7 @@
     <p class="page-description">This flow keeps mastered cards out of the way and helps you focus on what still needs reinforcement.</p>
 </section>
 <section class="master-grid fade-in">
-    <aside class="selection-panel" id="mastery-sidebar">
+    <section aria-label="Deck selection" class="selection-panel" id="mastery-sidebar">
         <div class="panel-header">
             <div>
                 <h2 class="h4 mb-1">Select Deck</h2>
@@ -59,7 +59,7 @@
         {% if due_reviews %}
         <article class="surface p-3 mt-3"><span class="page-kicker">Due now</span><h3 class="h5 mb-2">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3><div class="section-stack">{% for progress in due_reviews %}<a class="small-muted" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">{{ progress.card.deck.description }} · {{ progress.card.question }}</a>{% endfor %}</div><a class="btn-primary-surface mt-3" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a></article>
         {% endif %}
-    </aside>
+    </section>
     <section class="section-stack" data-practice id="mastery-practice">
         {% if mastery_snapshot %}
             {% if round_restarted %}
@@ -81,10 +81,10 @@
                         <span class="page-kicker">Prompt</span>
                         <div class="h4 mt-2 mb-0" data-rich-text>{{ selected_master_card.question }}</div>
                     </article>
-                    <article class="flash-pane" id="masteryAnswerCard" data-answers='{{ selected_master_card.answers | tojson | forceescape }}' data-answer-visible="false" role="button" tabindex="0">
+                    <div class="flash-pane" id="masteryAnswerCard" data-answers='{{ selected_master_card.answers | tojson | forceescape }}' data-answer-visible="false" role="button" aria-expanded="false" tabindex="0">
                         <span class="page-kicker">Accepted Answers</span>
-                        <div id="masteryAnswerContent" class="mt-3"><p class="muted-copy mb-0">Click to reveal answers</p></div>
-                    </article>
+                        <div id="masteryAnswerContent" aria-live="polite" class="mt-3"><p class="muted-copy mb-0">Click to reveal answers</p></div>
+                    </div>
                 </div>
                 <div class="master-actions mt-3">
                     <form method="post" action="{{ url_for('master_rate') }}" data-ajax="page">
@@ -108,7 +108,7 @@
                         <input type="hidden" name="rating" value="understood">
                         <button class="btn-primary-surface" type="submit">Understood</button>
                     </form>
-                    <button class="btn-surface ms-auto" id="masteryAnswerToggle" type="button">Reveal / Hide Answers</button>
+                    <button class="btn-surface ms-auto" id="masteryAnswerToggle" aria-expanded="false" aria-controls="masteryAnswerContent" type="button">Reveal / Hide Answers</button>
                 </div>
             </article>
             {% else %}
@@ -157,6 +157,9 @@ function renderMasterAnswerState() {
 
     const isVisible = answerCard.dataset.answerVisible === 'true';
     answerCard.classList.toggle('answer-visible', isVisible);
+    // The card and the separate reveal button control the same answer.
+    answerCard.setAttribute('aria-expanded', String(isVisible));
+    document.getElementById('masteryAnswerToggle')?.setAttribute('aria-expanded', String(isVisible));
 
     if (!isVisible) {
         answerContent.innerHTML = '<p class="muted-copy mb-0">Click to reveal answers</p>';

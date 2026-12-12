@@ -95,8 +95,9 @@
     <div class="quiz-stack" id="quizForm">
         {% for q in quiz_data %}
         <article class="quiz-question-shell quiz-question" data-question-id="{{ q.id }}">
-            <h3 class="h5 mb-3">{{ loop.index }}. <span data-rich-text>{{ q.question }}</span></h3>
-            <div class="section-stack">
+            <h3 id="prompt_{{ q.id }}" class="h5 mb-3">{{ loop.index }}. <span data-rich-text>{{ q.question }}</span></h3>
+            {# Keep answer choices associated with their prompt when tabbing. #}
+            <div class="section-stack" role="group" aria-labelledby="prompt_{{ q.id }}">
                 {% if q.answer_mode == 'typed' %}
                 <label class="form-label" for="typed_{{ q.id }}">Your answer</label>
                 <input class="form-control typed-answer" id="typed_{{ q.id }}" type="text" maxlength="2000" autocomplete="off" placeholder="Type your answer">
@@ -112,7 +113,7 @@
             <div class="feedback mt-3 small-muted" hidden></div>
         </article>
         {% endfor %}
-        <div id="quizScore"></div>
+        <div id="quizScore" role="status"></div>
         <p id="quizSaveStatus" class="small-muted" role="status" aria-live="polite"></p>
         <p id="quizError" class="small-muted" role="alert" hidden></p>
         <div class="quiz-actions mt-2">

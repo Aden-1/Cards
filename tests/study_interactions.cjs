@@ -134,7 +134,10 @@ assert.equal(fire(answer, 'keydown', { key: 'Enter' }).defaultPrevented, true);
 assert.equal(vm.runInContext('isAnswerVisible', context), false, 'Enter toggles once');
 fire(answer, 'click');
 assert.equal(vm.runInContext('isAnswerVisible', context), true, 'pointer toggles once');
+// Both ways of revealing an answer must expose the same state.
+assert.equal(answer.attributes.get('aria-expanded'), 'true');
 fire(elements.get('revealAnswerBtn'), 'click');
+assert.equal(elements.get('revealAnswerBtn').attributes.get('aria-expanded'), 'false');
 assert.equal(vm.runInContext('isAnswerVisible', context), false);
 
 fire(elements.get('nextBtn'), 'click');
