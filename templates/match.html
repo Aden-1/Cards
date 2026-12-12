@@ -90,6 +90,26 @@
 {% block scripts %}
 <script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function() {
+    function updateStrategyHelp() {
+        const select = document.getElementById('matchStrategy') || document.getElementById('matchStrategyGuest');
+        const help = document.getElementById('matchStrategyHelp');
+        if (!select || !help) {
+            return;
+        }
+        const description = select.options[select.selectedIndex]?.dataset.description || '';
+        help.title = description;
+        help.setAttribute('aria-label', description);
+    }
+
+    // The picker still explains each strategy before a game starts.
+    const strategy = document.getElementById('matchStrategy') || document.getElementById('matchStrategyGuest');
+    strategy?.addEventListener('change', () => {
+        updateStrategyHelp();
+        {% if match_deck %}strategy.form?.requestSubmit();{% endif %}
+    });
+    updateStrategyHelp();
+
+    {% if match_deck and match_deck.card_count %}
     const MAX_BATCH_SIZE = 10;
     const PROGRESSIVE_START_SIZE = 4;
     const TIMED_RECOVERY_SECONDS = 8;
@@ -163,25 +183,6 @@ document.addEventListener('DOMContentLoaded', function() {
             [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
         }
         return copy;
-    }
-
-    function updateStrategyHelp() {
-        const select = document.getElementById('matchStrategy') || document.getElementById('matchStrategyGuest');
-        const help = document.getElementById('matchStrategyHelp');
-        if (!select || !help) {
-            return;
-        }
-        const description = select.options[select.selectedIndex]?.dataset.description || '';
-        help.title = description;
-        help.setAttribute('aria-label', description);
-    }
-
-    function submitStrategySelection() {
-        const select = document.getElementById('matchStrategy') || document.getElementById('matchStrategyGuest');
-        if (!select || !matchDeckData?.deck_id) {
-            return;
-        }
-        select.form?.requestSubmit();
     }
 
     function applyStrategyHints() {
@@ -801,18 +802,10 @@ document.addEventListener('DOMContentLoaded', function() {
         renderMatchBoard();
     }
 
-    document.getElementById('matchStrategy')?.addEventListener('change', function () {
-        updateStrategyHelp();
-        submitStrategySelection();
-    });
-    document.getElementById('matchStrategyGuest')?.addEventListener('change', function () {
-        updateStrategyHelp();
-        submitStrategySelection();
-    });
     document.getElementById('shuffleMatchBtn')?.addEventListener('click', reshuffleVisibleTiles);
     window.addEventListener('resize', scheduleMatchStackSizing, { passive: true });
-    updateStrategyHelp();
     initializeMatchState();
+    {% endif %}
 });
 </script>
 {% endblock %}

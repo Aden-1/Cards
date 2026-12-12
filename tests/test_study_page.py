@@ -72,6 +72,12 @@ class StudyPageTests(CardsTestCase):
         self.assertNotIn(b'id="nextDeck"', guest_page)
         self.assertNotIn(b'href="/decks/empty-study-deck/study"', guest_page)
 
+    def test_game_pickers_skip_unused_game_scripts(self):
+        # The first visit should not download board logic until there is a deck.
+        self.assertNotIn(b'function renderMatchBoard', self.client.get('/match').data)
+        self.assertNotIn(b'function shuffleCards', self.client.get('/reorder').data)
+        self.assertIn(b'function renderMatchBoard', self.client.get('/decks/two-study-cards/match').data)
+
     def test_empty_deck_has_no_active_study_script(self):
         response = self.client.get(f'/view?deck_id={self.empty_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)

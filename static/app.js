@@ -135,18 +135,20 @@
     }
   }
 
+  // Reuse format markers across all cards.
+  const markers = [
+    { token: '$$', tag: 'math', display: true },
+    { token: '**', tag: 'strong' },
+    { token: '`', tag: 'code' },
+    { token: '$', tag: 'math', display: false },
+    { token: '*', tag: 'em' }
+  ];
+
   function richTextFragment(value) {
     const source = String(value ?? '');
     const fragment = document.createDocumentFragment();
     let index = 0;
     while (index < source.length) {
-      const markers = [
-        { token: '$$', tag: 'math', display: true },
-        { token: '**', tag: 'strong' },
-        { token: '`', tag: 'code' },
-        { token: '$', tag: 'math', display: false },
-        { token: '*', tag: 'em' }
-      ];
       const marker = markers.find((candidate) => source.startsWith(candidate.token, index));
       if (marker) {
         const end = source.indexOf(marker.token, index + marker.token.length);
@@ -169,7 +171,11 @@
       if (source[index] === '\n') {
         fragment.append(document.createElement('br'));
       } else {
-        fragment.append(document.createTextNode(source[index]));
+        // Append a whole run of ordinary characters instead of one node per letter.
+        const start = index++;
+        while (index < source.length && !'$*`\n'.includes(source[index])) index++;
+        fragment.append(document.createTextNode(source.slice(start, index)));
+        continue;
       }
       index += 1;
     }
@@ -186,7 +192,9 @@
     container.querySelectorAll('[data-rich-text]').forEach((element) => {
       if (element.dataset.richRendered === 'true') { return; }
       const value = element.textContent;
-      renderRichText(element, value);
+      // Plain server-rendered text is already safe and needs no DOM rewrite.
+      if (/[$*`\n]/.test(value)) renderRichText(element, value);
+      else element.classList.add('rich-text');
       element.dataset.richRendered = 'true';
     });
   }
