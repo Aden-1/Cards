@@ -2286,6 +2286,40 @@ def edit():
     )
 
 
+@login_required
+def set_card_star(card_id):
+    from .models import Card, CardStar
+
+    user_id = _current_user_id()
+    card = db.get_or_404(Card, card_id)
+    if not current_readable_deck(card.deck_id, user_id):
+        abort(404)
+    starred = _request_data().get('starred')
+    if not isinstance(starred, bool):
+        return api_error('Choose whether to star the card.', 400)
+    # Absolute state makes a retried request safe.
+    existing = db.session.get(CardStar, (user_id, card_id))
+    if starred and not existing:
+        db.session.add(CardStar(user_id=user_id, card_id=card_id))
+    elif existing and not starred:
+        db.session.delete(existing)
+    db.session.commit()
+    return jsonify(starred=starred)
+
+
+def _mark_stars(cards, user_id):
+    from .models import CardStar
+
+    # Fetch all stars for this session in one query.
+    ids = [card['card_id'] for card in cards]
+    stars = db.session.query(CardStar.card_id).filter(
+        CardStar.user_id == user_id, CardStar.card_id.in_(ids),
+    ).all()
+    starred = {row.card_id for row in stars}
+    for card in cards:
+        card['starred'] = card['card_id'] in starred
+
+
 def _study_neighbors(deck, user_id):
     """Find the adjacent playable decks without loading the whole library."""
     from .models import Card, Deck, DeckCollaborator, User
@@ -2335,9 +2369,12 @@ def view(deck_slug=None):
     study_deck = get_deck_details(selected_deck_id, shuffle_cards=False, shuffle_answers=False) if selected_deck_id else None
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
+    can_star = bool(user_id and study_deck and 'share_token' not in request.args)
+    if can_star:
+        _mark_stars(study_deck['cards'], user_id)
     previous_deck, next_deck = _study_neighbors(selected_deck_record, user_id)
     return render_template(
-        'view.html', user_id=user_id, decks=deck_data, study_deck=study_deck,
+        'view.html', user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
         selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned,
         previous_deck=previous_deck, next_deck=next_deck, deck_page=deck_page,
         **_pagination_context('view'),
@@ -4598,6 +4635,8 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/decks/<deck_slug>/master', endpoint='master', view_func=master)
     app.add_url_rule('/decks/<deck_slug>/quiz', endpoint='quiz', view_func=quiz_route)
     app.add_url_rule('/quizzes/<quiz_slug>/take', endpoint='quiz', view_func=quiz_route)
+    app.add_url_rule('/cards/<int:card_id>/star', endpoint='set_card_star',
+                     view_func=_limit(set_card_star, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/view', endpoint='view', view_func=view)
     app.add_url_rule('/master', endpoint='master', view_func=master, methods=['GET'])
     app.add_url_rule('/review', endpoint='review_queue', view_func=review_queue_route, methods=['GET'])

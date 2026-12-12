@@ -92,6 +92,9 @@
             <div class="small-muted"><span id="progressText">0%</span> complete in this pass</div>
             <div class="flash-panels" id="studySection">
                 <article class="flash-pane">
+                    {% if can_star %}
+                    <button type="button" class="btn-surface float-end" id="starCard" aria-pressed="false">Star</button>
+                    {% endif %}
                     <span class="page-kicker">Prompt</span>
                     <div id="cardQuestion" class="h4 mt-2 mb-0">Loading...</div>
                 </article>
@@ -123,7 +126,38 @@ const currentCards = {{ (study_deck.cards if study_deck else []) | tojson }};
 let currentCardIndex = 0;
 let isAnswerVisible = false;
 
+// The response may arrive after the learner has already swiped to another card.
+const starButton = document.getElementById('starCard');
+function updateStar() {
+    if (!starButton) return;
+    const card = currentCards[currentCardIndex];
+    starButton.textContent = card.starred ? '★ Starred' : '☆ Star';
+    starButton.setAttribute('aria-pressed', String(card.starred));
+    starButton.disabled = Boolean(card.saving);
+}
+
+starButton?.addEventListener('click', async () => {
+    const card = currentCards[currentCardIndex];
+    card.saving = true;
+    updateStar();
+    try {
+        const response = await fetch('/cards/' + card.card_id + '/star', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken},
+            body: JSON.stringify({starred: !card.starred})
+        });
+        if (!response.ok) throw new Error();
+        card.starred = (await response.json()).starred;
+    } catch {
+        window.cardsApp.showToast('Could not update this star. Please try again.', 'error');
+    } finally {
+        card.saving = false;
+        updateStar();
+    }
+});
+
 function displayCurrentCard() {
+    updateStar();
     const currentCard = currentCards[currentCardIndex];
     document.getElementById('currentCardNumber').textContent = currentCardIndex + 1;
     document.getElementById('card_counter').textContent = `Card ${currentCardIndex + 1} of ${currentCards.length}`;

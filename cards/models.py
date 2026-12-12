@@ -246,6 +246,12 @@ class CardAnswer(db.Model):
 
 
 # Progress-tracking models.
+class CardStar(db.Model):
+    # A learner's stars never change the shared deck.
+    user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)
+    card_id = db.Column(db.Integer, db.ForeignKey('card.card_id', ondelete='CASCADE'), primary_key=True)
+
+
 class CardMasteryProgress(db.Model):
     progress_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)
