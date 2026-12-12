@@ -98,6 +98,23 @@ class OperationalSecurityTests(CardsTestCase):
             self.assertNotIn(secret, app_user.two_factor_totp_secret)
             self.assertNotIn(recovery_codes[0], app_user.two_factor_recovery_code_hashes)
 
+    def test_overlapping_email_challenges_cannot_reuse_or_clear_a_code(self):
+        with self.app.app_context():
+            user = self._user('email_overlap')
+            user.email_verified_at = db.func.now()
+            db.session.commit()
+            self.assertTrue(enable_email_two_factor(user, 'password12345'))
+            code = issue_email_two_factor_code(user)
+            # Keep the snapshot a second request would have read before the first commit.
+            user_id = user.user_id
+            db.session.expunge(user)
+            current = db.session.get(User, user_id)
+            self.assertTrue(verify_email_two_factor_code(current, code))
+            self.assertFalse(verify_email_two_factor_code(user, code))
+            replacement = issue_email_two_factor_code(current)
+            self.assertFalse(verify_email_two_factor_code(user, code))
+            self.assertTrue(verify_email_two_factor_code(current, replacement))
+
     def test_recovery_codes_are_one_time_and_regeneration_invalidates_old_codes(self):
         with self.app.app_context():
             user = self._user('recovery_code_user')

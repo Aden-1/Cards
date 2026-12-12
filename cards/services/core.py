@@ -1559,10 +1559,20 @@ def verify_email_two_factor_code(user, code):
         or not check_password_hash(user.two_factor_email_code_hash, str(code or '').strip())
     ):
         return False
-    user.two_factor_email_code_hash = None
-    user.two_factor_email_code_expires_at = None
+    # Only consume the exact challenge we verified. Another sign-in may have
+    # already used it or requested a replacement while we checked the hash.
+    updated = User.query.filter(
+        User.user_id == user.user_id,
+        User.auth_version == user.auth_version,
+        User.two_factor_method == 'email',
+        User.two_factor_email_code_hash == user.two_factor_email_code_hash,
+        User.two_factor_email_code_expires_at > datetime.now(timezone.utc).replace(tzinfo=None),
+    ).update({
+        User.two_factor_email_code_hash: None,
+        User.two_factor_email_code_expires_at: None,
+    }, synchronize_session=False)
     db.session.commit()
-    return True
+    return updated == 1
 
 
 def send_email_two_factor_code(user, code):
