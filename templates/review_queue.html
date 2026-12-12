@@ -24,7 +24,7 @@
     </details>
     <div class="master-actions mt-4">
         {% for rating, label, button_class in [('dont_know', "Don't Know", 'btn-danger-surface'), ('still_learning', 'Still Learning', 'btn-surface'), ('understood', 'Understood', 'btn-primary-surface')] %}
-        <form method="post" action="{{ url_for('review_queue_rate') }}">
+        <form method="post" action="{{ url_for('review_queue_rate') }}" data-ajax="page">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <input type="hidden" name="deck_id" value="{{ current_review.card.deck_id }}">
             <input type="hidden" name="card_id" value="{{ current_review.card_id }}">

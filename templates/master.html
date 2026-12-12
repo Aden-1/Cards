@@ -17,7 +17,7 @@
                 <p class="muted-copy mb-0">Choose a study deck for spaced repetition style review.</p>
             </div>
         </div>
-        <form method="get" action="{{ url_for('master') }}" class="section-stack">
+        <form method="get" action="{{ url_for('master') }}" class="section-stack" {% if mastery_snapshot %}data-ajax="page"{% endif %}>
             <div>
                 <label class="form-label" for="deck_id">Deck</label>
                 <select class="form-select" id="deck_id" name="deck_id" required>
@@ -44,7 +44,7 @@
             </form>
             {{ controls(deck_page, pagination_endpoint, pagination_args) }}
         {% if selected_deck_id %}
-        <form method="post" action="{{ url_for('master_reset') }}" data-master-action="true" id="masterResetForm">
+        <form method="post" action="{{ url_for('master_reset') }}" data-ajax="page" id="masterResetForm">
             <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
             <input type="hidden" name="strategy" value="{{ selected_strategy }}">
         </form>
@@ -87,21 +87,21 @@
                     </article>
                 </div>
                 <div class="master-actions mt-3">
-                    <form method="post" action="{{ url_for('master_rate') }}" data-master-action="true">
+                    <form method="post" action="{{ url_for('master_rate') }}" data-ajax="page">
                         <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
                         <input type="hidden" name="card_id" value="{{ selected_master_card.card_id }}">
                         <input type="hidden" name="strategy" value="{{ selected_strategy }}">
                         <input type="hidden" name="rating" value="dont_know">
                         <button class="btn-danger-surface" type="submit">Don't Know</button>
                     </form>
-                    <form method="post" action="{{ url_for('master_rate') }}" data-master-action="true">
+                    <form method="post" action="{{ url_for('master_rate') }}" data-ajax="page">
                         <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
                         <input type="hidden" name="card_id" value="{{ selected_master_card.card_id }}">
                         <input type="hidden" name="strategy" value="{{ selected_strategy }}">
                         <input type="hidden" name="rating" value="still_learning">
                         <button class="btn-surface" type="submit">Still Learning</button>
                     </form>
-                    <form method="post" action="{{ url_for('master_rate') }}" data-master-action="true">
+                    <form method="post" action="{{ url_for('master_rate') }}" data-ajax="page">
                         <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
                         <input type="hidden" name="card_id" value="{{ selected_master_card.card_id }}">
                         <input type="hidden" name="strategy" value="{{ selected_strategy }}">
@@ -259,99 +259,22 @@ document.addEventListener('DOMContentLoaded', function () {
         strategySelect.form?.requestSubmit();
     }
 
-    function ensureCsrfField(form) {
-        if (!form || !window.cardsCsrfToken) {
-            return;
-        }
-        let csrfInput = form.querySelector('input[name="csrf_token"]');
-        if (!csrfInput) {
-            csrfInput = document.createElement('input');
-            csrfInput.type = 'hidden';
-            csrfInput.name = 'csrf_token';
-            form.appendChild(csrfInput);
-        }
-        csrfInput.value = window.cardsCsrfToken;
-    }
-
-    function submitNormally(form) {
-        ensureCsrfField(form);
-        form.removeAttribute('data-master-action');
-        form.submit();
-    }
-
-    function bindMasterActions() {
-        document.querySelectorAll('form[data-master-action="true"]').forEach((form) => {
-            if (form.dataset.masterBound === 'true') {
-                return;
-            }
-            form.dataset.masterBound = 'true';
-            ensureCsrfField(form);
-            form.addEventListener('submit', async function (event) {
-                event.preventDefault();
-                const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
-                if (submitButton) {
-                    submitButton.disabled = true;
-                }
-
-                try {
-                    const formData = new FormData(form);
-                    if (!formData.get('csrf_token') && window.cardsCsrfToken) {
-                        formData.append('csrf_token', window.cardsCsrfToken);
-                    }
-                    const response = await fetch(form.action, {
-                        method: 'POST',
-                        body: formData,
-                        credentials: 'same-origin',
-                        headers: {
-                            'X-Requested-With': 'fetch'
-                        }
-                    });
-                    const html = await response.text();
-                    const doc = new DOMParser().parseFromString(html, 'text/html');
-                    const nextSidebar = doc.getElementById('mastery-sidebar');
-                    const nextPractice = doc.getElementById('mastery-practice');
-                    const currentSidebar = document.getElementById('mastery-sidebar');
-                    const currentPractice = document.getElementById('mastery-practice');
-
-                    if (!nextSidebar || !nextPractice || !currentSidebar || !currentPractice) {
-                        submitNormally(form);
-                        return;
-                    }
-
-                    currentSidebar.replaceWith(nextSidebar);
-                    currentPractice.replaceWith(nextPractice);
-                    // Reconnect focus controls on the newly rendered card.
-                    document.dispatchEvent(new Event('masteryUpdated'));
-                    if (response.url) {
-                        window.history.replaceState({}, document.title, response.url);
-                    }
-                    bindMasterActions();
-                    bindAnswerRevealActions();
-                    renderMasterAnswerState();
-                } catch (error) {
-                    console.error('Unable to refresh mastery state', error);
-                    submitNormally(form);
-                } finally {
-                    if (submitButton) {
-                        submitButton.disabled = false;
-                    }
-                }
-            });
+    // Rebind the new sidebar and answer card after each confirmed save.
+    function bindMastery() {
+        document.getElementById('deck_id')?.addEventListener('change', function () {
+            syncMasteryStrategyOptions();
+            submitMasterySelection();
         });
+        document.getElementById('masteryStrategy')?.addEventListener('change', function () {
+            syncMasteryStrategyOptions();
+            submitMasterySelection();
+        });
+        bindAnswerRevealActions();
+        syncMasteryStrategyOptions();
+        renderMasterAnswerState();
     }
-
-    document.getElementById('deck_id')?.addEventListener('change', function () {
-        syncMasteryStrategyOptions();
-        submitMasterySelection();
-    });
-    document.getElementById('masteryStrategy')?.addEventListener('change', function () {
-        syncMasteryStrategyOptions();
-        submitMasterySelection();
-    });
-    bindMasterActions();
-    bindAnswerRevealActions();
-    syncMasteryStrategyOptions();
-    renderMasterAnswerState();
+    bindMastery();
+    document.addEventListener('cardsUpdated', bindMastery);
 });
 </script>
 {% endblock %}

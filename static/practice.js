@@ -11,7 +11,7 @@
     theme.content = enabled ? getComputedStyle(document.body).backgroundColor : originalColor;
     // Focus the activity so the first keyboard shortcut still reaches the cards.
     const stage = document.querySelector('[data-practice]');
-    stage.tabIndex = -1;
+    if (stage) stage.tabIndex = -1;
     const target = enabled ? stage : document.querySelector('.focus-start');
     target?.focus({preventScroll: true});
     if (enabled) {
@@ -33,20 +33,15 @@
   }
 
   bindFocus();
-  document.addEventListener('masteryUpdated', bindFocus);
   exit.addEventListener('click', () => setFocus(false));
   document.addEventListener('keydown', event => {
     if (active() && event.key === 'Escape') setFocus(false);
   });
 
-  // A review rating reloads the page. Carry focus through that redirect only.
-  const review = document.querySelector('section.master-card[data-practice]');
-  if (location.hash === '#focus' && document.querySelector('.focus-start')) {
-    setFocus(true);
-    history.replaceState(history.state, '', location.pathname + location.search);
-  }
-  review?.addEventListener('submit', event => {
-    if (active()) event.target.action += '#focus';
+  // Review ratings replace the active card while keeping focus mode on.
+  document.addEventListener('cardsUpdated', () => {
+    if (document.querySelector('[data-practice]')) bindFocus();
+    else if (active()) setFocus(false);
   });
 
   // Only commit a deliberate horizontal swipe. Ignore taps, scrolling and zooming.
