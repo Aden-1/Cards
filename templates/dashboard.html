@@ -67,7 +67,7 @@
         <article class="deck-card dashboard-deck-card">
             <div class="panel-header">
                 <span class="status-chip {{ 'danger' if deck.health == 'needs_attention' else ('learning' if deck.health == 'learning' else ('mastered' if deck.health == 'mastered' else 'new')) }}">{{ deck.health_label }}</span>
-                <span class="score-chip">{{ deck.card_count }} cards</span>
+                <span class="score-chip">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</span>
             </div>
             <h3 class="h4 mb-0">{{ deck.description }}</h3>
             <div class="dashboard-progress-label"><span>{{ deck.mastered_count }} mastered</span><span>{{ deck.mastery_percent }}%</span></div>

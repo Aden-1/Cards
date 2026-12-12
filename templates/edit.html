@@ -123,7 +123,7 @@
             <div>
                 <span class="page-kicker">Editing</span>
                 <h2 class="h3 mb-1">{{ selected_deck.description }}</h2>
-                <p class="muted-copy mb-0">{{ selected_deck.card_count }} cards and {{ selected_deck.answer_count }} answers</p>
+                <p class="muted-copy mb-0">{{ selected_deck.card_count }} card{{ '' if selected_deck.card_count == 1 else 's' }} and {{ selected_deck.answer_count }} answer{{ '' if selected_deck.answer_count == 1 else 's' }}</p>
             </div>
             <a class="btn-surface" href="{{ url_for('edit') }}#decks-section">Done</a>
         </div>

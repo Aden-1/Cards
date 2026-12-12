@@ -61,6 +61,7 @@ class StudyPageTests(CardsTestCase):
     def test_study_script_waits_for_deferred_shared_renderer_under_csp(self):
         response = self.client.get(f'/view?deck_id={self.one_id}')
         self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Single study deck (1 card)', response.data)
         scripts = self._scripts(response)
         shared_index = next(index for index, (attrs, _) in enumerate(scripts)
                             if 'app.js' in attrs.get('src', ''))

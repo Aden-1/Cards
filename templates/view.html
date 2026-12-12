@@ -30,7 +30,7 @@
                 <select class="form-select" id="deck_id" name="deck_id" required>
                     <option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>
                     {% for deck in decks %}
-                    <option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} cards)</option>
+                    <option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>
                     {% endfor %}
                 </select>
             </div>

@@ -20,7 +20,7 @@
                 <label class="form-label" for="deck_quiz_source">Deck</label>
                 <select class="form-select" id="deck_quiz_source" name="quiz_source" required>
                     <option value="">Choose a deck...</option>
-                    {% for deck in decks %}<option value="deck:{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} cards)</option>{% endfor %}
+                    {% for deck in decks %}<option value="deck:{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}
                 </select>
                 {{ controls(deck_page, pagination_endpoint, pagination_args) }}
             </div>
