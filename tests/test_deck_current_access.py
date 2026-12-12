@@ -19,7 +19,7 @@ class _StudyLinkParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == 'a':
             values = dict(attrs)
-            if values.get('class') == 'btn-primary-surface' and 'view?' in values.get('href', ''):
+            if values.get('class') == 'btn-primary-surface' and '/study?' in values.get('href', ''):
                 self.study_link = values['href']
 
 
@@ -71,7 +71,7 @@ class DeckCurrentAccessTests(CardsTestCase):
         with self.app.app_context():
             self.assertEqual(CardMasteryProgress.query.filter_by(user_id=learner_id, card_id=card_id).one().reviewed_count, 1)
         self._use_account(owner_id)
-        self.assertIn(b'New private prompt', self.client.get(f'/view?deck_id={deck_id}').data)
+        self.assertIn(b'New private prompt', self.client.get(f'/view?deck_id={deck_id}', follow_redirects=True).data)
 
     def test_removed_collaborator_loses_due_review_and_current_content(self):
         with self.app.app_context():
@@ -90,7 +90,7 @@ class DeckCurrentAccessTests(CardsTestCase):
             db.session.get(Card, card_id).question = 'After removal secret'
             db.session.commit()
         self.assertNotIn(b'After removal secret', self.client.get('/review').data)
-        self.assertNotIn(b'After removal secret', self.client.get(f'/view?deck_id={deck_id}').data)
+        self.assertNotIn(b'After removal secret', self.client.get(f'/view?deck_id={deck_id}', follow_redirects=True).data)
         self.assert_json_error(self.client.post('/review/rate', data={
             'deck_id': deck_id, 'card_id': card_id, 'rating': 'understood',
         }, headers=self.csrf()), 404)

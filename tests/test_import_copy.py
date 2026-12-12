@@ -107,7 +107,9 @@ class ImportCopyTests(unittest.TestCase):
 
         writes = [statement for statement in statements if statement.startswith(('INSERT ', 'UPDATE ', 'DELETE '))]
         self.assertLessEqual(len(statements), 12)
-        self.assertLessEqual(len(writes), 4)
+        # One extra write reserves the permanent URL, independent of deck size.
+        self.assertEqual(sum('INSERT INTO RESERVED_LINK' in sql for sql in writes), 1)
+        self.assertLessEqual(len(writes), 5)
         deck = result['deck']
         cards = Card.query.filter_by(deck_id=deck.deck_id).order_by(Card.position).all()
         self.assertEqual(len(cards), 500)

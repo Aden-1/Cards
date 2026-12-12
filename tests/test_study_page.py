@@ -52,14 +52,14 @@ class StudyPageTests(CardsTestCase):
         return parser.scripts
 
     def test_empty_deck_has_no_active_study_script(self):
-        response = self.client.get(f'/view?deck_id={self.empty_id}')
+        response = self.client.get(f'/view?deck_id={self.empty_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'This deck is empty.', response.data)
         self.assertNotIn(b'Loading...', response.data)
         self.assertFalse(any('const currentCards' in body for _, body in self._scripts(response)))
 
     def test_study_script_waits_for_deferred_shared_renderer_under_csp(self):
-        response = self.client.get(f'/view?deck_id={self.one_id}')
+        response = self.client.get(f'/view?deck_id={self.one_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Single study deck (1 card)', response.data)
         scripts = self._scripts(response)
@@ -76,7 +76,7 @@ class StudyPageTests(CardsTestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is needed for the Study script harness')
     def test_study_script_focus_and_navigation_behavior(self):
-        response = self.client.get(f'/view?deck_id={self.two_id}')
+        response = self.client.get(f'/view?deck_id={self.two_id}', follow_redirects=True)
         script = next(body for _, body in self._scripts(response) if 'const currentCards' in body)
         harness = Path(__file__).with_name('study_interactions.cjs')
         result = subprocess.run(
@@ -88,7 +88,7 @@ class StudyPageTests(CardsTestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is needed for the Study script harness')
     def test_single_card_restart_hides_the_answer(self):
-        response = self.client.get(f'/view?deck_id={self.one_id}')
+        response = self.client.get(f'/view?deck_id={self.one_id}', follow_redirects=True)
         script = next(body for _, body in self._scripts(response) if 'const currentCards' in body)
         harness = Path(__file__).with_name('study_interactions.cjs')
         result = subprocess.run(

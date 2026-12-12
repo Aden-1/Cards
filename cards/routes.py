@@ -66,6 +66,11 @@ def _requested_page_size():
 def _pagination_context(endpoint):
     """Preserve the current selection/search term while changing only page."""
     values = request.args.to_dict(flat=True)
+    # Retain the path selection when paging through the learner's library.
+    if request.endpoint == endpoint and request.view_args:
+        for key in ('deck_id', 'custom_quiz_id', 'quiz_source', 'deck_slug', 'quiz_slug'):
+            values.pop(key, None)
+        values.update(request.view_args)
     values.pop('page', None)
     values.pop('page_size', None)
     return {'pagination_endpoint': endpoint, 'pagination_args': values}
@@ -1873,6 +1878,29 @@ def _accessible_answer(answer_id, user_id):
     return answer
 
 
+def _slug_id(kind, slug):
+    """Resolve a path without granting access. The normal reader checks still apply."""
+    from models import Deck, Quiz
+    if len(slug) > 110:
+        abort(404)
+    model, column = (Deck, Deck.deck_id) if kind == 'deck' else (Quiz, Quiz.quiz_id)
+    item_id = db.session.query(column).filter(model.slug == slug).scalar()
+    if not item_id:
+        abort(404)
+    return item_id
+
+
+def _practice_redirect(item, kind='deck'):
+    # Keep strategy, pagination and share permissions. Never carry a second selection.
+    params = {key: request.args[key] for key in (
+        'strategy', 'page', 'page_size', 'selected_question', 'error',
+        'share_token', 'quiz_share_token', 'notice', 'level',
+    ) if key in request.args}
+    params[kind + '_slug'] = item.slug
+    target = url_for(request.endpoint, **params)
+    return redirect(target, code=301)
+
+
 # Page routes.
 # Render the home page.
 def index():
@@ -2005,7 +2033,7 @@ def collections_route():
     if selected_collection:
         selected_entries = [
             entry for entry in selected_collection.entries
-            if entry.deck.is_public or entry.deck.owned_by == user_id
+            if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
         ]
         hidden_entries = [
             entry for entry in selected_collection.entries
@@ -2154,21 +2182,24 @@ def move_collection_deck_route():
     ))
 
 
-def public_collection_route(collection_id):
+def public_collection_route(collection_id=None, collection_slug=None):
     from models import CuratedCollection, CuratedCollectionDeck
     from services import get_public_deck_preview_state
 
+    selection = {'slug': collection_slug} if collection_slug else {'collection_id': collection_id}
     collection = CuratedCollection.query.options(
         selectinload(CuratedCollection.entries).joinedload(CuratedCollectionDeck.deck),
         joinedload(CuratedCollection.owner),
-    ).filter_by(collection_id=collection_id).first_or_404()
+    ).filter_by(**selection).first_or_404()
     user_id = _current_user_id()
     is_owner = collection.owned_by == user_id
     if not collection.is_public and not is_owner:
         abort(404)
+    if not collection_slug:
+        return redirect(url_for('public_collection', collection_slug=collection.slug), code=301)
     visible_entries = [
         entry for entry in collection.entries
-        if entry.deck.is_public or entry.deck.owned_by == user_id
+        if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
     ]
     return render_template(
         'public_collection.html', collection=collection,
@@ -2249,7 +2280,7 @@ def edit():
 
 # Study view.
 # Render the study page.
-def view():
+def view(deck_slug=None):
     user_id = _current_user_id()
     from services import get_deck_details, get_user_decks_page
 
@@ -2257,12 +2288,16 @@ def view():
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
-    selected_deck_id = _int_value(request.args.get('deck_id'))
+    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
     selected_deck_record = current_readable_deck(
         selected_deck_id, user_id, request.args.get('share_token'),
     )
     if not selected_deck_record:
+        if deck_slug:
+            abort(404)
         selected_deck_id = None
+    elif not deck_slug:
+        return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
     study_deck = get_deck_details(selected_deck_id, shuffle_cards=False, shuffle_answers=False) if selected_deck_id else None
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
@@ -2272,7 +2307,7 @@ def view():
 
 # Matching game.
 # Render the matching game page.
-def match():
+def match(deck_slug=None):
     user = _current_user()
     user_id = user.user_id if user else None
     from services import get_match_game_data, get_match_strategy_catalog, get_user_decks_page, normalize_match_strategy
@@ -2281,12 +2316,16 @@ def match():
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
-    selected_deck_id = _int_value(request.args.get('deck_id'))
+    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
     selected_question_id = _int_value(request.args.get('selected_question'))
     error_message = request.args.get('error')
     selected_deck_record = _directly_accessible_deck(selected_deck_id, user_id)
     if not selected_deck_record:
+        if deck_slug:
+            abort(404)
         selected_deck_id = None
+    elif not deck_slug:
+        return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
     match_strategy_catalog = get_match_strategy_catalog(include_account_only=bool(user))
     selected_strategy = normalize_match_strategy(
@@ -2313,7 +2352,7 @@ def match():
 
 
 # Render the reorder game page.
-def reorder():
+def reorder(deck_slug=None):
     user_id = _current_user_id()
     from services import get_deck_details, get_user_decks_page
 
@@ -2321,10 +2360,14 @@ def reorder():
     sortable_decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in sortable_decks]
 
-    selected_deck_id = _int_value(request.args.get('deck_id'))
+    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
     selected_deck_record = _directly_accessible_deck(selected_deck_id, user_id)
     if not selected_deck_record or not selected_deck_record.sortable:
+        if deck_slug:
+            abort(404)
         selected_deck_id = None
+    elif not deck_slug:
+        return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record if selected_deck_record and selected_deck_record.sortable else None, user_id)
 
     # Start each round with a shuffled card list.
@@ -2345,7 +2388,7 @@ def reorder():
 
 # Mastery mode page (spaced repetition-style practice).
 @login_required
-def master():
+def master(deck_slug=None):
     from services import get_due_review_cards, get_mastery_snapshot, get_mastery_strategy_catalog, get_user_decks_page, normalize_mastery_strategy
 
     user = _current_user()
@@ -2354,10 +2397,14 @@ def master():
     decks = deck_page['items']
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
-    selected_deck_id = _int_value(request.args.get('deck_id'))
+    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
     selected_deck_record = _directly_accessible_deck(selected_deck_id, user_id)
     if not selected_deck_record:
+        if deck_slug:
+            abort(404)
         selected_deck_id = None
+    elif not deck_slug:
+        return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
 
     selected_deck_meta = next((deck for deck in deck_data if deck['deck_id'] == selected_deck_id), None)
@@ -3183,10 +3230,10 @@ def public_quiz_route():
 def public_quiz_detail_route(quiz_slug):
     from services import get_quiz_with_content
 
-    quiz_id = id_from_url_slug(quiz_slug)
+    quiz_id = id_from_url_slug(quiz_slug) or _slug_id('quiz', quiz_slug)
     quiz = get_quiz_with_content(quiz_id) if quiz_id else None
-    if not quiz or not quiz.is_public:
-        return redirect(url_for('search'))
+    if not quiz or not quiz.is_public or quiz.is_suspended:
+        abort(404)
     canonical_slug = quiz_url_slug(quiz)
     if quiz_slug != canonical_slug:
         return redirect(url_for('public_quiz_detail', quiz_slug=canonical_slug), code=301)
@@ -3367,10 +3414,10 @@ def public_deck_route():
 def public_deck_detail_route(deck_slug):
     from services import get_deck_with_content
 
-    deck_id = id_from_url_slug(deck_slug)
+    deck_id = id_from_url_slug(deck_slug) or _slug_id('deck', deck_slug)
     deck = get_deck_with_content(deck_id) if deck_id else None
-    if not deck or not deck.is_public:
-        return redirect(url_for('search'))
+    if not deck or not deck.is_public or deck.is_suspended:
+        abort(404)
     canonical_slug = deck_url_slug(deck)
     if deck_slug != canonical_slug:
         return redirect(url_for('public_deck_detail', deck_slug=canonical_slug), code=301)
@@ -3641,8 +3688,25 @@ def _quiz_launcher_context(source_data):
 
 
 # Render the quiz launcher. GET requests never create server-side attempts.
-def quiz_route():
-    context = _quiz_launcher_context(request.args)
+def quiz_route(deck_slug=None, quiz_slug=None):
+    from models import Deck, Quiz
+
+    selections = request.args.copy()
+    if deck_slug or quiz_slug:
+        # The path always wins over a conflicting query string.
+        if deck_slug:
+            selections['quiz_source'] = f"deck:{_slug_id('deck', deck_slug)}"
+        else:
+            selections['quiz_source'] = f"custom:{_slug_id('quiz', quiz_slug)}"
+    context = _quiz_launcher_context(selections)
+    deck_id = context['selected_deck_id']
+    quiz_id = context['selected_custom_quiz_id']
+    if (deck_slug and not deck_id) or (quiz_slug and not quiz_id):
+        abort(404)
+    if not deck_slug and deck_id:
+        return _practice_redirect(db.session.get(Deck, deck_id))
+    if not quiz_slug and quiz_id:
+        return _practice_redirect(db.session.get(Quiz, quiz_id), 'quiz')
     return render_template(
         'quiz.html',
         **context,
@@ -4383,6 +4447,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/saved', endpoint='saved_decks', view_func=saved_decks_route, methods=['GET'])
     app.add_url_rule('/saved-quizzes', endpoint='saved_quizzes', view_func=saved_quizzes_route, methods=['GET'])
     app.add_url_rule('/collections', endpoint='collections', view_func=collections_route, methods=['GET'])
+    app.add_url_rule('/collections/<collection_slug>', endpoint='public_collection', view_func=public_collection_route)
     app.add_url_rule('/collections/<int:collection_id>', endpoint='public_collection', view_func=public_collection_route, methods=['GET'])
     app.add_url_rule('/collections/create', endpoint='create_collection', view_func=_limit(create_collection_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/collections/edit', endpoint='edit_collection', view_func=_limit(edit_collection_route, 'content_mutation', ['POST']), methods=['POST'])
@@ -4433,6 +4498,13 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/moderation/quiz-reports', endpoint='moderation_quiz_reports', view_func=_limit(moderation_quiz_reports_route, 'content_mutation', ['POST']), methods=['GET', 'POST'])
     app.add_url_rule('/moderation/unpublish', endpoint='moderate_unpublish', view_func=_limit(moderate_unpublish_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/edit', endpoint='edit', view_func=edit)
+    # Reuse the existing views for permanent learning links and old bookmarks.
+    app.add_url_rule('/decks/<deck_slug>/study', endpoint='view', view_func=view)
+    app.add_url_rule('/decks/<deck_slug>/match', endpoint='match', view_func=match)
+    app.add_url_rule('/decks/<deck_slug>/reorder', endpoint='reorder', view_func=reorder)
+    app.add_url_rule('/decks/<deck_slug>/master', endpoint='master', view_func=master)
+    app.add_url_rule('/decks/<deck_slug>/quiz', endpoint='quiz', view_func=quiz_route)
+    app.add_url_rule('/quizzes/<quiz_slug>/take', endpoint='quiz', view_func=quiz_route)
     app.add_url_rule('/view', endpoint='view', view_func=view)
     app.add_url_rule('/master', endpoint='master', view_func=master, methods=['GET'])
     app.add_url_rule('/review', endpoint='review_queue', view_func=review_queue_route, methods=['GET'])

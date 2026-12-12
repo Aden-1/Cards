@@ -87,8 +87,8 @@ class PublicSearchAtomicityTests(unittest.TestCase):
 
     def test_direct_sql_visibility_and_rollback_are_atomic(self):
         db.session.execute(text(
-            "INSERT INTO deck (owned_by, description, is_public) "
-            "VALUES (:owner, :title, 1)"
+            "INSERT INTO deck (owned_by, description, is_public, slug) "
+            "VALUES (:owner, :title, 1, 'sql-deck')"
         ), {'owner': self.owner.user_id, 'title': 'SQL deck'})
         db.session.commit()
         deck_id = db.session.execute(text(

@@ -44,7 +44,7 @@ class MasterySessionTests(CardsTestCase):
                 },
             })
 
-        response = self.client.get(f'/master?deck_id={deck_id}')
+        response = self.client.get(f'/master?deck_id={deck_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         with self.client.session_transaction() as current_session:
             self.assertNotIn('master_seen_cards', current_session)

@@ -18,7 +18,7 @@
     </div>
     <div class="dashboard-focus-actions">
         <span class="score-chip">{{ dashboard.recommendation.remaining_count }} remaining</span>
-        <a class="btn-primary-surface" href="{{ url_for('master', deck_id=dashboard.recommendation.deck_id, strategy='spaced') }}">{{ dashboard.recommendation.action_label }}</a>
+        <a class="btn-primary-surface" href="{{ url_for('master', deck_slug=dashboard.recommendation.slug, strategy='spaced') }}">{{ dashboard.recommendation.action_label }}</a>
     </div>
 </section>
 {% elif dashboard.stats.card_count %}
@@ -80,7 +80,7 @@
             </p>
             <div class="deck-actions mt-auto">
                 {% if deck.card_count and deck.remaining_count %}
-                <a class="btn-primary-surface" href="{{ url_for('master', deck_id=deck.deck_id, strategy='spaced') }}">Review Deck</a>
+                <a class="btn-primary-surface" href="{{ url_for('master', deck_slug=deck.slug, strategy='spaced') }}">Review Deck</a>
                 {% else %}
                 <a class="btn-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}">View Deck</a>
                 {% endif %}

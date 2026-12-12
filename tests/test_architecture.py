@@ -57,7 +57,10 @@ class ApplicationArchitectureTests(unittest.TestCase):
 
         self.assertEqual(len(application.before_request_funcs[None]), 4)
         self.assertEqual(len(application.after_request_funcs[None]), 3)
-        self.assertEqual(len(application.url_map._rules), len({rule.endpoint for rule in application.url_map.iter_rules()}))
+        # Legacy and permanent paths intentionally share a view.
+        routes = [(rule.rule, method) for rule in application.url_map.iter_rules()
+                  for method in rule.methods if method != 'OPTIONS']
+        self.assertEqual(len(routes), len(set(routes)))
         self.assertIn('sqlalchemy', application.extensions)
         self.assertIn('migrate', application.extensions)
         self.assertIn('limiter', application.extensions)

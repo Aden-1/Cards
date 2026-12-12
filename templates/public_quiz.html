@@ -20,7 +20,7 @@
         {% if quiz.description %}<p class="muted-copy mb-0">{{ quiz.description }}</p>{% endif %}
         {% if quiz.tags %}<div class="card-rail">{% for tag in quiz.tags.split(',') %}{% if tag.strip() %}<a class="tag-chip" href="{{ url_for('search', q=tag.strip()) }}">{{ tag.strip() }}</a>{% endif %}{% endfor %}</div>{% endif %}
         <div class="deck-actions">
-            <a class="btn-primary-surface" href="{{ url_for('quiz', custom_quiz_id=quiz.quiz_id, quiz_share_token=(share_token|default('')) or None) }}">Take Quiz</a>
+            <a class="btn-primary-surface" href="{{ url_for('quiz', quiz_slug=quiz.slug, quiz_share_token=(share_token|default('')) or None) }}">Take Quiz</a>
             {% if can_edit %}
             <a class="btn-surface" href="{{ url_for('edit_quiz_route', quiz_id=quiz.quiz_id) }}">Edit</a>
             {% elif current_user and can_copy %}

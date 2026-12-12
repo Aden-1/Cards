@@ -152,8 +152,8 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertNotIn("Public Direct Deck", page, path)
             self.assertNotIn("Foreign Private Deck", page, path)
 
-        direct_public_page = self.client.get(f"/view?deck_id={public_id}").get_data(as_text=True)
-        blocked_private_page = self.client.get(f"/view?deck_id={private_id}").get_data(as_text=True)
+        direct_public_page = self.client.get(f"/view?deck_id={public_id}", follow_redirects=True).get_data(as_text=True)
+        blocked_private_page = self.client.get(f"/view?deck_id={private_id}", follow_redirects=True).get_data(as_text=True)
         legacy_public_detail = self.client.get(
             f"/public_deck?deck_id={public_id}", follow_redirects=False
         )

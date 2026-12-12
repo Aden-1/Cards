@@ -101,7 +101,7 @@ class QuizIntegrityTests(ProductionTestCase):
             deck_id = deck.deck_id
             card_id = card.card_id
 
-        page = self.client.get(f"/quiz?deck_id={deck_id}")
+        page = self.client.get(f"/quiz?deck_id={deck_id}", follow_redirects=True)
         self.assertEqual(page.status_code, 200)
         self.assertIn("Start Quiz", page.get_data(as_text=True))
         with cards_app.app.app_context():

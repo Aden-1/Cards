@@ -53,7 +53,7 @@ class SharingAndUrlTests(CardsTestCase):
             viewer_id = viewer.user_id
 
         self._switch_user(viewer_id)
-        response = self.client.get(f'/decks/organized-public-deck-{deck_id}')
+        response = self.client.get(f'/decks/organized-public-deck-{deck_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)
         page = response.get_data(as_text=True)
 
@@ -134,7 +134,7 @@ class SharingAndUrlTests(CardsTestCase):
         )
         for path in surfaces:
             with self.subTest(path=path):
-                response = self.client.get(path)
+                response = self.client.get(path, follow_redirects=True)
                 self.assertEqual(response.status_code, 200)
                 page = response.get_data(as_text=True)
                 start = page.index(
@@ -352,13 +352,13 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertIn(b'Owned Private', manager.data)
         self.assertIn(b'External Public', manager.data)
 
-        owner_preview = self.client.get(f'/collections/{collection_id}')
+        owner_preview = self.client.get(f'/collections/{collection_id}', follow_redirects=True)
         self.assertEqual(owner_preview.status_code, 200)
         self.assertIn(b'Owned Private', owner_preview.data)
 
         with self.client.session_transaction() as current_session:
             current_session.clear()
-        public_page = self.client.get(f'/collections/{collection_id}')
+        public_page = self.client.get(f'/collections/{collection_id}', follow_redirects=True)
         self.assertEqual(public_page.status_code, 200)
         self.assertIn(b'Owned Public', public_page.data)
         self.assertIn(b'External Public', public_page.data)
@@ -487,7 +487,7 @@ class SharingAndUrlTests(CardsTestCase):
             for answer in card['answer_objects']:
                 self.assertNotIn('card_id', answer)
 
-        response = self.client.get(f'/match?deck_id={deck_id}')
+        response = self.client.get(f'/match?deck_id={deck_id}', follow_redirects=True)
         page = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn("fetch('/match_answer'", page)
@@ -549,7 +549,7 @@ class SharingAndUrlTests(CardsTestCase):
 
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'/decks/featured-url-deck-', response.data)
+        self.assertIn(b'/decks/featured-url-deck', response.data)
 
         page = response.get_data(as_text=True)
         expected_copy = (
@@ -579,7 +579,7 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertNotIn('A redesigned learning hub', page)
         self.assertNotIn('Live public decks worth exploring.', page)
 
-    def test_public_deck_legacy_url_redirects_to_canonical_title_id_url(self):
+    def test_public_deck_legacy_url_redirects_to_permanent_link(self):
         owner_id = self.user_session('url-owner')
         with self.app.app_context():
             deck = create_deck(owner_id, 'Python Fundamentals', is_public=True)
@@ -587,15 +587,15 @@ class SharingAndUrlTests(CardsTestCase):
 
         legacy = self.client.get(f'/public_deck?deck_id={deck_id}', follow_redirects=False)
         self.assertEqual(legacy.status_code, 301)
-        self.assertIn(f'/decks/python-fundamentals-{deck_id}', legacy.headers['Location'])
+        self.assertEqual('/decks/python-fundamentals', legacy.headers['Location'])
 
         with self.app.app_context():
             edit_deck(deck_id, 'Modern Python Fundamentals', is_public=True)
         renamed = self.client.get(f'/decks/python-fundamentals-{deck_id}', follow_redirects=False)
         self.assertEqual(renamed.status_code, 301)
-        self.assertIn(f'/decks/modern-python-fundamentals-{deck_id}', renamed.headers['Location'])
+        self.assertEqual('/decks/python-fundamentals', renamed.headers['Location'])
 
-    def test_public_quiz_legacy_url_redirects_to_canonical_title_id_url(self):
+    def test_public_quiz_legacy_url_redirects_to_permanent_link(self):
         owner_id = self.user_session('quiz-url-owner')
         with self.app.app_context():
             quiz = Quiz(owned_by=owner_id, title='Python Basics Quiz', is_public=True)
@@ -605,7 +605,7 @@ class SharingAndUrlTests(CardsTestCase):
 
         response = self.client.get(f'/public_quiz?quiz_id={quiz_id}', follow_redirects=False)
         self.assertEqual(response.status_code, 301)
-        self.assertIn(f'/quizzes/python-basics-quiz-{quiz_id}', response.headers['Location'])
+        self.assertEqual('/quizzes/python-basics-quiz', response.headers['Location'])
 
     def test_quiz_unlisted_copy_links_and_coauthor_permissions(self):
         owner_id = self.user_session('quiz-sharing-owner')
@@ -682,7 +682,7 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertEqual(shared.headers['Referrer-Policy'], 'no-referrer')
         self.assertEqual(shared.headers['Cache-Control'], 'no-store, private')
         self.assertIn(b'Co-authored Quiz', shared.data)
-        launcher = self.client.get(f'/quiz?custom_quiz_id={quiz_id}&quiz_share_token={share_token}')
+        launcher = self.client.get(f'/quiz?custom_quiz_id={quiz_id}&quiz_share_token={share_token}', follow_redirects=True)
         # Both launch forms should preserve the private link for this viewer.
         self.assertEqual(launcher.data.count(f'name="quiz_share_token" value="{share_token}"'.encode()), 2)
         copied = self.client.post(

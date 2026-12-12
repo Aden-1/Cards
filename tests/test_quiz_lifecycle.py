@@ -167,7 +167,7 @@ class QuizLifecycleTests(CardsTestCase):
             deck = create_deck(owner.user_id, 'Anonymous quiz deck', is_public=True)
             card = add_card(deck.deck_id, 'Anonymous question?', ['Paris'])
             deck_id, card_id = deck.deck_id, card.card_id
-        launcher = self.client.get(f'/quiz?quiz_source=deck:{deck_id}')
+        launcher = self.client.get(f'/quiz?quiz_source=deck:{deck_id}', follow_redirects=True)
         self.assertEqual(launcher.status_code, 200)
         token_launcher = self.client.get('/quiz?quiz_share_token=invalid')
         self.assertEqual(token_launcher.headers['Cache-Control'], 'no-store, private')

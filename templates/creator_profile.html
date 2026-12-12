@@ -27,7 +27,7 @@
     </article>
     <article class="surface p-4">
         <h2 class="h3">Public Collections</h2>
-        <div class="public-grid mt-3">{% for collection in collections %}<article class="public-card"><h3 class="h5">{{ collection.title }}</h3><p class="small-muted">{{ collection.description or 'Curated deck collection' }}</p><a class="btn-surface" href="{{ url_for('public_collection', collection_id=collection.collection_id) }}">View collection</a></article>{% else %}<p class="muted-copy">No public collections yet.</p>{% endfor %}</div>
+        <div class="public-grid mt-3">{% for collection in collections %}<article class="public-card"><h3 class="h5">{{ collection.title }}</h3><p class="small-muted">{{ collection.description or 'Curated deck collection' }}</p><a class="btn-surface" href="{{ url_for('public_collection', collection_slug=collection.slug) }}">View collection</a></article>{% else %}<p class="muted-copy">No public collections yet.</p>{% endfor %}</div>
     </article>
 </section>
 {% endblock %}

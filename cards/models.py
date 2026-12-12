@@ -4,6 +4,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .extensions import db
 from .identity import canonical_email, canonical_username, display_username, recovery_email_digest
 from .search_index import register_metadata_hooks
+from .urls import reserve_slug
 
 
 # Account and ownership models.
@@ -96,6 +97,7 @@ class AuditLog(db.Model):
 
 # Flashcard models.
 class Deck(db.Model):
+    slug = db.Column(db.String(110), nullable=False, unique=True)
     deck_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     owned_by = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)
     description = db.Column(db.String(255), nullable=True)
@@ -194,6 +196,7 @@ class DeckReport(db.Model):
 
 
 class CuratedCollection(db.Model):
+    slug = db.Column(db.String(110), nullable=False, unique=True)
     collection_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     owned_by = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)
     title = db.Column(db.String(120), nullable=False)
@@ -291,6 +294,7 @@ class MatchPairProgress(db.Model):
 
 # Quiz authoring models.
 class Quiz(db.Model):
+    slug = db.Column(db.String(110), nullable=False, unique=True)
     quiz_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     owned_by = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)
     title = db.Column(db.String(255), nullable=False)
@@ -461,3 +465,21 @@ def _populate_canonical_identity(_mapper, _connection, user):
     user.canonical_username = canonical_username(user.username)
     user.canonical_email = canonical_email(user.email)
     user.recovery_email_digest = recovery_email_digest(user.canonical_email)
+
+
+class ReservedLink(db.Model):
+    # Independent of content lifetimes, including account deletion.
+    digest = db.Column(db.String(64), primary_key=True)
+
+
+@event.listens_for(Deck, 'before_insert')
+@event.listens_for(Quiz, 'before_insert')
+@event.listens_for(CuratedCollection, 'before_insert')
+def _assign_permanent_link(_mapper, connection, item):
+    # Edits never regenerate an existing link.
+    if isinstance(item, Deck):
+        item.slug = reserve_slug(connection, 'flashcards', item.description)
+    elif isinstance(item, Quiz):
+        item.slug = reserve_slug(connection, 'quiz', item.title)
+    else:
+        item.slug = reserve_slug(connection, 'collection', item.title)

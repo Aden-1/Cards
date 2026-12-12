@@ -25,6 +25,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 from cryptography.fernet import Fernet, InvalidToken
 
+from ..urls import reserve_slug
 from ..identity import canonical_email, canonical_username, display_username, recovery_email_digest
 from ..csv_safety import spreadsheet_safe_cell
 from .authorization import audit_event, current_deck_read_filter, current_readable_deck
@@ -678,6 +679,8 @@ def _insert_deck_graph(user_id, description, detailed_description, tags, sortabl
 
     deck_id = db.session.execute(
         insert(Deck).values(
+            # Bulk copies bypass ORM insert events. Reserve their links here.
+            slug=reserve_slug(db.session.connection(), 'flashcards', description),
             owned_by=user_id,
             description=description,
             detailed_description=detailed_description,
@@ -744,6 +747,8 @@ def _insert_quiz_graph(user_id, title, description, tags, questions):
         })
     quiz_id = db.session.execute(
         insert(Quiz).values(
+            # Bulk copies bypass ORM insert events. Reserve their links here.
+            slug=reserve_slug(db.session.connection(), 'quiz', title),
             owned_by=user_id,
             title=title,
             description=description,
@@ -1721,7 +1726,7 @@ def get_dashboard_data(user_id, deck_limit=6):
         CardMasteryProgress.user_id == user_id,
     )
     deck_rows = db.session.query(
-        Deck.deck_id,
+        Deck.deck_id, Deck.slug,
         Deck.description,
         func.count(Card.card_id).label('card_count'),
         func.coalesce(func.sum(case((CardMasteryProgress.status == 'mastered', 1), else_=0)), 0).label('mastered_count'),
@@ -1780,6 +1785,7 @@ def get_dashboard_data(user_id, deck_limit=6):
             health = 'new'
             health_label = 'Ready to start'
         decks.append({
+            'slug': row.slug,
             'deck_id': row.deck_id,
             'description': row.description,
             'card_count': card_count,
@@ -1927,6 +1933,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5):
         'featured_decks': [
             {
                 'deck_id': deck.deck_id,
+                'slug': deck.slug,
                 'description': deck.description,
                 'detailed_description': deck.detailed_description,
                 'card_count': getattr(deck, 'card_count', 0),
@@ -2476,7 +2483,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
             deck_rows = {
                 row.deck_id: row
                 for row in db.session.query(
-                    Deck.deck_id,
+                    Deck.deck_id, Deck.slug,
                     Deck.owned_by,
                     Deck.description,
                     Deck.detailed_description,
@@ -2488,7 +2495,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                 .outerjoin(Card, Card.deck_id == Deck.deck_id)
                 .filter(Deck.deck_id.in_(deck_ids))
                 .group_by(
-                    Deck.deck_id,
+                    Deck.deck_id, Deck.slug,
                     Deck.owned_by,
                     Deck.description,
                     Deck.detailed_description,
@@ -2504,7 +2511,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
             quiz_rows = {
                 row.quiz_id: row
                 for row in db.session.query(
-                    Quiz.quiz_id,
+                    Quiz.quiz_id, Quiz.slug,
                     Quiz.owned_by,
                     Quiz.title,
                     Quiz.description,
@@ -2515,7 +2522,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                 .outerjoin(QuizQuestion, QuizQuestion.quiz_id == Quiz.quiz_id)
                 .filter(Quiz.quiz_id.in_(quiz_ids))
                 .group_by(
-                    Quiz.quiz_id,
+                    Quiz.quiz_id, Quiz.slug,
                     Quiz.owned_by,
                     Quiz.title,
                     Quiz.description,
@@ -2545,7 +2552,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                 if _normalize_search_text(query_text) in _normalize_search_text(deck.description or ''):
                     has_exact_match = True
                 deck_results.append({
-                    'deck_id': deck.deck_id,
+                    'deck_id': deck.deck_id, 'slug': deck.slug,
                     'owned_by': deck.owned_by,
                     'is_owned': bool(user_id is not None and deck.owned_by == user_id),
                     'description': deck.description,
@@ -2564,7 +2571,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                 if _normalize_search_text(query_text) in _normalize_search_text(quiz.title or ''):
                     has_exact_match = True
                 quiz_results.append({
-                    'quiz_id': quiz.quiz_id,
+                    'quiz_id': quiz.quiz_id, 'slug': quiz.slug,
                     'owned_by': quiz.owned_by,
                     'is_owned': bool(user_id is not None and quiz.owned_by == user_id),
                     'title': quiz.title,
@@ -2582,7 +2589,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
         # Fall back to simple LIKE search if FTS fails.
         decks, quizzes, has_next = _fallback_search_public_content(query_text, limit=limit, offset=offset)
         deck_results = [{
-            'deck_id': deck.deck_id,
+            'deck_id': deck.deck_id, 'slug': deck.slug,
             'owned_by': deck.owned_by,
             'is_owned': bool(user_id is not None and deck.owned_by == user_id),
             'description': deck.description,
@@ -2597,7 +2604,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
             'match_reasons': ['fallback match'],
         } for deck in decks]
         quiz_results = [{
-            'quiz_id': quiz.quiz_id,
+            'quiz_id': quiz.quiz_id, 'slug': quiz.slug,
             'owned_by': quiz.owned_by,
             'is_owned': bool(user_id is not None and quiz.owned_by == user_id),
             'title': quiz.title,

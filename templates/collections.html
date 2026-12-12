@@ -50,7 +50,7 @@
             <div><label class="form-label" for="collectionTitle">Title</label><input class="form-control" id="collectionTitle" name="title" value="{{ selected_collection.title }}" maxlength="120" required></div>
             <div><label class="form-label" for="collectionDescription">Description</label><textarea class="form-control" id="collectionDescription" name="description" rows="2" maxlength="500">{{ selected_collection.description or '' }}</textarea></div>
             <label class="form-check"><input class="form-check-input" type="checkbox" name="is_public" value="yes" {% if selected_collection.is_public %}checked{% endif %}><span class="form-check-label">Make this collection public</span></label>
-            <div class="toolbar-row"><button class="btn-primary-surface" type="submit">Save Collection</button><a class="btn-surface" href="{{ url_for('public_collection', collection_id=selected_collection.collection_id) }}">{{ 'View public page' if selected_collection.is_public else 'Preview private page' }}</a></div>
+            <div class="toolbar-row"><button class="btn-primary-surface" type="submit">Save Collection</button><a class="btn-surface" href="{{ url_for('public_collection', collection_slug=selected_collection.slug) }}">{{ 'View public page' if selected_collection.is_public else 'Preview private page' }}</a></div>
         </form>
 
         <div class="mt-4">
