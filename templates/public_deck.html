@@ -148,7 +148,7 @@
 {% if deck.is_public and current_user and deck.owned_by != user_id %}
 <div class="modal fade deck-report-modal" id="reportDeckModal" tabindex="-1" aria-labelledby="reportDeckModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="{{ url_for('report_deck') }}" class="modal-content">
+        <form method="post" action="{{ url_for('report_deck') }}" class="modal-content" data-ajax="page">
             <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
             <div class="modal-header">
                 <div>

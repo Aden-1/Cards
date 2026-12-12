@@ -17,7 +17,7 @@
 </section>
 
 <section class="surface p-4 fade-in">
-    <form method="get" class="toolbar-row mb-4">
+    <form method="get" class="toolbar-row mb-4" data-ajax="page">
         <div>
             <label class="form-label" for="reportStatus">Status</label>
             <select class="form-select" id="reportStatus" name="status">
@@ -54,7 +54,7 @@
             <p class="small-muted mb-0">Deck status: {{ 'public' if report.deck.is_public else 'private' }}</p>
 
             {% if report.status == 'open' %}
-            <form method="post" action="{{ url_for('moderation_reports', status=selected_status, reason=selected_reason) }}" class="section-stack mt-3">
+            <form method="post" action="{{ url_for('moderation_reports', status=selected_status, reason=selected_reason) }}" class="section-stack mt-3" data-ajax="page">
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <input type="hidden" name="report_id" value="{{ report.report_id }}">
                 <div>
@@ -71,7 +71,7 @@
             <div class="detail-panel mt-3">
                 <p class="small-muted mb-2">Handled by {{ report.resolver.username if report.resolver else 'a deleted moderator' }} at {{ report.resolved_at }}.</p>
                 <p class="muted-copy mb-3">{{ report.resolution_note or 'No resolution note was recorded.' }}</p>
-                <form method="post" action="{{ url_for('moderation_reports', status=selected_status, reason=selected_reason) }}">
+                <form method="post" action="{{ url_for('moderation_reports', status=selected_status, reason=selected_reason) }}" data-ajax="page">
                     <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                     <input type="hidden" name="report_id" value="{{ report.report_id }}">
                     <button class="btn-surface" type="submit" name="action" value="reopen">Reopen report</button>

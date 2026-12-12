@@ -42,23 +42,23 @@
                     <td>
                         <div class="toolbar-row">
                             {% if user.role == 'standard' %}
-                            <form method="post" action="{{ url_for('admin_users') }}">
+                            <form method="post" action="{{ url_for('admin_users') }}" data-ajax="page">
                                 <input type="hidden" name="user_id" value="{{ user.user_id }}">
                                 <input type="hidden" name="action" value="promote_moderator">
                                 <button class="btn-surface" type="submit">Make Moderator</button>
                             </form>
-                            <form method="post" action="{{ url_for('admin_users') }}">
+                            <form method="post" action="{{ url_for('admin_users') }}" data-ajax="page">
                                 <input type="hidden" name="user_id" value="{{ user.user_id }}">
                                 <input type="hidden" name="action" value="promote_admin">
                                 <button class="btn-primary-surface" type="submit">Make Admin</button>
                             </form>
                             {% elif user.role == 'moderator' %}
-                            <form method="post" action="{{ url_for('admin_users') }}">
+                            <form method="post" action="{{ url_for('admin_users') }}" data-ajax="page">
                                 <input type="hidden" name="user_id" value="{{ user.user_id }}">
                                 <input type="hidden" name="action" value="demote_standard">
                                 <button class="btn-surface" type="submit">Make Standard</button>
                             </form>
-                            <form method="post" action="{{ url_for('admin_users') }}">
+                            <form method="post" action="{{ url_for('admin_users') }}" data-ajax="page">
                                 <input type="hidden" name="user_id" value="{{ user.user_id }}">
                                 <input type="hidden" name="action" value="promote_admin">
                                 <button class="btn-primary-surface" type="submit">Make Admin</button>
@@ -67,7 +67,7 @@
                             <span class="small-muted">Already admin</span>
                             {% endif %}
                             {% if current_user.user_id != user.user_id %}
-                            <form method="post" action="{{ url_for('admin_users') }}">
+                            <form method="post" action="{{ url_for('admin_users') }}" data-ajax="page">
                                 <input type="hidden" name="user_id" value="{{ user.user_id }}">
                                 <input type="hidden" name="action" value="delete">
                                 <button class="btn-danger-surface" type="submit">Delete Account</button>

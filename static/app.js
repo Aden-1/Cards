@@ -205,6 +205,7 @@
     showToast(message, level) {
       const toast = document.createElement('div');
       toast.className = `feedback-message ${level === 'error' ? 'error' : 'success'}`;
+      toast.setAttribute('role', level === 'error' ? 'alert' : 'status');
       toast.textContent = message;
       document.body.appendChild(toast);
       setTimeout(() => {
@@ -248,12 +249,148 @@
     window.cardsApp.showToast('Rating saved.', 'success');
   }
 
+  // Match drafts by action and record ID, never by position in a reordered list.
+  function formKey(form) {
+    const ids = [...form.querySelectorAll('input[type=hidden][name$="_id"]')];
+    return JSON.stringify([form.getAttribute('action'), ...ids.map(field => field.value)]);
+  }
+
+  function preserveDrafts(current, next, submitted) {
+    if (current.dataset.page === 'review_queue' || current.dataset.page === 'master') return;
+    const forms = new Map([...next.querySelectorAll('form')].map(form => [formKey(form), form]));
+    for (const form of current.querySelectorAll('form')) {
+      if (form.method !== 'post' || (form === submitted && !form.dataset.changedDuringSave)) continue;
+      const replacement = forms.get(formKey(form));
+      if (!replacement) continue;
+      // Only copy edited fields. Server permissions, hidden IDs and tokens stay authoritative.
+      const fields = form.querySelectorAll('input, textarea, select');
+      const targets = replacement.querySelectorAll('input, textarea, select');
+      const opened = form.closest('details[open]:not(.delete-confirm)');
+      if (opened && replacement.closest('details')) replacement.closest('details').open = true;
+      fields.forEach((field, index) => {
+        const target = targets[index];
+        if (!target || field.name !== target.name || field.type !== target.type ||
+            ['hidden', 'password'].includes(field.type) || field.readOnly) return;
+        if (field.type === 'file') {
+          if (field.files.length) target.files = field.files;
+        } else if (['checkbox', 'radio'].includes(field.type)) {
+          if (field.checked !== field.defaultChecked) target.checked = field.checked;
+        } else if (field.tagName === 'SELECT') {
+          if (field.dataset.edited) target.value = field.value;
+        } else if (field.value !== field.defaultValue) target.value = field.value;
+        if (field.dataset.edited) target.dataset.edited = 'true';
+      });
+      if (form.dataset.dirty) replacement.dataset.dirty = 'true';
+    }
+    // Bulk selections are associated with a form outside their card rows.
+    if (submitted?.id !== 'bulkCardForm') {
+      const checked = new Set([...current.querySelectorAll('[name=card_ids]:checked')].map(el => el.value));
+      next.querySelectorAll('[name=card_ids]').forEach(el => { el.checked = checked.has(el.value); });
+    }
+  }
+
+  document.addEventListener('input', event => {
+    const form = event.target.form;
+    if (!form) return;
+    if (form.hasAttribute('aria-busy')) form.dataset.changedDuringSave = 'true';
+    if (form.matches('.track-unsaved-form')) form.dataset.dirty = 'true';
+    if (event.target.tagName === 'SELECT') event.target.dataset.edited = 'true';
+  });
+
+  // Reuse the server's validation and rendered lists. Only mount the matching
+  // main region, never the response scripts, header or feedback dialog.
+  async function updatePage(url, submitted = null, data = null, historyMode = 'replaceState') {
+    const main = document.querySelector('main');
+    if (main.hasAttribute('aria-busy')) {
+      window.cardsApp.showToast('Please wait for the current change to finish.', 'info');
+      return;
+    }
+    main.setAttribute('aria-busy', 'true');
+    try {
+      const headers = {Accept: 'text/html'};
+      if (data) headers['X-CSRFToken'] = window.cardsCsrfToken;
+      const response = await fetch(url, {
+        method: data ? 'POST' : 'GET', body: data, headers, mode: 'same-origin', cache: 'no-store'
+      });
+      if (response.headers.get('content-type')?.includes('application/json')) {
+        const result = await response.json();
+        throw new Error(result.error?.message || result.error || 'Could not confirm the change.');
+      }
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const next = doc.querySelector('main');
+      const destination = new URL(response.url);
+      const notice = destination.searchParams.get('notice');
+      if (!response.ok || destination.searchParams.get('level') === 'error') {
+        throw new Error(notice || doc.querySelector('.alert-danger')?.textContent.trim() ||
+          'Request failed. Check your session and try again.');
+      }
+      if (!next || next.dataset.page !== main.dataset.page || !!next.dataset.token !== !!main.dataset.token) {
+        throw new Error('Your session may have changed. Check your sign-in before continuing.');
+      }
+
+      // Wait for Bootstrap to remove the backdrop before replacing its dialog.
+      const modal = main.querySelector('.modal.show');
+      if (modal) {
+        await new Promise(resolve => {
+          modal.addEventListener('hidden.bs.modal', resolve, {once: true});
+          bootstrap.Modal.getOrCreateInstance(modal).hide();
+        });
+      }
+      preserveDrafts(main, next, submitted);
+      const position = window.scrollY;
+      const oldUrl = new URL(location.href);
+      next.querySelectorAll('script').forEach(script => script.remove());
+      main.replaceChildren(...next.childNodes);
+      main.classList.add('updated-content');
+      // A password change rotates the session token, including forms outside main.
+      main.dataset.token = window.cardsCsrfToken = next.dataset.token;
+      document.querySelectorAll('input[name=csrf_token]').forEach(field => { field.value = window.cardsCsrfToken; });
+      // Keep the surrounding shell intact when a profile or reminder changes.
+      const username = doc.querySelector('[data-current-name]');
+      if (username) document.querySelector('[data-current-name]').textContent = username.textContent;
+      if (submitted?.querySelector('#studyReminderEnabled')) {
+        document.getElementById('studyReminder').hidden = true;
+      }
+      document.title = doc.title;
+      destination.searchParams.delete('notice');
+      destination.searchParams.delete('level');
+      if (data && !response.redirected) destination.href = location.href;
+      if (historyMode) history[historyMode]({}, '', destination);
+      main.dataset.currentUrl = location.href;
+      if (main.dataset.page === 'search') {
+        document.getElementById('navSearchInput').value = destination.searchParams.get('q') || '';
+      }
+      enhanceRichText(main);
+      formatFeedbackTimes();
+      bindForms(main);
+      document.dispatchEvent(new Event('cardsUpdated'));
+      const message = notice || main.querySelector('.alert-success')?.textContent.trim();
+      if (message) window.cardsApp.showToast(message, 'success');
+      const editor = main.querySelector('#deck-editor, #quiz-editor');
+      if (main.querySelector('[data-recovery-codes]')) {
+        main.querySelector('[data-recovery-codes]').scrollIntoView({block: 'center'});
+      } else if (editor && ['deck_id', 'quiz_id'].some(key =>
+        oldUrl.searchParams.get(key) !== destination.searchParams.get(key))) {
+        editor.scrollIntoView({block: 'start'});
+      } else {
+        window.scrollTo({top: data ? position : 0, behavior: 'instant'});
+      }
+    } finally {
+      main.removeAttribute('aria-busy');
+    }
+  }
+
   // Delegation also works for forms inserted by a search or editor update.
   document.addEventListener('submit', async event => {
     const form = event.target;
     if (event.defaultPrevented || !form.hasAttribute('data-ajax')) return;
     event.preventDefault();
     if (form.hasAttribute('aria-busy')) return;
+    // These actions can switch editors and discard another form's draft.
+    if (form.hasAttribute('data-switch-editor') &&
+        [...document.querySelectorAll('main [data-dirty]')].some(other => other !== form) &&
+        !confirm('Leave this editor with unsaved changes?')) return;
+    delete form.dataset.changedDuringSave;
     const data = new FormData(form);
     const button = event.submitter;
     if (button?.name) data.append(button.name, button.value);
@@ -261,10 +398,20 @@
     // A field named "action" can shadow form.action, so read the HTML attribute.
     const url = new URL(form.getAttribute('action') || location.href, location.href);
     if (url.origin !== location.origin) return;
-    const controls = [...form.querySelectorAll('button:enabled, input[type=submit]:enabled')];
+    // Include submit buttons outside the form, such as Reset Progress.
+    const controls = [...form.elements].filter(el => el.matches('button:enabled, input[type=submit]:enabled'));
     form.setAttribute('aria-busy', 'true');
     controls.forEach(control => { control.disabled = true; });
     try {
+      if (form.dataset.ajax === 'page') {
+        if (form.method === 'get') {
+          url.search = new URLSearchParams(data);
+          await updatePage(url, form, null, 'pushState');
+        } else {
+          await updatePage(url, form, data);
+        }
+        return;
+      }
       const response = await fetch(url, {
         method: 'POST', body: data, mode: 'same-origin',
         headers: {'X-CSRFToken': window.cardsCsrfToken, Accept: 'application/json'}
@@ -276,19 +423,77 @@
       if (!response.ok) throw new Error(result.error?.message || result.error || 'Unable to save.');
       showCommunityResult(form, result);
     } catch (error) {
-      window.cardsApp.showToast(error.message, 'error');
+      const message = error instanceof TypeError ? 'Could not confirm the change. Check your connection.' : error.message;
+      window.cardsApp.showToast(message, 'error');
     } finally {
       controls.forEach(control => { control.disabled = false; });
       form.removeAttribute('aria-busy');
     }
   });
 
-  function setupFeedback() {
+  function bindForms(container) {
+    container.querySelectorAll('form').forEach((form) => {
+      // AJAX handlers keep their own submit state.
+      if (form.id === 'feedbackForm' || form.hasAttribute('data-ajax')) return;
+      if ((form.method || '').toLowerCase() !== 'post') {
+        return;
+      }
+      if (!form.querySelector('input[name="csrf_token"]') && window.cardsCsrfToken) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'csrf_token';
+        input.value = window.cardsCsrfToken;
+        form.appendChild(input);
+      }
+
+      form.addEventListener('submit', function (event) {
+        const submitter = event.submitter;
+        let submitIntent = form.querySelector('input[data-submit-intent="true"]');
+        if (submitter && submitter.name) {
+          if (!submitIntent) {
+            submitIntent = document.createElement('input');
+            submitIntent.type = 'hidden';
+            submitIntent.dataset.submitIntent = 'true';
+            form.appendChild(submitIntent);
+          }
+          submitIntent.name = submitter.name;
+          submitIntent.value = submitter.value;
+        } else if (submitIntent) {
+          submitIntent.remove();
+        }
+
+        const submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+        submitButtons.forEach((button) => {
+          if (button.dataset.locked === 'true') {
+            return;
+          }
+          button.dataset.locked = 'true';
+          button.disabled = true;
+          if (button.dataset.preserveSubmitLabel === 'true') {
+            return;
+          }
+          if (button.tagName === 'BUTTON') {
+            button.dataset.originalText = button.textContent;
+            button.textContent = button.dataset.loadingText || 'Saving...';
+          }
+          if (button.tagName === 'INPUT') {
+            button.dataset.originalValue = button.value;
+            button.value = button.dataset.loadingText || 'Saving...';
+          }
+        });
+      });
+    });
+  }
+
+  function formatFeedbackTimes() {
     // Keep the original timestamp as a fallback for browsers without Intl.
     document.querySelectorAll('.feedback-entry time').forEach(function (time) {
       time.textContent = new Date(time.dateTime).toLocaleString();
     });
+  }
 
+  function setupFeedback() {
+    formatFeedbackTimes();
     const launcher = document.getElementById('feedbackLauncher');
     const dialog = document.getElementById('feedbackDialog');
     if (!launcher || !dialog) return;
@@ -374,6 +579,37 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     setupFeedback();
+    // Keep search filters, pagination and browser history in sync.
+    const main = document.querySelector('main');
+    if (main.dataset.page === 'search') document.querySelector('.nav-search').dataset.ajax = 'page';
+    const listPages = ['admin_feedback', 'library', 'creator_profile', 'saved_decks', 'saved_quizzes'];
+    if (main.querySelector('form[data-ajax="page"]') || listPages.includes(main.dataset.page)) {
+      const navigate = (url, mode) => updatePage(url, null, null, mode)
+        .catch(error => window.cardsApp.showToast(error.message, 'error'));
+      main.addEventListener('click', event => {
+        const link = event.target.closest('a[href]');
+        if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+        const url = new URL(link.href);
+        if (url.origin !== location.origin || url.pathname !== location.pathname ||
+            url.searchParams.has('format') || url.search === location.search) return;
+        if (main.querySelector('[data-dirty]') && !confirm('Leave this editor with unsaved changes?')) {
+          event.preventDefault();
+          return;
+        }
+        event.preventDefault();
+        navigate(url, 'pushState');
+      });
+      window.addEventListener('popstate', () => {
+        // Back/Forward must not throw away an in-progress editor draft.
+        if (main.querySelector('[data-dirty]') && !confirm('Leave this editor with unsaved changes?')) {
+          history.pushState({}, '', main.dataset.currentUrl);
+          return;
+        }
+        navigate(location.href, null);
+      });
+      main.dataset.currentUrl = location.href;
+    }
     const tokenExchange = document.querySelector('[data-token-exchange]');
     if (tokenExchange) {
       const fragment = new URLSearchParams(window.location.hash.slice(1));
@@ -470,57 +706,7 @@
       });
     }
 
-    document.querySelectorAll('form').forEach((form) => {
-      // Feedback handles its own asynchronous submit and retry state.
-      if (form.id === 'feedbackForm' || form.hasAttribute('data-ajax') || form.hasAttribute('data-master-action')) return;
-      if ((form.method || '').toLowerCase() !== 'post') {
-        return;
-      }
-      if (!form.querySelector('input[name="csrf_token"]') && window.cardsCsrfToken) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'csrf_token';
-        input.value = window.cardsCsrfToken;
-        form.appendChild(input);
-      }
-
-      form.addEventListener('submit', function (event) {
-        const submitter = event.submitter;
-        let submitIntent = form.querySelector('input[data-submit-intent="true"]');
-        if (submitter && submitter.name) {
-          if (!submitIntent) {
-            submitIntent = document.createElement('input');
-            submitIntent.type = 'hidden';
-            submitIntent.dataset.submitIntent = 'true';
-            form.appendChild(submitIntent);
-          }
-          submitIntent.name = submitter.name;
-          submitIntent.value = submitter.value;
-        } else if (submitIntent) {
-          submitIntent.remove();
-        }
-
-        const submitButtons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
-        submitButtons.forEach((button) => {
-          if (button.dataset.locked === 'true') {
-            return;
-          }
-          button.dataset.locked = 'true';
-          button.disabled = true;
-          if (button.dataset.preserveSubmitLabel === 'true') {
-            return;
-          }
-          if (button.tagName === 'BUTTON') {
-            button.dataset.originalText = button.textContent;
-            button.textContent = button.dataset.loadingText || 'Saving...';
-          }
-          if (button.tagName === 'INPUT') {
-            button.dataset.originalValue = button.value;
-            button.value = button.dataset.loadingText || 'Saving...';
-          }
-        });
-      });
-    });
+    bindForms(document);
 
     document.querySelectorAll('[data-random-placeholder="search"]').forEach((input) => {
       const placeholderMessages = [
@@ -612,8 +798,10 @@
       });
     }
 
-    document.querySelectorAll('[data-toggle-copy]').forEach((button) => {
-      button.addEventListener('click', async function () {
+    // Delegation keeps newly created export buttons working.
+    document.addEventListener('click', async event => {
+        const button = event.target.closest('[data-toggle-copy]');
+        if (!button) return;
         const target = document.getElementById(button.dataset.toggleCopy);
         if (!target) {
           return;
@@ -624,7 +812,6 @@
         } catch (error) {
           window.cardsApp.showToast('Could not copy right now', 'error');
         }
-      });
     });
 
     const url = new URL(window.location.href);

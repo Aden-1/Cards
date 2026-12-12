@@ -15,7 +15,7 @@
        href="{{ url_for('admin_feedback', view=key) }}">{{ label }}</a>
     {% endfor %}
     {% if view != 'inbox' %}
-    <form method="get" class="toolbar-row">
+    <form method="get" class="toolbar-row" data-ajax="page">
         <select class="form-select w-auto" name="view" aria-label="Filter saved feedback">
             <option value="saved">All categories</option>
             {% for key, label in categories.items() %}
@@ -39,7 +39,7 @@
         <p>{{ item.message }}</p>
         {% set action_url = url_for('manage_feedback', feedback_id=item.feedback_id, view=view, page=pagination.page) %}
         <div class="toolbar-row mt-3">
-            <form class="toolbar-row" method="post" action="{{ action_url }}">
+            <form class="toolbar-row" method="post" action="{{ action_url }}" data-ajax="page">
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <select class="form-select w-auto" name="category" required aria-label="Feedback category">
                     <option value="" disabled {% if not item.category %}selected{% endif %}>Choose category</option>
@@ -59,7 +59,7 @@
         <div class="modal fade feedback-delete" id="deleteFeedback{{ item.feedback_id }}" tabindex="-1"
              aria-labelledby="deleteTitle{{ item.feedback_id }}" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <form class="modal-content" method="post" action="{{ action_url }}">
+                <form class="modal-content" method="post" action="{{ action_url }}" data-ajax="page">
                     <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                     <input type="hidden" name="action" value="delete">
                     <div class="modal-body">

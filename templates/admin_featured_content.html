@@ -10,7 +10,7 @@
     <p class="page-description">Choose the text-only decks eligible for rotating homepage placement.</p>
 </section>
 <section class="surface p-4 fade-in">
-    <form method="get" class="toolbar-row mb-4">
+    <form method="get" class="toolbar-row mb-4" data-ajax="page">
         <input class="form-control" name="q" value="{{ search_query }}" maxlength="100" placeholder="Search deck or owner">
         <select class="form-select" name="status">
             <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All public decks</option>
@@ -30,7 +30,7 @@
                     <td>{{ deck.owner.username }}</td>
                     <td><span class="status-chip {{ 'success' if deck.is_featured else 'info' }}">{{ 'Featured' if deck.is_featured else 'Not featured' }}</span></td>
                     <td>
-                        <form method="post" action="{{ url_for('admin_featured_content', q=search_query, status=selected_status, page=pagination.page, page_size=pagination.per_page) }}">
+                        <form method="post" action="{{ url_for('admin_featured_content', q=search_query, status=selected_status, page=pagination.page, page_size=pagination.per_page) }}" data-ajax="page">
                             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                             <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                             <input type="hidden" name="action" value="{{ 'unfeature' if deck.is_featured else 'feature' }}">

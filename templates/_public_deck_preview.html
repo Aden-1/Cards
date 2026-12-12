@@ -7,7 +7,7 @@
     <div class="public-deck-preview-row public-deck-preview-heading">
         <div class="public-deck-preview-title-group">
             {% if current_user %}
-            <form method="post" action="{{ url_for('toggle_deck_favorite') }}" data-ajax="bookmark" data-saved="{{ 'true' if is_favorite else 'false' }}" class="bookmark-form">
+            <form method="post" action="{{ url_for('toggle_deck_favorite') }}" data-ajax="{{ 'page' if request.endpoint == 'saved_decks' else 'bookmark' }}" data-saved="{{ 'true' if is_favorite else 'false' }}" class="bookmark-form">
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                 <button

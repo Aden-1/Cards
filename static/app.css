@@ -2563,3 +2563,11 @@ body.practice-focus {
     gap: .65rem;
   }
 }
+
+/* A saved change should not replay the page's entrance animations. */
+.updated-content :is(.page-intro, .fade-in, .stagger > *) {
+  animation-name: none;
+}
+form[data-ajax][aria-busy] {
+  cursor: progress;
+}
