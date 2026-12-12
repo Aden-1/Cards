@@ -4,9 +4,7 @@
 
 {% block content %}
 <section class="page-intro">
-    <span class="page-kicker">Profile Controls</span>
     <h1 class="page-title">Your account settings</h1>
-    <p class="page-description">Update your identity details and password.</p>
     {# Keep the result visible after a form submission, including on phones. #}
     {% if error or delete_error %}
     <div class="alert alert-danger mb-0" role="alert">{{ error or delete_error }}</div>
@@ -22,117 +20,170 @@
     </div>
     {% endif %}
 </section>
-<section class="auth-grid fade-in">
-    <article class="info-panel">
-        <div>
-            <span class="page-kicker">Account</span>
-            <h2 class="h3 mb-2">{{ user.username }}</h2>
-            <p class="muted-copy mb-0">Manage your login details, optional recovery email, password, and deletion controls from here.</p>
-        </div>
-    </article>
-    <article class="auth-card">
-        <div><span class="page-kicker">Study Routine</span><h2 class="h3 mb-2">Daily reminder</h2><p class="muted-copy">Show a text reminder in Cards after your chosen local time. It can be dismissed for the rest of the day on this device.</p></div>
-        <form method="post" action="{{ url_for('update_study_reminder') }}" class="section-stack">
-            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-            <div class="form-check"><input class="form-check-input" type="checkbox" id="studyReminderEnabled" name="enabled" value="yes" {% if user.study_reminder_enabled %}checked{% endif %}><label class="form-check-label" for="studyReminderEnabled">Enable daily reminder</label></div>
-            <div><label class="form-label" for="studyReminderTime">Reminder time</label><input class="form-control" type="time" id="studyReminderTime" name="reminder_time" value="{{ study_reminder.time }}" required><div class="form-text">Uses the local time on your current device.</div></div>
-            <button class="btn-primary-surface" type="submit">Save Reminder</button>
-        </form>
-    </article>
-    <article class="auth-card">
-        <div id="email-verification">
-            <span class="page-kicker">Security</span>
-            <h2 class="h3 mb-2">Email verification</h2>
-            {% if user.email_verified_at %}
-            <p class="muted-copy mb-0">{{ user.email }} is verified.</p>
-            {% elif not user.email %}
-            <a href="#email">Add a recovery email</a>
-            {% elif config.PASSWORD_RESET_EMAILS_ENABLED %}
-            <p class="muted-copy mb-2">Verify {{ user.email }} to enable email 2FA.</p>
-            <form method="post" action="{{ url_for('resend_email_verification') }}">
-                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-                <button class="btn-surface" type="submit">Send verification link</button>
+{# Independent columns let shorter panels end directly after their controls. #}
+<section class="account-layout fade-in">
+    <div class="section-stack">
+        <article class="auth-card">
+            <div>
+                <span class="page-kicker">Profile</span>
+                <h2 class="h3 mb-0">Login details</h2>
+            </div>
+            <form method="post" action="{{ url_for('account') }}" class="section-stack">
+                <div>
+                    <label class="form-label" for="username">Username</label>
+                    <input class="form-control" type="text" id="username" name="username" value="{{ user.username }}" minlength="3" maxlength="40" autocomplete="username" required>
+                </div>
+                <div>
+                    <label class="form-label" for="email">Recovery email (optional)</label>
+                    <input class="form-control" type="email" id="email" name="email" value="{{ user.email or '' }}" autocomplete="email">
+                </div>
+                <div>
+                    <label class="form-label" for="current_password">Current Password</label>
+                    <input class="form-control" type="password" id="current_password" name="current_password" autocomplete="current-password" required>
+                </div>
+                <div>
+                    <label class="form-label" for="new_password">New password (optional)</label>
+                    <input class="form-control" type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="12" placeholder="12+ characters with a letter and number">
+                </div>
+                <div>
+                    <label class="form-label" for="confirm_password">Confirm New Password</label>
+                    <input class="form-control" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="12">
+                </div>
+                <div class="auth-actions">
+                    <button class="btn-primary-surface" type="submit">Save Account</button>
+                    <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
+                </div>
             </form>
+        </article>
+        <article class="auth-card">
+            <div>
+                <span class="page-kicker">Study Routine</span>
+                <h2 class="h3 mb-2">Daily reminder</h2>
+                <p class="muted-copy mb-0">Show a reminder in Cards once a day on this device.</p>
+            </div>
+            <form method="post" action="{{ url_for('update_study_reminder') }}" class="section-stack">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="studyReminderEnabled" name="enabled" value="yes" {% if user.study_reminder_enabled %}checked{% endif %}>
+                    <label class="form-check-label" for="studyReminderEnabled">Enable daily reminder</label>
+                </div>
+                <div>
+                    <label class="form-label" for="studyReminderTime">Reminder time</label>
+                    <input class="form-control" type="time" id="studyReminderTime" name="reminder_time" value="{{ study_reminder.time }}" required>
+                    <div class="form-text">Uses the local time on your current device.</div>
+                </div>
+                <button class="btn-primary-surface" type="submit">Save Reminder</button>
+            </form>
+        </article>
+    </div>
+    <div class="section-stack">
+        <article class="auth-card">
+            <div id="email-verification">
+                <span class="page-kicker">Recovery</span>
+                <h2 class="h3 mb-2">Email verification</h2>
+                {% if user.email_verified_at %}
+                <p class="muted-copy mb-0">{{ user.email }} is verified.</p>
+                {% elif not user.email %}
+                <a href="#email">Add a recovery email</a>
+                {% elif config.PASSWORD_RESET_EMAILS_ENABLED %}
+                <p class="muted-copy mb-2">Verify {{ user.email }} to enable email 2FA.</p>
+                <form method="post" action="{{ url_for('resend_email_verification') }}">
+                    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                    <button class="btn-surface" type="submit">Send verification link</button>
+                </form>
+                {% else %}
+                <p class="muted-copy mb-0">Email verification is unavailable right now.</p>
+                {% endif %}
+            </div>
+        </article>
+        <article class="auth-card">
+            <div>
+                <span class="page-kicker">Security</span>
+                <h2 class="h3 mb-2">Two-factor authentication</h2>
+                <p class="muted-copy mb-0">
+                    {% if user.two_factor_method == 'email' %}Email 2FA is enabled.
+                    {% elif user.two_factor_method == 'totp' %}Authenticator-app 2FA is enabled.
+                    {% else %}Choose how to verify your sign-in.{% endif %}
+                </p>
+            </div>
+            {% if user.two_factor_method == 'none' %}
+            {# Only ask for a password when the server can enable email 2FA. #}
+            {% if not config.PASSWORD_RESET_EMAILS_ENABLED %}
+            <p class="muted-copy mb-0">Email 2FA is unavailable right now. You can still use an authenticator app.</p>
+            {% elif not user.email %}
+            <p class="mb-0"><a href="#email">Add a recovery email</a> and verify it before enabling email 2FA.</p>
+            {% elif not user.email_verified_at %}
+            <p class="mb-0"><a href="#email-verification">Verify your email</a> to enable email 2FA.</p>
             {% else %}
-            <p class="muted-copy mb-0">Email verification is unavailable right now.</p>
+            <form method="post" action="{{ url_for('enable_email_two_factor') }}" class="section-stack">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <div>
+                    <label class="form-label" for="email2faPassword">Current password for email 2FA</label>
+                    <input class="form-control" id="email2faPassword" name="current_password" type="password" autocomplete="current-password" required>
+                    <div class="form-text">You will receive a code by email the next time you sign in.</div>
+                </div>
+                <button class="btn-surface" type="submit">Enable Email 2FA</button>
+            </form>
             {% endif %}
-        </div>
-    </article>
-    <article class="auth-card">
-        <div><span class="page-kicker">Security</span><h2 class="h3 mb-2">Two-factor authentication</h2><p class="muted-copy">{% if user.two_factor_method == 'email' %}Email 2FA is enabled.{% elif user.two_factor_method == 'totp' %}Authenticator-app 2FA is enabled.{% else %}Add an optional second sign-in check with your email or an authenticator app.{% endif %}</p></div>
-        {% if user.two_factor_method == 'none' %}
-        {# Only ask for a password when the server can enable email 2FA. #}
-        {% if not config.PASSWORD_RESET_EMAILS_ENABLED %}
-        <p class="muted-copy mb-0">Email 2FA is unavailable right now. You can still use an authenticator app.</p>
-        {% elif not user.email %}
-        <p class="mb-0"><a href="#email">Add a recovery email</a> and verify it before enabling email 2FA.</p>
-        {% elif not user.email_verified_at %}
-        <p class="mb-0"><a href="#email-verification">Verify your email</a> to enable email 2FA.</p>
-        {% else %}
-        <form method="post" action="{{ url_for('enable_email_two_factor') }}" class="section-stack">
-            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+            <form method="post" action="{{ url_for('begin_totp_setup') }}" class="section-stack">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <div>
+                    <label class="form-label" for="begin_totp_setup_password">Current password for authenticator setup</label>
+                    <input class="form-control" id="begin_totp_setup_password" name="current_password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn-primary-surface" type="submit">Set up Authenticator App</button>
+            </form>
+            {% if totp_setup_secret %}
+            <div class="detail-panel section-stack">
+                <p class="small-muted mb-0">Add this secret or provisioning URI to your authenticator app.</p>
+                <code>{{ totp_setup_secret }}</code>
+                <textarea class="form-control" aria-label="Provisioning URI" rows="2" readonly>{{ totp_provisioning_uri }}</textarea>
+                <form method="post" action="{{ url_for('confirm_totp_setup') }}" class="section-stack">
+                    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                    <input class="form-control" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit app code" aria-label="Six-digit app code" required autofocus>
+                    <button class="btn-primary-surface" type="submit">Confirm Authenticator App</button>
+                </form>
+            </div>
+            {% endif %}
+            {% else %}
+            <form method="post" action="{{ url_for('disable_two_factor') }}" class="section-stack">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <div>
+                    <label class="form-label" for="disable_two_factor_password">Current password to disable 2FA</label>
+                    <input class="form-control" id="disable_two_factor_password" name="current_password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn-danger-surface" type="submit">Disable Two-Factor Authentication</button>
+            </form>
+            <form method="post" action="{{ url_for('regenerate_two_factor_recovery_codes') }}" class="section-stack">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <div>
+                    <label class="form-label" for="regenerate_two_factor_recovery_codes_password">Current password to replace codes</label>
+                    <input class="form-control" id="regenerate_two_factor_recovery_codes_password" name="current_password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn-surface" type="submit">Replace Recovery Codes</button>
+            </form>
+            {% endif %}
+        </article>
+        <article class="auth-card">
             <div>
-                <label class="form-label" for="email2faPassword">Current password for email 2FA</label>
-                <input class="form-control" id="email2faPassword" name="current_password" type="password" autocomplete="current-password" required>
-                <div class="form-text">You will receive a code by email the next time you sign in.</div>
+                <span class="page-kicker">Danger Zone</span>
+                <h2 class="h3 mb-2">Delete account</h2>
+                <p class="muted-copy mb-0">This permanently deletes your account, decks, quizzes, and saved progress.</p>
             </div>
-            <button class="btn-surface" type="submit">Enable Email 2FA</button>
-        </form>
-        {% endif %}
-        <form method="post" action="{{ url_for('begin_totp_setup') }}" class="section-stack mt-3"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><div><label class="form-label">Current Password</label><input class="form-control" name="current_password" type="password" autocomplete="current-password" required></div><button class="btn-primary-surface" type="submit">Set up Authenticator App</button></form>
-        {% if totp_setup_secret %}<div class="detail-panel mt-3"><p class="small-muted">Add this secret (or the provisioning URI) to your authenticator app, then enter its current code to finish setup.</p><code>{{ totp_setup_secret }}</code><textarea class="form-control mt-2" rows="2" readonly>{{ totp_provisioning_uri }}</textarea><form method="post" action="{{ url_for('confirm_totp_setup') }}" class="section-stack mt-3"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><input class="form-control" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit app code" required><button class="btn-primary-surface" type="submit">Confirm Authenticator App</button></form></div>{% endif %}
-        {% else %}
-        <form method="post" action="{{ url_for('disable_two_factor') }}" class="section-stack"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><div><label class="form-label">Current Password</label><input class="form-control" name="current_password" type="password" autocomplete="current-password" required></div><button class="btn-danger-surface" type="submit">Disable Two-Factor Authentication</button></form>
-        <form method="post" action="{{ url_for('regenerate_two_factor_recovery_codes') }}" class="section-stack mt-3"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><div><label class="form-label">Current Password</label><input class="form-control" name="current_password" type="password" autocomplete="current-password" required></div><button class="btn-surface" type="submit">Replace Recovery Codes</button></form>
-        {% endif %}
-    </article>
-    <article class="auth-card">
-        <form method="post" action="{{ url_for('account') }}" class="section-stack">
-            <div>
-                <label class="form-label" for="username">Username</label>
-                <input class="form-control" type="text" id="username" name="username" value="{{ user.username }}" minlength="3" maxlength="40" autocomplete="username" required>
-            </div>
-            <div>
-                <label class="form-label" for="email">Recovery Email Optional</label>
-                <input class="form-control" type="email" id="email" name="email" value="{{ user.email or '' }}" autocomplete="email">
-            </div>
-            <div>
-                <label class="form-label" for="current_password">Current Password</label>
-                <input class="form-control" type="password" id="current_password" name="current_password" autocomplete="current-password" required>
-            </div>
-            <div>
-                <label class="form-label" for="new_password">New Password</label>
-                <input class="form-control" type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="12" placeholder="12+ characters with a letter and number">
-            </div>
-            <div>
-                <label class="form-label" for="confirm_password">Confirm New Password</label>
-                <input class="form-control" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="12">
-            </div>
-            <div class="auth-actions">
-                <button class="btn-primary-surface" type="submit">Save Account</button>
-                <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
-            </div>
-        </form>
-    </article>
-    <article class="auth-card">
-        <div>
-            <span class="page-kicker">Danger Zone</span>
-            <h2 class="h3 mb-2">Delete account</h2>
-            <p class="muted-copy mb-0">This permanently deletes your account, decks, quizzes, and saved progress.</p>
-        </div>
-        <form method="post" action="{{ url_for('delete_account') }}" class="section-stack">
-            <div>
-                <label class="form-label" for="delete_current_password">Current Password</label>
-                <input class="form-control" type="password" id="delete_current_password" name="current_password" autocomplete="current-password" required>
-            </div>
-            <div>
-                <label class="form-label" for="confirmation">Type DELETE to confirm</label>
-                <input class="form-control" type="text" id="confirmation" name="confirmation" required placeholder="DELETE">
-            </div>
-            <div class="auth-actions">
-                <button class="btn-danger-surface" type="submit">Delete Account Permanently</button>
-            </div>
-        </form>
-    </article>
+            <form method="post" action="{{ url_for('delete_account') }}" class="section-stack">
+                <div>
+                    <label class="form-label" for="delete_current_password">Current Password</label>
+                    <input class="form-control" type="password" id="delete_current_password" name="current_password" autocomplete="current-password" required>
+                </div>
+                <div>
+                    <label class="form-label" for="confirmation">Type DELETE to confirm</label>
+                    <input class="form-control" type="text" id="confirmation" name="confirmation" required placeholder="DELETE">
+                </div>
+                <div class="auth-actions">
+                    <button class="btn-danger-surface" type="submit">Delete Account Permanently</button>
+                </div>
+            </form>
+        </article>
+    </div>
 </section>
 {% endblock %}

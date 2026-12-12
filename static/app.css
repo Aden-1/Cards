@@ -401,6 +401,11 @@ summary.btn-summary.primary {
   animation: rise-in 620ms ease both;
 }
 
+/* The intro grid already separates the heading from the next panel. */
+.page-intro > :last-child {
+  margin-bottom: 0;
+}
+
 .page-kicker,
 .micro-label,
 .pill-label {
@@ -465,7 +470,8 @@ summary.btn-summary.primary {
 
 .hero-layout {
   display: grid;
-  grid-template-columns: 1.35fr 0.9fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  align-items: start;
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
@@ -614,10 +620,6 @@ summary.btn-summary.primary {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.dashboard-deck-card {
-  min-height: 250px;
-}
-
 .dashboard-progress-label {
   display: flex;
   justify-content: space-between;
@@ -665,6 +667,7 @@ summary.btn-summary.primary {
 
 .section-stack {
   display: grid;
+  align-content: start;
   gap: 1rem;
 }
 
@@ -1082,6 +1085,12 @@ textarea.form-control {
   min-height: 120px;
 }
 
+/* Short descriptions and notes can use their requested row count. */
+textarea.form-control[rows="1"],
+textarea.form-control[rows="2"] {
+  min-height: 2.75rem;
+}
+
 .form-text,
 .helper-copy,
 .small-muted {
@@ -1099,7 +1108,8 @@ textarea.form-control {
 }
 
 .editor-grid {
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
 }
 
 .selection-grid {
@@ -1589,12 +1599,67 @@ summary::-webkit-details-marker {
 }
 
 .auth-grid {
-  grid-template-columns: 1fr 0.92fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  align-items: start;
+}
+
+/* Single verification and sign-in challenges don't need an empty second column. */
+.auth-grid > .auth-card:only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 34rem);
+  justify-self: center;
+}
+
+.account-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.account-layout .section-stack,
+.account-layout .auth-card {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .875rem;
+}
+
+.account-layout .page-kicker {
+  margin-bottom: .5rem;
+}
+
+.account-layout a[href^="#"],
+.auth-card p a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 840px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .auth-card {
   display: grid;
+  align-content: start;
   gap: 1rem;
+}
+
+.auth-card > :is(h1, h2, p),
+.info-panel > p:last-child,
+.section-stack > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Keep adjacent headings and inputs distinct without stretching the panel. */
+.home-search {
+  margin-top: 1rem;
+}
+
+.auth-grid .page-kicker {
+  margin-bottom: .45rem;
 }
 
 .auth-hero-list,

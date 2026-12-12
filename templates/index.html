@@ -48,21 +48,17 @@
         <div>
             <span class="page-kicker">Featured Decks</span>
             <h2 class="page-title home-section-title">Explore decks from the community.</h2>
-            <p class="muted-copy mb-0">Find something interesting and start studying.</p>
+            {# Keep the empty state in the heading instead of reserving a row of cards. #}
+            <p class="muted-copy mb-0">{{ 'Find something interesting and start studying.' if featured_decks else 'No featured decks yet. Browse the public library to find a deck.' }}</p>
         </div>
         <a class="btn-surface" href="{{ url_for('search') }}">Browse All Decks</a>
     </div>
+    {% if featured_decks %}
     <div class="deck-grid stagger mt-4" id="featuredDecks">
-        {% if featured_decks %}
-            {% for deck in featured_decks %}
-            {{ public_deck_preview(deck, deck_preview_state.get(deck.deck_id, {})) }}
-            {% endfor %}
-        {% else %}
-            <article class="deck-card">
-                <h3 class="h4 mb-0">No featured decks yet</h3>
-                <p class="muted-copy mb-0">Browse the public library to find a deck.</p>
-            </article>
-        {% endif %}
+        {% for deck in featured_decks %}
+        {{ public_deck_preview(deck, deck_preview_state.get(deck.deck_id, {})) }}
+        {% endfor %}
     </div>
+    {% endif %}
 </section>
 {% endblock %}
