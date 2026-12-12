@@ -17,6 +17,10 @@
     if (enabled) {
       window.scrollTo({top: 0, behavior: 'instant'});
     } else {
+      // Leaving focus should also stick when the learner refreshes this deck.
+      if (location.hash === '#focus') {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
       document.querySelector('[data-practice]')?.scrollIntoView({block: 'nearest', behavior: 'instant'});
     }
     // Match calculates its tile widths from the available space.
@@ -33,6 +37,10 @@
   }
 
   bindFocus();
+  // Deck navigation adds this fragment only when the previous deck was focused.
+  if (location.hash === '#focus' && document.querySelector('.flash-stage .focus-start')) {
+    setFocus(true);
+  }
   exit.addEventListener('click', () => setFocus(false));
   document.addEventListener('keydown', event => {
     if (active() && event.key === 'Escape') setFocus(false);
