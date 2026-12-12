@@ -44,6 +44,12 @@ Production startup also fails when `TRUSTED_HOSTS` is absent so untrusted host h
 
 ## Release Flow
 
+Both Heroku apps use the public [Aiven CA certificate](../aiven-ca.pem) at
+`/app/aiven-ca.pem` to verify PostgreSQL connections. Include it in both
+deployment packages. When Aiven rotates the project CA, update this file
+and verify the connection before deploying. Keep passwords, connection
+URLs and private keys out of Git.
+
 The website uses the root [Procfile](../Procfile). Its release step runs migrations before Gunicorn starts.
 
 ```text
