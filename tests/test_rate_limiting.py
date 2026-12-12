@@ -1,5 +1,8 @@
 """Production-oriented rate limiting regression coverage."""
 
+import secrets
+
+# Use fresh keys for production configuration tests so no secrets live in fixtures.
 # The shared fixture intentionally exports the production test dependency surface.
 # ruff: noqa: F403, F405
 from tests.production_support import *
@@ -158,7 +161,7 @@ class RateLimitingTests(ProductionTestCase):
             os.environ,
             {
                 "APP_ENV": "production",
-                "SECRET_KEY": "3Kv9mH2sQ8zL5pR7xN4cW6jT1bY0dF2a",
+                "SECRET_KEY": secrets.token_urlsafe(32),
                 "DATABASE_URL": "postgresql://postgres.example.test/cards",
                 "TRUSTED_HOSTS": "cards.example.test",
                 "REDIS_URL": "rediss://heroku-redis.example.test/0",
@@ -180,7 +183,7 @@ class RateLimitingTests(ProductionTestCase):
             os.environ,
             {
                 "APP_ENV": "production",
-                "SECRET_KEY": "3Kv9mH2sQ8zL5pR7xN4cW6jT1bY0dF2a",
+                "SECRET_KEY": secrets.token_urlsafe(32),
                 "DATABASE_URL": "postgresql://postgres.example.test/cards",
                 "TRUSTED_HOSTS": "cards.example.test",
                 "RATELIMIT_STORAGE_URI": "rediss://external-redis.example.test/0",
@@ -200,7 +203,7 @@ class RateLimitingTests(ProductionTestCase):
             os.environ,
             {
                 "APP_ENV": "production",
-                "SECRET_KEY": "3Kv9mH2sQ8zL5pR7xN4cW6jT1bY0dF2a",
+                "SECRET_KEY": secrets.token_urlsafe(32),
                 "DATABASE_URL": "postgresql://postgres.example.test/cards",
                 "TRUSTED_HOSTS": "cards.example.test",
                 "RATELIMIT_STORAGE_URI": heroku_url,
@@ -217,7 +220,7 @@ class RateLimitingTests(ProductionTestCase):
     def test_production_rejects_weak_or_placeholder_secrets(self):
         base = {
             "APP_ENV": "production",
-            "SECRET_KEY": "3Kv9mH2sQ8zL5pR7xN4cW6jT1bY0dF2a",
+            "SECRET_KEY": secrets.token_urlsafe(32),
             "DATABASE_URL": "postgresql://postgres.example.test/cards",
             "TRUSTED_HOSTS": ["cards.example.test"],
             "RATELIMIT_STORAGE_URI": "rediss://redis.example.test/0",
@@ -239,8 +242,8 @@ class RateLimitingTests(ProductionTestCase):
         loaded = load_config(
             {
                 **base,
-                "PASSWORD_RESET_LOOKUP_KEY": "7Jp4wD9mR2sK8xQ5cN1vH6bT3yF0zL4e",
-                "TWO_FACTOR_ENCRYPTION_KEY": "5Yh8qM2wC9rP4xN7kD1vL6sT3bF0zJ5a",
+                "PASSWORD_RESET_LOOKUP_KEY": secrets.token_urlsafe(32),
+                "TWO_FACTOR_ENCRYPTION_KEY": secrets.token_urlsafe(32),
             }
         )
         self.assertEqual(loaded["SECRET_KEY"], base["SECRET_KEY"])
