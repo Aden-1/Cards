@@ -64,8 +64,16 @@
                     </details>
                     <label class="form-label" for="importPaste">Paste rows</label>
                     <textarea class="form-control mb-3" name="import_text" id="importPaste" rows="4" placeholder="Planet nearest the Sun,Mercury"></textarea>
-                    <label class="form-label" for="importDeckFile">Or upload a CSV or tab-separated text file</label>
-                    <input class="form-control mb-3" id="importDeckFile" name="import_file" type="file" accept=".csv,.tsv,.txt">
+                    <label class="form-label" for="importDeckFile">Or upload a UTF-8 CSV or TXT file</label>
+                    <input class="form-control mb-3" id="importDeckFile" name="import_file" type="file" accept=".csv,.txt">
+                    <label class="form-label" for="separator">Column separator</label>
+                    <select id="separator" class="form-select mb-2" name="separator">
+                        <option value="auto">Detect automatically</option>
+                        <option value="comma">Comma (CSV)</option>
+                        <option value="tab">Tab (Cards TXT)</option>
+                        <option value="semicolon">Semicolon</option>
+                        <option value="pipe">Vertical bar |</option>
+                    </select>
                     <label class="form-check"><input class="form-check-input" type="checkbox" name="skip_header"> Skip first row of column headings</label>
                     <div class="form-text">Column numbers start at 0. Repeated questions combine their answers. Review and edit before saving.</div>
                     <div class="row g-2 mt-1"><div class="col"><label class="form-label" for="questionColumn">Question column</label><input class="form-control" id="questionColumn" name="question_column" type="number" min="0" value="0"></div><div class="col"><label class="form-label" for="answerColumn">Answer column</label><input class="form-control" id="answerColumn" name="answer_column" type="number" min="0" value="1"></div></div>
@@ -168,7 +176,7 @@
                 <div class="panel-header mb-3"><h3 class="h5 mb-0">Export Deck</h3></div>
                 <label class="form-label" for="deckExportText">Compatible export format</label>
                 <textarea class="form-control" id="deckExportText" rows="8" readonly>{{ selected_deck_export_text }}</textarea>
-                <div class="form-actions mt-3"><button class="btn-surface" type="button" data-toggle-copy="deckExportText">Copy Export Text</button><a class="btn-surface" href="{{ url_for('download_deck_csv', deck_id=selected_deck.deck_id) }}">Download CSV</a><a class="btn-surface" href="{{ url_for('download_deck_tsv', deck_id=selected_deck.deck_id) }}">Download Anki TSV</a></div>
+                <div class="form-actions mt-3"><button class="btn-surface" type="button" data-toggle-copy="deckExportText">Copy Export Text</button><a class="btn-surface" href="{{ url_for('download_deck_csv', deck_id=selected_deck.deck_id) }}">Download CSV</a><a class="btn-surface" href="{{ url_for('download_deck_text', deck_id=selected_deck.deck_id) }}">Download TXT</a></div>
             </article>
             {% if can_manage_sharing %}
             <article class="editor-card" id="sharing">

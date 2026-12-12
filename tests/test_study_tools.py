@@ -43,6 +43,22 @@ class StudyToolsTests(CardsTestCase):
         with self.app.app_context():
             self.assertEqual(Deck.query.count(), 1)
 
+    def test_plain_text_export_and_delimiter_preview(self):
+        from services import parse_import_file
+        response = self.client.get(f'/decks/{self.deck_id}/download.txt')
+        self.assertEqual(response.mimetype, 'text/plain')
+        self.assertIn('.txt', response.headers['Content-Disposition'])
+        # A tab-delimited text backup preserves alternative answers.
+        restored, _ = parse_import_file(response.data)
+        self.assertCountEqual(restored['cards'][0]['answers'], ['Blue', 'Azure'])
+        preview, _ = parse_import_file(b'Q|A\nA|One, two\nMissing|', skip_header=True, separator='pipe')
+        self.assertEqual(preview['invalid_rows'], [3])
+        self.assertEqual(preview['cards'][0]['answers'], ['One, two'])
+        with self.assertRaises(ValueError):
+            parse_import_file(b'bad,field\x00')
+        with self.assertRaises(ValueError):
+            parse_import_file(b'Q,"missing quote')
+
     def test_anki_metadata_and_mapped_columns(self):
         from services import parse_import_file
         parsed, _ = parse_import_file(b'#separator:tab\n#html:false\nMars\tRed planet', 1, 0)

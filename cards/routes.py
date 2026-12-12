@@ -3041,7 +3041,10 @@ def import_deck_route():
     if upload and upload.filename:
         from services import parse_import_file
         try:
-            parsed, import_text = parse_import_file(upload.read(), data.get('question_column', 0), data.get('answer_column', 1))
+            parsed, import_text = parse_import_file(
+                upload.read(), data.get('question_column', 0), data.get('answer_column', 1),
+                skip_header=bool(data.get('skip_header')), separator=data.get('separator', 'auto'),
+            )
         except ValueError as exc:
             return _redirect_with_fragment('edit', fragment='deck-import', notice=str(exc), level='error')
 
@@ -3612,11 +3615,23 @@ def import_deck_preview_route():
         parsed, import_text = parse_import_file(
             upload.read() if has_file else pasted.encode('utf-8'),
             request.form.get('question_column', 0), request.form.get('answer_column', 1),
-            skip_header=bool(request.form.get('skip_header')),
+            skip_header=bool(request.form.get('skip_header')), separator=request.form.get('separator', 'auto'),
         )
     except ValueError as exc:
         return _redirect_with_fragment('edit', fragment='deck-import', notice=str(exc), level='error')
     return render_template('import_preview.html', parsed=parsed, import_text=import_text, form=request.form)
+
+
+@login_required
+def download_deck_text_route(deck_id):
+    # Use the same guarded export as CSV, with tabs between question and answer.
+    from services import export_deck_as_text
+    deck = _owned_deck(deck_id, _current_user_id())
+    if not deck:
+        abort(404)
+    return Response(export_deck_as_text(deck, delimiter='\t') + '\n', mimetype='text/plain',
+                    headers={'Content-Disposition': f'attachment; filename="deck-{deck_id}.txt"',
+                             'Cache-Control': 'private, no-store'})
 
 
 def download_deck_csv_route(deck_id):
@@ -4804,6 +4819,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/create_deck', endpoint='create_deck', view_func=_limit(create_deck_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/import_deck', endpoint='import_deck', view_func=_limit(import_deck_route, 'import_deck', ['POST']), methods=['POST'])
     app.add_url_rule('/import_deck/preview', endpoint='import_deck_preview', view_func=_limit(import_deck_preview_route, 'import_deck', ['POST']), methods=['POST'])
+    app.add_url_rule('/decks/<int:deck_id>/download.txt', endpoint='download_deck_text', view_func=download_deck_text_route)
     app.add_url_rule('/decks/<int:deck_id>/download.csv', endpoint='download_deck_csv', view_func=download_deck_csv_route, methods=['GET'])
     app.add_url_rule('/decks/<int:deck_id>/download.tsv', endpoint='download_deck_tsv', view_func=download_deck_tsv_route, methods=['GET'])
     app.add_url_rule('/get_decks', endpoint='get_decks', view_func=_limit(get_deck_list_route, 'api', ['POST']), methods=['POST'])

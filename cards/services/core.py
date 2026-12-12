@@ -412,28 +412,28 @@ def _detected_import_delimiter(raw_text):
 
 def _parse_import_rows(rows, question_column=0, answer_column=None, answer_joiner=','):
     """Validate logical CSV rows without losing embedded line breaks."""
-    invalid_lines = 0
+    invalid_rows = []
     valid_line_count = 0
     card_map = {}
     card_order = []
     valid_rows = []
 
-    for columns in rows:
+    for number, columns in enumerate(rows, 1):
         if not columns or not any(column.strip() for column in columns):
             continue
         if question_column >= len(columns):
-            invalid_lines += 1
+            invalid_rows.append(number)
             continue
         question = (columns[question_column] or '').strip()
         if answer_column is None:
             answer = answer_joiner.join(columns[question_column + 1:]).strip()
         elif answer_column >= len(columns):
-            invalid_lines += 1
+            invalid_rows.append(number)
             continue
         else:
             answer = (columns[answer_column] or '').strip()
         if not question or not answer:
-            invalid_lines += 1
+            invalid_rows.append(number)
             continue
         cleaned_question = _validate_text_length('Question', question, MAX_CARD_QUESTION_LENGTH, required=True)
         cleaned_answer = _validate_text_length('Answer', answer, MAX_CARD_ANSWER_LENGTH, required=True)
@@ -455,8 +455,9 @@ def _parse_import_rows(rows, question_column=0, answer_column=None, answer_joine
 
     return {
         'cards': cards,
-        'invalid_lines': invalid_lines,
-        'line_count': valid_line_count + invalid_lines,
+        'invalid_lines': len(invalid_rows),
+        'invalid_rows': invalid_rows[:20],
+        'line_count': valid_line_count + len(invalid_rows),
     }, valid_rows
 
 
@@ -484,7 +485,7 @@ def parse_imported_deck_text(raw_text):
     return parsed
 
 
-def parse_import_file(raw_bytes, question_column=0, answer_column=1, skip_header=False):
+def parse_import_file(raw_bytes, question_column=0, answer_column=1, skip_header=False, separator='auto'):
     """Parse CSV or Anki-style TSV upload into the established deck format."""
     if not raw_bytes or len(raw_bytes) > MAX_IMPORT_RAW_TEXT_BYTES:
         raise ValueError(f'Import files must be 1-{MAX_IMPORT_RAW_TEXT_BYTES} bytes.')
@@ -500,8 +501,22 @@ def parse_import_file(raw_bytes, question_column=0, answer_column=1, skip_header
     while source.startswith(('#separator:', '#html:', '#columns:', '#tags column:', '#deck column:',
                              '#notetype column:', '#guid column:')):
         source = source.partition('\n')[2]
-    delimiter = _detected_import_delimiter(source)
-    rows = list(csv.reader(io.StringIO(source), delimiter=delimiter, skipinitialspace=True))
+    # Allow explicit separators for text that includes commas in definitions.
+    if '\x00' in source:
+        raise ValueError('Choose a UTF-8 CSV or plain text file.')
+    separators = {'comma': ',', 'tab': '\t', 'semicolon': ';', 'pipe': '|'}
+    if separator == 'auto':
+        delimiter = _detected_import_delimiter(source)
+        if delimiter == ',' and ',' not in source.partition('\n')[0]:
+            delimiter = next((char for char in (';', '|') if char in source.partition('\n')[0]), ',')
+    elif separator in separators:
+        delimiter = separators[separator]
+    else:
+        raise ValueError('Choose a supported column separator.')
+    try:
+        rows = list(csv.reader(io.StringIO(source, newline=''), delimiter=delimiter, skipinitialspace=True, strict=True))
+    except csv.Error as exc:
+        raise ValueError('Check for unmatched quotes or a field that is too long.') from exc
     if skip_header:
         rows = rows[1:]
     if question_column == answer_column:
@@ -516,7 +531,9 @@ def parse_import_file(raw_bytes, question_column=0, answer_column=1, skip_header
     # Show exactly the unique question/answer pairs that would be saved.
     pairs = list(dict.fromkeys(valid_rows))
     parsed['duplicate_count'] = len(valid_rows) - len(pairs)
-    parsed['separator'] = 'Tab' if delimiter == '\t' else 'Comma'
+    parsed['separator'] = next(name.title() for name, char in separators.items() if char == delimiter)
+    parsed['invalid_rows'] = [number + int(skip_header) for number in parsed['invalid_rows']]
+    parsed['extra_columns'] = any(len(row) > 2 for row in rows)
     writer.writerows(pairs)
     parsed['preview_rows'] = rows[:10]
     return parsed, output.getvalue()

@@ -7,6 +7,11 @@
     <p>{{ parsed.cards|length }} cards · {{ parsed.separator }} separator · {{ parsed.duplicate_count }} duplicate rows removed · {{ parsed.invalid_lines }} invalid rows skipped</p>
 </section>
 <article class="surface p-4">
+    {# Flag any discarded content before asking the learner to confirm. #}
+    {% if parsed.invalid_rows %}
+    <div class="alert alert-warning" role="alert">Missing question or answer in source rows {{ parsed.invalid_rows|join(', ') }}{% if parsed.invalid_lines > 20 %} and others{% endif %}. Add corrected rows below to include them.</div>
+    {% endif %}
+    {% if parsed.extra_columns %}<p class="alert alert-info">Only the two selected columns will be saved. Check your separator and column numbers.</p>{% endif %}
     <h2 class="h5">Check the first ten cards</h2>
     {% for card in parsed.cards[:10] %}
     <div class="card-editor-item text-break">
