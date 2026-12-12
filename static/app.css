@@ -2605,10 +2605,20 @@ body.mobile-flashcards .site-header { position: relative; }
   min-height: 100vh;
   min-height: 100dvh;
   padding-block: max(.8rem, env(safe-area-inset-top)) max(.8rem, env(safe-area-inset-bottom));
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: .8rem;
 }
-.mobile-flashcards .study-reader-hint { display: block; text-align: center; }
+.mobile-flashcards .study-reader-hint { display: block; text-align: center; font-size: .85rem; }
+/* Short screens have room for two cards side by side above the action row. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mobile-flashcards .study-reader #studySection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .mobile-flashcards .study-reader #studySection .flash-pane { min-height: 0; }
+  .mobile-flashcards .study-reader :is(#cardQuestion, #answerCardContent) { font-size: 1.35rem; }
+}
 .mobile-flashcards #studySection {
   grid-template-rows: auto auto;
   grid-template-columns: minmax(0, 1fr);

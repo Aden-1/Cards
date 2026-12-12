@@ -52,7 +52,7 @@
     else if (active()) setFocus(false);
   });
 
-  // On phones, place the controls before the cards in both visual and keyboard order.
+  // Keep card actions in the phone reader, with deck settings a scroll above.
   const reader = document.querySelector('.study-reader');
   if (reader) {
     const phone = window.matchMedia('(max-width: 768px), (max-height: 500px) and (pointer: coarse)');
@@ -64,7 +64,7 @@
       const reading = phone.matches && mode.value === 'flip';
       document.body.classList.toggle('mobile-flashcards', reading);
       if (reading) {
-        reader.before(controls);
+        reader.querySelector('.study-reader-hint').before(controls);
       } else {
         response.after(controls);
       }
@@ -80,7 +80,7 @@
     const observer = new IntersectionObserver(([entry]) => {
       document.body.classList.toggle('reading-cards', !entry.isIntersecting);
     });
-    observer.observe(controls);
+    observer.observe(document.querySelector('.study-settings'));
     phone.addEventListener('change', layoutCards);
     mode.addEventListener('change', () => {
       layoutCards();
@@ -95,7 +95,10 @@
       if (!location.hash || location.hash === '#focus') requestAnimationFrame(showCards);
     });
     document.querySelector('.focus-start').addEventListener('click', showCards);
-    controls.addEventListener('click', showCards);
+    // Changing cards returns to the prompt. Revealing a long answer keeps its place.
+    controls.addEventListener('click', event => {
+      if (event.target.id === 'prevBtn' || event.target.id === 'nextBtn') showCards();
+    });
   }
 
   // Only commit a deliberate horizontal swipe. Ignore taps, scrolling and zooming.
