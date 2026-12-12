@@ -74,6 +74,8 @@ class Feedback(db.Model):
     feedback_id = db.Column(db.Integer, primary_key=True)
     message = db.Column(db.Text, nullable=False)
     page = db.Column(db.String(100))
+    # An uncategorized message stays in the inbox until an admin saves it.
+    category = db.Column(db.String(16))
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, server_default=func.now())
 
 

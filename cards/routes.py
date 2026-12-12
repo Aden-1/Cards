@@ -4382,13 +4382,65 @@ def submit_feedback():
     return jsonify(saved=True), 201
 
 
+FEEDBACK_CATEGORIES = {'feature': 'Feature suggestion', 'bug': 'Bug', 'other': 'Other'}
+
+
+def _feedback_view():
+    # Only return to known inbox filters after a form submission.
+    view = request.args.get('view', 'inbox')
+    if view not in ('inbox', 'saved') and view not in FEEDBACK_CATEGORIES:
+        abort(400)
+    return view
+
+
 @admin_required
 def admin_feedback():
     from .models import Feedback
 
-    # The primary key provides a stable order even for simultaneous submissions.
-    rows = _query_page(Feedback.query.order_by(Feedback.feedback_id.desc()), _requested_page(), 20)
-    return render_template('admin_feedback.html', messages=rows['items'], pagination=rows)
+    view = _feedback_view()
+    if view == 'inbox':
+        query = Feedback.query.filter(Feedback.category.is_(None))
+    elif view == 'saved':
+        query = Feedback.query.filter(Feedback.category.isnot(None))
+    else:
+        query = Feedback.query.filter_by(category=view)
+
+    # Moving the last item off a page should return the admin to a populated page.
+    page = _requested_page()
+    rows = _query_page(query.order_by(Feedback.feedback_id.desc()), page, 20)
+    if page > 1 and not rows['items']:
+        last_page = max(1, (query.count() + 19) // 20)
+        return redirect(url_for('admin_feedback', view=view, page=last_page))
+    return render_template(
+        'admin_feedback.html', messages=rows['items'], pagination=rows,
+        view=view, categories=FEEDBACK_CATEGORIES,
+    )
+
+
+@admin_required
+def manage_feedback(feedback_id):
+    from .models import Feedback
+
+    view = _feedback_view()
+    item = db.get_or_404(Feedback, feedback_id)
+    action = request.form.get('action')
+    if action == 'save':
+        category = request.form.get('category')
+        if category not in FEEDBACK_CATEGORIES:
+            abort(400)
+        item.category = category
+        notice = f'Feedback saved as {FEEDBACK_CATEGORIES[category]}.'
+    elif action == 'restore':
+        item.category = None
+        notice = 'Feedback moved back to the inbox.'
+    elif action == 'delete' and request.form.get('confirm') == 'delete':
+        db.session.delete(item)
+        notice = 'Feedback permanently deleted.'
+    else:
+        abort(400)
+    db.session.commit()
+    return redirect(url_for('admin_feedback', view=view, page=_requested_page(),
+                            notice=notice, level='success'), code=303)
 
 
 # Only these fixed paths can select a policy template. Visitors can read them
@@ -4447,6 +4499,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/feedback', endpoint='submit_feedback',
                      view_func=_limit(submit_feedback, 'feedback', ['POST']), methods=['POST'])
     app.add_url_rule('/admin/feedback', endpoint='admin_feedback', view_func=admin_feedback)
+    app.add_url_rule('/admin/feedback/<int:feedback_id>', view_func=manage_feedback, methods=['POST'])
     for page in POLICIES:
         app.add_url_rule(f'/{page}', endpoint=f'policy_{page}', defaults={'page': page}, view_func=policy_page)
     app.add_url_rule('/', endpoint='index', view_func=index)

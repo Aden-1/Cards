@@ -7,6 +7,25 @@
     <h1 class="page-title">Feedback inbox</h1>
     <p class="page-description">Newest first. Times are shown in your local time zone.</p>
 </section>
+{# Keep saved messages out of the active inbox and allow filtering by category. #}
+<nav class="toolbar-row mb-3" aria-label="Feedback folders">
+    {% set folder = 'inbox' if view == 'inbox' else 'saved' %}
+    {% for key, label in [('inbox', 'Inbox'), ('saved', 'Saved')] %}
+    <a class="{{ 'btn-primary-surface' if folder == key else 'btn-surface' }}"
+       href="{{ url_for('admin_feedback', view=key) }}">{{ label }}</a>
+    {% endfor %}
+    {% if view != 'inbox' %}
+    <form method="get" class="toolbar-row">
+        <select class="form-select w-auto" name="view" aria-label="Filter saved feedback">
+            <option value="saved">All categories</option>
+            {% for key, label in categories.items() %}
+            <option value="{{ key }}" {% if view == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn-surface">Filter</button>
+    </form>
+    {% endif %}
+</nav>
 <section class="section-stack" aria-label="Feedback messages">
     {% for item in messages %}
     <article class="glass-panel feedback-entry">
@@ -18,10 +37,47 @@
             </time>
         </header>
         <p>{{ item.message }}</p>
+        {% set action_url = url_for('manage_feedback', feedback_id=item.feedback_id, view=view, page=pagination.page) %}
+        <div class="toolbar-row mt-3">
+            <form class="toolbar-row" method="post" action="{{ action_url }}">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                <select class="form-select w-auto" name="category" required aria-label="Feedback category">
+                    <option value="" disabled {% if not item.category %}selected{% endif %}>Choose category</option>
+                    {% for key, label in categories.items() %}
+                    <option value="{{ key }}" {% if item.category == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-primary-surface" name="action" value="save">{{ 'Update category' if item.category else 'Save for later' }}</button>
+                {% if item.category %}
+                <button type="submit" class="btn-surface" name="action" value="restore" formnovalidate>Move to inbox</button>
+                {% endif %}
+            </form>
+            <button type="button" class="btn-danger-surface ms-auto" data-bs-toggle="modal"
+                    data-bs-target="#deleteFeedback{{ item.feedback_id }}">Delete</button>
+        </div>
+        {# Keep permanent deletion separate from the category form. #}
+        <div class="modal fade feedback-delete" id="deleteFeedback{{ item.feedback_id }}" tabindex="-1"
+             aria-labelledby="deleteTitle{{ item.feedback_id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="post" action="{{ action_url }}">
+                    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                    <input type="hidden" name="action" value="delete">
+                    <div class="modal-body">
+                        <h2 class="h5" id="deleteTitle{{ item.feedback_id }}">Permanently delete this feedback?</h2>
+                        <p>{{ item.message | truncate(120) }}</p>
+                        <p class="small-muted">This cannot be undone.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-surface" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-danger-surface" name="confirm" value="delete">Delete permanently</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </article>
     {% else %}
-    <div class="empty-card">No feedback yet. New messages will appear here.</div>
+    <div class="empty-card">{{ 'Your inbox is empty.' if view == 'inbox' else 'No saved feedback in this view.' }}</div>
     {% endfor %}
 </section>
-{{ controls(pagination, 'admin_feedback', {}) }}
+{{ controls(pagination, 'admin_feedback', {'view': view}) }}
 {% endblock %}

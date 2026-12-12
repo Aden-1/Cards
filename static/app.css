@@ -1011,6 +1011,8 @@ summary.btn-summary.primary {
   display: inline-flex;
 }
 
+/* Keep confirmation dialogs readable in both themes. */
+.feedback-delete .modal-content,
 .deck-report-modal .modal-content {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1237,6 +1239,12 @@ textarea.form-control[rows="2"] {
 
 .feedback-entry {
   padding: 1.2rem;
+}
+
+.feedback-entry .form-select,
+nav[aria-label="Feedback folders"] .form-select {
+  padding-right: 2.5rem;
+  max-width: 100%;
 }
 
 .feedback-entry p {

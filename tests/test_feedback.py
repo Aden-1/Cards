@@ -98,3 +98,54 @@ class FeedbackTests(CardsTestCase):
         self.assertIn(b'&lt;b&gt;Newest&lt;/b&gt;', page.data)
         self.assertNotIn(b'Message #0.', page.data)
         self.assertIn(b'Message #0.', self.client.get('/admin/feedback?page=2').data)
+
+    def _admin_message(self):
+        user_id = self.user_session()
+        with self.app.app_context():
+            db.session.get(User, user_id).role = 'admin'
+            item = Feedback(message='Review this idea')
+            db.session.add(item)
+            db.session.commit()
+            return f'/admin/feedback/{item.feedback_id}'
+
+    def test_save_filter_change_category_restore_and_delete(self):
+        url = self._admin_message()
+        for category in ('feature', 'bug', 'other'):
+            response = self.client.post(url, headers=self.csrf(), data={'action': 'save', 'category': category})
+            self.assertEqual(response.status_code, 303)
+            self.assertNotIn(b'Review this idea', self.client.get('/admin/feedback').data)
+            for view in ('saved', 'feature', 'bug', 'other'):
+                page = self.client.get('/admin/feedback?view=' + view)
+                self.assertEqual(b'Review this idea' in page.data, view in ('saved', category))
+        self.client.post(url, headers=self.csrf(), data={'action': 'restore'})
+        self.assertIn(b'Review this idea', self.client.get('/admin/feedback').data)
+        result = self.client.post(url, headers=self.csrf(), data={'action': 'delete', 'confirm': 'delete'})
+        self.assertEqual(result.status_code, 303)
+        with self.app.app_context():
+            self.assertEqual(Feedback.query.count(), 0)
+
+    def test_feedback_changes_require_admin_valid_category_and_confirmation(self):
+        url = self._admin_message()
+        delete = {'action': 'delete', 'confirm': 'delete'}
+        self.assertEqual(self.client.post(url, data=delete).status_code, 400)
+        for data in ({'action': 'delete'}, {'action': 'save', 'category': 'unknown'}, {'action': 'save'}):
+            self.assertEqual(self.client.post(url, headers=self.csrf(), data=data).status_code, 400)
+        self.user_session('ordinary_user')
+        headers = {**self.csrf(), 'Accept': 'application/json'}
+        self.assertEqual(self.client.post(url, headers=headers, data=delete).status_code, 403)
+        with self.app.app_context():
+            self.assertIsNone(Feedback.query.one().category)
+
+    def test_last_saved_message_on_second_page_returns_to_same_filter(self):
+        url = self._admin_message()
+        with self.app.app_context():
+            Feedback.query.one().category = 'bug'
+            db.session.add_all([Feedback(message='Remaining', category='bug') for _ in range(20)])
+            db.session.commit()
+        page = self.client.get('/admin/feedback?view=bug')
+        self.assertIn(b'view=bug', page.data)
+        response = self.client.post(url + '?view=bug&page=2', headers=self.csrf(),
+                                    data={'action': 'restore'}, follow_redirects=True)
+        self.assertEqual(response.request.args['view'], 'bug')
+        self.assertEqual(response.request.args['page'], '1')
+        self.assertIn(b'Remaining', response.data)
