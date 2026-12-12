@@ -3266,7 +3266,7 @@ def get_mastery_strategy_catalog():
     return [
         {'value': 'linear', 'label': 'Linear', 'requires_sortable': True, 'description': 'Follow the saved deck order from start to finish.'},
         {'value': 'weakest_first', 'label': 'Weakest First', 'requires_sortable': False, 'description': 'Prioritize cards you miss most often or struggle with most.'},
-        {'value': 'spaced', 'label': 'Spaced', 'requires_sortable': False, 'description': 'Harder cards come back sooner and stronger cards wait longer.'},
+        {'value': 'spaced', 'label': 'Intelligent (spaced)', 'requires_sortable': False, 'description': 'Review due cards first, then Match trouble spots, new cards and extra practice.'},
         {'value': 'mastery_mix', 'label': 'Mastery Mix', 'requires_sortable': False, 'description': 'Blend weak, learning, and newer cards into one balanced queue.'},
         {'value': 'random', 'label': 'Random', 'requires_sortable': False, 'description': 'Shuffle the remaining cards into a random order.'},
     ]
@@ -3392,6 +3392,37 @@ def order_mastery_cards(card_payloads, strategy, deck_sortable=False):
     return _order_mastery_cards_by_spaced(cards)
 
 
+def _intelligent_queue(user_id, cards):
+    # Aggregate across alternative answers without loading another row per pair.
+    mistakes = dict(db.session.query(
+        CardAnswer.card_id,
+        func.sum(MatchPairProgress.incorrect_count - MatchPairProgress.correct_count),
+    ).join(MatchPairProgress, MatchPairProgress.answer_id == CardAnswer.answer_id).filter(
+        MatchPairProgress.user_id == user_id,
+        CardAnswer.card_id.in_([card['card_id'] for card in cards]),
+    ).group_by(CardAnswer.card_id).all())
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    queue = []
+    for card in cards:
+        due = card['next_review_at']
+        if due and due.replace(tzinfo=None) <= now:
+            priority, reason = 0, 'Due for review'
+        elif card['status'] == 'mastered':
+            continue
+        elif mistakes.get(card['card_id'], 0) > 0:
+            priority, reason = 1, 'More misses than hits in Match'
+        elif card['status'] == 'new':
+            priority, reason = 2, 'New card'
+        else:
+            priority, reason = 3, 'Extra practice before your next review'
+        card['review_reason'] = reason
+        card['priority'] = priority
+        queue.append(card)
+
+    # Use the existing difficulty and spacing rules to break ties within each group.
+    return sorted(_order_mastery_cards_by_spaced(queue), key=lambda card: card['priority'])
+
+
 def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
     readable = current_readable_deck(deck_id, user_id)
     deck = get_deck_with_content(deck_id) if readable else None
@@ -3427,7 +3458,6 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
     mastered_count = 0
     learning_count = 0
     unknown_count = 0
-    remaining_cards = []
     for card in cards:
         progress = progress_by_card_id.get(card.card_id)
         status = progress.status if progress else 'new'
@@ -3437,8 +3467,6 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
             learning_count += 1
         else:
             unknown_count += 1
-        if status != 'mastered':
-            remaining_cards.append(card)
         card_payloads.append({
             'card_id': card.card_id,
             'question': card.question,
@@ -3457,7 +3485,10 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
 
     normalized_strategy = normalize_mastery_strategy(strategy, deck_sortable=deck.sortable)
     remaining_payloads = [payload for payload in card_payloads if payload['status'] != 'mastered']
-    queue_payloads = order_mastery_cards(remaining_payloads, normalized_strategy, deck_sortable=deck.sortable)
+    if normalized_strategy == 'spaced':
+        queue_payloads = _intelligent_queue(user_id, card_payloads)
+    else:
+        queue_payloads = order_mastery_cards(remaining_payloads, normalized_strategy, deck_sortable=deck.sortable)
     current_payload = queue_payloads[0] if queue_payloads else None
 
     return {
@@ -3471,7 +3502,7 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
             'mastered': mastered_count,
             'learning': learning_count,
             'unknown': unknown_count,
-            'remaining': len(remaining_cards),
+            'remaining': len(queue_payloads),
         }
     }
 

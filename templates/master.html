@@ -7,7 +7,7 @@
 <section class="page-intro">
     <span class="page-kicker">Mastery Mode</span>
     <h1 class="page-title">Loop the cards you still need.</h1>
-    <p class="page-description">This flow keeps mastered cards out of the way and helps you focus on what still needs reinforcement.</p>
+    <p class="page-description">Intelligent review brings mastered cards back when due and uses your Match mistakes to prioritize practice.</p>
 </section>
 <section class="master-grid fade-in">
     <section aria-label="Deck selection" class="selection-panel" id="mastery-sidebar">
@@ -63,7 +63,7 @@
     <section class="section-stack" data-practice id="mastery-practice">
         {% if mastery_snapshot %}
             {% if round_restarted %}
-            <div class="alert alert-success mb-0">One full review pass is complete. A new round has started using your unmastered cards.</div>
+            <div class="alert alert-success mb-0">One full review pass is complete. A new round has started using your practice queue.</div>
             {% endif %}
             {% if mastery_snapshot.stats.total == 0 %}
             <div class="empty-card">This deck has no cards yet.</div>
@@ -72,6 +72,7 @@
                 <div class="panel-header">
                     <div>
                         <span class="page-kicker">Current Card</span>
+                        {% if selected_master_card.review_reason %}<p class="small-muted mb-1">{{ selected_master_card.review_reason }}</p>{% endif %}
                         <p class="muted-copy mb-0">Reviewed {{ selected_master_card.reviewed_count }} time{{ '' if selected_master_card.reviewed_count == 1 else 's' }}. Status: <span class="status-chip {{ 'public' if selected_master_card.status == 'mastered' else ('warning' if selected_master_card.status == 'learning' else 'info') }}">{{ selected_master_card.status }}</span></p>
                     </div>
                     {% include "_focus.html" %}
