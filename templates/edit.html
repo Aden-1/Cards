@@ -43,7 +43,7 @@
             <div class="panel-header mb-3">
                 <div>
                     <span class="page-kicker">Import</span>
-                    <h2 class="h3 mb-1">Copy and paste a deck</h2>
+                    <h2 class="h3 mb-1">Import a study deck</h2>
                 </div>
             </div>
             <form method="post" action="{{ url_for('import_deck_preview') }}" enctype="multipart/form-data" class="section-stack track-unsaved-form">
@@ -53,7 +53,21 @@
                 </div>
                 <div><label class="form-label" for="importDeckDetailedDescription">Description</label><textarea class="form-control" id="importDeckDetailedDescription" name="detailed_description" rows="2" placeholder="What will this imported deck help someone study?"></textarea></div>
                 <div>
-                    <label class="form-label" for="importDeckFile">CSV or Anki export</label><input class="form-control" id="importDeckFile" name="import_file" type="file" accept=".csv,.tsv,.txt" required><div class="form-text">CSV and tab-separated Anki exports are supported. You will review the import before saving.</div>
+                    {# Accept user-provided text exports without connecting to outside accounts. #}
+                    <details class="mb-3">
+                        <summary>How to import from another app</summary>
+                        <ul class="mt-2">
+                            <li>Quizlet: export your own set with a tab between term and definition and a new line between cards.</li>
+                            <li>Anki: export notes as plain text without HTML. Upload the text file, not an .apkg package.</li>
+                            <li>Excel or Google Sheets: copy the question and answer columns, then paste below.</li>
+                        </ul>
+                    </details>
+                    <label class="form-label" for="importPaste">Paste rows</label>
+                    <textarea class="form-control mb-3" name="import_text" id="importPaste" rows="4" placeholder="Planet nearest the Sun,Mercury"></textarea>
+                    <label class="form-label" for="importDeckFile">Or upload a CSV or tab-separated text file</label>
+                    <input class="form-control mb-3" id="importDeckFile" name="import_file" type="file" accept=".csv,.tsv,.txt">
+                    <label class="form-check"><input class="form-check-input" type="checkbox" name="skip_header"> Skip first row of column headings</label>
+                    <div class="form-text">Column numbers start at 0. Repeated questions combine their answers. Review and edit before saving.</div>
                     <div class="row g-2 mt-1"><div class="col"><label class="form-label">Question column</label><input class="form-control" name="question_column" type="number" min="0" value="0"></div><div class="col"><label class="form-label">Answer column</label><input class="form-control" name="answer_column" type="number" min="0" value="1"></div></div>
                 </div>
                 <div class="toolbar-row">

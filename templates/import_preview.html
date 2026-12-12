@@ -1,3 +1,33 @@
 {% extends "base.html" %}
-{% block title %}Cards | Import Preview{% endblock %}
-{% block content %}<section class="page-intro"><span class="page-kicker">Import Preview</span><h1 class="page-title">Review your deck</h1><p class="page-description">{{ parsed.cards|length }} valid cards will be imported. {{ parsed.invalid_lines }} row{{ '' if parsed.invalid_lines == 1 else 's' }} will be skipped.</p></section><article class="surface p-4"><div class="cards-list-stack">{% for card in parsed.cards[:10] %}<div class="card-editor-item"><strong data-rich-text>{{ card.question }}</strong><div class="small-muted" data-rich-text>{{ card.answers|join(', ') }}</div></div>{% endfor %}</div><form method="post" action="{{ url_for('import_deck') }}" class="mt-4"><input type="hidden" name="description" value="{{ form.get('description') }}"><input type="hidden" name="detailed_description" value="{{ form.get('detailed_description') }}"><input type="hidden" name="tags" value="{{ form.get('tags') }}"><input type="hidden" name="sortable" value="{{ form.get('sortable') }}"><input type="hidden" name="is_public" value="{{ form.get('is_public') }}"><input type="hidden" name="import_text" value="{{ import_text }}"><button class="btn-primary-surface" type="submit">Confirm Import</button><a class="btn-ghost-surface" href="{{ url_for('edit') }}#deck-import">Cancel</a></form></article>{% endblock %}
+{% block title %}Import Preview | Cards{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <span class="page-kicker">Import preview</span>
+    <h1 class="page-title">{{ form.get('description', '') }}</h1>
+    <p>{{ parsed.cards|length }} cards · {{ parsed.separator }} separator · {{ parsed.duplicate_count }} duplicate rows removed · {{ parsed.invalid_lines }} invalid rows skipped</p>
+</section>
+<article class="surface p-4">
+    <h2 class="h5">Check the first ten cards</h2>
+    {% for card in parsed.cards[:10] %}
+    <div class="card-editor-item text-break">
+        <strong>{{ card.question }}</strong>
+        <div class="small-muted">{{ card.answers|join(' / ') }}</div>
+    </div>
+    {% endfor %}
+    {# Normalize uploads to editable CSV. The server validates every edit again. #}
+    <form method="post" action="{{ url_for('import_deck') }}" class="section-stack mt-4">
+        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+        {% for field in ['description', 'detailed_description', 'tags', 'sortable', 'is_public'] %}
+        <input type="hidden" name="{{ field }}" value="{{ form.get(field, '') }}">
+        {% endfor %}
+        <label for="reviewRows">Edit all rows as CSV. Put quotes around values that contain commas.</label>
+        <textarea id="reviewRows" name="import_text" rows="8" class="form-control" required>{{ import_text }}</textarea>
+        <p class="small-muted">Visibility: {{ 'Public' if form.get('is_public') else 'Private' }}</p>
+        <div class="toolbar-row">
+            <button class="btn-primary-surface" type="submit">Confirm Import</button>
+            <button class="btn-surface" type="submit" formaction="{{ url_for('import_deck_preview') }}">Refresh preview</button>
+            <a class="btn-ghost-surface" href="{{ url_for('edit') }}#deck-import">Cancel</a>
+        </div>
+    </form>
+</article>
+{% endblock %}

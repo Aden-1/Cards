@@ -32,3 +32,18 @@ class StudyToolsTests(CardsTestCase):
             db.session.get(Deck, self.deck_id).is_public = False
             db.session.commit()
         self.assertEqual(self.star().status_code, 404)
+
+    def test_pasted_import_preview_deduplicates_and_handles_headers(self):
+        data = {'description': 'Planet facts', 'skip_header': 'on',
+                'import_text': 'Term\tDefinition\nMars\tRed\nMars\tRed\nMars\tRocky\ninvalid'}
+        response = self.client.post('/import_deck/preview', data=data, headers=self.csrf())
+        self.assertIn(b'1 duplicate rows removed', response.data)
+        self.assertIn(b'1 invalid rows skipped', response.data)
+        self.assertIn(b'Mars,Red\nMars,Rocky', response.data)
+        with self.app.app_context():
+            self.assertEqual(Deck.query.count(), 1)
+
+    def test_anki_metadata_and_mapped_columns(self):
+        from services import parse_import_file
+        parsed, _ = parse_import_file(b'#separator:tab\n#html:false\nMars\tRed planet', 1, 0)
+        self.assertEqual(parsed['cards'], [{'question': 'Red planet', 'answers': ['Mars']}])

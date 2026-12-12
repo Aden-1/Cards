@@ -484,7 +484,7 @@ def parse_imported_deck_text(raw_text):
     return parsed
 
 
-def parse_import_file(raw_bytes, question_column=0, answer_column=1):
+def parse_import_file(raw_bytes, question_column=0, answer_column=1, skip_header=False):
     """Parse CSV or Anki-style TSV upload into the established deck format."""
     if not raw_bytes or len(raw_bytes) > MAX_IMPORT_RAW_TEXT_BYTES:
         raise ValueError(f'Import files must be 1-{MAX_IMPORT_RAW_TEXT_BYTES} bytes.')
@@ -496,8 +496,16 @@ def parse_import_file(raw_bytes, question_column=0, answer_column=1):
         question_column, answer_column = int(question_column), int(answer_column)
     except (TypeError, ValueError) as exc:
         raise ValueError('Choose valid question and answer columns.') from exc
+    # Anki text exports may begin with metadata instead of a flashcard.
+    while source.startswith(('#separator:', '#html:', '#columns:', '#tags column:', '#deck column:',
+                             '#notetype column:', '#guid column:')):
+        source = source.partition('\n')[2]
     delimiter = _detected_import_delimiter(source)
     rows = list(csv.reader(io.StringIO(source), delimiter=delimiter, skipinitialspace=True))
+    if skip_header:
+        rows = rows[1:]
+    if question_column == answer_column:
+        raise ValueError('Choose different columns for questions and answers.')
     if not rows or question_column < 0 or answer_column < 0:
         raise ValueError('The import file has no usable rows.')
     parsed, valid_rows = _parse_import_rows(
@@ -505,7 +513,11 @@ def parse_import_file(raw_bytes, question_column=0, answer_column=1):
     )
     output = io.StringIO()
     writer = csv.writer(output, lineterminator='\n')
-    writer.writerows(valid_rows)
+    # Show exactly the unique question/answer pairs that would be saved.
+    pairs = list(dict.fromkeys(valid_rows))
+    parsed['duplicate_count'] = len(valid_rows) - len(pairs)
+    parsed['separator'] = 'Tab' if delimiter == '\t' else 'Comma'
+    writer.writerows(pairs)
     parsed['preview_rows'] = rows[:10]
     return parsed, output.getvalue()
 

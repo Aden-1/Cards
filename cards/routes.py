@@ -3518,10 +3518,18 @@ def import_deck_preview_route():
     if not _current_user(): return _login_required_response()
     from services import parse_import_file
     upload = request.files.get('import_file')
-    if not upload or not upload.filename:
-        return _redirect_with_fragment('edit', fragment='deck-import', notice='Choose a CSV or TSV file.', level='error')
+    pasted = request.form.get('import_text', '')
+    has_file = bool(upload and upload.filename)
+    if has_file == bool(pasted.strip()):
+        return _redirect_with_fragment('edit', fragment='deck-import',
+                                       notice='Paste rows or choose one file, using one source at a time.', level='error')
     try:
-        parsed, import_text = parse_import_file(upload.read(), request.form.get('question_column', 0), request.form.get('answer_column', 1))
+        # Both input methods use the same size limits, validation and preview.
+        parsed, import_text = parse_import_file(
+            upload.read() if has_file else pasted.encode('utf-8'),
+            request.form.get('question_column', 0), request.form.get('answer_column', 1),
+            skip_header=bool(request.form.get('skip_header')),
+        )
     except ValueError as exc:
         return _redirect_with_fragment('edit', fragment='deck-import', notice=str(exc), level='error')
     return render_template('import_preview.html', parsed=parsed, import_text=import_text, form=request.form)
