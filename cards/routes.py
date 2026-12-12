@@ -280,6 +280,14 @@ def _two_factor_target_key():
     return f'target:two-factor:{digest}'
 
 
+def _registration_ip_key():
+    # Each signup needs two POSTs. Separate their limits using the same signed
+    # session state as the form handler, never a client-supplied step name.
+    if session.get('signup_age_group') in ('minor', 'adult'):
+        return _client_ip_key()
+    return f'age-check:{_client_ip_key()}'
+
+
 def _registration_target_key():
     return _target_key('username', 'registration')
 
@@ -325,9 +333,9 @@ def _limit(view_func, policy_name, methods, key_func=None):
     )(view_func)
 
 
-def _anonymous_sensitive_limit(view_func, policy_name, methods, target_key_func):
+def _anonymous_sensitive_limit(view_func, policy_name, methods, target_key_func, *, ip_key=_client_ip_key):
     """Apply independent IP and account-target budgets to anonymous flows."""
-    limited = _limit(view_func, policy_name, methods, key_func=_client_ip_key)
+    limited = _limit(view_func, policy_name, methods, key_func=ip_key)
     return _limit(limited, policy_name, methods, key_func=target_key_func)
 
 
@@ -4334,7 +4342,12 @@ def register_routes(app, app_limiter=None):
         ),
         methods=['GET', 'POST'],
     )
-    app.add_url_rule('/register', endpoint='register', view_func=_anonymous_sensitive_limit(register, 'register', ['POST'], _registration_target_key), methods=['GET', 'POST'])
+    app.add_url_rule(
+        '/register', endpoint='register', methods=['GET', 'POST'],
+        view_func=_anonymous_sensitive_limit(
+            register, 'register', ['POST'], _registration_target_key, ip_key=_registration_ip_key,
+        ),
+    )
     app.add_url_rule('/login', endpoint='login', view_func=_anonymous_sensitive_limit(login, 'login', ['POST'], _login_target_key), methods=['GET', 'POST'])
     app.add_url_rule('/two-factor', endpoint='two_factor_challenge', view_func=_anonymous_sensitive_limit(two_factor_challenge, 'two_factor', ['POST'], _two_factor_target_key), methods=['GET', 'POST'])
     app.add_url_rule('/two-factor/resend', endpoint='resend_two_factor_code', view_func=_anonymous_sensitive_limit(resend_two_factor_code, 'two_factor', ['POST'], _two_factor_target_key), methods=['POST'])

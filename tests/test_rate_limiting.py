@@ -9,6 +9,30 @@ from tests.production_support import *
 
 
 class RateLimitingTests(ProductionTestCase):
+    def test_registration_allows_both_steps_with_one_attempt(self):
+        # One permitted signup needs one age submission and one account form.
+        self._csrf()
+        with mock.patch.dict(cards_app.app.config['RATE_LIMITS'], register='1 per hour'):
+            age = self.client.post('/register', data={
+                'age_group': 'adult', 'csrf_token': 'csrf-test-token',
+            })
+            self.assertEqual(age.status_code, 303)
+            response = self.client.post('/register', data={
+                'username': 'new_member', 'password': 'password12345',
+                'confirm_password': 'password12345', 'accept_terms': 'yes',
+                'csrf_token': 'csrf-test-token',
+            })
+            self.assertEqual(response.status_code, 302)
+
+            # Another visitor on the same IP still encounters the age limit.
+            other = cards_app.app.test_client()
+            with other.session_transaction() as current:
+                current['csrf_token'] = 'other-token'
+            limited = other.post('/register', data={
+                'age_group': 'adult', 'csrf_token': 'other-token',
+            })
+            self.assertEqual(limited.status_code, 429)
+
     def test_quiz_start_is_rate_limited(self):
         with cards_app.app.app_context():
             owner = cards_app.create_user("start_limit_owner", "password12345")
