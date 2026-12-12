@@ -34,7 +34,8 @@
                 </svg>
             </a>
             {% endif %}
-            <h3 class="public-deck-preview-title">{{ deck.description }}</h3>
+            {# The title and View button open the same permanent deck page. #}
+            <h3 class="public-deck-preview-title"><a href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(deck)) }}">{{ deck.description }}</a></h3>
         </div>
         <span class="status-chip public">Public</span>
     </div>

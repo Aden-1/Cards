@@ -792,6 +792,11 @@ summary.btn-summary.primary {
   line-height: 1.2;
 }
 
+.public-deck-preview-title a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .public-deck-preview-facts {
   justify-content: space-between;
   flex-wrap: wrap;

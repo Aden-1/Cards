@@ -151,7 +151,7 @@ class SharingAndUrlTests(CardsTestCase):
                 positions = [preview.index(row) for row in rows]
                 self.assertEqual(positions, sorted(positions))
                 self.assertIn('bookmark-icon-button is-bookmarked', preview)
-                self.assertIn('Universal Preview Layout', preview)
+                self.assertIn('href="/decks/universal-preview-layout">Universal Preview Layout</a>', preview)
                 self.assertIn('status-chip public', preview)
                 self.assertIn('<strong>4.0 / 5</strong>', preview)
                 self.assertIn('<strong>2</strong> cards', preview)
