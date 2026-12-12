@@ -491,6 +491,10 @@ class SharingAndUrlTests(CardsTestCase):
         page = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn("fetch('/match_answer'", page)
+        # Native buttons provide both Enter and Space activation.
+        self.assertIn('<button type="button" id="question-', page)
+        self.assertIn('<button type="button" id="answer-', page)
+        self.assertIn('aria-pressed=', page)
         self.assertNotIn('answer.card_id', page)
 
     def test_invalid_creator_and_collaborator_usernames_do_not_raise_server_errors(self):

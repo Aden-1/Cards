@@ -1352,6 +1352,8 @@ summary::-webkit-details-marker {
 }
 
 .match-tile {
+  color: inherit;
+  text-align: inherit;
   position: relative;
   min-height: 140px;
   padding: 0.62rem;
@@ -1361,6 +1363,12 @@ summary::-webkit-details-marker {
   display: flex;
   align-items: stretch;
   height: 100%;
+}
+
+/* Keep keyboard focus distinct from a selected pair. */
+.match-tile:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
 }
 
 .match-tile:hover {

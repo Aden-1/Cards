@@ -533,6 +533,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         gameGridContainer.hidden = true;
         completionMessage.hidden = false;
+        completionMessage.querySelector('a')?.focus();
     }
 
     function renderMatchBoard() {
@@ -551,22 +552,45 @@ document.addEventListener('DOMContentLoaded', function() {
             : activeQuestionIds;
         const renderedAnswerIds = timedRecoveryMode ? timedRecoveryAnswerIds : activeAnswerIds;
 
+        // Rebuilding the board removes the focused button. Keep its identity
+        // so keyboard players can continue from the same place.
+        const focused = document.activeElement.closest('.match-tile');
         questionStack.innerHTML = renderedQuestionIds.map((questionId) => {
             const card = questionMap.get(questionId);
             const remainingCount = card.answer_objects.filter((answer) => !matchedAnswerIds.has(answer.answer_id)).length;
-            return `<div class="match-tile question-tile${selectedQuestionId === questionId ? ' selected' : ''}" data-type="question" data-question-id="${card.card_id}" data-answer-count="${remainingCount}"><div class="tile-content"><div class="tile-label question-label">Question</div><div class="tile-text" data-rich-text>${escapeHtml(card.question)}</div></div><div class="answer-count-badge" id="badge-${card.card_id}">${remainingCount}</div></div>`;
+            const selected = selectedQuestionId === questionId;
+            return `<button type="button" id="question-${questionId}" aria-pressed="${selected}"
+                class="match-tile question-tile${selected ? ' selected' : ''}"
+                data-type="question" data-question-id="${card.card_id}" data-answer-count="${remainingCount}">
+                <span class="tile-content">
+                    <span class="tile-label question-label">Question</span>
+                    <span class="tile-text" data-rich-text>${escapeHtml(card.question)}</span>
+                </span>
+                <span class="answer-count-badge" id="badge-${card.card_id}">${remainingCount}</span>
+            </button>`;
         }).join('');
 
         answerStack.innerHTML = renderedAnswerIds.map((answerId) => {
             const answer = answerMap.get(answerId);
-            const selectedClass = selectedAnswerId === answerId ? ' selected' : '';
-            return `<div class="match-tile answer-tile${selectedClass}" data-type="answer" data-answer-id="${answer.answer_id}"><div class="tile-content"><div class="tile-label answer-label">Answer</div><div class="tile-text" data-rich-text>${escapeHtml(answer.answer)}</div></div></div>`;
+            const selected = selectedAnswerId === answerId;
+            return `<button type="button" id="answer-${answerId}" aria-pressed="${selected}"
+                class="match-tile answer-tile${selected ? ' selected' : ''}"
+                data-type="answer" data-answer-id="${answer.answer_id}">
+                <span class="tile-content">
+                    <span class="tile-label answer-label">Answer</span>
+                    <span class="tile-text" data-rich-text>${escapeHtml(answer.answer)}</span>
+                </span>
+            </button>`;
         }).join('');
 
         window.cardsApp.enhanceRichText(questionStack);
         window.cardsApp.enhanceRichText(answerStack);
 
         bindRenderedTileEvents();
+        if (focused) {
+            const next = document.getElementById(focused.id) || questionStack.querySelector('button');
+            next?.focus();
+        }
         updateStats();
         updateTimedRecoveryTimerDisplay();
     }
@@ -628,6 +652,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function handleTileClick(tile) {
+        // Ignore double clicks until the server has checked the current pair.
+        if (matchRequestPending) { return; }
         const tileType = tile.dataset.type;
         if (selectedStrategy === 'reverse_pressure' || timedRecoveryMode) {
             const focusQuestionId = getFocusedQuestionId();
