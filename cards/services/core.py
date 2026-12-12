@@ -8,6 +8,7 @@ import random
 import re
 import secrets
 import smtplib
+import ssl
 import sys
 import time
 import unicodedata
@@ -1274,14 +1275,18 @@ def _send_email(recipient, subject, body):
     use_ssl = current_app.config.get('MAIL_USE_SSL')
     use_tls = current_app.config.get('MAIL_USE_TLS')
 
-    smtp_class = smtplib.SMTP_SSL if use_ssl else smtplib.SMTP
-    with smtp_class(
-        smtp_host,
-        smtp_port,
-        timeout=current_app.config['PASSWORD_RESET_DELIVERY_TIMEOUT_SECONDS'],
-    ) as smtp:
+    # Verify the provider's certificate and hostname before sending credentials
+    # or private account links, whether TLS starts immediately or after STARTTLS.
+    timeout = current_app.config['PASSWORD_RESET_DELIVERY_TIMEOUT_SECONDS']
+    if use_ssl:
+        connection = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=timeout, context=ssl.create_default_context())
+    else:
+        if current_app.config['IS_PRODUCTION'] and not use_tls:
+            raise RuntimeError('Production email requires STARTTLS or SMTP over TLS.')
+        connection = smtplib.SMTP(smtp_host, smtp_port, timeout=timeout)
+    with connection as smtp:
         if not use_ssl and use_tls:
-            smtp.starttls()
+            smtp.starttls(context=ssl.create_default_context())
         if smtp_username:
             smtp.login(smtp_username, smtp_password or '')
         smtp.send_message(message)

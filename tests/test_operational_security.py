@@ -1,5 +1,6 @@
 """Coverage for operational observability and account-security upgrades."""
 
+import ssl
 import time
 from unittest.mock import patch
 
@@ -8,6 +9,7 @@ from cards.observability import _before_send
 from cards.csv_safety import spreadsheet_safe_cell
 from scripts.check_dependency_licenses import approved
 from services import (
+    _send_email,
     _totp_code,
     begin_totp_setup,
     confirm_totp_setup,
@@ -28,6 +30,27 @@ from tests.support import CardsTestCase
 
 
 class OperationalSecurityTests(CardsTestCase):
+    def test_email_verifies_server_identity_before_sending(self):
+        self.app.config.update(
+            IS_PRODUCTION=True, MAIL_SERVER='smtp.example.test', MAIL_DEFAULT_SENDER='cards@example.test',
+        )
+        # Inspect the actual TLS contexts passed to both SMTP transports.
+        with self.app.app_context(), patch('smtplib.SMTP') as plain, patch('smtplib.SMTP_SSL') as secure:
+            self.app.config.update(MAIL_USE_SSL=False, MAIL_USE_TLS=False)
+            with self.assertRaisesRegex(RuntimeError, 'requires STARTTLS'):
+                _send_email('recipient@example.test', 'Test', 'Message')
+            plain.assert_not_called()
+
+            self.app.config['MAIL_USE_TLS'] = True
+            _send_email('recipient@example.test', 'Test', 'Message')
+            starttls = plain.return_value.__enter__.return_value.starttls
+            self.app.config.update(MAIL_USE_SSL=True, MAIL_USE_TLS=False)
+            _send_email('recipient@example.test', 'Test', 'Message')
+            for call in (starttls.call_args, secure.call_args):
+                context = call.kwargs['context']
+                self.assertTrue(context.check_hostname)
+                self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+
     def _user(self, username='operations_user'):
         user = create_user(username, 'password12345', email=f'{username}@example.test')
         return user
