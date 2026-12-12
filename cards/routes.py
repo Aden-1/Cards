@@ -25,7 +25,7 @@ from .api_contract import (
     wants_json_success_response,
 )
 from .seo import register_discovery
-from .static_assets import asset_url, asset_version, is_current_asset_version
+from .static_assets import asset_url, asset_version, is_current_asset_version, prepare_static_assets, precompressed_asset
 from .config import validate_rate_limit
 from .csv_safety import spreadsheet_safe_cell
 from .extensions import db, limiter
@@ -4604,6 +4604,10 @@ def register_routes(app, app_limiter=None):
     register_discovery(app)
     app.before_request(_prepare_security_request)
     app.before_request(_canonicalize_static_asset)
+    # Validate the requested content hash before serving a prepared copy.
+    if app.config['PRECOMPRESS_STATIC']:
+        prepare_static_assets(app)
+        app.before_request(precompressed_asset)
     app.before_request(_validate_csrf)
     app.after_request(_set_security_headers)
     for status_code in (400, 401, 403, 404, 405, 413, 415, 422, 500):

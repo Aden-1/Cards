@@ -107,6 +107,37 @@ class BrowserSecurityTests(unittest.TestCase):
         self.assertIn("submitIntent.type = 'hidden';", script)
         self.assertIn("submitIntent.name = submitter.name;", script)
 
+    def test_precompressed_assets_preserve_bytes_and_cache_validators(self):
+        # Exercise the production path without switching the database or secrets.
+        app = cards_app.create_app({'TESTING': True, 'PRECOMPRESS_STATIC': True})
+        client = app.test_client()
+        from cards.static_assets import asset_url
+        with app.test_request_context():
+            url = asset_url('vendor/bootstrap/bootstrap.min.css')
+        original = client.get(url)
+        self.addCleanup(original.close)
+        tags = {original.headers['ETag']}
+        for encoding, decode in [('br', brotli.decompress), ('gzip', gzip.decompress)]:
+            headers = {'Accept-Encoding': encoding}
+            result = client.get(url, headers=headers)
+            self.assertEqual(result.headers['Content-Encoding'], encoding)
+            self.assertEqual(result.mimetype, 'text/css')
+            self.assertIn('Accept-Encoding', result.vary)
+            self.assertIn('immutable', result.headers['Cache-Control'])
+            self.assertEqual(decode(result.data), original.data)
+            self.assertEqual(result.data, app.extensions['cards_precompressed']['vendor/bootstrap/bootstrap.min.css'][encoding][0])
+            tags.add(result.headers['ETag'])
+            head = client.head(url, headers=headers)
+            self.assertEqual(head.content_length, len(result.data))
+            self.assertEqual(head.data, b'')
+            headers['If-None-Match'] = result.headers['ETag']
+            self.assertEqual(client.get(url, headers=headers).status_code, 304)
+        self.assertEqual(len(tags), 3)
+        preferred = client.get(url, headers={'Accept-Encoding': 'br;q=0, gzip'})
+        self.assertEqual(preferred.headers['Content-Encoding'], 'gzip')
+        stale = client.get('/static/app.css?v=stale', headers={'Accept-Encoding': 'br'})
+        self.assertEqual(stale.status_code, 302)
+
     def test_static_assets_use_content_hash_urls_and_immutable_cache_headers(self):
         response = self.client.get('/')
         page = response.get_data(as_text=True)

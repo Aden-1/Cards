@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import gzip
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 
-from flask import current_app, url_for
+import brotli
+from flask import current_app, request, send_file, url_for
 from werkzeug.utils import safe_join
 
 
@@ -52,3 +55,50 @@ def asset_url(filename: str) -> str:
 def is_current_asset_version(filename: str, version: str | None) -> bool:
     """Return whether a static request carries the current content hash."""
     return bool(version) and version == asset_version(filename)
+
+
+def _encoded_variant(data):
+    # Different encodings of the same file need different strong validators.
+    return data, sha256(data).hexdigest()
+
+
+def prepare_static_assets(app):
+    """Compress public text files once at web startup, outside the request path."""
+    root = Path(app.static_folder)
+    assets = {}
+    for path in root.rglob('*'):
+        if path.suffix not in {'.css', '.js', '.html', '.svg', '.webmanifest'} or not path.is_file():
+            continue
+        if path.is_symlink() or path.stat().st_size < app.config['COMPRESS_MIN_SIZE']:
+            continue
+        source = path.read_bytes()
+        version = sha256(source).hexdigest()[:16]
+        # Keep compressed bytes outside the public directory. No build tools
+        # or extra requests are needed, even when a new script is added.
+        assets[path.relative_to(root).as_posix()] = {
+            'version': version,
+            'br': _encoded_variant(brotli.compress(source, quality=11, mode=brotli.MODE_TEXT)),
+            'gzip': _encoded_variant(gzip.compress(source, compresslevel=9, mtime=0)),
+        }
+    app.extensions['cards_precompressed'] = assets
+
+
+def precompressed_asset():
+    """Serve an exact version with its own ETag and browser-selected encoding."""
+    if request.endpoint != 'static' or request.method not in ('GET', 'HEAD'):
+        return None
+    filename = request.view_args['filename']
+    asset = current_app.extensions.get('cards_precompressed', {}).get(filename)
+    # The preceding canonical URL check has already verified the disk hash.
+    if not asset or request.args.get('v') != asset['version']:
+        return None
+    encoding = request.accept_encodings.best_match(['br', 'gzip', 'identity'])
+    if encoding not in ('br', 'gzip'):
+        return None
+
+    # send_file handles HEAD, ranges and revalidation. Flask-Compress skips
+    # responses that already carry Content-Encoding and adds Vary as usual.
+    data, etag = asset[encoding]
+    response = send_file(BytesIO(data), download_name=filename, etag=etag)
+    response.headers['Content-Encoding'] = encoding
+    return response
