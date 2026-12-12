@@ -16,7 +16,7 @@
     {% if expanded_tokens %}<p class="small-muted mb-0">Related terms used: {{ expanded_tokens[:8] | join(', ') }}</p>{% endif %}
 </section>
 <form class="search-bar fade-in mb-4" action="{{ url_for('search') }}" method="get" data-ajax="page">
-    <input id="publicSearchInput" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" value="{{ query }}" placeholder="Search the public library">
+    <input id="publicSearchInput" aria-label="Search the public library" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" value="{{ query }}" placeholder="Search the public library">
     <button class="btn-primary-surface" type="submit">Search</button>
 </form>
 {% if not query %}

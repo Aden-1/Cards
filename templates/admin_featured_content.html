@@ -11,8 +11,8 @@
 </section>
 <section class="surface p-4 fade-in">
     <form method="get" class="toolbar-row mb-4" data-ajax="page">
-        <input class="form-control" name="q" value="{{ search_query }}" maxlength="100" placeholder="Search deck or owner">
-        <select class="form-select" name="status">
+        <input class="form-control" name="q" aria-label="Search deck or owner" value="{{ search_query }}" maxlength="100" placeholder="Search deck or owner">
+        <select class="form-select" name="status" aria-label="Featured status">
             <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All public decks</option>
             <option value="featured" {% if selected_status == 'featured' %}selected{% endif %}>Featured only</option>
             <option value="unfeatured" {% if selected_status == 'unfeatured' %}selected{% endif %}>Not featured</option>

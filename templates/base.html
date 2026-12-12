@@ -13,6 +13,8 @@
     {% block head %}{% endblock %}
 </head>
 <body>
+{# Let keyboard users bypass repeated menus and land at this page's content. #}
+<a class="skip-main visually-hidden-focusable" href="#main-content">Skip to main content</a>
 <header class="site-header">
     <div class="app-shell">
         <div class="site-nav">
@@ -118,7 +120,7 @@
                 </div>
                 <form class="nav-search" action="{{ url_for('search') }}" method="get">
                     <span class="nav-search-icon" aria-hidden="true">⌕</span>
-                    <input id="navSearchInput" class="form-control" data-random-placeholder="search" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search decks and quizzes">
+                    <input id="navSearchInput" aria-label="Search decks and quizzes" class="form-control" data-random-placeholder="search" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search decks and quizzes">
                 </form>
             </div>
         </div>
@@ -132,7 +134,7 @@
     </div>
 </aside>
 {% endif %}
-<main data-page="{{ request.endpoint }}" data-token="{{ ensure_csrf_token() if csrf_token_required else '' }}">
+<main id="main-content" tabindex="-1" data-page="{{ request.endpoint }}" data-token="{{ ensure_csrf_token() if csrf_token_required else '' }}">
     <div class="app-shell">
         {% block content %}{% endblock %}
     </div>

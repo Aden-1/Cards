@@ -8,7 +8,7 @@
     <article class="hero-panel">
         <h1 class="display-title home-hero-title">Create, discover, and <span class="glow-text">master</span> flashcard decks.</h1>
         <form class="hero-search home-search" action="{{ url_for('search') }}" method="get">
-            <input id="homeSearchInput" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" placeholder="Search decks, quizzes, or topics">
+            <input id="homeSearchInput" aria-label="Search decks, quizzes, or topics" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" placeholder="Search decks, quizzes, or topics">
             <button class="btn-primary-surface home-cta" type="submit">Search</button>
         </form>
         <div class="metrics-grid stagger">
