@@ -5,11 +5,44 @@ from __future__ import annotations
 import json
 
 from flask import current_app, has_request_context, request
+from sqlalchemy import exists, or_
 
 
 ROLE_STANDARD = 'standard'
 ROLE_MODERATOR = 'moderator'
 ROLE_ADMIN = 'admin'
+
+
+def current_deck_read_filter(user_id):
+    """SQL predicate for current direct read access, excluding saved progress."""
+    from ..models import Deck, DeckCollaborator
+
+    permissions = [Deck.is_public.is_(True)]
+    if user_id is not None:
+        permissions.extend((
+            Deck.owned_by == user_id,
+            exists().where(
+                (DeckCollaborator.deck_id == Deck.deck_id)
+                & (DeckCollaborator.user_id == user_id)
+            ),
+        ))
+    return Deck.is_suspended.is_(False) & or_(*permissions)
+
+
+def current_readable_deck(deck_id, user_id=None, share_token=None):
+    """Resolve direct access or a valid, deck-bound unlisted view capability."""
+    from ..models import Deck, DeckShareLink, db
+
+    if not deck_id:
+        return None
+    if share_token is not None:
+        if not share_token:
+            return None
+        link = db.session.get(DeckShareLink, share_token)
+        if not link or link.deck_id != deck_id or link.permission not in ('view', 'copy'):
+            return None
+        return Deck.query.filter_by(deck_id=deck_id, is_suspended=False).first()
+    return Deck.query.filter(Deck.deck_id == deck_id, current_deck_read_filter(user_id)).first()
 
 
 def has_role(user, *roles) -> bool:

@@ -22,6 +22,9 @@
         </div>
         {% if current_user and decks %}
         <form method="get" action="{{ url_for('view') }}" class="section-stack">
+            {% if request.args.get('share_token') and selected_deck_id %}
+            <input type="hidden" id="studyShareToken" name="share_token" value="{{ request.args.get('share_token') }}">
+            {% endif %}
             <div>
                 <label class="form-label" for="deck_id">Deck</label>
                 <select class="form-select" id="deck_id" name="deck_id" required>

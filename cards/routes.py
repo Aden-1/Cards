@@ -29,7 +29,7 @@ from .config import validate_rate_limit
 from .csv_safety import spreadsheet_safe_cell
 from .extensions import db, limiter
 from .identity import canonical_email, canonical_username, display_username
-from .services.authorization import audit_event, has_role
+from .services.authorization import audit_event, current_readable_deck, has_role
 from .urls import deck_url_slug, id_from_url_slug, quiz_url_slug
 
 
@@ -400,12 +400,15 @@ def _set_security_headers(response):
         "connect-src 'self'"
     )
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-    if request.endpoint in {'reset_password', 'verify_email'}:
+    if request.endpoint in {'reset_password', 'verify_email', 'shared_deck', 'quiz_attempt'} or request.args.get('share_token') or request.args.get('quiz_share_token'):
         response.headers['Referrer-Policy'] = 'no-referrer'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Permissions-Policy'] = 'camera=(), geolocation=(), microphone=()'
-    if request.endpoint == 'static':
+    if request.endpoint in {'shared_deck', 'quiz_attempt', 'score_quiz', 'save_quiz_answers', 'start_quiz'} or request.args.get('share_token') or request.args.get('quiz_share_token'):
+        response.headers['Cache-Control'] = 'no-store, private'
+        response.headers.pop('X-Cards-Public', None)
+    elif request.endpoint == 'static':
         filename = (request.view_args or {}).get('filename')
         version = request.args.get('v')
         response.headers.pop('Expires', None)
@@ -1748,15 +1751,8 @@ def _is_deck_owner(deck_id, user_id):
 
 
 def _directly_accessible_deck(deck_id, user_id):
-    """Allow an owned deck or an explicitly linked public deck."""
-    from models import Deck, DeckCollaborator, db
-    if not deck_id:
-        return None
-    deck = db.session.get(Deck, deck_id)
-    is_collaborator = bool(user_id and DeckCollaborator.query.filter_by(deck_id=deck_id, user_id=user_id).first())
-    if not deck or (deck.owned_by != user_id and not is_collaborator and not deck.is_public):
-        return None
-    return deck
+    """Resolve current owner, collaborator, or public read access."""
+    return current_readable_deck(deck_id, user_id)
 
 
 def _owned_quiz(quiz_id, user_id):
@@ -2189,7 +2185,9 @@ def view():
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     selected_deck_id = _int_value(request.args.get('deck_id'))
-    selected_deck_record = _directly_accessible_deck(selected_deck_id, user_id)
+    selected_deck_record = current_readable_deck(
+        selected_deck_id, user_id, request.args.get('share_token'),
+    )
     if not selected_deck_record:
         selected_deck_id = None
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
@@ -2460,6 +2458,7 @@ def review_queue_rate_route():
     if (
         not progress
         or progress.card.deck_id != deck_id
+        or not _directly_accessible_deck(deck_id, _current_user_id())
         or not progress.next_review_at
         or progress.next_review_at > now
     ):
@@ -3451,9 +3450,10 @@ def shared_deck_route(token):
     from services import get_deck_with_content
 
     share_link = db.session.get(DeckShareLink, token)
-    deck = get_deck_with_content(share_link.deck_id) if share_link else None
-    if not deck or deck.is_suspended:
+    deck = current_readable_deck(share_link.deck_id, share_token=token) if share_link else None
+    if not deck:
         return redirect(url_for('search'))
+    deck = get_deck_with_content(deck.deck_id)
     return render_template(
         'public_deck.html', deck=deck, user_id=_current_user_id(), share_token=share_link.token,
         can_copy=share_link.permission == 'copy', is_unlisted=True,

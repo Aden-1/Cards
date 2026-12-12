@@ -26,7 +26,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from ..identity import canonical_email, canonical_username, display_username, recovery_email_digest
 from ..csv_safety import spreadsheet_safe_cell
-from .authorization import audit_event
+from .authorization import audit_event, current_deck_read_filter, current_readable_deck
 from ..models import (
     Card,
     CardAnswer,
@@ -805,6 +805,7 @@ def _load_copyable_deck(source_deck_id):
     source_deck = Deck.query.filter(
         Deck.deck_id == source_deck_id,
         Deck.is_public == True,
+        Deck.is_suspended.is_(False),
     ).first()
     if not source_deck:
         return None
@@ -870,7 +871,7 @@ def copy_public_deck_to_user(source_deck_id, user_id, share_token=None):
         source_deck = _load_copyable_deck(source_deck_id)
         if not source_deck and share_token:
             share = db.session.get(DeckShareLink, share_token)
-            if share and share.deck_id == source_deck_id and share.permission == 'copy':
+            if share and share.deck_id == source_deck_id and share.permission == 'copy' and not share.deck.is_suspended:
                 source_deck = get_deck_with_content(source_deck_id)
         if not source_deck:
             return None
@@ -3262,7 +3263,8 @@ def order_mastery_cards(card_payloads, strategy, deck_sortable=False):
 
 
 def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
-    deck = get_deck_with_content(deck_id)
+    readable = current_readable_deck(deck_id, user_id)
+    deck = get_deck_with_content(deck_id) if readable else None
     if not deck:
         return None
 
@@ -3346,7 +3348,7 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
 
 def record_mastery_rating(user_id, deck_id, card_id, rating):
     card = db.session.get(Card, card_id)
-    if not card or card.deck_id != deck_id:
+    if not card or card.deck_id != deck_id or not current_readable_deck(deck_id, user_id):
         return {'success': False, 'error': 'Card not found in deck'}
 
     if rating not in ('understood', 'still_learning', 'dont_know'):
@@ -3429,6 +3431,7 @@ def get_due_review_cards(user_id, limit=50):
         joinedload(CardMasteryProgress.card).joinedload(Card.deck)
     ).join(Card).join(Deck).filter(
         CardMasteryProgress.user_id == user_id,
+        current_deck_read_filter(user_id),
         CardMasteryProgress.next_review_at.isnot(None),
         CardMasteryProgress.next_review_at <= now,
     ).order_by(CardMasteryProgress.next_review_at.asc(), CardMasteryProgress.progress_id.asc()).limit(limit).all()
