@@ -1,0 +1,141 @@
+// Runs the rendered Study script against a small event-propagating DOM fixture.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+class Element {
+  constructor(tagName = 'DIV', parent = null) {
+    this.tagName = tagName;
+    this.parent = parent;
+    this.listeners = new Map();
+    this.attributes = new Map();
+    this.classList = { toggle: () => {} };
+    this.style = {};
+    this.children = [];
+    this.textContent = '';
+    this.innerHTML = '';
+    this.disabled = false;
+  }
+
+  addEventListener(type, listener) {
+    const listeners = this.listeners.get(type) || [];
+    listeners.push(listener);
+    this.listeners.set(type, listeners);
+  }
+
+  appendChild(child) {
+    child.parent = this;
+    this.children.push(child);
+  }
+
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+
+  closest(selector) {
+    const parts = selector.split(',').map((part) => part.trim());
+    for (let node = this; node instanceof Element; node = node.parent) {
+      if (parts.some((part) => {
+        if (part === '[contenteditable]') return node.attributes.has('contenteditable');
+        if (part === '[tabindex]') return node.attributes.has('tabindex');
+        if (part.startsWith('[role=')) return part.includes(node.attributes.get('role')) && node.attributes.has('role');
+        if (part === 'a[href]') return node.tagName === 'A' && node.attributes.has('href');
+        return node.tagName.toLowerCase() === part;
+      })) return node;
+    }
+    return null;
+  }
+}
+
+const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+const document = {
+  listeners: new Map(),
+  addEventListener: Element.prototype.addEventListener,
+  createElement: (name) => new Element(name.toUpperCase()),
+  getElementById: (id) => elements.get(id) || null,
+};
+const elements = new Map();
+for (const id of [
+  'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
+  'progressText', 'cardQuestion', 'answerInteractiveCard',
+  'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
+]) elements.set(id, new Element('DIV', document));
+elements.get('answerInteractiveCard').setAttribute('role', 'button');
+elements.get('answerInteractiveCard').setAttribute('tabindex', '0');
+
+function fire(target, type, properties = {}) {
+  const event = {
+    type, target, key: '', defaultPrevented: false, propagationStopped: false,
+    isComposing: false, repeat: false, altKey: false, ctrlKey: false,
+    metaKey: false, shiftKey: false, keyCode: 0, ...properties,
+    preventDefault() { this.defaultPrevented = true; },
+    stopPropagation() { this.propagationStopped = true; },
+  };
+  for (let node = target; node; node = node.parent) {
+    event.currentTarget = node;
+    for (const listener of node.listeners.get(type) || []) listener(event);
+    if (event.propagationStopped) break;
+  }
+  return event;
+}
+
+const context = vm.createContext({ document, Element, window: {}, console });
+vm.runInContext(input.script, context);
+assert.equal(elements.get('cardQuestion').textContent, '', 'must wait for shared renderer');
+context.window.cardsApp = {
+  renderRichText: (element, value) => { element.textContent = value; },
+};
+fire(document, 'DOMContentLoaded');
+assert.equal(elements.get('cardQuestion').textContent, input.single ? 'Only question' : 'Question A');
+assert.equal(elements.get('nextBtn').textContent, input.single ? 'Restart Deck' : 'Next');
+if (input.single) {
+  fire(elements.get('answerInteractiveCard'), 'click');
+  assert.equal(vm.runInContext('isAnswerVisible', context), true);
+  fire(elements.get('nextBtn'), 'click');
+  assert.equal(elements.get('cardQuestion').textContent, 'Only question');
+  assert.equal(vm.runInContext('isAnswerVisible', context), false);
+  console.log('Study script interaction checks passed');
+  process.exit(0);
+}
+
+const body = new Element('BODY', document);
+const search = new Element('INPUT', document);
+for (const key of ['d', ' ', 'a', 'ArrowLeft', 'ArrowRight']) {
+  assert.equal(fire(search, 'keydown', { key }).defaultPrevented, false, `search ${key}`);
+}
+assert.equal(elements.get('cardQuestion').textContent, 'Question A');
+
+for (const properties of [
+  { defaultPrevented: true }, { isComposing: true }, { keyCode: 229 },
+  { key: 'Process' },
+  { shiftKey: true }, { ctrlKey: true }, { altKey: true },
+  { metaKey: true }, { repeat: true },
+]) {
+  fire(body, 'keydown', { key: 'd', ...properties });
+  assert.equal(elements.get('cardQuestion').textContent, 'Question A');
+}
+const editor = new Element('SPAN', document);
+editor.setAttribute('contenteditable', 'true');
+assert.equal(fire(editor, 'keydown', { key: 'd' }).defaultPrevented, false);
+const nativeButton = new Element('BUTTON', document);
+assert.equal(fire(nativeButton, 'keydown', { key: 'd' }).defaultPrevented, false);
+
+assert.equal(fire(body, 'keydown', { key: 'd' }).defaultPrevented, true);
+assert.equal(elements.get('cardQuestion').textContent, 'Question B');
+assert.equal(elements.get('nextBtn').textContent, 'Restart Deck');
+assert.equal(fire(body, 'keydown', { key: 'a' }).defaultPrevented, true);
+assert.equal(elements.get('cardQuestion').textContent, 'Question A');
+
+const answer = elements.get('answerInteractiveCard');
+assert.equal(fire(answer, 'keydown', { key: ' ' }).defaultPrevented, true);
+assert.equal(vm.runInContext('isAnswerVisible', context), true, 'Space toggles once');
+assert.equal(fire(answer, 'keydown', { key: 'Enter' }).defaultPrevented, true);
+assert.equal(vm.runInContext('isAnswerVisible', context), false, 'Enter toggles once');
+fire(answer, 'click');
+assert.equal(vm.runInContext('isAnswerVisible', context), true, 'pointer toggles once');
+fire(elements.get('revealAnswerBtn'), 'click');
+assert.equal(vm.runInContext('isAnswerVisible', context), false);
+
+fire(elements.get('nextBtn'), 'click');
+assert.equal(elements.get('cardQuestion').textContent, 'Question B');
+fire(elements.get('nextBtn'), 'click');
+assert.equal(elements.get('cardQuestion').textContent, 'Question A', 'restart');
+console.log('Study script interaction checks passed');

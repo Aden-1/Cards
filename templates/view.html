@@ -108,7 +108,7 @@
 {% endblock %}
 
 {% block scripts %}
-{% if study_deck %}
+{% if study_deck and study_deck.card_count > 0 %}
 <script nonce="{{ csp_nonce }}">
 const currentCards = {{ (study_deck.cards if study_deck else []) | tojson }};
 let currentCardIndex = 0;
@@ -171,9 +171,27 @@ function toggleAnswer() {
     }
 }
 
+function studyKeyUnavailable(event) {
+    return event.defaultPrevented || event.isComposing || event.key === 'Process' ||
+        event.keyCode === 229 || event.repeat || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey;
+}
+
+function isInteractiveStudyTarget(target) {
+    return target instanceof Element && Boolean(target.closest(
+        'input, textarea, select, button, a[href], label, summary, [contenteditable], ' +
+        '[tabindex], [role="button"], [role="link"], [role="tab"], [role="switch"], ' +
+        '[role="checkbox"], [role="radio"], [role="menuitem"]'
+    ));
+}
+
 function handleAnswerCardKeydown(event) {
+    if (event.target !== event.currentTarget || studyKeyUnavailable(event)) {
+        return;
+    }
     if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
+        event.stopPropagation();
         toggleAnswer();
     }
 }
@@ -194,14 +212,8 @@ function nextCard() {
     displayCurrentCard();
 }
 
-document.getElementById('answerInteractiveCard')?.addEventListener('click', toggleAnswer);
-document.getElementById('answerInteractiveCard')?.addEventListener('keydown', handleAnswerCardKeydown);
-document.getElementById('prevBtn')?.addEventListener('click', previousCard);
-document.getElementById('revealAnswerBtn')?.addEventListener('click', toggleAnswer);
-document.getElementById('nextBtn')?.addEventListener('click', nextCard);
-
-document.addEventListener('keydown', function(event) {
-    if (!document.getElementById('studySection')) {
+function handleStudyShortcut(event) {
+    if (studyKeyUnavailable(event) || isInteractiveStudyTarget(event.target)) {
         return;
     }
     switch (event.key) {
@@ -224,11 +236,26 @@ document.addEventListener('keydown', function(event) {
             toggleAnswer();
             break;
     }
-});
+}
 
-if (currentCards.length > 0) {
+function initializeStudy() {
+    document.getElementById('answerInteractiveCard').addEventListener('click', toggleAnswer);
+    document.getElementById('answerInteractiveCard').addEventListener('keydown', handleAnswerCardKeydown);
+    document.getElementById('prevBtn').addEventListener('click', previousCard);
+    document.getElementById('revealAnswerBtn').addEventListener('click', toggleAnswer);
+    document.getElementById('nextBtn').addEventListener('click', nextCard);
+    document.addEventListener('keydown', handleStudyShortcut);
+    document.getElementById('deck_id')?.addEventListener('change', function(event) {
+        const shareToken = document.getElementById('studyShareToken');
+        if (shareToken) {
+            shareToken.disabled = event.target.value !== String({{ selected_deck_id | tojson }});
+        }
+    });
     displayCurrentCard();
 }
+
+// Deferred app.js has defined cardsApp by the time DOMContentLoaded fires.
+document.addEventListener('DOMContentLoaded', initializeStudy, { once: true });
 </script>
 {% endif %}
 {% endblock %}
