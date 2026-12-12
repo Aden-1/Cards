@@ -54,7 +54,7 @@ const document = {
 };
 const elements = new Map();
 for (const id of [
-  'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
+  'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
 ]) elements.set(id, new Element('DIV', document));
@@ -150,3 +150,13 @@ assert.equal(elements.get('cardQuestion').textContent, 'Question B');
 filter.checked = false;
 fire(filter, 'change');
 assert.equal(elements.get('totalCards').textContent, 2);
+
+// Fix the random draw so the two-card shuffle deterministically swaps them.
+vm.runInContext('Math.random = () => 0', context);
+const shuffle = elements.get('shuffleCards');
+shuffle.checked = true;
+fire(shuffle, 'change');
+assert.equal(vm.runInContext('currentCards[0].question', context), 'Question B');
+shuffle.checked = false;
+fire(shuffle, 'change');
+assert.equal(vm.runInContext('currentCards[0].question', context), 'Question A');

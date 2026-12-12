@@ -87,6 +87,7 @@
             <div class="empty-card">This deck is empty. Add some cards to study.</div>
             {% else %}
             <div class="toolbar-row study-settings" aria-label="Study options">
+                <label><input type="checkbox" id="shuffleCards"> Shuffle</label>
                 {% if can_star %}
                 <label><input type="checkbox" id="starredOnly"> Starred only</label>
                 {% endif %}
@@ -165,6 +166,9 @@ starButton?.addEventListener('click', async () => {
     }
 });
 
+const shuffleCards = document.getElementById('shuffleCards');
+shuffleCards?.addEventListener('change', rebuildSession);
+
 function rebuildSession() {
     const previous = currentCards[currentCardIndex];
     let cards = allCards.slice();
@@ -176,8 +180,15 @@ function rebuildSession() {
             cards = allCards.slice();
         }
     }
+    // Shuffle a copy so turning it off restores the author's order.
+    if (shuffleCards?.checked) {
+        for (let i = cards.length - 1; i > 0; i--) {
+            const other = Math.floor(Math.random() * (i + 1));
+            [cards[i], cards[other]] = [cards[other], cards[i]];
+        }
+    }
     currentCards.splice(0, currentCards.length, ...cards);
-    currentCardIndex = Math.max(0, currentCards.indexOf(previous));
+    currentCardIndex = shuffleCards?.checked ? 0 : Math.max(0, currentCards.indexOf(previous));
     document.getElementById('totalCards').textContent = currentCards.length;
     displayCurrentCard();
 }
