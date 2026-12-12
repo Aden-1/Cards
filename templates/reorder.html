@@ -10,7 +10,7 @@
     <p class="page-description">Shuffle a sorted deck, then drag cards or use arrows to place them back in the saved order.</p>
 </section>
 <section class="selection-grid fade-in">
-    <aside class="selection-panel">
+    <section aria-label="Deck selection" class="selection-panel">
         <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your sorted decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div>{% if selected_deck_id and selected_deck_is_owned %}<a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>{% endif %}</div>
         {% if current_user and decks %}
         <form method="get" action="{{ url_for('reorder') }}" class="section-stack">
@@ -26,7 +26,7 @@
         {% else %}
         <div class="empty-card">You do not have any sorted decks yet.</div>
         {% endif %}
-    </aside>
+    </section>
     <section class="flash-stage" data-practice id="reorderSection">
         {% if reorder_deck %}
         <div class="panel-header"><div><span class="page-kicker">Live Sequence</span><h2 class="h3 mb-1">{{ reorder_deck.description }}</h2><p class="muted-copy mb-0">Rebuild the original card order using drag and drop or arrow controls.</p></div>
@@ -39,8 +39,8 @@
         <div class="empty-card">This deck is empty. Add some cards to play.</div>
         {% else %}
         <div class="small-muted">The list starts shuffled. Drag cards or use arrow buttons to match the deck's saved database order.</div>
-        <div class="reorder-actions"><button type="button" class="btn-primary-surface" id="checkOrderBtn">Check Order</button><span class="reorder-status" id="reorderStatus">Arrange the list, then check your answer.</span></div>
-        <div class="reorder-list" id="reorderList" aria-live="polite"></div>
+        <div class="reorder-actions"><button type="button" class="btn-primary-surface" id="checkOrderBtn">Check Order</button><span class="reorder-status" id="reorderStatus" role="status">Arrange the list, then check your answer.</span></div>
+        <div class="reorder-list" id="reorderList"></div>
         {% endif %}
         {% else %}
         <div class="empty-card">Choose a sorted deck to open the reorder game.</div>
@@ -66,16 +66,40 @@ document.addEventListener('DOMContentLoaded', function() {
     let activePointerDrag = null;
     let cardsInPlay = reorder_deck.cards.map((card) => ({ ...card }));
     function shuffleCards() { for (let i = cardsInPlay.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cardsInPlay[i], cardsInPlay[j]] = [cardsInPlay[j], cardsInPlay[i]]; } }
-    function clearHighlights() { document.querySelectorAll('.reorder-item').forEach((item) => item.classList.remove('incorrect')); }
+    function clearHighlights() {
+        document.querySelectorAll('.reorder-item.incorrect').forEach(item => {
+            item.classList.remove('incorrect');
+            item.querySelector('.order-warning')?.remove();
+        });
+    }
     function clearDragOverState() { document.querySelectorAll('.reorder-item.drag-over').forEach((item) => item.classList.remove('drag-over')); }
     function setStatus(message, isSuccess) { reorderStatus.textContent = message; reorderStatus.classList.remove('success', 'error'); if (isSuccess === true) { reorderStatus.classList.add('success'); } if (isSuccess === false) { reorderStatus.classList.add('error'); } }
-    function moveCard(fromIndex, offset) { const toIndex = fromIndex + offset; if (toIndex < 0 || toIndex >= cardsInPlay.length) { return; } const currentCardId = cardsInPlay[fromIndex].card_id; const targetCardId = cardsInPlay[toIndex].card_id; swapCards(currentCardId, targetCardId); }
+    function moveCard(fromIndex, offset) {
+        const toIndex = fromIndex + offset;
+        if (toIndex < 0 || toIndex >= cardsInPlay.length) return;
+        const card = cardsInPlay[fromIndex];
+        swapCards(card.card_id, cardsInPlay[toIndex].card_id);
+
+        // Rendering replaces the arrow buttons. Follow the card to its new position.
+        const row = reorderList.children[toIndex];
+        const buttons = row.querySelectorAll('button');
+        const preferred = buttons[offset < 0 ? 0 : 1];
+        (preferred.disabled ? row.querySelector('button:enabled') : preferred)?.focus();
+        setStatus('Moved to position ' + (toIndex + 1) + ' of ' + cardsInPlay.length + '.', null);
+    }
     function swapCards(firstCardId, secondCardId) { const firstIndex = cardsInPlay.findIndex((card) => card.card_id === firstCardId); const secondIndex = cardsInPlay.findIndex((card) => card.card_id === secondCardId); if (firstIndex < 0 || secondIndex < 0 || firstIndex === secondIndex) { return; } const movedCard = cardsInPlay.splice(firstIndex, 1)[0]; cardsInPlay.splice(secondIndex, 0, movedCard); lastSwappedCardIds = [firstCardId]; setStatus('Order updated. Check when you are ready.', null); clearHighlights(); renderList(); }
     function beginPointerDrag(event, item, cardId) { if (event.button !== 0 || event.target.closest('.reorder-controls')) { return; } const rect = item.getBoundingClientRect(); const dragGhost = item.cloneNode(true); dragGhost.classList.add('drag-preview'); dragGhost.style.width = `${rect.width}px`; dragGhost.style.left = `${rect.left}px`; dragGhost.style.top = `${rect.top}px`; document.body.appendChild(dragGhost); activePointerDrag = { cardId, sourceElement: item, dragGhost, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, targetCardId: null }; item.classList.add('dragging'); item.style.visibility = 'hidden'; document.body.classList.add('dragging-active'); event.preventDefault(); }
     function updatePointerDrag(event) { if (!activePointerDrag) { return; } const { dragGhost, offsetX, offsetY, sourceElement } = activePointerDrag; dragGhost.style.left = `${event.clientX - offsetX}px`; dragGhost.style.top = `${event.clientY - offsetY}px`; clearDragOverState(); const dropCandidate = document.elementFromPoint(event.clientX, event.clientY); const targetItem = dropCandidate ? dropCandidate.closest('.reorder-item') : null; if (!targetItem || targetItem === sourceElement || !reorderList.contains(targetItem)) { activePointerDrag.targetCardId = null; return; } targetItem.classList.add('drag-over'); activePointerDrag.targetCardId = Number(targetItem.dataset.cardId); }
     function endPointerDrag() { if (!activePointerDrag) { return; } const { cardId, targetCardId, sourceElement, dragGhost } = activePointerDrag; sourceElement.classList.remove('dragging'); sourceElement.style.visibility = ''; if (dragGhost && dragGhost.parentNode) { dragGhost.parentNode.removeChild(dragGhost); } clearDragOverState(); document.body.classList.remove('dragging-active'); if (targetCardId && targetCardId !== cardId) { swapCards(cardId, targetCardId); } activePointerDrag = null; }
-    function renderList() { reorderList.innerHTML = ''; cardsInPlay.forEach((card, index) => { const item = document.createElement('div'); item.className = 'reorder-item'; item.dataset.cardId = String(card.card_id); const indexBadge = document.createElement('div'); indexBadge.className = 'reorder-index'; indexBadge.textContent = String(index + 1); const content = document.createElement('div'); content.className = 'reorder-content'; const question = document.createElement('div'); question.className = 'reorder-question'; question.textContent = card.question; const answerPreview = document.createElement('div'); answerPreview.className = 'reorder-answers small-muted'; answerPreview.textContent = card.answers && card.answers.length > 0 ? `Answers: ${card.answers.join(', ')}` : 'No answers'; content.appendChild(question); content.appendChild(answerPreview); const controls = document.createElement('div'); controls.className = 'reorder-controls'; const upButton = document.createElement('button'); upButton.type = 'button'; upButton.className = 'btn-surface'; upButton.textContent = '\u25B2'; upButton.setAttribute('aria-label', 'Move card up'); upButton.disabled = index === 0; upButton.addEventListener('click', () => moveCard(index, -1)); const downButton = document.createElement('button'); downButton.type = 'button'; downButton.className = 'btn-surface'; downButton.textContent = '\u25BC'; downButton.setAttribute('aria-label', 'Move card down'); downButton.disabled = index === cardsInPlay.length - 1; downButton.addEventListener('click', () => moveCard(index, 1)); controls.appendChild(upButton); controls.appendChild(downButton); item.appendChild(indexBadge); item.appendChild(content); item.appendChild(controls); item.addEventListener('pointerdown', (event) => beginPointerDrag(event, item, card.card_id)); reorderList.appendChild(item); }); if (lastSwappedCardIds.length === 1) { const [firstId] = lastSwappedCardIds; document.querySelectorAll('.reorder-item').forEach((item) => { const cardId = Number(item.dataset.cardId); if (cardId === firstId) { item.classList.add('just-swapped'); } }); setTimeout(() => { document.querySelectorAll('.reorder-item.just-swapped').forEach((item) => item.classList.remove('just-swapped')); }, 700); lastSwappedCardIds = []; } }
-    function checkOrder() { clearHighlights(); setStatus('Checking order...', null); const ordered_card_ids = cardsInPlay.map((card) => card.card_id); fetch('{{ url_for("check_reorder") }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken }, body: JSON.stringify({ deck_id: reorder_deck.deck_id, ordered_card_ids: ordered_card_ids }) }).then((response) => response.json()).then((data) => { if (!data.success) { setStatus(data.error || 'Unable to validate order.', false); return; } if (data.is_correct) { setStatus('Correct order. Great work!', true); return; } const incorrectIds = new Set((data.incorrect_card_ids || []).map((id) => Number(id))); document.querySelectorAll('.reorder-item').forEach((item) => { const itemCardId = Number(item.dataset.cardId); if (incorrectIds.has(itemCardId)) { item.classList.add('incorrect'); } }); setStatus('Some cards are out of order. Incorrect rows are highlighted.', false); }).catch(() => { setStatus('Unable to check order right now.', false); }); }
+    function renderList() { reorderList.innerHTML = ''; cardsInPlay.forEach((card, index) => { const item = document.createElement('div'); item.className = 'reorder-item'; item.dataset.cardId = String(card.card_id); const indexBadge = document.createElement('div'); indexBadge.className = 'reorder-index'; indexBadge.textContent = String(index + 1); const content = document.createElement('div'); content.className = 'reorder-content'; const question = document.createElement('div'); question.className = 'reorder-question'; question.textContent = card.question; const answerPreview = document.createElement('div'); answerPreview.className = 'reorder-answers small-muted'; answerPreview.textContent = card.answers && card.answers.length > 0 ? `Answers: ${card.answers.join(', ')}` : 'No answers'; content.appendChild(question); content.appendChild(answerPreview); const controls = document.createElement('div'); controls.className = 'reorder-controls'; const upButton = document.createElement('button'); upButton.type = 'button'; upButton.className = 'btn-surface'; upButton.textContent = '\u25B2'; upButton.setAttribute('aria-label', 'Move card ' + (index + 1) + ' up'); upButton.disabled = index === 0; upButton.addEventListener('click', () => moveCard(index, -1)); const downButton = document.createElement('button'); downButton.type = 'button'; downButton.className = 'btn-surface'; downButton.textContent = '\u25BC'; downButton.setAttribute('aria-label', 'Move card ' + (index + 1) + ' down'); downButton.disabled = index === cardsInPlay.length - 1; downButton.addEventListener('click', () => moveCard(index, 1)); controls.appendChild(upButton); controls.appendChild(downButton); item.appendChild(indexBadge); item.appendChild(content); item.appendChild(controls); item.addEventListener('pointerdown', (event) => beginPointerDrag(event, item, card.card_id)); reorderList.appendChild(item); }); if (lastSwappedCardIds.length === 1) { const [firstId] = lastSwappedCardIds; document.querySelectorAll('.reorder-item').forEach((item) => { const cardId = Number(item.dataset.cardId); if (cardId === firstId) { item.classList.add('just-swapped'); } }); setTimeout(() => { document.querySelectorAll('.reorder-item.just-swapped').forEach((item) => item.classList.remove('just-swapped')); }, 700); lastSwappedCardIds = []; } }
+    function checkOrder() { clearHighlights(); setStatus('Checking order...', null); const ordered_card_ids = cardsInPlay.map((card) => card.card_id); fetch('{{ url_for("check_reorder") }}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken }, body: JSON.stringify({ deck_id: reorder_deck.deck_id, ordered_card_ids: ordered_card_ids }) }).then((response) => response.json()).then((data) => { if (!data.success) { setStatus(data.error || 'Unable to validate order.', false); return; } if (data.is_correct) { setStatus('Correct order. Great work!', true); return; } const incorrectIds = new Set((data.incorrect_card_ids || []).map((id) => Number(id))); document.querySelectorAll('.reorder-item').forEach((item) => { const itemCardId = Number(item.dataset.cardId); if (incorrectIds.has(itemCardId)) {
+                // A visible text cue also works without color.
+                item.classList.add('incorrect');
+                const warning = document.createElement('strong');
+                warning.className = 'order-warning';
+                warning.textContent = 'Out of order';
+                item.querySelector('.reorder-content').append(warning);
+            } }); setStatus('Some cards are out of order. Incorrect rows are highlighted.', false); }).catch(() => { setStatus('Unable to check order right now.', false); }); }
     function reshuffleList() { shuffleCards(); renderList(); clearHighlights(); setStatus('List reshuffled. Build the order again.', null); }
     checkOrderBtn.addEventListener('click', checkOrder);
     reshuffleBtn.addEventListener('click', reshuffleList);
