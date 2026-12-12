@@ -2286,8 +2286,33 @@ def edit():
     )
 
 
-# Study view.
-# Render the study page.
+def _study_neighbors(deck, user_id):
+    """Find the adjacent playable decks without loading the whole library."""
+    from .models import Card, Deck, DeckCollaborator, User
+
+    # Never carry an unlisted link into another deck.
+    if not deck or 'share_token' in request.args:
+        return None, None
+    eligible = Deck.query.with_entities(Deck.slug).filter(
+        Deck.is_suspended.is_(False),
+        db.session.query(Card.card_id).filter(Card.deck_id == Deck.deck_id).exists(),
+    )
+    # Use the deck picker's order for owned and collaborative decks. Guests
+    # and public visitors browse the public library, newest first.
+    personal = user_id and (
+        deck.owned_by == user_id or db.session.get(DeckCollaborator, (deck.deck_id, user_id))
+    )
+    if personal:
+        shared_ids = db.select(DeckCollaborator.deck_id).where(DeckCollaborator.user_id == user_id)
+        eligible = eligible.filter((Deck.owned_by == user_id) | Deck.deck_id.in_(shared_ids))
+    else:
+        eligible = eligible.join(User, User.user_id == Deck.owned_by).filter(Deck.is_public, User.is_active)
+    older = eligible.filter(Deck.deck_id < deck.deck_id).order_by(Deck.deck_id.desc()).limit(1)
+    newer = eligible.filter(Deck.deck_id > deck.deck_id).order_by(Deck.deck_id).limit(1)
+    before, after = db.session.query(older.scalar_subquery(), newer.scalar_subquery()).one()
+    return (before, after) if personal else (after, before)
+
+
 def view(deck_slug=None):
     user_id = _current_user_id()
     from services import get_deck_details, get_user_decks_page
@@ -2310,7 +2335,13 @@ def view(deck_slug=None):
     study_deck = get_deck_details(selected_deck_id, shuffle_cards=False, shuffle_answers=False) if selected_deck_id else None
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
-    return render_template('view.html', user_id=user_id, decks=deck_data, study_deck=study_deck, selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned, deck_page=deck_page, **_pagination_context('view'))
+    previous_deck, next_deck = _study_neighbors(selected_deck_record, user_id)
+    return render_template(
+        'view.html', user_id=user_id, decks=deck_data, study_deck=study_deck,
+        selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned,
+        previous_deck=previous_deck, next_deck=next_deck, deck_page=deck_page,
+        **_pagination_context('view'),
+    )
 
 
 # Matching game.

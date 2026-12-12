@@ -2433,6 +2433,34 @@ summary::-webkit-details-marker {
   border-top: 1px solid currentColor;
 }
 
+/* Keep vertical page scrolling and pinch zoom native on both swipe surfaces. */
+#studySection, #studyDeckTitle {
+  touch-action: pan-y pinch-zoom;
+}
+
+.study-deck-title {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  overflow-wrap: anywhere;
+  margin-bottom: .4rem;
+}
+
+.study-deck-title a {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.study-gestures { display: none; }
+@media (pointer: coarse) {
+  .study-keys { display: none; }
+  .study-gestures { display: block; }
+}
+
 /* A plain canvas keeps the active game centered without clipping long activities. */
 .focus-start,
 .focus-exit {

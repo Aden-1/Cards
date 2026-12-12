@@ -60,6 +60,18 @@ class StudyPageTests(CardsTestCase):
             self.assertIn(b'focus-exit', page.data)
             self.assertIn(b'/static/practice.js?v=', page.data)
 
+    def test_swiping_decks_uses_personal_or_public_order_and_skips_empty_decks(self):
+        # The personal picker lists oldest first. The public library lists newest first.
+        path = '/decks/single-study-deck/study'
+        owner_page = self.client.get(path).data
+        self.assertIn(b'id="nextDeck"', owner_page)
+        self.assertNotIn(b'id="previousDeck"', owner_page)
+        self.assertIn(b'href="/decks/two-study-cards/study"', owner_page)
+        guest_page = self.app.test_client().get(path).data
+        self.assertIn(b'id="previousDeck"', guest_page)
+        self.assertNotIn(b'id="nextDeck"', guest_page)
+        self.assertNotIn(b'href="/decks/empty-study-deck/study"', guest_page)
+
     def test_empty_deck_has_no_active_study_script(self):
         response = self.client.get(f'/view?deck_id={self.empty_id}', follow_redirects=True)
         self.assertEqual(response.status_code, 200)

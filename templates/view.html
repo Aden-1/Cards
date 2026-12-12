@@ -56,7 +56,12 @@
             <div class="panel-header">
                 <div>
                     <span class="page-kicker">Live Session</span>
-                    <h2 class="h3 mb-1">{{ study_deck.description }}</h2>
+                    {# The title switches decks, while swiping on the panels changes cards. #}
+                    <div class="study-deck-title">
+                        {% if previous_deck %}<a class="btn-surface" id="previousDeck" aria-label="Previous deck" href="{{ url_for('view', deck_slug=previous_deck) }}">‹</a>{% endif %}
+                        <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }}</h2>
+                        {% if next_deck %}<a class="btn-surface" id="nextDeck" aria-label="Next deck" href="{{ url_for('view', deck_slug=next_deck) }}">›</a>{% endif %}
+                    </div>
                     <p class="muted-copy mb-0">Card <span id="currentCardNumber">0</span> of <span id="totalCards">{{ study_deck.card_count }}</span></p>
                 </div>
                 <div class="toolbar-row">
@@ -101,7 +106,8 @@
                 <button type="button" class="btn-primary-surface" id="revealAnswerBtn">Reveal / Hide</button>
                 <button type="button" class="btn-surface" id="nextBtn">Next</button>
             </div>
-            <div class="small-muted focus-hide">Shortcuts: Left or A for previous, Right or D for next, Space to reveal or hide.</div>
+            <div class="small-muted focus-hide study-keys">Shortcuts: Left or A for previous, Right or D for next, Space to reveal or hide.</div>
+            <div class="small-muted focus-hide study-gestures">Swipe a card left or right to navigate.{% if previous_deck or next_deck %} Swipe the title to switch decks.{% endif %}</div>
             {% endif %}
         {% else %}
         <div class="empty-card">Choose a deck to open the redesigned study session.</div>

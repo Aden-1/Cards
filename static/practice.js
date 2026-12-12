@@ -41,8 +41,38 @@
 
   // A review rating reloads the page. Carry focus through that redirect only.
   const review = document.querySelector('section.master-card[data-practice]');
-  if (review && location.hash === '#focus') setFocus(true);
+  if (location.hash === '#focus' && document.querySelector('.focus-start')) {
+    setFocus(true);
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
   review?.addEventListener('submit', event => {
     if (active()) event.target.action += '#focus';
+  });
+
+  // Only commit a deliberate horizontal swipe. Ignore taps, scrolling and zooming.
+  function bindSwipe(surface, previous, next) {
+    if (!surface) return;
+    let start;
+    surface.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, {passive: true});
+    surface.addEventListener('touchcancel', () => { start = null; });
+    surface.addEventListener('touchend', event => {
+      const origin = start;
+      start = null;
+      if (!origin || event.touches.length || !window.getSelection().isCollapsed) return;
+      const dx = event.changedTouches[0].clientX - origin.clientX;
+      const dy = event.changedTouches[0].clientY - origin.clientY;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+      // Suppress the tap that would otherwise reveal the new card's answer.
+      if (event.cancelable) event.preventDefault();
+      const control = document.getElementById(dx < 0 ? next : previous);
+      control?.click();
+    }, {passive: false});
+  }
+  bindSwipe(document.getElementById('studySection'), 'prevBtn', 'nextBtn');
+  bindSwipe(document.getElementById('studyDeckTitle'), 'previousDeck', 'nextDeck');
+  document.querySelectorAll('.study-deck-title a').forEach(link => {
+    link.addEventListener('click', () => { link.hash = active() ? 'focus' : ''; });
   });
 })();
