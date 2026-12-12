@@ -486,7 +486,9 @@ def _wants_json():
 def _login_required_response():
     if _wants_json():
         return jsonify({'error': 'Login required'}), 401
-    return redirect(url_for('login', next=request.url, notice='Please log in first.', level='error'))
+    # The sign-in redirect accepts local paths only. Never replay a POST as a GET.
+    destination = request.full_path.removesuffix('?') if request.method == 'GET' else url_for('index')
+    return redirect(url_for('login', next=_safe_next_url(destination), notice='Please log in first.', level='error'))
 
 
 def login_required(view_func):

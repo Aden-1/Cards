@@ -2,10 +2,27 @@
 
 # The shared fixture intentionally exports the production test dependency surface.
 # ruff: noqa: F403, F405
+from urllib.parse import parse_qs, urlsplit
+
 from tests.production_support import *
 
 
 class AccountLifecycleTests(ProductionTestCase):
+    def test_login_returns_to_the_requested_private_page(self):
+        # Preserve filters without accepting a host in the redirect target.
+        destination = '/master?deck_id=7'
+        redirect = self.client.get(destination)
+        next_path = parse_qs(urlsplit(redirect.location).query)['next'][0]
+        self.assertEqual(next_path, destination)
+        with cards_app.app.app_context():
+            cards_app.create_user('returning_user', 'password12345')
+        self._csrf()
+        response = self.client.post('/login', data={
+            'username': 'returning_user', 'password': 'password12345',
+            'csrf_token': 'csrf-test-token', 'next': next_path,
+        })
+        self.assertEqual(response.location, destination)
+
     def test_trusted_hosts_reject_unexpected_hostname(self):
         previous_hosts = cards_app.app.config.get("TRUSTED_HOSTS")
         cards_app.app.config["TRUSTED_HOSTS"] = ["cards.example.test"]
