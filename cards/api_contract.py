@@ -29,6 +29,14 @@ API_PATHS = frozenset({
     '/swap_cards', '/check_reorder',
 })
 FORM_CONTENT_TYPES = frozenset({'application/x-www-form-urlencoded', 'multipart/form-data'})
+# Form controls always submit text. Reject other JSON types before credential
+# checks, rate-limit keys or handlers try to hash or trim them.
+TEXT_FIELDS = frozenset({
+    'username', 'email', 'password', 'confirm_password', 'current_password', 'new_password',
+    'code', 'token', 'exchange_token', 'share_token', 'quiz_share_token', 'attempt_token',
+    'permission', 'confirmation', 'theme', 'action', 'reason', 'detail', 'resolution_note',
+    'content_type', 'quiz_source', 'description', 'import_text',
+})
 
 
 def wants_json_response():
@@ -90,6 +98,9 @@ def request_payload():
             raise BadRequest(description='Malformed JSON request body.') from exc
         if not isinstance(payload, dict):
             raise BadRequest(description='JSON request body must be an object.')
+        for field in TEXT_FIELDS.intersection(payload):
+            if payload[field] is not None and not isinstance(payload[field], str):
+                raise BadRequest(description=f'{field} must be text.')
         return payload
 
     if endpoint in JSON_ONLY_ENDPOINTS:

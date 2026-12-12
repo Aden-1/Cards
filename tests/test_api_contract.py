@@ -235,6 +235,18 @@ class ApiContractTests(CardsTestCase):
 
         self.assert_json_error(response, 415)
 
+    def test_non_text_credentials_and_malformed_form_tokens_return_bad_request(self):
+        # Reject invalid fields before they reach password or token comparisons.
+        for path, data in (
+            ('/login', {'username': 'someone', 'password': ['invalid']}),
+            ('/register', {'username': 'someone', 'password': 123}),
+            ('/reset-password', {'exchange_token': {'bad': 'token'}}),
+            ('/quiz/start', {'quiz_source': 7}),
+        ):
+            with self.subTest(path=path):
+                self.assert_json_error(self.client.post(path, json=data, headers=self.csrf()), 400)
+        self.assertEqual(self.client.post('/login', data={'csrf_token': 'é'}).status_code, 400)
+
     def test_json_csrf_failure_is_safe(self):
         self.user_session()
         response = self.client.post(

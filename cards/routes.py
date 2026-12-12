@@ -567,7 +567,8 @@ def _validate_csrf():
     if request.method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
         return None
     sent_token = request.headers.get('X-CSRFToken') or request.form.get('csrf_token')
-    if not sent_token or not secrets.compare_digest(sent_token, session.get('csrf_token', '')):
+    # compare_digest accepts only ASCII strings. Malformed tokens are invalid input.
+    if not sent_token or not sent_token.isascii() or not secrets.compare_digest(sent_token, session.get('csrf_token', '')):
         if _wants_json():
             return jsonify({'error': 'Invalid or missing CSRF token'}), 400
         abort(400)
@@ -2372,7 +2373,7 @@ def master_rate_route():
     user_id = user.user_id if user else None
     deck_id = _int_value(data.get('deck_id'))
     card_id = _int_value(data.get('card_id'))
-    rating = (data.get('rating') or '').strip()
+    rating = str(data.get('rating') or '').strip()
 
     if not deck_id or not card_id:
         return _redirect_with_fragment('master', fragment='mastery-practice', notice='Deck and card are required.', level='error')
@@ -2469,7 +2470,7 @@ def review_queue_rate_route():
     data = _request_data()
     card_id = _int_value(data.get('card_id'))
     deck_id = _int_value(data.get('deck_id'))
-    rating = (data.get('rating') or '').strip()
+    rating = str(data.get('rating') or '').strip()
     progress = CardMasteryProgress.query.filter_by(
         user_id=_current_user_id(),
         card_id=card_id,
