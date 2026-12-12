@@ -44,6 +44,8 @@
         <form method="post" action="{{ url_for('start_quiz') }}" class="section-stack">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <div>
+                {# The signed-in launcher needs the same permission as the quick start form. #}
+                {% if quiz_share_token %}<input type="hidden" name="quiz_share_token" value="{{ quiz_share_token }}">{% endif %}
                 <label class="form-label" for="custom_quiz_source">Custom Quiz</label>
                 <select class="form-select" id="custom_quiz_source" name="quiz_source" required>
                     <option value="">Choose a custom quiz...</option>

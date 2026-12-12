@@ -682,6 +682,9 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertEqual(shared.headers['Referrer-Policy'], 'no-referrer')
         self.assertEqual(shared.headers['Cache-Control'], 'no-store, private')
         self.assertIn(b'Co-authored Quiz', shared.data)
+        launcher = self.client.get(f'/quiz?custom_quiz_id={quiz_id}&quiz_share_token={share_token}')
+        # Both launch forms should preserve the private link for this viewer.
+        self.assertEqual(launcher.data.count(f'name="quiz_share_token" value="{share_token}"'.encode()), 2)
         copied = self.client.post(
             '/copy_public_quiz',
             data={'quiz_id': quiz_id, 'share_token': share_token},
@@ -823,6 +826,24 @@ class SharingAndUrlTests(CardsTestCase):
             json={'quiz_id': quiz_id, 'permission': 'view'},
             headers=self.csrf(),
         ), 403)
+
+    def test_suspended_quiz_cannot_be_started_or_copied_with_a_stale_link(self):
+        viewer = self.user_session('suspension_viewer')
+        with self.app.app_context():
+            from services import copy_public_quiz_to_user
+            owner = create_user('suspension_owner', 'password12345')
+            quiz = Quiz(owned_by=owner.user_id, title='Suspended practice', is_suspended=True)
+            db.session.add(quiz)
+            db.session.flush()
+            quiz_id = quiz.quiz_id
+            db.session.add(QuizShareLink(quiz_id=quiz_id, token='stale-link', permission='copy'))
+            db.session.commit()
+            self.assertIsNone(copy_public_quiz_to_user(quiz_id, viewer, 'stale-link'))
+        response = self.client.post('/quiz/start', headers=self.csrf(), data={
+            'quiz_source': f'custom:{quiz_id}', 'quiz_share_token': 'stale-link',
+        })
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn(b'Suspended practice', response.data)
 
     def test_unlisted_copy_link_and_coauthor_access(self):
         owner_id = self.user_session('sharing-owner')

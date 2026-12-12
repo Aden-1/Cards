@@ -1806,7 +1806,7 @@ def _directly_accessible_quiz(quiz_id, user_id):
             quiz_id=quiz_id, user_id=user_id,
         ).first()
     )
-    if not quiz or (
+    if not quiz or quiz.is_suspended or (
         quiz.owned_by != user_id and not is_collaborator and not quiz.is_public
     ):
         return None
@@ -3546,16 +3546,18 @@ def _quiz_launcher_context(source_data):
         selected_deck_id = None
         if selected_source.startswith('deck:'):
             selected_source = ''
-    from models import Quiz, db
-    quiz_share_token = (source_data.get('quiz_share_token') or '').strip()
+    # Only propagate a token when this quiz actually needs that specific link.
+    supplied_token = (source_data.get('quiz_share_token') or '').strip()
+    quiz_share_token = ''
     selected_quiz_record = _directly_accessible_quiz(
         selected_custom_quiz_id, user_id,
     )
-    if not selected_quiz_record and quiz_share_token and selected_custom_quiz_id:
+    if not selected_quiz_record and supplied_token and selected_custom_quiz_id:
         from models import QuizShareLink
-        share_link = db.session.get(QuizShareLink, quiz_share_token)
-        if share_link and share_link.quiz_id == selected_custom_quiz_id:
-            selected_quiz_record = db.session.get(Quiz, selected_custom_quiz_id)
+        share_link = db.session.get(QuizShareLink, supplied_token)
+        if share_link and share_link.quiz_id == selected_custom_quiz_id and not share_link.quiz.is_suspended:
+            selected_quiz_record = share_link.quiz
+            quiz_share_token = supplied_token
     if not selected_quiz_record:
         selected_custom_quiz_id = None
         if selected_source.startswith('custom:'):

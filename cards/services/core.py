@@ -593,7 +593,8 @@ def get_user_custom_quizzes(user_id):
 
 
 def get_accessible_custom_quizzes_page(user_id=None, page=1, per_page=DEFAULT_PAGE_SIZE):
-    query = _quiz_query_with_question_counts()
+    # Suspended quizzes remain in the editor for corrections, outside practice.
+    query = _quiz_query_with_question_counts().filter(Quiz.is_suspended.is_(False))
     if user_id is None:
         query = query.filter(Quiz.is_public == True)
     else:
@@ -781,6 +782,7 @@ def _load_copyable_quiz(source_quiz_id):
     source_quiz = Quiz.query.filter(
         Quiz.quiz_id == source_quiz_id,
         Quiz.is_public == True,
+        Quiz.is_suspended.is_(False),
     ).first()
     if not source_quiz:
         return None
@@ -831,7 +833,7 @@ def copy_public_quiz_to_user(source_quiz_id, user_id, share_token=None):
         source_quiz = _load_copyable_quiz(source_quiz_id)
         if not source_quiz and share_token:
             share = db.session.get(QuizShareLink, share_token)
-            if share and share.quiz_id == source_quiz_id and share.permission == 'copy':
+            if share and share.quiz_id == source_quiz_id and share.permission == 'copy' and not share.quiz.is_suspended:
                 source_quiz = get_quiz_with_content(source_quiz_id)
         if not source_quiz:
             return None
