@@ -77,7 +77,10 @@ function fire(target, type, properties = {}) {
   return event;
 }
 
-const context = vm.createContext({ document, Element, window: {}, console });
+const localStorage = new Map();
+localStorage.getItem = localStorage.get;
+localStorage.setItem = localStorage.set;
+const context = vm.createContext({ document, Element, window: {}, console, localStorage });
 vm.runInContext(input.script, context);
 assert.equal(elements.get('cardQuestion').textContent, '', 'must wait for shared renderer');
 context.window.cardsApp = {
@@ -170,3 +173,8 @@ assert.equal(vm.runInContext('studySides(currentCards[currentCardIndex]).answers
 reverse.checked = false;
 fire(reverse, 'change');
 assert.equal(elements.get('cardQuestion').textContent, 'Question B');
+
+// Reopening a session restores the card by ID, without storing its text.
+vm.runInContext('savePosition(); currentCardIndex = 0; resumePosition()', context);
+assert.equal(vm.runInContext('currentCardIndex', context), 1);
+assert.ok(!JSON.stringify([...localStorage.values()]).includes('Question B'));

@@ -88,6 +88,7 @@
             {% else %}
             <div class="toolbar-row study-settings" aria-label="Study options">
                 <label><input type="checkbox" id="shuffleCards"> Shuffle</label>
+                <button class="btn-surface" type="button" id="studyRestart" hidden>Start over</button>
                 <label><input type="checkbox" id="reverseCards"> Reverse</label>
                 {% if can_star %}
                 <label><input type="checkbox" id="starredOnly"> Starred only</label>
@@ -206,7 +207,52 @@ function studySides(card) {
     return {prompt: card.question, answers: card.answers};
 }
 
+// Save only IDs and settings on this device. Never persist shared links or card text.
+const resumeKey = {{ (('study:' ~ (user_id or 'guest') ~ ':' ~ selected_deck_id) if 'share_token' not in request.args else none) | tojson }};
+const restart = document.getElementById('studyRestart');
+
+function savePosition() {
+    if (!resumeKey) return;
+    if (restart) restart.hidden = currentCardIndex === 0;
+    try {
+        localStorage.setItem(resumeKey, JSON.stringify({
+            card: currentCards[currentCardIndex].card_id,
+            starred: Boolean(starredOnly?.checked),
+            reverse: reverseCards.checked,
+            order: shuffleCards.checked ? currentCards.map(card => card.card_id) : null
+        }));
+    } catch { /* Study still works when browser storage is disabled. */ }
+}
+
+function resumePosition() {
+    if (!resumeKey) return;
+    try {
+        const saved = JSON.parse(localStorage.getItem(resumeKey));
+        if (!saved) return;
+        // Use only cards that the server still permits this learner to read.
+        let cards = allCards.slice();
+        if (saved.starred && starredOnly) cards = cards.filter(card => card.starred);
+        if (!cards.some(card => card.card_id === saved.card)) return;
+        if (Array.isArray(saved.order)) {
+            const ranks = new Map(saved.order.map((id, index) => [id, index]));
+            cards.sort((a, b) => (ranks.get(a.card_id) ?? ranks.size) - (ranks.get(b.card_id) ?? ranks.size));
+            shuffleCards.checked = true;
+        }
+        if (starredOnly) starredOnly.checked = Boolean(saved.starred);
+        reverseCards.checked = Boolean(saved.reverse);
+        currentCards.splice(0, currentCards.length, ...cards);
+        currentCardIndex = cards.findIndex(card => card.card_id === saved.card);
+        document.getElementById('totalCards').textContent = cards.length;
+    } catch { /* An invalid or unavailable bookmark starts a fresh session. */ }
+}
+
+restart?.addEventListener('click', () => {
+    currentCardIndex = 0;
+    displayCurrentCard();
+});
+
 function displayCurrentCard() {
+    savePosition();
     updateStar();
     const currentCard = currentCards[currentCardIndex];
     document.getElementById('currentCardNumber').textContent = currentCardIndex + 1;
@@ -336,6 +382,7 @@ function handleStudyShortcut(event) {
 }
 
 function initializeStudy() {
+    resumePosition();
     document.getElementById('answerInteractiveCard').addEventListener('click', toggleAnswer);
     document.getElementById('answerInteractiveCard').addEventListener('keydown', handleAnswerCardKeydown);
     document.getElementById('prevBtn').addEventListener('click', previousCard);
