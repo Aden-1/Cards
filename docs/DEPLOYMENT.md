@@ -44,19 +44,24 @@ Production startup also fails when `TRUSTED_HOSTS` is absent so untrusted host h
 
 ## Release Flow
 
-The [Procfile](C:/Users/adent/PycharmProjects/Cards/Procfile:1) keeps the migration release step:
+The website uses the root [Procfile](../Procfile). Its release step runs migrations before Gunicorn starts.
 
 ```text
 release: python -m flask db upgrade
 web: gunicorn app:app ...
+```
+
+For `cards-background-worker`, copy [Procfile.worker](../Procfile.worker) to
+`Procfile` at the root of the worker deployment package only. Heroku reads
+that filename on deploy. Keep the website's root file unchanged.
+
+```text
 worker: python -m password_reset_worker
 ```
 
 `app:app` is the production-compatible WSGI export backed by
 `app.create_app()`. The worker builds its own factory application context and
 does not start route registration or web startup probes.
-
-That means each deploy should run migrations before the web process starts serving traffic.
 
 ## Password-Reset Worker
 
