@@ -64,10 +64,15 @@ class StudyPageTests(CardsTestCase):
         # The personal picker lists oldest first. The public library lists newest first.
         path = '/decks/single-study-deck/study'
         owner_page = self.client.get(path).data
+        # Deck links must be understandable without interpreting an arrow icon.
+        self.assertIn(b'Next deck', owner_page)
+        self.assertIn(b'Study options', owner_page)
+        self.assertIn(b'<option value="typed">Type answers</option>', owner_page)
         self.assertIn(b'id="nextDeck"', owner_page)
         self.assertNotIn(b'id="previousDeck"', owner_page)
         self.assertIn(b'href="/decks/two-study-cards/study"', owner_page)
         guest_page = self.app.test_client().get(path).data
+        self.assertIn(b'Previous deck', guest_page)
         self.assertIn(b'id="previousDeck"', guest_page)
         self.assertNotIn(b'id="nextDeck"', guest_page)
         self.assertNotIn(b'href="/decks/empty-study-deck/study"', guest_page)

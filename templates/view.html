@@ -4,7 +4,7 @@
 {% block title %}Cards | Study{% endblock %}
 
 {% block content %}
-<section class="page-intro">
+<section class="{{ 'visually-hidden' if study_deck else 'page-intro' }}">
     <span class="page-kicker">Adaptive Session</span>
     <h1 class="page-title">Study flashcards</h1>
     <p class="page-description">Pick a deck, reveal answers on demand, and move through the session with keyboard-friendly controls.</p>
@@ -17,11 +17,13 @@
                 <p class="muted-copy mb-0">{% if current_user %}Your decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p>
             </div>
             {% if selected_deck_id and selected_deck_is_owned %}
-            <a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>
+            <a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit deck</a>
             {% endif %}
         </div>
+        {% if study_deck %}
+        <a class="small-muted d-inline-block mb-3" href="{{ url_for('view') }}">Close current deck</a>
+        {% endif %}
         {% if mixed_decks %}
-        <a class="btn-surface" href="{{ url_for('view') }}">Choose other decks</a>
         {% with choices=mixed_decks %}{% include "_study_together.html" %}{% endwith %}
         {% elif current_user and decks %}
         <form method="get" action="{{ url_for('view') }}" class="section-stack">
@@ -38,7 +40,7 @@
                 </select>
             </div>
             <div class="deck-actions">
-                <button class="btn-primary-surface" type="submit">Start Studying</button>
+                <button class="btn-primary-surface" type="submit">{{ 'Open deck' if study_deck else 'Start Studying' }}</button>
             </div>
             </form>
             {{ controls(deck_page, pagination_endpoint, pagination_args) }}
@@ -59,60 +61,53 @@
     </section>
     <section class="flash-stage" data-practice>
         {% if study_deck %}
-            <div class="panel-header">
+            {# Deck links stay separate from the controls that move one card at a time. #}
+            <header class="study-deck-title">
                 <div>
-                    <span class="page-kicker">Live Session</span>
-                    {# The title switches decks, while swiping on the panels changes cards. #}
-                    <div class="study-deck-title">
-                        {% if previous_deck %}<a class="btn-surface" id="previousDeck" aria-label="Previous deck" href="{{ url_for('view', deck_slug=previous_deck) }}">‹</a>{% endif %}
-                        <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }}</h2>
-                        {% if next_deck %}<a class="btn-surface" id="nextDeck" aria-label="Next deck" href="{{ url_for('view', deck_slug=next_deck) }}">›</a>{% endif %}
-                    </div>
-                    <p class="muted-copy mb-0">Card <span id="currentCardNumber">0</span> of <span id="totalCards">{{ study_deck.card_count }}</span></p>
-                </div>
-                <div class="toolbar-row">
-                    {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
-                    <a class="btn-surface focus-hide" href="{{ url_for('view') }}">Clear</a>
-                </div>
-            </div>
-            {% if study_deck.tags or study_deck.detailed_description %}
-            <div class="focus-hide">
-                {% if study_deck.detailed_description %}<p class="muted-copy mb-2">{{ study_deck.detailed_description }}</p>{% endif %}
-                {% if study_deck.tags %}
-                <div class="card-rail">
-                    {% for tag in study_deck.tags.split(',') %}
-                    {% if tag.strip() %}
-                    <a class="tag-chip" href="{{ url_for('search', q=tag.strip()) }}">{{ tag.strip() }}</a>
+                    <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }}</h2>
+                    {% if previous_deck or next_deck %}
+                    <nav aria-label="Switch decks" class="study-deck-links">
+                        {% if previous_deck %}<a id="previousDeck" href="{{ url_for('view', deck_slug=previous_deck) }}"><span aria-hidden="true">←</span> Previous deck</a>{% endif %}
+                        {% if next_deck %}<a id="nextDeck" href="{{ url_for('view', deck_slug=next_deck) }}">Next deck <span aria-hidden="true">→</span></a>{% endif %}
+                    </nav>
                     {% endif %}
-                    {% endfor %}
                 </div>
-                {% endif %}
-            </div>
-            {% endif %}
+                {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
+            </header>
             {% if study_deck.card_count == 0 %}
             <div class="empty-card">This deck is empty. Add some cards to study.</div>
             {% else %}
-            <div class="toolbar-row study-settings" aria-label="Study options">
-                <label><input type="checkbox" id="shuffleCards"> Shuffle</label>
-                <label><input type="checkbox" id="letterShortcuts" checked> A/D shortcuts</label>
-                <button class="btn-surface" type="button" id="studyRestart" hidden>Start over</button>
-                <label><input type="checkbox" id="reverseCards"> Reverse</label>
-                <label for="practiceMode">Practice</label>
-                <select class="form-select w-auto" id="practiceMode">
+            <div class="study-settings">
+                <label for="practiceMode">Study mode</label>
+                <select class="form-select" id="practiceMode">
                     <option value="flip">Flashcards</option>
-                    <option value="speed">Speed round</option>
+                    <option value="typed">Type answers</option>
                     <option value="choice">Multiple choice</option>
                     <option value="truefalse">True or false</option>
+                    <option value="speed">Speed round</option>
                 </select>
-                <label><input type="checkbox" id="typeAnswers"> Type answers</label>
-                {% if can_star %}
-                <label><input type="checkbox" id="starredOnly"> Starred only</label>
-                {% endif %}
+                <details class="study-options">
+                    <summary>Study options</summary>
+                    <div class="study-preferences">
+                        <label><input type="checkbox" id="shuffleCards"> Shuffle cards</label>
+                        <label><input type="checkbox" id="reverseCards"> Show answers first</label>
+                        {% if can_star %}
+                        <label><input type="checkbox" id="starredOnly"> Study starred cards only</label>
+                        {% endif %}
+                        <label><input type="checkbox" id="letterShortcuts" checked> Use A and D to change cards</label>
+                    </div>
+                    <p class="small-muted study-keys mb-0">Use the arrow keys to move between cards and Space to show or hide the answer.</p>
+                    <p class="small-muted study-gestures mb-0">Swipe a card to change cards.{% if previous_deck or next_deck %} Swipe the deck title to change decks.{% endif %}</p>
+                    <button class="btn-surface mt-2" type="button" id="studyRestart" hidden>Return to first card</button>
+                </details>
             </div>
-            <div class="progress-shell">
-                <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Flashcard progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            <div class="study-progress small-muted">
+                <span>Card <span id="currentCardNumber">0</span> of <span id="totalCards">{{ study_deck.card_count }}</span></span>
+                <div class="progress-shell">
+                    <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Flashcard progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <span id="progressText">0%</span>
             </div>
-            <div class="small-muted"><span id="progressText">0%</span> complete in this pass</div>
             <div class="flash-panels" id="studySection">
                 <article class="flash-pane">
                     {% if can_star %}
@@ -123,10 +118,10 @@
                 </article>
                 <div class="flash-pane" id="answerInteractiveCard" role="button" aria-expanded="false" tabindex="0">
                     <span class="page-kicker" id="answerLabel">Accepted Answers</span>
-                    <div id="answerCardContent" aria-live="polite" class="mt-3"><p class="muted-copy mb-0">Click to reveal answers</p></div>
+                    <div id="answerCardContent" aria-live="polite" class="mt-3"><p class="muted-copy mb-0">Select to show the answer</p></div>
                 </div>
             </div>
-            <div class="toolbar-row">
+            <div class="study-response">
                 <div id="speedControls" hidden>
                     <button type="button" id="speedStart" class="btn-primary-surface">Start 60 seconds</button>
                     <span id="speedClock" role="timer" class="score-chip"></span>
@@ -143,13 +138,27 @@
                     </div>
                     <div class="small-muted mt-1" id="recallResult" role="status"></div>
                 </div>
-                <button type="button" class="btn-surface" id="prevBtn" disabled>Previous</button>
-                <span class="score-chip" id="card_counter">Card 0/0</span>
-                <button type="button" class="btn-primary-surface" id="revealAnswerBtn" aria-expanded="false" aria-controls="answerCardContent">Reveal / Hide</button>
-                <button type="button" class="btn-surface" id="nextBtn">Next</button>
             </div>
-            <div class="small-muted focus-hide study-keys">Shortcuts: Left or A for previous, Right or D for next, Space to reveal or hide.</div>
-            <div class="small-muted focus-hide study-gestures">Swipe a card left or right to navigate.{% if previous_deck or next_deck %} Swipe the title to switch decks.{% endif %}</div>
+            <div class="study-navigation" role="group" aria-label="Card controls">
+                <button type="button" class="btn-surface" id="prevBtn" disabled>Previous card</button>
+                <button type="button" class="btn-primary-surface" id="revealAnswerBtn" aria-expanded="false" aria-controls="answerCardContent">Show answer</button>
+                <button type="button" class="btn-surface" id="nextBtn">Next card</button>
+            </div>
+            {% endif %}
+            {% if study_deck.tags or study_deck.detailed_description %}
+            <details class="focus-hide study-options">
+                <summary>About this deck</summary>
+                {% if study_deck.detailed_description %}<p class="muted-copy mb-2">{{ study_deck.detailed_description }}</p>{% endif %}
+                {% if study_deck.tags %}
+                <div class="card-rail">
+                    {% for tag in study_deck.tags.split(',') %}
+                    {% if tag.strip() %}
+                    <a class="tag-chip" href="{{ url_for('search', q=tag.strip()) }}">{{ tag.strip() }}</a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </details>
             {% endif %}
         {% else %}
         <div class="empty-card">Choose a deck to open the redesigned study session.</div>
@@ -276,7 +285,6 @@ function savePosition() {
             card: currentCards[currentCardIndex].card_id,
             starred: Boolean(starredOnly?.checked),
             reverse: reverseCards.checked,
-            typed: typeAnswers.checked,
             mode: mode.value,
             order: shuffleCards.checked ? currentCards.map(card => card.card_id) : null
         }));
@@ -299,8 +307,8 @@ function resumePosition() {
         }
         if (starredOnly) starredOnly.checked = Boolean(saved.starred);
         reverseCards.checked = Boolean(saved.reverse);
-        typeAnswers.checked = Boolean(saved.typed);
-        mode.value = ['choice', 'truefalse'].includes(saved.mode) ? saved.mode : 'flip';
+        // Restore older bookmarks that used a separate checkbox for typed practice.
+        mode.value = saved.typed ? 'typed' : (['typed', 'choice', 'truefalse'].includes(saved.mode) ? saved.mode : 'flip');
         currentCards.splice(0, currentCards.length, ...cards);
         currentCardIndex = cards.findIndex(card => card.card_id === saved.card);
         document.getElementById('totalCards').textContent = cards.length;
@@ -313,7 +321,6 @@ restart?.addEventListener('click', () => {
 });
 
 // Typed text stays on the device and never affects graded quiz results.
-const typeAnswers = document.getElementById('typeAnswers');
 const recallInput = document.getElementById('recallAnswer');
 const recallResult = document.getElementById('recallResult');
 function normalAnswer(value) {
@@ -403,7 +410,6 @@ retryButton.addEventListener('click', () => {
     updateRetry();
 });
 mode.addEventListener('change', () => {
-    typeAnswers.checked = false;
     displayCurrentCard();
 });
 
@@ -458,7 +464,7 @@ function renderPractice(sides) {
         practiceStatus.textContent = 'Start the clock to answer as many as you can. Revealing an answer counts as a miss.';
         return;
     }
-    if (!mode.value || mode.value === 'flip') return;
+    if (!mode.value || mode.value === 'flip' || mode.value === 'typed') return;
 
     // Never offer a valid synonym or an answer to a duplicate prompt as a wrong option.
     const prompt = normalAnswer(sides.prompt);
@@ -523,10 +529,6 @@ function checkRecall() {
     }
 }
 
-typeAnswers?.addEventListener('change', () => {
-    mode.value = 'flip';
-    displayCurrentCard();
-});
 document.getElementById('checkRecall')?.addEventListener('click', checkRecall);
 recallInput?.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) checkRecall();
@@ -534,7 +536,7 @@ recallInput?.addEventListener('keydown', event => {
 recallInput?.addEventListener('input', () => { recallResult.textContent = ''; });
 
 function displayCurrentCard() {
-    document.getElementById('recallPanel').hidden = !typeAnswers.checked;
+    document.getElementById('recallPanel').hidden = mode.value !== 'typed';
     recallInput.value = '';
     recallResult.textContent = '';
     updateProgress();
@@ -552,7 +554,6 @@ function updateProgress() {
     savePosition();
     const currentCard = currentCards[currentCardIndex];
     document.getElementById('currentCardNumber').textContent = currentCardIndex + 1;
-    document.getElementById('card_counter').textContent = `Card ${currentCardIndex + 1} of ${currentCards.length}`;
     const progress = ((currentCardIndex + 1) / currentCards.length) * 100;
     document.getElementById('progressBar').style.width = progress + '%';
     document.getElementById('progressBar').setAttribute('aria-valuenow', progress);
@@ -562,8 +563,7 @@ function updateProgress() {
     document.getElementById('prevBtn').disabled = currentCardIndex === 0;
     const nextBtn = document.getElementById('nextBtn');
     const isLastCard = currentCardIndex === currentCards.length - 1;
-    nextBtn.textContent = isLastCard ? 'Restart Deck' : 'Next';
-    nextBtn.className = isLastCard ? 'btn-primary-surface' : 'btn-surface';
+    nextBtn.textContent = isLastCard ? 'Start again' : 'Next card';
 }
 
 function animateAnswerCard() {
@@ -574,6 +574,7 @@ function animateAnswerCard() {
     answerCard.classList.toggle('answer-visible', isAnswerVisible);
     // The card and the separate reveal button control the same answer.
     answerCard.setAttribute('aria-expanded', String(isAnswerVisible));
+    document.getElementById('revealAnswerBtn').textContent = isAnswerVisible ? 'Hide answer' : 'Show answer';
     document.getElementById('revealAnswerBtn')?.setAttribute('aria-expanded', String(isAnswerVisible));
 }
 
@@ -606,7 +607,7 @@ function revealAnswer() {
 
 function hideAnswer() {
     const answerContent = document.getElementById('answerCardContent');
-    answerContent.innerHTML = '<p class="muted-copy mb-0">Click to reveal answers</p>';
+    answerContent.innerHTML = '<p class="muted-copy mb-0">Select to show the answer</p>';
     isAnswerVisible = false;
     animateAnswerCard();
 }

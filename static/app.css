@@ -2479,21 +2479,104 @@ summary::-webkit-details-marker {
   touch-action: pan-y pinch-zoom;
 }
 
-.study-deck-title {
+/* Separate deck navigation, session preferences and the controls for one card. */
+.study-deck-title,
+.study-deck-links,
+.study-settings,
+.study-progress,
+.study-response {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: .6rem;
-  overflow-wrap: anywhere;
-  margin-bottom: .4rem;
+  gap: .5rem 1rem;
 }
 
-.study-deck-title a {
-  min-width: 44px;
+.study-deck-title {
+  justify-content: space-between;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.study-deck-title > div { flex: 1 1 11rem; }
+.study-deck-links a {
+  display: inline-flex;
+  gap: .35rem;
+  align-items: center;
   min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.study-settings {
+  border-block: 1px solid var(--line);
+  padding-block: .6rem;
+}
+
+.study-settings > label,
+.study-options summary { font-weight: 600; }
+
+.study-settings select {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.study-options summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+}
+
+.study-options summary::after {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.study-options[open] summary::after { transform: rotate(225deg); }
+.study-settings .study-options { margin-left: auto; }
+.study-settings .study-options[open] { flex-basis: 100%; }
+
+.study-preferences {
   display: grid;
-  place-items: center;
-  font-size: 1.5rem;
-  line-height: 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 1rem;
+}
+
+.study-preferences label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .6rem;
+}
+
+.study-preferences input { width: 1.1rem; height: 1.1rem; }
+.study-progress .progress-shell { flex: 1; }
+.study-response:not(:has(> :not([hidden], :empty))) { display: none; }
+.study-response #practiceStatus:empty { display: none; }
+.study-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.study-navigation button { min-height: 44px; line-height: 1.25; }
+.study-navigation button:disabled { opacity: .55; cursor: default; transform: none; }
+.flash-stage { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .flash-stage { gap: .75rem; }
+  .flash-stage .flash-pane { min-height: 7rem; padding: .85rem; }
+  .study-settings { gap: .25rem .6rem; }
+  .study-settings .study-options { flex-basis: 100%; }
+  .study-settings select { flex: 1; min-width: 0; }
+  .study-navigation { gap: .4rem; }
+  .study-navigation button { padding: .55rem .25rem; font-size: .9rem; border-radius: 1rem; }
 }
 
 .study-gestures { display: none; }
@@ -2568,7 +2651,7 @@ body.practice-focus {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.practice-focus :is(#card_counter, #matchGameSection .game-stats .stat:last-child) {
+.practice-focus #matchGameSection .game-stats .stat:last-child {
   display: none;
 }
 

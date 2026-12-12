@@ -60,7 +60,7 @@ const elements = new Map();
 for (const id of [
   'speedControls', 'speedStart', 'speedClock', 'speedScore',
   'practiceMode', 'practiceOptions', 'practiceStatus', 'retryMissed',
-  'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'typeAnswers', 'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'card_counter', 'progressBar',
+  'recallPanel', 'recallAnswer', 'recallResult', 'checkRecall', 'reverseCards', 'answerLabel', 'shuffleCards', 'starredOnly', 'totalCards', 'studySection', 'currentCardNumber', 'progressBar',
   'progressText', 'cardQuestion', 'answerInteractiveCard',
   'answerCardContent', 'prevBtn', 'revealAnswerBtn', 'nextBtn',
 ]) elements.set(id, new Element('DIV', document));
@@ -94,7 +94,7 @@ context.window.cardsApp = {
 };
 fire(document, 'DOMContentLoaded');
 assert.equal(elements.get('cardQuestion').textContent, input.single ? 'Only question' : 'Question A');
-assert.equal(elements.get('nextBtn').textContent, input.single ? 'Restart Deck' : 'Next');
+assert.equal(elements.get('nextBtn').textContent, input.single ? 'Start again' : 'Next card');
 if (input.single) {
   fire(elements.get('answerInteractiveCard'), 'click');
   assert.equal(vm.runInContext('isAnswerVisible', context), true);
@@ -129,7 +129,7 @@ assert.equal(fire(nativeButton, 'keydown', { key: 'd' }).defaultPrevented, false
 
 assert.equal(fire(body, 'keydown', { key: 'd' }).defaultPrevented, true);
 assert.equal(elements.get('cardQuestion').textContent, 'Question B');
-assert.equal(elements.get('nextBtn').textContent, 'Restart Deck');
+assert.equal(elements.get('nextBtn').textContent, 'Start again');
 assert.equal(fire(body, 'keydown', { key: 'a' }).defaultPrevented, true);
 assert.equal(elements.get('cardQuestion').textContent, 'Question A');
 
@@ -142,8 +142,10 @@ fire(answer, 'click');
 assert.equal(vm.runInContext('isAnswerVisible', context), true, 'pointer toggles once');
 // Both ways of revealing an answer must expose the same state.
 assert.equal(answer.attributes.get('aria-expanded'), 'true');
+assert.equal(elements.get('revealAnswerBtn').textContent, 'Hide answer');
 fire(elements.get('revealAnswerBtn'), 'click');
 assert.equal(elements.get('revealAnswerBtn').attributes.get('aria-expanded'), 'false');
+assert.equal(elements.get('revealAnswerBtn').textContent, 'Show answer');
 assert.equal(vm.runInContext('isAnswerVisible', context), false);
 
 fire(elements.get('nextBtn'), 'click');
@@ -189,8 +191,10 @@ assert.equal(vm.runInContext('currentCardIndex', context), 1);
 assert.ok(!JSON.stringify([...localStorage.values()]).includes('Question B'));
 
 // Practice accepts casing and spacing changes but preserves numeric punctuation.
-elements.get('typeAnswers').checked = true;
-fire(elements.get('typeAnswers'), 'change');
+const mode = elements.get('practiceMode');
+mode.value = 'typed';
+fire(mode, 'change');
+assert.equal(elements.get('recallPanel').hidden, false);
 elements.get('recallAnswer').value = '  ANSWER   b ';
 fire(elements.get('checkRecall'), 'click');
 assert.equal(elements.get('recallResult').textContent, 'Correct!');
@@ -200,7 +204,6 @@ assert.match(elements.get('recallResult').textContent, /Try again/);
 assert.notEqual(vm.runInContext("normalAnswer('-1.5')", context), '15');
 
 // A miss creates a retry pass and a successful retry clears it.
-const mode = elements.get('practiceMode');
 mode.value = 'choice';
 fire(mode, 'change');
 const options = elements.get('practiceOptions');
