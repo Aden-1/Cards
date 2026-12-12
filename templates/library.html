@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} | Cards{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <span class="page-kicker">Public library</span>
+    <h1 class="page-title">{{ heading }}</h1>
+    <nav class="toolbar-row" aria-label="Browse study materials">
+        {% for key, label in [('decks', 'Flashcards'), ('quizzes', 'Quizzes'), ('collections', 'Collections')] %}
+        <a class="{{ 'btn-primary-surface' if key == section else 'btn-surface' }}"
+           href="{{ url_for('library', section=key) }}" {% if key == section %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        <a class="btn-surface" href="{{ url_for('search') }}">Search by topic</a>
+    </nav>
+</section>
+<div class="public-grid">
+    {% for entry, path in entries %}
+    <article class="public-card text-break">
+        <h2 class="h5"><a href="{{ path }}">{{ entry.title or 'Untitled' }}</a></h2>
+        {% if entry.summary %}<p class="muted-copy mb-0">{{ entry.summary | truncate(180) }}</p>{% endif %}
+    </article>
+    {% else %}
+    <p>No public {{ heading | lower }} yet.</p>
+    {% endfor %}
+</div>
+{% if page > 1 or has_next %}
+<nav class="toolbar-row mt-4" aria-label="Library pages">
+    {% if page > 1 %}<a class="btn-surface" rel="prev" href="{{ url_for('library', section=section, page=page-1 if page > 2 else None) }}">Previous page</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if has_next %}<a class="btn-surface" rel="next" href="{{ url_for('library', section=section, page=page+1) }}">Next page</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

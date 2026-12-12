@@ -24,6 +24,7 @@ from .api_contract import (
     request_payload,
     wants_json_success_response,
 )
+from .seo import register_discovery
 from .static_assets import asset_url, asset_version, is_current_asset_version
 from .config import validate_rate_limit
 from .csv_safety import spreadsheet_safe_cell
@@ -424,6 +425,11 @@ def _set_security_headers(response):
         request.endpoint in {'shared_deck', 'shared_quiz', 'quiz_attempt'}
         or 'share_token' in request.args or 'quiz_share_token' in request.args
     )
+    # Cover private downloads, API responses and token links as well as HTML.
+    if (request.endpoint not in {'static', 'robots', 'sitemap', 'sitemap_part'}
+            and not 300 <= response.status_code < 400
+            and (private_link or response.status_code != 200 or not g.get('public_search_page'))):
+        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     if private_link or request.endpoint in {'reset_password', 'verify_email'}:
         response.headers['Referrer-Policy'] = 'no-referrer'
     response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -451,7 +457,7 @@ def _set_security_headers(response):
         and not _current_user()
         and request.endpoint in {
             'index', 'search', 'public_deck_detail', 'public_quiz_detail',
-            'public_collection', 'creator_profile',
+            'public_collection', 'creator_profile', 'library',
         }
         and response.status_code == 200
     ):
@@ -3541,12 +3547,12 @@ def creator_profile_route(username):
     creator = User.query.filter_by(canonical_username=normalized_username, is_active=True).first_or_404()
     per_page = _requested_page_size()
     deck_page = _query_page(
-        Deck.query.filter_by(owned_by=creator.user_id, is_public=True).order_by(Deck.deck_id.desc()),
+        Deck.query.filter_by(owned_by=creator.user_id, is_public=True, is_suspended=False).order_by(Deck.deck_id.desc()),
         max(1, _int_value(request.args.get('deck_page')) or 1),
         per_page,
     )
     quiz_page = _query_page(
-        Quiz.query.filter_by(owned_by=creator.user_id, is_public=True).order_by(Quiz.quiz_id.desc()),
+        Quiz.query.filter_by(owned_by=creator.user_id, is_public=True, is_suspended=False).order_by(Quiz.quiz_id.desc()),
         max(1, _int_value(request.args.get('quiz_page')) or 1),
         per_page,
     )
@@ -4404,6 +4410,7 @@ def register_routes(app, app_limiter=None):
     app_limiter = app_limiter or limiter
     app.extensions['cards_limiter'] = app_limiter
     limiter_token = _ACTIVE_LIMITER.set(app_limiter)
+    register_discovery(app)
     app.before_request(_prepare_security_request)
     app.before_request(_canonicalize_static_asset)
     app.before_request(_validate_csrf)

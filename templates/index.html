@@ -51,7 +51,7 @@
             {# Keep the empty state in the heading instead of reserving a row of cards. #}
             <p class="muted-copy mb-0">{{ 'Find something interesting and start studying.' if featured_decks else 'No featured decks yet. Browse the public library to find a deck.' }}</p>
         </div>
-        <a class="btn-surface" href="{{ url_for('search') }}">Browse All Decks</a>
+        <a class="btn-surface" href="{{ url_for('library', section='decks') }}">Browse All Decks</a>
     </div>
     {% if featured_decks %}
     <div class="deck-grid stagger mt-4" id="featuredDecks">

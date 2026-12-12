@@ -242,6 +242,8 @@ def load_config(overrides=None):
         'RATELIMIT_HEADER_RETRY_AFTER_VALUE': 'delta-seconds',
         'RATELIMIT_STRATEGY': 'fixed-window',
         'RATELIMIT_SWALLOW_ERRORS': False,
+        # Keep crawlers on one domain even when the app also has a Heroku hostname.
+        'SITE_ORIGIN': _env_str('SITE_ORIGIN', 'https://cardslearning.app'),
         'TRUSTED_HOSTS': _env_list('TRUSTED_HOSTS'),
         'TRUST_PROXY_HOPS': _env_int('TRUST_PROXY_HOPS', 0),
     }

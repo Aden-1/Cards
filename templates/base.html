@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{% block title %}Cards{% endblock %}</title>
+    {% set seo = search_metadata() %}
+    <title>{% if seo %}{{ seo.headline }}{% else %}{% block title %}Cards{% endblock %}{% endif %}</title>
+    {% include "_seo.html" %}
     <meta name="theme-color" content="#111827">
     <link rel="manifest" href="{{ asset_url('manifest.webmanifest') }}">
     <link href="{{ asset_url('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
@@ -131,6 +133,7 @@
     <div class="app-shell footer-shell">
         {# Keep policies accessible without signing in or opening the mobile menu. #}
         <nav class="policy-links" aria-label="Policies and support">
+            <a href="{{ url_for('library', section='decks') }}">Public library</a>
             <a href="{{ url_for('policy_privacy') }}">Privacy</a>
             <a href="{{ url_for('policy_terms') }}">Terms</a>
             <a href="{{ url_for('policy_acceptable-use') }}">Acceptable use</a>

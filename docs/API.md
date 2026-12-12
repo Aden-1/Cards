@@ -81,7 +81,9 @@ decks or public decks. Public collection pages never expose a private deck to
 someone other than that deck's owner.
 
 ### Collection Detail
-**GET** `/collections/<collection_id>`
+**GET** `/collections/<collection_slug>`
+
+The numeric route redirects after checking access.
 
 Returns an ordered public collection. Private collections return 404 except to
 their owner, who receives a private preview. Public creator profiles include up
@@ -289,20 +291,30 @@ Response:
 - Rendered HTML search results page.
 
 ### Public Deck Detail
-**GET** `/public_deck`
+**GET** `/decks/<deck_slug>`
+
+Append `/study`, `/match`, `/reorder`, `/master` or `/quiz` to open a practice mode.
+Each mode checks the current access permissions. Old title and ID links redirect
+to the permanent address for public decks.
+
+**GET** `/public_deck` (legacy)
 
 - Query params: `deck_id`
 
 Response:
-- Rendered HTML page for a visible deck, or redirect to `/search` if the deck is missing/inaccessible.
+- Public decks redirect to their permanent address. Authorized private previews render in place. Missing or inaccessible decks redirect to `/search`.
 
 ### Public Quiz Detail
-**GET** `/public_quiz`
+**GET** `/quizzes/<quiz_slug>`
+
+Append `/take` for the quiz launcher. Attempts still use their own tokens.
+
+**GET** `/public_quiz` (legacy)
 
 - Query params: `quiz_id`
 
 Response:
-- Rendered HTML page for a visible quiz, or redirect to `/search` if the quiz is missing/inaccessible.
+- Public quizzes redirect to their permanent address. Authorized private previews render in place. Missing or inaccessible quizzes redirect to `/search`.
 
 Canonical public quiz pages use `GET /quizzes/<quiz_slug>`. An unlisted
 `GET /sq/<token>` link may expose a private quiz for viewing and, when its

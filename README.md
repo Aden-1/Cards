@@ -111,13 +111,27 @@ GPL-3.0 license policy are documented in
 - `/review` works through due cards from every deck in one scheduled review pass
 - `/reorder` runs the ordering game
 - `/search` finds public decks and quizzes
-- `/public_deck` and `/public_quiz` show read-only public content detail pages
-- `/collections/<id>` shows a public collection or its owner-only private preview
+- `/library/decks`, `/library/quizzes` and `/library/collections` list public study materials
+- `/decks/<slug>` and `/quizzes/<slug>` show public content previews
+- `/collections/<slug>` shows a public collection or its owner-only private preview
 - `/quiz` launches deck or custom quizzes
 - `/quiz/history` shows a signed-in learner's retained quiz scores and question outcomes
 - `/edit_quiz` manages custom quizzes
 - `/api/v1/decks` and `/api/v1/quizzes` provide bounded public JSON indexes and detail resources
 - `/service-worker.js` enables offline fallback and recently visited anonymous public-page access
+
+## Permanent links and search engines
+
+Cards generates a permanent link from the title at creation or migration time.
+Renaming the item keeps its link, so avoid personal information in titles even
+if you plan to publish the item later. Old public links redirect automatically.
+Private share links still require their original token.
+
+The release command runs `python -m flask db upgrade` to backfill existing items.
+Set `SITE_ORIGIN` to the public HTTPS origin if it differs from
+`https://cardslearning.app`. Check `/robots.txt` and `/sitemap.xml` after deployment.
+The sitemap updates from the database and can be submitted to Google Search
+Console. No separate job or search service is needed.
 
 ## Local Development Notes
 
