@@ -9,7 +9,8 @@
         <h1 class="page-title">{{ policies[page] }}</h1>
         <p class="muted-copy">Last updated <time datetime="{{ policy_date.isoformat() }}">{{ policy_date.strftime('%B %d, %Y') }}</time></p>
     </header>
-    {% block document %}{% endblock %}
+    {# Nested policy templates also need the shared contact address. #}
+    {% block document scoped %}{% endblock %}
     <hr>
     <p>Questions? Email Cards at <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
     <nav class="policy-links" aria-label="Related policies">

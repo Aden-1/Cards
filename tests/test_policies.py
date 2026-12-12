@@ -14,6 +14,8 @@ class PolicyTests(CardsTestCase):
                 page = self.client.get(path)
                 self.assertEqual(page.status_code, 200)
                 self.assertIn(b"mailto:help@email.cardslearning.app", page.data)
+                # The footer can be correct while a nested email link is blank.
+                self.assertNotIn(b'href="mailto:"', page.data)
                 self.assertIn(b"Pennsylvania", page.data)
                 # Pass CSRF validation so the router can reject writes.
                 self.assertEqual(self.client.post(path, headers=self.csrf()).status_code, 405)
