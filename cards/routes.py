@@ -907,10 +907,9 @@ def login():
 
 def two_factor_challenge():
     from services import (
-        _decrypt_two_factor_secret,
+        consume_totp_code,
         consume_two_factor_recovery_code,
         verify_email_two_factor_code,
-        verify_totp_code,
     )
 
     user = _pending_two_factor_user()
@@ -919,12 +918,11 @@ def two_factor_challenge():
         return redirect(url_for('login', notice='Your sign-in challenge has expired.', level='error'))
     if request.method == 'GET':
         return render_template('two_factor_challenge.html', method=user.two_factor_method)
-    code = (_request_data().get('code') or '').strip()
+    code = str(_request_data().get('code') or '').strip()
     if user.two_factor_method == 'email':
         valid = verify_email_two_factor_code(user, code)
     else:
-        totp_secret = _decrypt_two_factor_secret(user.two_factor_totp_secret or '')
-        valid = bool(totp_secret and verify_totp_code(totp_secret, code))
+        valid = consume_totp_code(user, code)
     recovery_code_used = False
     if not valid:
         recovery_code_used = consume_two_factor_recovery_code(user, code)

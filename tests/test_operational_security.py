@@ -1,5 +1,8 @@
 """Coverage for operational observability and account-security upgrades."""
 
+import time
+from unittest.mock import patch
+
 from models import AuditLog, Card, CardAnswer, Deck, User, db
 from cards.observability import _before_send
 from cards.csv_safety import spreadsheet_safe_cell
@@ -8,6 +11,7 @@ from services import (
     _totp_code,
     begin_totp_setup,
     confirm_totp_setup,
+    consume_totp_code,
     consume_two_factor_recovery_code,
     create_user,
     enable_email_two_factor,
@@ -213,6 +217,20 @@ class OperationalSecurityTests(CardsTestCase):
         self.assertNotIn('person@example.test', event['message'])
         self.assertNotIn('reset-secret', event['message'])
 
+    def test_authenticator_rejects_used_and_older_steps(self):
+        with self.app.app_context(), patch('cards.services.core.time.time', return_value=1800000000):
+            user = self._user('one_time_login')
+            secret, _ = begin_totp_setup(user, 'password12345')
+            setup_code = _totp_code(secret)
+            self.assertTrue(confirm_totp_setup(user, setup_code))
+            self.assertFalse(consume_totp_code(user, setup_code))
+            self.assertFalse(consume_totp_code(user, '１２３４５６'))
+            # A slightly fast phone still works, but its code only works once.
+            next_code = _totp_code(secret, 1800000030)
+            self.assertTrue(consume_totp_code(user, next_code))
+            self.assertFalse(consume_totp_code(user, next_code))
+            self.assertFalse(consume_totp_code(user, setup_code))
+
     def test_totp_login_requires_a_second_code(self):
         with self.app.app_context():
             user = self._user('totp_login_user')
@@ -227,7 +245,9 @@ class OperationalSecurityTests(CardsTestCase):
         self.assertIn('/two-factor', response.headers['Location'])
         with self.client.session_transaction() as session:
             csrf_token = session['csrf_token']
-        response = self.client.post('/two-factor', data={'code': _totp_code(secret), 'csrf_token': csrf_token})
+        # Move to the next authenticator window after enrollment.
+        next_code = _totp_code(secret, time.time() + 30)
+        response = self.client.post('/two-factor', data={'code': next_code, 'csrf_token': csrf_token})
         self.assertEqual(response.status_code, 302)
         with self.client.session_transaction() as session:
             self.assertIn('user_id', session)

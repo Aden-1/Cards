@@ -22,6 +22,8 @@ class User(db.Model):
     auth_version = db.Column(db.Integer, nullable=False, default=0, server_default=db.text('0'))
     two_factor_method = db.Column(db.String(10), nullable=False, default='none', server_default=db.text("'none'"))
     two_factor_totp_secret = db.Column(db.Text, nullable=True)
+    # Remember the last accepted 30-second window, never the code itself.
+    two_factor_totp_last_step = db.Column(db.BigInteger, nullable=True)
     two_factor_totp_pending_secret = db.Column(db.Text, nullable=True)
     two_factor_email_code_hash = db.Column(db.String(255), nullable=True)
     two_factor_email_code_expires_at = db.Column(db.DateTime, nullable=True)

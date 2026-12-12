@@ -1377,12 +1377,33 @@ def _totp_code(secret, at_time=None):
     return f'{value:06d}'
 
 
-def verify_totp_code(secret, code):
+def _matching_totp_step(secret, code):
+    """Allow one step of clock drift and return the matching counter."""
     code = str(code or '').strip()
-    if not code.isdigit() or len(code) != 6:
+    if not secret or not re.fullmatch(r'[0-9]{6}', code):
+        return None
+    current_step = int(time.time() // 30)
+    for step in (current_step, current_step - 1, current_step + 1):
+        if hmac.compare_digest(_totp_code(secret, step * 30), code):
+            return step
+    return None
+
+
+def consume_totp_code(user, code):
+    secret = _decrypt_two_factor_secret(user.two_factor_totp_secret or '')
+    step = _matching_totp_step(secret, code)
+    if step is None:
         return False
-    now = time.time()
-    return any(hmac.compare_digest(_totp_code(secret, now + offset * 30), code) for offset in (-1, 0, 1))
+
+    # Check and advance in one write so simultaneous challenges cannot both win.
+    updated = User.query.filter(
+        User.user_id == user.user_id,
+        User.auth_version == user.auth_version,
+        User.two_factor_method == 'totp',
+        or_(User.two_factor_totp_last_step.is_(None), User.two_factor_totp_last_step < step),
+    ).update({User.two_factor_totp_last_step: step}, synchronize_session=False)
+    db.session.commit()
+    return updated == 1
 
 
 _RECOVERY_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -1477,8 +1498,11 @@ def begin_totp_setup(user, password):
 
 def confirm_totp_setup(user, code):
     secret = _decrypt_two_factor_secret(user.two_factor_totp_pending_secret or '')
-    if not secret or not verify_totp_code(secret, code):
+    step = _matching_totp_step(secret, code)
+    if step is None:
         return False
+    # Enrollment uses up this code too.
+    user.two_factor_totp_last_step = step
     user.two_factor_totp_secret = user.two_factor_totp_pending_secret
     user.two_factor_totp_pending_secret = None
     user.two_factor_method = 'totp'
