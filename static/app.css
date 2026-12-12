@@ -2586,6 +2586,16 @@ form[data-ajax][aria-busy] {
   cursor: progress;
 }
 
+/* Long deck names and unbroken prompts must not widen a narrow screen. */
+main {
+  overflow-wrap: anywhere;
+}
+
+main :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Keep the skip link and keyboard indicator visible above the sticky header. */
 .skip-main:focus {
   position: fixed;
