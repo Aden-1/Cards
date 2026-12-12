@@ -44,6 +44,7 @@
             </form>
             {{ controls(deck_page, pagination_endpoint, pagination_args) }}
         {% if selected_deck_id %}
+        {% include '_exam.html' %}
         <form method="post" action="{{ url_for('master_reset') }}" data-ajax="page" id="masterResetForm">
             <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
             <input type="hidden" name="strategy" value="{{ selected_strategy }}">

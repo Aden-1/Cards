@@ -1,0 +1,31 @@
+{# Keep planning near the strategy selector, outside the practice controls. #}
+<details class="surface p-3 my-3" {% if selected_strategy == 'exam' %}open{% endif %}>
+    <summary class="fw-semibold">Exam preparation{% if exam_plan %} · {{ exam_plan.exam_date }}{% endif %}</summary>
+    {% if exam_progress %}
+    <p class="mt-2 mb-1" role="status">{{ exam_progress.covered }} of {{ mastery_snapshot.cards|length }} cards reviewed.
+        {% if exam_progress.remaining %}Review {{ exam_progress.remaining }} more by the end of today (UTC).
+        {% else %}Daily target reached.{% endif %}</p>
+    <progress class="w-100" max="{{ [1, mastery_snapshot.cards|length]|max }}" value="{{ exam_progress.covered }}" aria-label="Exam coverage"></progress>
+    <p class="small-muted">Rate each card in Mastery. Exam preparation puts unreviewed cards first, starting with weaker cards.</p>
+    {% elif exam_plan %}<p>This exam date has passed.</p>{% endif %}
+    <form class="mt-2" action="{{ url_for('save_exam') }}" method="post" data-ajax="page">
+        <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
+        <label class="form-label" for="examDate">Exam date (UTC)</label>
+        <input type="date" id="examDate" class="form-control mb-2" name="exam_date" required min="{{ today }}" value="{{ exam_plan.exam_date if exam_plan else '' }}">
+        <div class="deck-actions">
+            <button class="btn-surface">Save plan</button>
+            {% if exam_plan %}<button class="btn-surface" name="action" value="remove" formnovalidate>Remove plan</button>{% endif %}
+        </div>
+    </form>
+    {% if mastery_snapshot.cards %}
+    <form class="mt-3" action="{{ url_for('start_quiz') }}" method="post">
+        <input type="hidden" name="quiz_source" value="deck:{{ selected_deck_id }}">
+        <input type="hidden" name="question_count" value="{{ [50, mastery_snapshot.cards|length]|min }}">
+        <label for="examTimer" class="form-label">Mock exam (up to 50 questions)</label>
+        <select class="form-select mb-2" name="time_limit_seconds" id="examTimer">
+            {% for minutes in [5, 10, 20, 30] %}<option value="{{ minutes * 60 }}" {% if minutes == 10 %}selected{% endif %}>{{ minutes }} minutes</option>{% endfor %}
+        </select>
+        <button class="btn-primary-surface">Start mock exam</button>
+    </form>
+    {% endif %}
+</details>

@@ -9,6 +9,13 @@
     <p class="page-description">See your current progress, focus on the cards that need you most, and keep your decks moving forward.</p>
 </section>
 
+<div class="deck-actions mb-3">
+    <a class="btn-surface" href="{{ url_for('master', strategy='exam') }}">Prepare for an exam</a>
+    {% for deadline, deck in exams %}
+    <a class="btn-surface" href="{{ url_for('master', deck_slug=deck.slug, strategy='exam') }}">{{ deck.description }} · {{ deadline }}</a>
+    {% endfor %}
+</div>
+
 {% if dashboard.recommendation %}
 <section class="dashboard-focus fade-in">
     <div>

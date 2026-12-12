@@ -3266,6 +3266,7 @@ def get_mastery_strategy_catalog():
     return [
         {'value': 'linear', 'label': 'Linear', 'requires_sortable': True, 'description': 'Follow the saved deck order from start to finish.'},
         {'value': 'weakest_first', 'label': 'Weakest First', 'requires_sortable': False, 'description': 'Prioritize cards you miss most often or struggle with most.'},
+        {'value': 'exam', 'label': 'Exam preparation', 'requires_sortable': False, 'description': 'Cover the full deck, starting with weaker cards.'},
         {'value': 'spaced', 'label': 'Intelligent (spaced)', 'requires_sortable': False, 'description': 'Review due cards first, then Match trouble spots, new cards and extra practice.'},
         {'value': 'mastery_mix', 'label': 'Mastery Mix', 'requires_sortable': False, 'description': 'Blend weak, learning, and newer cards into one balanced queue.'},
         {'value': 'random', 'label': 'Random', 'requires_sortable': False, 'description': 'Shuffle the remaining cards into a random order.'},
@@ -3274,7 +3275,7 @@ def get_mastery_strategy_catalog():
 
 def normalize_mastery_strategy(strategy, deck_sortable=False):
     requested = (strategy or '').strip().lower()
-    allowed = {'weakest_first', 'spaced', 'mastery_mix', 'random'}
+    allowed = {'exam', 'weakest_first', 'spaced', 'mastery_mix', 'random'}
     if deck_sortable:
         allowed.add('linear')
     return requested if requested in allowed else 'spaced'
@@ -3485,7 +3486,10 @@ def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
 
     normalized_strategy = normalize_mastery_strategy(strategy, deck_sortable=deck.sortable)
     remaining_payloads = [payload for payload in card_payloads if payload['status'] != 'mastered']
-    if normalized_strategy == 'spaced':
+    if normalized_strategy == 'exam':
+        # Include strong cards too so a learner can cover the entire syllabus.
+        queue_payloads = _order_mastery_cards_by_weakest(card_payloads)
+    elif normalized_strategy == 'spaced':
         queue_payloads = _intelligent_queue(user_id, card_payloads)
     else:
         queue_payloads = order_mastery_cards(remaining_payloads, normalized_strategy, deck_sortable=deck.sortable)

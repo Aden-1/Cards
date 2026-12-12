@@ -1931,7 +1931,15 @@ def dashboard():
     from services import get_dashboard_data
 
     user = _current_user()
-    return render_template('dashboard.html', dashboard=get_dashboard_data(user.user_id))
+    from models import Deck, ExamPlan
+    from .services.authorization import current_deck_read_filter
+
+    # Only link to decks the learner can still read.
+    exams = db.session.query(ExamPlan.exam_date, Deck).join(Deck, Deck.deck_id == ExamPlan.deck_id).filter(
+        ExamPlan.user_id == user.user_id, ExamPlan.exam_date >= datetime.now(timezone.utc).date(),
+        current_deck_read_filter(user.user_id),
+    ).order_by(ExamPlan.exam_date).limit(10).all()
+    return render_template('dashboard.html', dashboard=get_dashboard_data(user.user_id), exams=exams)
 
 
 @login_required
@@ -2542,6 +2550,14 @@ def master(deck_slug=None):
     )
 
     mastery_snapshot = get_mastery_snapshot(user_id, selected_deck_id, strategy=selected_strategy) if selected_deck_id else None
+    from models import ExamPlan
+    today = datetime.now(timezone.utc).date()
+    plan = db.session.get(ExamPlan, (user_id, selected_deck_id)) if selected_deck_id else None
+    progress = _exam_progress(plan, mastery_snapshot['cards'], today) if mastery_snapshot else None
+    if selected_strategy == 'exam' and progress:
+        # Preserve weakest-first order within the uncovered and covered groups.
+        mastery_snapshot['queue'].sort(key=lambda card: bool(
+            card['updated_at'] and card['updated_at'].date() >= plan.start_date))
     round_restarted = False
     selected_master_card = mastery_snapshot['current_card'] if mastery_snapshot else None
 
@@ -2576,6 +2592,7 @@ def master(deck_slug=None):
         user_id=user_id,
         decks=deck_data,
         selected_deck_id=selected_deck_id,
+        exam_plan=plan, exam_progress=progress, today=today,
         mastery_snapshot=mastery_snapshot,
         selected_master_card=selected_master_card,
         round_restarted=round_restarted,
@@ -2585,6 +2602,52 @@ def master(deck_slug=None):
         deck_page=deck_page,
         **_pagination_context('master'),
     )
+
+
+@login_required
+def save_exam():
+    from datetime import date
+    from models import ExamPlan
+
+    uid = _current_user_id()
+    deck = current_readable_deck(_int_value(request.form.get('deck_id')), uid)
+    if not deck:
+        abort(404)
+    plan = db.session.get(ExamPlan, (uid, deck.deck_id))
+    today = datetime.now(timezone.utc).date()
+    remove = request.form.get('action') == 'remove'
+    if remove:
+        if plan:
+            db.session.delete(plan)
+    else:
+        try:
+            deadline = date.fromisoformat(request.form.get('exam_date', ''))
+        except ValueError:
+            abort(400, 'Choose a valid exam date.')
+        if deadline < today:
+            abort(400, 'Choose today or a future exam date.')
+        # Editing an active deadline preserves the work already done.
+        if not plan:
+            plan = ExamPlan(user_id=uid, deck_id=deck.deck_id, start_date=today)
+            db.session.add(plan)
+        elif plan.exam_date < today:
+            plan.start_date = today
+        plan.exam_date = deadline
+    db.session.commit()
+    return redirect(url_for('master', deck_slug=deck_url_slug(deck), strategy='spaced' if remove else 'exam'))
+
+
+def _exam_progress(plan, cards, today):
+    from math import ceil
+
+    if not plan or plan.exam_date < today:
+        return None
+    # A cumulative daily goal catches up missed days and credits early practice.
+    days = (plan.exam_date - plan.start_date).days + 1
+    elapsed = (today - plan.start_date).days + 1
+    covered = sum(1 for card in cards if card['updated_at'] and card['updated_at'].date() >= plan.start_date)
+    target = ceil(len(cards) * elapsed / days)
+    return dict(covered=covered, target=target, remaining=max(0, target - covered))
 
 
 @login_required
@@ -2607,7 +2670,8 @@ def master_rate_route():
         return _redirect_with_fragment('master', fragment='mastery-practice', notice='Deck not found.', level='error')
 
     strategy = normalize_mastery_strategy(data.get('strategy') or (user.mastery_strategy_preference if user else None), deck_sortable=deck_record.sortable)
-    user.mastery_strategy_preference = strategy
+    if strategy != 'exam':
+        user.mastery_strategy_preference = strategy
 
     result = record_mastery_rating(user_id=user_id, deck_id=deck_id, card_id=card_id, rating=rating)
     if not result.get('success'):
@@ -2649,7 +2713,8 @@ def master_reset_route():
         return _redirect_with_fragment('master', notice='Deck not found.', level='error')
 
     strategy = normalize_mastery_strategy(data.get('strategy') or (user.mastery_strategy_preference if user else None), deck_sortable=deck_record.sortable)
-    user.mastery_strategy_preference = strategy
+    if strategy != 'exam':
+        user.mastery_strategy_preference = strategy
 
     reset_mastery_progress(user_id=user_id, deck_id=deck_id)
     session.pop('master_seen_cards', None)
@@ -4811,6 +4876,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/edit_quiz_question', endpoint='edit_quiz_question', view_func=_limit(edit_quiz_question_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/delete_quiz_question', endpoint='delete_quiz_question', view_func=_limit(delete_quiz_question_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/score_quiz', endpoint='score_quiz', view_func=_limit(score_quiz_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/master/exam', endpoint='save_exam', view_func=_limit(save_exam, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/master/rate', endpoint='master_rate', view_func=_limit(master_rate_route, 'study_rating', ['POST']), methods=['POST'])
     app.add_url_rule('/master/reset', endpoint='master_reset', view_func=_limit(master_reset_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/review/rate', endpoint='review_queue_rate', view_func=_limit(review_queue_rate_route, 'study_rating', ['POST']), methods=['POST'])

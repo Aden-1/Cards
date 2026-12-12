@@ -252,6 +252,14 @@ class CardStar(db.Model):
     card_id = db.Column(db.Integer, db.ForeignKey('card.card_id', ondelete='CASCADE'), primary_key=True)
 
 
+class ExamPlan(db.Model):
+    """One private study window per learner and deck."""
+    user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)
+    deck_id = db.Column(db.Integer, db.ForeignKey('deck.deck_id', ondelete='CASCADE'), primary_key=True)
+    start_date = db.Column(db.Date, nullable=False)
+    exam_date = db.Column(db.Date, nullable=False)
+
+
 class CardMasteryProgress(db.Model):
     progress_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)

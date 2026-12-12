@@ -32,3 +32,26 @@ class LearningTests(CardsTestCase):
             self.assertEqual(snapshot['current_card']['card_id'], self.first)
             self.assertEqual(snapshot['stats']['remaining'], 2)
         self.assertIn(b'Due for review', self.client.get('/decks/ocean/master').data)
+
+    def test_exam_deadline_coverage_privacy_and_removal(self):
+        data = dict(deck_id=self.deck, exam_date='2000-01-01')
+        self.assertEqual(self.client.post('/master/exam', data=data, headers=self.csrf()).status_code, 400)
+        data['exam_date'] = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
+        page = self.client.post('/master/exam', data=data, headers=self.csrf(), follow_redirects=True)
+        self.assertIn(b'Review 1 more', page.data)
+        rating = dict(deck_id=self.deck, card_id=self.first, rating='understood', strategy='exam')
+        page = self.client.post('/master/rate', data=rating, headers=self.csrf(), follow_redirects=True)
+        self.assertIn(b'Daily target reached', page.data)
+        self.assertIn(data['exam_date'].encode(), self.client.get('/dashboard').data)
+        mock = dict(quiz_source=f'deck:{self.deck}', time_limit_seconds=600, question_count=2)
+        quiz = self.client.post('/quiz/start', data=mock, headers=self.csrf(), follow_redirects=True)
+        self.assertIn(b'quizTimer', quiz.data)
+        other = self.user_session('classmate')
+        self.assertNotIn(b'Daily target reached', self.client.get('/decks/ocean/master?strategy=exam').data)
+        self.assertNotEqual(other, self.uid)
+        self.client.post('/master/exam', data=data, headers=self.csrf())
+        data['action'] = 'remove'
+        self.client.post('/master/exam', data=data, headers=self.csrf())
+        from cards.models import ExamPlan
+        with self.app.app_context():
+            self.assertEqual(ExamPlan.query.one().user_id, self.uid)
