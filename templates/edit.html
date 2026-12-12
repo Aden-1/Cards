@@ -18,7 +18,7 @@
                     <h2 class="h3 mb-1">Create from scratch</h2>
                 </div>
             </div>
-            <form method="post" action="{{ url_for('create_deck') }}" class="section-stack track-unsaved-form">
+            <form method="post" action="{{ url_for('create_deck') }}" data-switch-editor class="section-stack track-unsaved-form" data-ajax="page">
                 <input type="hidden" name="user_id" value="{{ user_id }}">
                 <div>
                     <label class="form-label" for="deckDescription">Deck Name</label>
@@ -103,7 +103,7 @@
                 <div class="score-chip">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</div>
                 <div class="deck-actions mt-auto">
                     <a class="btn-primary-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}#deck-editor">Edit</a>
-                    <form method="post" action="{{ url_for('duplicate_deck') }}">
+                    <form method="post" action="{{ url_for('duplicate_deck') }}" data-switch-editor data-ajax="page">
                         <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                         <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                         <button class="btn-surface" type="submit">Duplicate</button>
@@ -113,7 +113,7 @@
                         <div class="delete-confirm-panel">
                             <p class="mb-3">Delete this entire deck and all cards?</p>
                             <div class="deck-actions">
-                                <form method="post" action="{{ url_for('delete_deck') }}">
+                                <form method="post" action="{{ url_for('delete_deck') }}" data-switch-editor data-ajax="page">
                                     <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                                     <button class="btn-danger-surface" type="submit">Yes, delete deck</button>
                                 </form>
@@ -144,7 +144,7 @@
         <div class="section-stack">
             <article class="editor-card">
                 <div class="panel-header mb-3"><h3 class="h5 mb-0">Deck Settings</h3></div>
-                <form method="post" action="{{ url_for('edit_deck') }}" class="section-stack track-unsaved-form">
+                <form method="post" action="{{ url_for('edit_deck') }}" class="section-stack track-unsaved-form" data-ajax="page">
                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                     <div><label class="form-label" for="editDeckDescription">Name</label><input class="form-control" type="text" id="editDeckDescription" name="description" value="{{ selected_deck.description }}" required></div>
                     <div><label class="form-label" for="editDeckDetailedDescription">Description</label><textarea class="form-control" id="editDeckDetailedDescription" name="detailed_description" rows="2">{{ selected_deck.detailed_description or '' }}</textarea></div>
@@ -173,26 +173,26 @@
             {% if can_manage_sharing %}
             <article class="editor-card" id="sharing">
                 <div class="panel-header mb-3"><div><h3 class="h5 mb-1">Sharing and co-authors</h3><p class="muted-copy mb-0">Create private links or let another account edit this deck.</p></div></div>
-                <form method="post" action="{{ url_for('create_deck_share_link') }}" class="toolbar-row mb-3">
+                <form method="post" action="{{ url_for('create_deck_share_link') }}" class="toolbar-row mb-3" data-ajax="page">
                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                     <label class="form-label mb-0" for="sharePermission">Link permission</label>
                     <select class="form-select" id="sharePermission" name="permission"><option value="view">View only</option><option value="copy">View and copy</option></select>
                     <button class="btn-surface" type="submit">Create link</button>
                 </form>
                 {% for link in share_links %}
-                <div class="answer-row"><a class="answer-row-text" href="{{ url_for('shared_deck', token=link.token, _external=True) }}">{{ url_for('shared_deck', token=link.token, _external=True) }}</a><span class="status-chip info">{{ link.permission }}</span><form method="post" action="{{ url_for('delete_deck_share_link') }}"><input type="hidden" name="token" value="{{ link.token }}"><button class="btn-danger-surface" type="submit">Revoke</button></form></div>
+                <div class="answer-row"><a class="answer-row-text" href="{{ url_for('shared_deck', token=link.token, _external=True) }}">{{ url_for('shared_deck', token=link.token, _external=True) }}</a><span class="status-chip info">{{ link.permission }}</span><form method="post" action="{{ url_for('delete_deck_share_link') }}" data-ajax="page"><input type="hidden" name="token" value="{{ link.token }}"><button class="btn-danger-surface" type="submit">Revoke</button></form></div>
                 {% else %}<p class="small-muted">No unlisted links yet.</p>{% endfor %}
-                <form method="post" action="{{ url_for('add_deck_collaborator') }}" class="toolbar-row mt-4">
+                <form method="post" action="{{ url_for('add_deck_collaborator') }}" class="toolbar-row mt-4" data-ajax="page">
                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}"><label class="form-label mb-0" for="collaboratorUsername">Co-author username</label><input class="form-control" id="collaboratorUsername" name="username" required><button class="btn-surface" type="submit">Add co-author</button>
                 </form>
                 {% for collaborator in collaborators %}
-                <div class="answer-row"><span class="answer-row-text">{{ collaborator.user.username }}</span><form method="post" action="{{ url_for('remove_deck_collaborator') }}"><input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}"><input type="hidden" name="user_id" value="{{ collaborator.user_id }}"><button class="btn-danger-surface" type="submit">Remove</button></form></div>
+                <div class="answer-row"><span class="answer-row-text">{{ collaborator.user.username }}</span><form method="post" action="{{ url_for('remove_deck_collaborator') }}" data-ajax="page"><input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}"><input type="hidden" name="user_id" value="{{ collaborator.user_id }}"><button class="btn-danger-surface" type="submit">Remove</button></form></div>
                 {% else %}<p class="small-muted">No co-authors yet.</p>{% endfor %}
             </article>
             {% endif %}
             <article class="editor-card">
                 <div class="panel-header mb-3"><h3 class="h5 mb-0">Add Card</h3></div>
-                <form method="post" action="{{ url_for('add_card') }}" class="section-stack track-unsaved-form">
+                <form method="post" action="{{ url_for('add_card') }}" class="section-stack track-unsaved-form" data-ajax="page">
                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                     <div><label class="form-label" for="question">Question</label><input class="form-control" type="text" id="question" name="question" required placeholder="e.g., What is the capital of France?"><div class="form-text">Text formatting: **bold**, *italic*, `code`, $inline math$, or $$display math$$. Common LaTeX such as \frac, \sqrt, superscripts, subscripts, and Greek symbols is supported.</div></div>
                     <div class="toolbar-row">
@@ -205,7 +205,7 @@
             </article>
             {% if selected_deck.sortable %}<div class="small-muted">Drag one card onto another to swap order. Swapped cards are briefly highlighted.</div>{% endif %}
             {% if selected_cards %}
-            <form method="post" action="{{ url_for('bulk_cards') }}" class="editor-card" id="bulkCardForm">
+            <form method="post" action="{{ url_for('bulk_cards') }}" class="editor-card" id="bulkCardForm" data-ajax="page">
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                 <div class="panel-header mb-3"><div><h3 class="h5 mb-1">Bulk card tools</h3><p class="small-muted mb-0">Select up to 100 text cards to duplicate, move, or delete in one atomic action.</p></div><button class="btn-surface" id="toggleAllCards" type="button">Select all</button></div>
@@ -244,7 +244,7 @@
                                 <summary class="btn-danger-surface">Remove answer</summary>
                                 <div class="delete-confirm-panel compact">
                                     <p class="mb-3">Remove this answer from the current question?</p>
-                                    <form method="post" action="{{ url_for('delete_answer') }}">
+                                    <form method="post" action="{{ url_for('delete_answer') }}" data-ajax="page">
                                         <input type="hidden" name="answer_id" value="{{ answer.answer_id }}">
                                         <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                         <input type="hidden" name="context" value="edit">
@@ -260,7 +260,7 @@
                         <details class="flex-grow-1">
                             <summary class="btn-primary-surface">Edit Question + Answers</summary>
                             <div class="detail-panel">
-                                <form method="post" action="{{ url_for('edit_card') }}" class="section-stack track-unsaved-form">
+                                <form method="post" action="{{ url_for('edit_card') }}" class="section-stack track-unsaved-form" data-ajax="page">
                                     <input type="hidden" name="card_id" value="{{ card.card_id }}">
                                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                     <div><label class="form-label">Question</label><input class="form-control" type="text" name="question" value="{{ card.question }}" required></div>
@@ -277,7 +277,7 @@
                             <summary class="btn-danger-surface">Delete Card</summary>
                             <div class="delete-confirm-panel">
                                 <p class="mb-3">Delete this card and all of its answers?</p>
-                                <form method="post" action="{{ url_for('delete_card') }}">
+                                <form method="post" action="{{ url_for('delete_card') }}" data-ajax="page">
                                     <input type="hidden" name="card_id" value="{{ card.card_id }}">
                                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                     <button class="btn-danger-surface" type="submit">Yes, delete card</button>
@@ -298,9 +298,20 @@
 {% endblock %}
 
 {% block scripts %}
-{% if selected_deck %}
 <script nonce="{{ csp_nonce }}">
-document.addEventListener('DOMContentLoaded', function() {
+// Bind only new editor nodes after a save. Keep one set of global listeners.
+document.addEventListener('DOMContentLoaded', () => {
+    bindDeckEditor();
+    document.getElementById('deck-editor')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+document.addEventListener('cardsUpdated', bindDeckEditor);
+window.addEventListener('beforeunload', event => {
+    if (document.querySelector('.track-unsaved-form[data-dirty]')) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+function bindDeckEditor() {
     // Store a blank as a normal prompt and answer so it also works in games and exports.
     document.querySelectorAll('[data-make-blank]').forEach(button => {
         button.addEventListener('click', () => {
@@ -321,32 +332,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    const editor = document.getElementById('deck-editor');
-    if (editor) {
-        editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-});
-</script>
-{% endif %}
-<script nonce="{{ csp_nonce }}">
-document.addEventListener('DOMContentLoaded', function() {
-    let hasUnsavedChanges = false;
-    let isSubmittingTrackedForm = false;
-    document.querySelectorAll('form.track-unsaved-form').forEach((form) => {
-        form.querySelectorAll('input, textarea, select').forEach((field) => {
-            field.addEventListener('input', () => { hasUnsavedChanges = true; });
-            field.addEventListener('change', () => { hasUnsavedChanges = true; });
-        });
-        form.addEventListener('submit', () => {
-            isSubmittingTrackedForm = true;
-            hasUnsavedChanges = false;
-        });
-    });
-    window.addEventListener('beforeunload', function(event) {
-        if (hasUnsavedChanges && !isSubmittingTrackedForm) {
-            event.preventDefault();
-            event.returnValue = '';
-        }
+    // A file preview intentionally opens a different page.
+    document.querySelector('form[enctype="multipart/form-data"]')?.addEventListener('submit', event => {
+        delete event.target.dataset.dirty;
     });
     document.querySelectorAll('.close-delete-panel').forEach((button) => {
         button.addEventListener('click', function() {
@@ -356,7 +344,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     document.querySelectorAll('#editableCardsList details').forEach((details) => {
         details.addEventListener('toggle', function() {
-            if (this.open) { this.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            if (this.open && this.querySelector('summary') === document.activeElement) {
+                this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         });
     });
     const bulkForm = document.getElementById('bulkCardForm');
@@ -392,9 +382,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     const cardsList = document.getElementById('editableCardsList');
-    const sortableEnabled = {{ 'true' if selected_deck and selected_deck.sortable else 'false' }};
+    const sortableEnabled = cardsList?.querySelector('.sortable-card');
     if (!cardsList || !sortableEnabled) { return; }
     let activeDrag = null;
+    let saving = false;
     function updatePositionLabels() {
         cardsList.querySelectorAll('.card-editor-item').forEach((item, index) => {
             const label = item.querySelector('[data-role="card-position"]');
@@ -405,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
         cardsList.querySelectorAll('.card-editor-item.drag-over').forEach((item) => item.classList.remove('drag-over'));
     }
     function beginDrag(event, item) {
-        if (event.button !== 0 || event.target.closest('.card-actions') || event.target.closest('.answer-list') || event.target.closest('.bulk-card-select')) { return; }
+        if (saving || event.button !== 0 || event.target.closest('.card-actions') || event.target.closest('.answer-list') || event.target.closest('.bulk-card-select')) { return; }
         const rect = item.getBoundingClientRect();
         const ghost = item.cloneNode(true);
         ghost.classList.add('drag-preview');
@@ -417,6 +408,9 @@ document.addEventListener('DOMContentLoaded', function() {
         item.classList.add('dragging');
         document.body.classList.add('dragging-active');
         activeDrag = { item, ghost, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, target: null };
+        document.addEventListener('pointermove', updateDrag);
+        document.addEventListener('pointerup', endDrag);
+        document.addEventListener('pointercancel', endDrag);
         event.preventDefault();
     }
     function updateDrag(event) {
@@ -433,14 +427,20 @@ document.addEventListener('DOMContentLoaded', function() {
         target.classList.add('drag-over');
         activeDrag.target = target;
     }
-    function endDrag() {
+    function endDrag(event) {
+        document.removeEventListener('pointermove', updateDrag);
+        document.removeEventListener('pointerup', endDrag);
+        document.removeEventListener('pointercancel', endDrag);
         if (!activeDrag) { return; }
+        if (event.type === 'pointercancel') activeDrag.target = null;
         activeDrag.item.style.visibility = '';
         activeDrag.item.classList.remove('dragging');
         document.body.classList.remove('dragging-active');
         clearDragOver();
         if (activeDrag.ghost.parentNode) { activeDrag.ghost.parentNode.removeChild(activeDrag.ghost); }
         if (activeDrag.target && activeDrag.target !== activeDrag.item) {
+            const {item, target} = activeDrag;
+            saving = true;
             const sourceId = Number(activeDrag.item.dataset.cardId);
             const targetId = Number(activeDrag.target.dataset.cardId);
             fetch('{{ url_for("swap_cards") }}', {
@@ -448,22 +448,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken },
                 body: JSON.stringify({ card_id: sourceId, target_card_id: targetId })
             }).then((r) => r.json()).then((data) => {
-                if (data.success) { window.location.reload(); }
+                if (data.success) {
+                    // Move the actual elements to retain their forms and listeners.
+                    const marker = document.createComment('old position');
+                    item.replaceWith(marker);
+                    target.replaceWith(item);
+                    marker.replaceWith(target);
+                    updatePositionLabels();
+                }
                 else if (window.cardsApp) { window.cardsApp.showToast(data.error || 'Unable to swap cards.', 'error'); }
             }).catch(() => {
                 if (window.cardsApp) { window.cardsApp.showToast('Unable to swap cards right now.', 'error'); }
-            });
+            }).finally(() => { saving = false; });
         }
         activeDrag = null;
-        updatePositionLabels();
     }
     cardsList.querySelectorAll('.sortable-card').forEach((item) => {
         item.addEventListener('pointerdown', (event) => beginDrag(event, item));
     });
-    document.addEventListener('pointermove', updateDrag);
-    document.addEventListener('pointerup', endDrag);
-    document.addEventListener('pointercancel', endDrag);
-});
+}
 </script>
 {% endblock %}
 

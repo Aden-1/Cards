@@ -12,7 +12,7 @@
 <section class="section-stack fade-in">
     <article class="editor-card">
         <div class="panel-header mb-3"><div><span class="page-kicker">New Quiz</span><h2 class="h3 mb-1">Create a custom quiz</h2></div></div>
-        <form method="post" action="{{ url_for('create_custom_quiz') }}" class="section-stack track-unsaved-form">
+        <form method="post" action="{{ url_for('create_custom_quiz') }}" data-switch-editor class="section-stack track-unsaved-form" data-ajax="page">
             <div><label class="form-label" for="title">Quiz Title</label><input class="form-control" type="text" id="title" name="title" required placeholder="e.g., SAT Grammar Lightning Check"></div>
             <div><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="2" placeholder="Describe the topic, difficulty, or goal of this quiz."></textarea></div>
             <div><label class="form-label" for="tags">Tags</label><input class="form-control" type="text" id="tags" name="tags" placeholder="e.g., SAT, grammar, punctuation"></div>
@@ -38,7 +38,7 @@
                         <div class="delete-confirm-panel">
                             <p class="mb-3">Delete this entire quiz?</p>
                             <div class="deck-actions">
-                                <form method="post" action="{{ url_for('delete_custom_quiz') }}">
+                                <form method="post" action="{{ url_for('delete_custom_quiz') }}" data-switch-editor data-ajax="page">
                                     <input type="hidden" name="quiz_id" value="{{ q.quiz_id }}">
                                     <button class="btn-danger-surface" type="submit">Yes, delete quiz</button>
                                 </form>
@@ -64,7 +64,7 @@
         <div class="section-stack">
             <article class="editor-card">
                 <h3 class="h5 mb-3">Quiz Settings</h3>
-                <form method="post" action="{{ url_for('edit_custom_quiz') }}" class="section-stack track-unsaved-form">
+                <form method="post" action="{{ url_for('edit_custom_quiz') }}" class="section-stack track-unsaved-form" data-ajax="page">
                     <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                     <div><label class="form-label" for="editQuizTitle">Title</label><input class="form-control" type="text" id="editQuizTitle" name="title" value="{{ selected_quiz.title }}" required placeholder="e.g., SAT Grammar Lightning Check"></div>
                     <div><label class="form-label" for="editQuizDescription">Description</label><textarea class="form-control" id="editQuizDescription" name="description" rows="2" placeholder="Describe the topic, difficulty, or goal of this quiz.">{{ selected_quiz.description or '' }}</textarea></div>
@@ -79,7 +79,7 @@
             </article>
             <article class="editor-card">
                 <h3 class="h5 mb-3">Add Question</h3>
-                <form method="post" action="{{ url_for('add_quiz_question') }}" class="section-stack track-unsaved-form" id="addQuestionForm">
+                <form method="post" action="{{ url_for('add_quiz_question') }}" class="section-stack track-unsaved-form" id="addQuestionForm" data-ajax="page">
                     <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                     <div><label class="form-label">Question Text</label><input class="form-control" type="text" name="question" required placeholder="What is..."><div class="form-text">Supports **bold**, *italic*, `code`, and LaTeX-style math between $...$ or $$...$$.</div></div>
                     <div><label class="form-label">Type</label><select name="q_type" class="form-select" id="newQType"><option value="dynamic">Dynamic: Enter 1-2 correct answers. We'll add 3 random wrong answers from other dynamic questions.</option><option value="static">Static: Enter 2-5 explicit options. Check the 1-2 right ones.</option></select></div>
@@ -94,7 +94,7 @@
             <article class="editor-card" id="quiz-sharing">
                 <h3 class="h5 mb-3">Sharing and co-authors</h3>
                 <p class="muted-copy">Create an unlisted text-only link or invite another user to help edit this quiz.</p>
-                <form method="post" action="{{ url_for('create_quiz_share_link') }}" class="toolbar-row mb-3">
+                <form method="post" action="{{ url_for('create_quiz_share_link') }}" class="toolbar-row mb-3" data-ajax="page">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                     <label class="visually-hidden" for="quizSharePermission">Link permission</label>
@@ -107,7 +107,7 @@
                     <div class="answer-row">
                         <a href="{{ url_for('shared_quiz', token=link.token, _external=True) }}">{{ url_for('shared_quiz', token=link.token, _external=True) }}</a>
                         <span class="status-chip info">{{ link.permission }}</span>
-                        <form method="post" action="{{ url_for('delete_quiz_share_link') }}">
+                        <form method="post" action="{{ url_for('delete_quiz_share_link') }}" data-ajax="page">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                             <input type="hidden" name="token" value="{{ link.token }}">
@@ -117,7 +117,7 @@
                     {% endfor %}
                 </div>
                 {% endif %}
-                <form method="post" action="{{ url_for('add_quiz_collaborator') }}" class="toolbar-row mb-3">
+                <form method="post" action="{{ url_for('add_quiz_collaborator') }}" class="toolbar-row mb-3" data-ajax="page">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                     <label class="visually-hidden" for="quizCollaboratorUsername">Username</label>
@@ -129,7 +129,7 @@
                     {% for collaborator in quiz_collaborators %}
                     <div class="answer-row">
                         <span>{{ collaborator.user.username }}</span>
-                        <form method="post" action="{{ url_for('remove_quiz_collaborator') }}">
+                        <form method="post" action="{{ url_for('remove_quiz_collaborator') }}" data-ajax="page">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                             <input type="hidden" name="user_id" value="{{ collaborator.user_id }}">
@@ -150,8 +150,8 @@
                     {% if q.explanation %}<p class="small-muted mb-0">Explanation: <span data-rich-text>{{ q.explanation }}</span></p>{% endif %}
                     <div class="answer-list mt-3">{% for opt in q.options %}<div class="answer-row"><span class="answer-row-text">{% if opt.is_correct %}<span class="status-chip public me-2">Correct</span>{% else %}<span class="status-chip info me-2">Wrong</span>{% endif %}{{ opt.text }}</span></div>{% endfor %}</div>
                     <div class="card-actions mt-3">
-                        <details class="flex-grow-1"><summary class="btn-primary-surface">Edit Question</summary><div class="detail-panel"><form method="post" action="{{ url_for('edit_quiz_question') }}" class="section-stack track-unsaved-form"><input type="hidden" name="question_id" value="{{ q.question_id }}"><input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}"><div><label class="form-label">Question Text</label><input class="form-control" type="text" name="question" value="{{ q.question }}" required></div><div><label class="form-label">Type</label><select name="q_type" class="form-select editQType" id="editQType_{{ q.question_id }}"><option value="dynamic" {% if q.type == 'dynamic' %}selected{% endif %}>Dynamic</option><option value="static" {% if q.type == 'static' %}selected{% endif %}>Static</option></select></div><div><label class="form-label">Answer style</label><select name="answer_mode" class="form-select"><option value="choice" {% if q.answer_mode == 'choice' %}selected{% endif %}>Choose from options</option><option value="typed" {% if q.answer_mode == 'typed' %}selected{% endif %}>Typed answer (options are accepted answers)</option></select></div><div><label class="form-label">Question pool</label><input class="form-control" name="pool" maxlength="80" value="{{ q.pool or '' }}"></div><div><label class="form-label">Explanation</label><textarea class="form-control" name="explanation" rows="2" maxlength="5000">{{ q.explanation or '' }}</textarea></div><div id="editOptionsArea_{{ q.question_id }}"><label class="form-label">Options / accepted answers</label>{% for i in range(0, 5) %}{% set ext_opt = q.options[i] if q.options|length > i else None %}<div class="input-group input-group-sm mb-2"><div class="input-group-text static-only-tick"{% if q.type != 'static' %} hidden{% endif %}><input class="form-check-input mt-0" type="checkbox" name="is_correct_{{ i+1 }}" value="yes" {% if ext_opt and ext_opt.is_correct and q.type == 'static' %}checked{% endif %}></div><input type="text" class="form-control" name="option_{{ i+1 }}" placeholder="Option {{ i+1 }}..." value="{{ ext_opt.text if ext_opt else '' }}"></div>{% endfor %}</div><div class="form-actions"><button class="btn-primary-surface" type="submit">Save Changes</button></div></form></div></details>
-                        <details class="delete-confirm"><summary class="btn-danger-surface">Delete Question</summary><div class="delete-confirm-panel"><p class="mb-3">Delete this question permanently?</p><form method="post" action="{{ url_for('delete_quiz_question') }}"><input type="hidden" name="question_id" value="{{ q.question_id }}"><input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}"><button class="btn-danger-surface" type="submit">Yes, delete</button></form><button type="button" class="btn-surface close-delete-panel mt-2">Cancel</button></div></details>
+                        <details class="flex-grow-1"><summary class="btn-primary-surface">Edit Question</summary><div class="detail-panel"><form method="post" action="{{ url_for('edit_quiz_question') }}" class="section-stack track-unsaved-form" data-ajax="page"><input type="hidden" name="question_id" value="{{ q.question_id }}"><input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}"><div><label class="form-label">Question Text</label><input class="form-control" type="text" name="question" value="{{ q.question }}" required></div><div><label class="form-label">Type</label><select name="q_type" class="form-select editQType" id="editQType_{{ q.question_id }}"><option value="dynamic" {% if q.type == 'dynamic' %}selected{% endif %}>Dynamic</option><option value="static" {% if q.type == 'static' %}selected{% endif %}>Static</option></select></div><div><label class="form-label">Answer style</label><select name="answer_mode" class="form-select"><option value="choice" {% if q.answer_mode == 'choice' %}selected{% endif %}>Choose from options</option><option value="typed" {% if q.answer_mode == 'typed' %}selected{% endif %}>Typed answer (options are accepted answers)</option></select></div><div><label class="form-label">Question pool</label><input class="form-control" name="pool" maxlength="80" value="{{ q.pool or '' }}"></div><div><label class="form-label">Explanation</label><textarea class="form-control" name="explanation" rows="2" maxlength="5000">{{ q.explanation or '' }}</textarea></div><div id="editOptionsArea_{{ q.question_id }}"><label class="form-label">Options / accepted answers</label>{% for i in range(0, 5) %}{% set ext_opt = q.options[i] if q.options|length > i else None %}<div class="input-group input-group-sm mb-2"><div class="input-group-text static-only-tick"{% if q.type != 'static' %} hidden{% endif %}><input class="form-check-input mt-0" type="checkbox" name="is_correct_{{ i+1 }}" value="yes" {% if ext_opt and ext_opt.is_correct and q.type == 'static' %}checked{% endif %}></div><input type="text" class="form-control" name="option_{{ i+1 }}" placeholder="Option {{ i+1 }}..." value="{{ ext_opt.text if ext_opt else '' }}"></div>{% endfor %}</div><div class="form-actions"><button class="btn-primary-surface" type="submit">Save Changes</button></div></form></div></details>
+                        <details class="delete-confirm"><summary class="btn-danger-surface">Delete Question</summary><div class="delete-confirm-panel"><p class="mb-3">Delete this question permanently?</p><form method="post" action="{{ url_for('delete_quiz_question') }}" data-ajax="page"><input type="hidden" name="question_id" value="{{ q.question_id }}"><input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}"><button class="btn-danger-surface" type="submit">Yes, delete</button></form><button type="button" class="btn-surface close-delete-panel mt-2">Cancel</button></div></details>
                     </div>
                 </article>
                 {% endfor %}
@@ -182,7 +182,10 @@ function updateQTypeUI(selectId, optionsAreaId) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+// New question forms need the same type controls as the initial page.
+document.addEventListener('DOMContentLoaded', bindQuizEditor);
+document.addEventListener('cardsUpdated', bindQuizEditor);
+function bindQuizEditor() {
     updateQTypeUI('newQType', 'newOptionsArea');
     document.getElementById('newQType')?.addEventListener('change', () => updateQTypeUI('newQType', 'newOptionsArea'));
     document.querySelectorAll('.editQType').forEach((el) => {
@@ -196,6 +199,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (details) { details.removeAttribute('open'); }
         });
     });
-});
+}
 </script>
 {% endblock %}

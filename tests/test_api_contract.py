@@ -28,6 +28,22 @@ class ApiContractTests(CardsTestCase):
                 self.assertEqual(response.get_json(), {'count': 1, 'rating': score, 'average': score})
             self.assertEqual(self.client.post(path + '/favorite', data=fields, headers=self.csrf()).status_code, 302)
 
+    def test_ajax_editor_uses_existing_csrf_and_returns_updated_content(self):
+        user_id = self.user_session()
+        with self.app.app_context():
+            deck_id = create_deck(user_id, 'Original title').deck_id
+        fields = {'deck_id': deck_id, 'description': 'Updated title'}
+        # Same-page actions use the existing server-rendered editor after saving.
+        self.assertEqual(self.client.post('/edit_deck', data=fields).status_code, 400)
+        response = self.client.post('/edit_deck', data=fields, headers={
+            **self.csrf(), 'Accept': 'text/html',
+        }, follow_redirects=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'data-page="edit"', response.data)
+        self.assertIn(b'Updated title', response.data)
+        self.assertRegex(response.data, rb'<form [^>]*action="/edit_deck"[^>]*data-ajax="page"')
+        self.assertNotIn(b'location.reload(', response.data)
+
     def test_hybrid_browser_forms_redirect_instead_of_returning_json(self):
         self.user_session('browser-form-contract-user')
 
