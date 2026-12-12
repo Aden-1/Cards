@@ -319,12 +319,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('deck-editor')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 });
 document.addEventListener('cardsUpdated', bindDeckEditor);
-window.addEventListener('beforeunload', event => {
-    if (document.querySelector('.track-unsaved-form[data-dirty]')) {
-        event.preventDefault();
-        event.returnValue = '';
-    }
-});
 function bindDeckEditor() {
     // Store a blank as a normal prompt and answer so it also works in games and exports.
     document.querySelectorAll('[data-make-blank]').forEach(button => {

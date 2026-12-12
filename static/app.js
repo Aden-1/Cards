@@ -619,6 +619,15 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     setupFeedback();
+    // Quiz and deck editors both need a warning on reload or external navigation.
+    if (document.querySelector('.track-unsaved-form')) {
+      window.addEventListener('beforeunload', event => {
+        if (document.querySelector('.track-unsaved-form[data-dirty]')) {
+          event.preventDefault();
+          event.returnValue = '';
+        }
+      });
+    }
     // Keep search filters, pagination and browser history in sync.
     const main = document.querySelector('main');
     if (main.dataset.page === 'search') document.querySelector('.nav-search').dataset.ajax = 'page';
