@@ -84,6 +84,10 @@
     if (quizFinalized) { return; }
     quizFinalized = true;
     if (quizTimer) { window.clearInterval(quizTimer); }
+    // A recovered result is already complete, even on a fresh page load.
+    const timer = document.getElementById('quizTimer');
+    if (timer) { timer.hidden = true; }
+    if (data.scored_answers) { restoreAnswers(data.scored_answers); }
     if (saveTimer) { window.clearTimeout(saveTimer); }
     clearLocalDraft();
     clearError();
@@ -157,6 +161,8 @@
           keepalive: document.visibilityState === 'hidden' && body.length < 60000,
         });
         const data = await readJsonResponse(response);
+        // A late save response must not overwrite the final score status.
+        if (quizFinalized) { return; }
         if (data.finalized && data.result) {
           renderResult(data.result);
         } else {

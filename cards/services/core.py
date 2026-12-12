@@ -3512,16 +3512,16 @@ def _quiz_owner_filter(attempt_token, user_id, session_id):
 
 def _bounded_quiz_answers(answers):
     """Bound client snapshots; correctness still comes from the attempt's answer key."""
-    if not isinstance(answers, dict) or len(answers) > 50:
+    if not isinstance(answers, dict) or len(answers) > _max_quiz_questions():
         raise ValueError('Quiz answers are invalid.')
     bounded = {}
     total_length = 0
     for question_id, values in answers.items():
         if not isinstance(question_id, str) or len(question_id) > 64:
             raise ValueError('Quiz answers are invalid.')
-        if not isinstance(values, list) or len(values) > 10:
+        if not isinstance(values, list) or len(values) > MAX_IMPORT_ANSWERS_PER_CARD:
             raise ValueError('Quiz answers are invalid.')
-        if any(not isinstance(value, str) or len(value) > 2000 for value in values):
+        if any(not isinstance(value, str) or len(value) > MAX_CARD_ANSWER_LENGTH for value in values):
             raise ValueError('Quiz answers are invalid.')
         total_length += sum(len(value) for value in values)
         bounded[question_id] = values
@@ -3785,6 +3785,8 @@ def score_quiz_attempt(attempt_token, user_id, session_id, submitted_answers):
             'success': True,
             'score': score,
             'total': attempt.question_count,
+            # Restore the selections we scored, even if a draft save was still in flight.
+            'scored_answers': selected_answers,
             'results': results,
             'timed_out': timed_out,
             'missed_question_ids': [item['id'] for item in results if not item['is_correct']],
@@ -3811,6 +3813,7 @@ def score_quiz_attempt(attempt_token, user_id, session_id, submitted_answers):
             db.session.add(history)
             db.session.flush()
             result['result_id'] = history.result_id
+        attempt.saved_answers_json = json.dumps(selected_answers)
         attempt.final_result_json = json.dumps(result)
         db.session.commit()
         return result

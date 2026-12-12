@@ -49,6 +49,7 @@ class QuizLifecycleTests(CardsTestCase):
                 self.assertTrue(late_edit['expired'])
                 result = score_quiz_attempt(token, None, 'owner-session', {'1': ['Rome']})
             self.assertTrue(result['timed_out'])
+            self.assertEqual(result['scored_answers'], {'1': ['Paris']})
             self.assertEqual(result['score'], 1)
             self.assertTrue(result['results'][0]['is_correct'])
             with patch('cards.services.core._quiz_now', return_value=T0 + timedelta(seconds=302)):
@@ -76,6 +77,9 @@ class QuizLifecycleTests(CardsTestCase):
                 result = score_quiz_attempt(token, user.user_id, 'owner-session', {'1': ['Paris']})
                 retry = score_quiz_attempt(token, user.user_id, 'owner-session', {'1': ['Rome']})
             self.assertEqual(result, retry)
+            # A fast submit can arrive before the first automatic save.
+            state = get_quiz_attempt_state(token, user.user_id, 'owner-session')
+            self.assertEqual(state['saved_answers'], {'1': ['Paris']})
             self.assertEqual(result['score'], 1)
             self.assertEqual(QuizResult.query.filter_by(attempt_token=token).count(), 1)
             self.assertEqual(get_quiz_attempt_state(token, user.user_id, 'owner-session')['result'], result)

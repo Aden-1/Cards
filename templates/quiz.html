@@ -96,7 +96,7 @@
             <div class="section-stack">
                 {% if q.answer_mode == 'typed' %}
                 <label class="form-label" for="typed_{{ q.id }}">Your answer</label>
-                <input class="form-control typed-answer" id="typed_{{ q.id }}" type="text" autocomplete="off" placeholder="Type your answer">
+                <input class="form-control typed-answer" id="typed_{{ q.id }}" type="text" maxlength="2000" autocomplete="off" placeholder="Type your answer">
                 {% else %}
                 {% for opt in q.options %}
                 <label class="option-row form-check">

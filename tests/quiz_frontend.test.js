@@ -194,6 +194,7 @@ async function main() {
   await tick(); await tick();
   assert.equal(automaticBody.answers['1'][0], 'Paris');
   assert.equal(timed.checkbox.disabled, true);
+  assert.equal(timed.ids.quizTimer.hidden, true);
   assert.equal(timed.ids.retakeQuizForm.hidden, false);
   console.log('quiz frontend: HTTP/network retry, invalid JSON, lost response, save retry, double-click, background expiry passed');
 }
