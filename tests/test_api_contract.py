@@ -28,6 +28,19 @@ class ApiContractTests(CardsTestCase):
                 self.assertEqual(response.get_json(), {'count': 1, 'rating': score, 'average': score})
             self.assertEqual(self.client.post(path + '/favorite', data=fields, headers=self.csrf()).status_code, 302)
 
+    def test_editor_can_move_cards_without_dragging(self):
+        user_id = self.user_session()
+        with self.app.app_context():
+            deck_id = create_deck(user_id, 'Ordered', sortable=True).deck_id
+            first = add_card(deck_id, 'First prompt', ['One']).card_id
+            add_card(deck_id, 'Second prompt', ['Two'])
+        # The alternative to dragging must use the same saved order.
+        response = self.client.post('/move_card', headers=self.csrf(), follow_redirects=True,
+                                    data={'deck_id': deck_id, 'card_id': first, 'direction': 'down'})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Move up: First prompt', response.data)
+        self.assertLess(response.data.index(b'Move up: Second prompt'), response.data.index(b'Move up: First prompt'))
+
     def test_ajax_editor_uses_existing_csrf_and_returns_updated_content(self):
         user_id = self.user_session()
         with self.app.app_context():

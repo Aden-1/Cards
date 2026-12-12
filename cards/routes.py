@@ -3237,7 +3237,10 @@ def move_card_route():
 
     if _wants_json():
         return jsonify({'success': True, **result})
-    return _redirect_with_fragment('edit', deck_id=result.get('deck_id') or deck_id, fragment='deck-editor')
+    # Announce movement even when the learner cannot see the list change.
+    notice = f'Card moved {direction}.' if result.get('moved') else 'Card is already at the edge.'
+    return _redirect_with_fragment('edit', deck_id=result.get('deck_id') or deck_id,
+                                   fragment='deck-editor', notice=notice)
 
 
 # Swap two cards in a sortable deck.

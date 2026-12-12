@@ -203,7 +203,7 @@
                     <div class="form-actions"><button class="btn-primary-surface" type="submit">Add Card</button></div>
                 </form>
             </article>
-            {% if selected_deck.sortable %}<div class="small-muted">Drag one card onto another to swap order. Swapped cards are briefly highlighted.</div>{% endif %}
+            {% if selected_deck.sortable %}<div class="small-muted">Use Move up or Move down, or drag a card onto another to swap positions.</div>{% endif %}
             {% if selected_cards %}
             <form method="post" action="{{ url_for('bulk_cards') }}" class="editor-card" id="bulkCardForm" data-ajax="page">
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
@@ -257,6 +257,20 @@
                     </div>
                     {% endif %}
                     <div class="card-actions mt-3">
+                        {# Give keyboard and touch users the same ordering controls as dragging. #}
+                        {% if selected_deck.sortable and selected_cards|length > 1 %}
+                        <form class="toolbar-row" method="post" action="{{ url_for('move_card') }}" data-ajax="page">
+                            <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
+                            <input type="hidden" name="card_id" value="{{ card.card_id }}">
+                            {% for direction in ['up', 'down'] %}
+                            <button type="submit" class="btn-surface" name="direction" value="{{ direction }}"
+                                    aria-label="Move {{ direction }}: {{ card.question | truncate(60) }}"
+                                    {% if (direction == 'up' and card.position == 1) or (direction == 'down' and card.position == selected_cards|length) %}disabled{% endif %}>
+                                Move {{ direction }}
+                            </button>
+                            {% endfor %}
+                        </form>
+                        {% endif %}
                         <details class="flex-grow-1">
                             <summary class="btn-primary-surface">Edit Question + Answers</summary>
                             <div class="detail-panel">
