@@ -1698,6 +1698,36 @@ summary::-webkit-details-marker {
   flex-wrap: wrap;
 }
 
+/* Keep policy text readable and allow long addresses to wrap on phones. */
+.policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.15rem;
+}
+
+.policy-sheet {
+  max-width: 76ch;
+  margin: 1rem auto 2rem;
+  padding: clamp(1.1rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.policy-sheet h2 {
+  margin: 1.75rem 0 .65rem;
+  font-size: 1.25rem;
+}
+
+.policy-sheet li + li {
+  margin-top: .55rem;
+}
+
+.policy-sheet a, .policy-links a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .fade-in {
   animation: rise-in 620ms ease both;
 }

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ policies[page] }} | Cards{% endblock %}
+{% block content %}
+{# Shared publication details keep all five documents consistent. #}
+{% set contact = 'help@email.cardslearning.app' %}
+<article class="glass-panel policy-sheet">
+    <header>
+        <p class="page-kicker">Cards · Pennsylvania, United States</p>
+        <h1 class="page-title">{{ policies[page] }}</h1>
+        <p class="muted-copy">Last updated <time datetime="2026-12-11">December 11, 2026</time></p>
+    </header>
+    {% block document %}{% endblock %}
+    <hr>
+    <p>Questions? Email Cards at <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
+    <nav class="policy-links" aria-label="Related policies">
+        {% for slug, title in policies.items() if slug != page %}
+        <a href="{{ url_for('policy_' ~ slug) }}">{{ title }}</a>
+        {% endfor %}
+    </nav>
+</article>
+{% endblock %}

@@ -4220,6 +4220,21 @@ def edit_quiz_question_route():
 
 # Route registration.
 # Register every route on the Flask app.
+# Only these fixed paths can select a policy template. Visitors can read them
+# before creating an account, even when registration is closed.
+POLICIES = {
+    'privacy': 'Privacy Policy',
+    'terms': 'Terms of Service',
+    'acceptable-use': 'Acceptable Use',
+    'cookies': 'Cookies and Storage',
+    'contact': 'Contact and Reports',
+}
+
+
+def policy_page(page):
+    return render_template(f'legal/{page}.html', page=page, policies=POLICIES)
+
+
 def register_routes(app, app_limiter=None):
     app_limiter = app_limiter or limiter
     app.extensions['cards_limiter'] = app_limiter
@@ -4256,6 +4271,8 @@ def register_routes(app, app_limiter=None):
         }
 
     # Main pages
+    for page in POLICIES:
+        app.add_url_rule(f'/{page}', endpoint=f'policy_{page}', defaults={'page': page}, view_func=policy_page)
     app.add_url_rule('/', endpoint='index', view_func=index)
     app.add_url_rule('/dashboard', endpoint='dashboard', view_func=dashboard, methods=['GET'])
     app.add_url_rule('/saved', endpoint='saved_decks', view_func=saved_decks_route, methods=['GET'])

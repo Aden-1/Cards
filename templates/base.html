@@ -128,7 +128,14 @@
 </main>
 <footer class="site-footer">
     <div class="app-shell footer-shell">
-        <div>Flashcards taken to the next level.</div>
+        {# Keep policies accessible without signing in or opening the mobile menu. #}
+        <nav class="policy-links" aria-label="Policies and support">
+            <a href="{{ url_for('policy_privacy') }}">Privacy</a>
+            <a href="{{ url_for('policy_terms') }}">Terms</a>
+            <a href="{{ url_for('policy_acceptable-use') }}">Acceptable use</a>
+            <a href="{{ url_for('policy_cookies') }}">Cookies</a>
+            <a href="{{ url_for('policy_contact') }}">Contact</a>
+        </nav>
         <div>&copy; 2026 Cards</div>
     </div>
 </footer>

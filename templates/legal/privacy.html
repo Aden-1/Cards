@@ -1,0 +1,39 @@
+{% extends "legal/layout.html" %}
+{% block document %}
+<p>Cards runs cardslearning.app from Pennsylvania. This policy explains what happens to your information when you browse, study, create an account or share material.</p>
+
+<h2>What we collect and why</h2>
+<ul>
+    <li><strong>Account and security.</strong> We store your username, password hash, optional email and a lookup value derived from it. We use these to sign you in, verify addresses and recover accounts. If you enable two-factor authentication, we store security settings, encrypted authenticator secrets or hashed email codes, and recovery code hashes as applicable.</li>
+    <li><strong>Study activity.</strong> We save decks, imported text, cards, quizzes, answers, drafts, scores, attempt times, mastery progress, favorites, ratings and preferences to support practice, history and reminders.</li>
+    <li><strong>Sharing and safety.</strong> We use permissions, collaboration records, reports and moderation decisions to control access and address abuse. When you contact us, we receive your address and the information you send.</li>
+    <li><strong>Technical records.</strong> Requests can expose IP addresses, browser information, URLs and timestamps. Security logs can include account identifiers, actions and outcomes. We use these records to troubleshoot errors, protect accounts and limit abuse.</li>
+</ul>
+
+<h2>Who can see your work</h2>
+<p>Public material and associated usernames may appear in search, public pages and the Cards API. People can copy or export material where those features are available. Anyone who obtains an unlisted link may be able to open and forward it. A private deck or quiz can still be accessible to collaborators you authorize.</p>
+<p>Changing visibility or revoking a link limits future access through Cards. It cannot retrieve copies, screenshots or offline pages someone already saved. Authorized staff may need access to investigate reports, provide support or maintain the service.</p>
+
+<h2>Services we use</h2>
+<ul>
+    <li><strong>Heroku (Salesforce)</strong> runs the website and background email worker. It handles requests, application processing and operational logs.</li>
+    <li><strong>Aiven</strong> hosts PostgreSQL for accounts, content, progress and audit records. Its Valkey service handles rate limits, queued email jobs and delivery status.</li>
+    <li><strong>Mailgun</strong> processes recipient addresses, message contents, account links, verification codes and delivery records for transactional email.</li>
+    <li><strong>Sentry</strong> helps diagnose errors using information such as stack traces and request context. Cards filters sensitive fields, including credentials and private link tokens, before sending reports.</li>
+    <li><strong>GitHub</strong> hosts the public application source code. Keep personal information and private study material out of public issues. Use the private contact address below instead.</li>
+</ul>
+<p>We use providers to operate Cards. We may also disclose information to comply with legal obligations, protect users or address fraud. Information may be processed in the United States and other countries where providers operate. Cards does not sell personal information or use study activity for targeted advertising.</p>
+
+<h2>Retention and deletion</h2>
+<p>We generally keep your account and saved work while your account exists. To remove your account and owned content, open Account Settings, select Delete Account, enter your password and type <strong>DELETE</strong>. Save any material you want to keep first.</p>
+<p>Security audit records are stored separately and can remain after deletion, including account IDs and IP addresses. We retain records as needed to investigate abuse, resolve disputes and meet legal obligations. Deleted information may remain in backups until those copies expire or are replaced. Providers may keep operational records under their own retention schedules. Other users’ independent copies are unaffected.</p>
+
+<h2>Your choices</h2>
+<p>You can change account settings, manage sharing and delete content. See <a href="{{ url_for('policy_cookies') }}">Cookies and Storage</a> for browser controls. Email us to request access, correction, a copy, deletion, restriction or an appeal. We may need to verify your identity. Available rights depend on where you live. You may also contact your local privacy regulator.</p>
+
+<h2>Young people</h2>
+<p>Cards is for people aged 13 and older. Minors need a parent or guardian’s permission. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided information, contact us so we can investigate and remove it as appropriate. Please do not send a child’s ID documents.</p>
+
+<h2>Security and updates</h2>
+<p>We use measures such as encrypted connections, password hashing and optional two-factor authentication. No online service can guarantee complete security. We update the date above when we revise this policy and will provide additional notice when required.</p>
+{% endblock %}
