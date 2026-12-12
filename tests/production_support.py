@@ -54,6 +54,8 @@ class ProductionTestCase(unittest.TestCase):
         routes.limiter.reset()
         self.client = cards_app.app.test_client()
         with cards_app.app.app_context():
+            # The shared app may already have been imported by another test.
+            self.assertEqual(str(db.engine.url), 'sqlite://', 'Refusing to reset a non-test database')
             db.drop_all()
             db.create_all()
 

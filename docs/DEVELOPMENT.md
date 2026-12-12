@@ -62,7 +62,9 @@ python -m unittest tests.test_api_contract tests.test_architecture
 Use `python -m unittest` for the complete suite. Tests should close streamed
 responses, remove SQLAlchemy sessions, and dispose factory-owned engines.
 
-To exercise PostgreSQL locally, point `DATABASE_URL` at a PostgreSQL database, run migrations, and then run:
+To exercise PostgreSQL locally, run migrations on a disposable test database.
+Set `TEST_POSTGRES_URL` to that migrated database for the smoke test. The
+test skips if this variable is absent and rolls back its writes after the run.
 
 ```powershell
 python -m unittest tests.test_postgres_smoke

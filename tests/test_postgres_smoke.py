@@ -13,19 +13,25 @@ from models import db
 
 class PostgresSmokeTests(unittest.TestCase):
     def setUp(self):
-        cards_app.app.config.update(TESTING=True)
-        self.context = cards_app.app.app_context()
-        self.context.push()
-        if db.engine.dialect.name != 'postgresql':
-            self.context.pop()
-            raise unittest.SkipTest('PostgreSQL smoke coverage runs only against PostgreSQL.')
-        db.create_all()
+        # Never use the website's database settings as permission to run a write test.
+        test_url = os.environ.get('TEST_POSTGRES_URL')
+        if not test_url:
+            self.skipTest('Set TEST_POSTGRES_URL to run the PostgreSQL smoke test.')
+        application = cards_app.create_app({
+            'TESTING': True, 'SQLALCHEMY_DATABASE_URI': test_url, 'REGISTER_ROUTES': False,
+        })
+        self.enterContext(application.app_context())
+        engine = db.engine
+        self.assertEqual(engine.dialect.name, 'postgresql')
+        self.addCleanup(engine.dispose)
 
-    def tearDown(self):
-        db.session.remove()
-        db.drop_all()
-        db.engine.dispose()
-        self.context.pop()
+        # Bind the test session to an outer transaction so even service-level
+        # commits are rolled back on cleanup. Leave the migrated tables intact.
+        connection = self.enterContext(engine.connect())
+        transaction = connection.begin()
+        self.addCleanup(transaction.rollback)
+        db.engines[None] = connection
+        self.addCleanup(db.session.remove)
 
     def test_can_create_public_deck_and_search_it(self):
         suffix = uuid.uuid4().hex[:10]

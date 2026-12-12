@@ -307,11 +307,12 @@ def load_config(overrides=None):
     if not 0 <= config['TRUST_PROXY_HOPS'] <= 5:
         raise RuntimeError('TRUST_PROXY_HOPS must be between 0 and 5.')
 
-    # Heroku manages DATABASE_URL while its add-on is attached. Allow a verified
-    # external database to take over before the old add-on is removed.
+    # The Heroku cutover setting must never redirect local tests or migrations
+    # away from the database explicitly selected for development or testing.
+    external_database = None if allows_memory else _env_str('CARDS_DATABASE_URL')
     database_url = (
         config.get('SQLALCHEMY_DATABASE_URI') or config.get('DATABASE_URL')
-        or _env_str('CARDS_DATABASE_URL') or _env_str('DATABASE_URL')
+        or external_database or _env_str('DATABASE_URL')
     )
     if config['IS_PRODUCTION'] and not database_url:
         raise RuntimeError('DATABASE_URL must be set in production.')

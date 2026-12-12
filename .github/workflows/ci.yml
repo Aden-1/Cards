@@ -88,7 +88,7 @@ jobs:
         env:
           APP_ENV: testing
           SECRET_KEY: ci-test-secret-key
-          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cards_test
+          TEST_POSTGRES_URL: postgresql://postgres:postgres@127.0.0.1:5432/cards_test
         run: python -m unittest tests.test_postgres_smoke -v
 
       - name: Dependency vulnerability scan

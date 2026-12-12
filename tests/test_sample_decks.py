@@ -17,7 +17,9 @@ class SampleDeckTests(unittest.TestCase):
     def setUp(self):
         app.config.update(TESTING=True)
         self.context = app.app_context()
-        self.context.push()
+        self.enterContext(self.context)
+        # Seeding and cleanup must run only in the in-memory fixture.
+        self.assertEqual(str(db.engine.url), 'sqlite://', 'Refusing to reset a non-test database')
         db.drop_all()
         db.create_all()
 
@@ -25,7 +27,6 @@ class SampleDeckTests(unittest.TestCase):
         db.session.remove()
         db.drop_all()
         db.engine.dispose()
-        self.context.pop()
 
     def test_content_meets_sample_requirements(self):
         self.assertEqual(len(SAMPLE_DECKS), 15)

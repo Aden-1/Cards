@@ -156,6 +156,15 @@ class RateLimitingTests(ProductionTestCase):
                 "rediss://explicit-redis.example.test/0",
             )
 
+    def test_local_databases_ignore_the_heroku_cutover_setting(self):
+        # Exercise URL selection only. Never open a connection to the external host.
+        for mode in ('testing', 'development'):
+            with self.subTest(mode=mode), mock.patch.dict(os.environ, {
+                'APP_ENV': mode, 'DATABASE_URL': 'sqlite://',
+                'CARDS_DATABASE_URL': 'postgresql://external.example.test/cards',
+            }, clear=True):
+                self.assertEqual(load_config()['SQLALCHEMY_DATABASE_URI'], 'sqlite://')
+
     def test_external_database_takes_priority_during_cutover(self):
         # The selected database must stay the same when Heroku removes its URL.
         external = "postgresql://external.example.test/cards?sslmode=verify-full"
