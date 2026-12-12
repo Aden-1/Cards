@@ -181,6 +181,10 @@
                 <form method="post" action="{{ url_for('add_card') }}" class="section-stack track-unsaved-form">
                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                     <div><label class="form-label" for="question">Question</label><input class="form-control" type="text" id="question" name="question" required placeholder="e.g., What is the capital of France?"><div class="form-text">Text formatting: **bold**, *italic*, `code`, $inline math$, or $$display math$$. Common LaTeX such as \frac, \sqrt, superscripts, subscripts, and Greek symbols is supported.</div></div>
+                    <div class="toolbar-row">
+                        <button type="button" class="btn-surface" data-make-blank>Make a blank</button>
+                        <span class="small-muted">Select a word or phrase in the question to hide it.</span>
+                    </div>
                     <div><label class="form-label" for="answersInput">Answers</label><textarea class="form-control" id="answersInput" name="answers" rows="4" required placeholder="Separate multiple answers with commas"></textarea><div class="form-text">Example: Capital city, Paris</div></div>
                     <div class="form-actions"><button class="btn-primary-surface" type="submit">Add Card</button></div>
                 </form>
@@ -246,7 +250,11 @@
                                     <input type="hidden" name="card_id" value="{{ card.card_id }}">
                                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                     <div><label class="form-label">Question</label><input class="form-control" type="text" name="question" value="{{ card.question }}" required></div>
-                                    <div><label class="form-label">Answers</label><textarea class="form-control" name="answers" rows="3" required>{{ card.answers | join(', ') }}</textarea><div class="form-text">Comma-separated answers for this question</div></div>
+                                    <div class="toolbar-row">
+                        <button type="button" class="btn-surface" data-make-blank>Make a blank</button>
+                        <span class="small-muted">Select a word or phrase in the question to hide it.</span>
+                    </div>
+                    <div><label class="form-label">Answers</label><textarea class="form-control" name="answers" rows="3" required>{{ card.answers | join(', ') }}</textarea><div class="form-text">Comma-separated answers for this question</div></div>
                                     <div class="form-actions"><button class="btn-primary-surface" type="submit">Save Changes</button></div>
                                 </form>
                             </div>
@@ -279,6 +287,26 @@
 {% if selected_deck %}
 <script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function() {
+    // Store a blank as a normal prompt and answer so it also works in games and exports.
+    document.querySelectorAll('[data-make-blank]').forEach(button => {
+        button.addEventListener('click', () => {
+            const question = button.form.elements.question;
+            const answers = button.form.elements.answers;
+            const selected = question.value.slice(question.selectionStart, question.selectionEnd);
+            const phrase = selected.trim();
+            if (!phrase || phrase.includes(',') || question.value.includes('____')) {
+                window.cardsApp.showToast('Select one phrase without commas in a question with no blanks.', 'error');
+                return;
+            }
+            if (answers.value.trim() && answers.value.trim() !== phrase &&
+                !window.confirm('Replace the current answers with the selected phrase?')) return;
+            question.setRangeText(selected.replace(phrase, () => '____'));
+            answers.value = phrase;
+            answers.dispatchEvent(new Event('input', {bubbles: true}));
+            answers.focus();
+        });
+    });
+
     const editor = document.getElementById('deck-editor');
     if (editor) {
         editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
