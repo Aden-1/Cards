@@ -6,6 +6,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from models import CuratedCollection, Deck, Quiz, User, db
+from services import add_card
 from tests.support import CardsTestCase
 
 
@@ -49,6 +50,8 @@ class DiscoveryTests(CardsTestCase):
     def test_sitemap_only_lists_live_public_pages(self):
         self.assertIn(b'Sitemap: https://cardslearning.app/sitemap.xml', self.guest.get('/robots.txt').data)
         locations = self.locations('/sitemap.xml')
+        for path in ('/search', '/view', '/match', '/reorder', '/quiz', '/login', '/register'):
+            self.assertIn('https://cardslearning.app' + path, locations)
         for suffix in ['/decks/earth-science', '/quizzes/geology', '/collections/earth']:
             self.assertIn('https://cardslearning.app' + suffix, locations)
         for url in locations:
@@ -56,13 +59,50 @@ class DiscoveryTests(CardsTestCase):
             self.assertEqual(response.status_code, 200, url)
             self.assertIn(f'rel="canonical" href="{url}"'.encode(), response.data, url)
             self.assertNotIn('X-Robots-Tag', response.headers)
+            self.assertNotIn(b'noindex', response.data)
         with self.app.app_context():
             db.session.get(User, self.owner).is_active = False
             db.session.commit()
         self.assertNotIn('https://cardslearning.app/decks/earth-science', self.locations('/sitemap.xml'))
 
+    def test_registration_switch_controls_discovery(self):
+        self.app.config['PUBLIC_REGISTRATION_ENABLED'] = False
+        self.assertNotIn('https://cardslearning.app/register', self.locations('/sitemap.xml'))
+        closed = self.guest.get('/register')
+        self.assertEqual(closed.status_code, 403)
+        self.assertIn(b'noindex', closed.data)
+        self.app.config['PUBLIC_REGISTRATION_ENABLED'] = True
+        with self.guest.session_transaction() as state:
+            state['signup_age_group'] = 'adult'
+        self.assertIn(b'noindex', self.guest.get('/register').data)
+
+    def test_public_science_deck_is_discoverable_without_javascript(self):
+        # Simulate a visitor following links from Search without a login.
+        with self.app.app_context():
+            deck = Deck(owned_by=self.owner, description='Science Class', is_public=True,
+                        tags='Biology, Photosynthesis')
+            db.session.add(deck)
+            db.session.commit()
+            add_card(deck.deck_id, 'Which pigment absorbs light?', ['Chlorophyll'])
+        self.assertIn(b'href="/library/decks"', self.guest.get('/search').data)
+        self.assertIn(b'href="/decks/science-class"', self.guest.get('/library/decks').data)
+        url = 'https://cardslearning.app/decks/science-class'
+        self.assertIn(url, self.locations('/sitemap.xml'))
+        html = self.guest.get(url).data
+        self.assertIn(b'<title>Science Class Flashcards | Cards</title>', html)
+        self.assertIn(b'Which pigment absorbs light?', html)
+        self.assertIn(b'Chlorophyll', html)
+        self.assertIn(b'"keywords": ["Biology", "Photosynthesis"]', html)
+        with self.app.app_context():
+            Deck.query.filter_by(slug='science-class').one().is_public = False
+            db.session.commit()
+        self.assertNotIn(url, self.locations('/sitemap.xml'))
+        self.assertEqual(self.guest.get(url).status_code, 404)
+
     def test_no_preview_for_sessions_search_private_or_token_pages(self):
         for path in ('/account', '/decks/earth-science/study', '/collections/secret',
+                     '/login?next=/account', '/decks/earth-science/match', '/decks/earth-science/quiz',
+                     '/view?share_token=private', '/quiz?quiz_share_token=private',
                      '/search?q=private', '/decks/earth-science?share_token=sensitive',
                      '/quizzes/geology/take', '/quizzes/hidden'):
             response = self.client.get(path)

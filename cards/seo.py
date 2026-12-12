@@ -2,7 +2,7 @@
 
 from xml.etree import ElementTree as XML
 
-from flask import Response, abort, current_app, g, render_template, request, url_for
+from flask import Response, abort, current_app, g, render_template, request, session, url_for
 from jinja2 import pass_context
 
 from .extensions import db
@@ -21,6 +21,28 @@ LIBRARY = {
 }
 PAGE_SIZE = 24
 SITEMAP_SIZE = 10000
+
+# Use the same list for search previews and sitemap links. These endpoints
+# also serve personalized forms and activities, so only list their base URLs.
+LANDING_PAGES = {
+    'search': ('Search Flashcards and Quizzes | Cards',
+               'Search public flashcard decks and practice quizzes by subject, class, keyword or tag.'),
+    'view': ('Study Flashcards | Cards',
+             'Choose a flashcard deck, reveal answers at your own pace and review questions with keyboard shortcuts.'),
+    'match': ('Flashcard Matching Game | Cards',
+              'Play a matching game with a flashcard deck. Match each question to its answers and practice tricky pairs.'),
+    'reorder': ('Flashcard Ordering Game | Cards',
+                'Practice sequences by putting shuffled flashcards back in order. Try a timeline or the steps of a process.'),
+    'quiz': ('Take a Practice Quiz | Cards',
+             'Take a public quiz or turn a flashcard deck into a scored practice test. Choose the question count and timer.'),
+    'login': ('Log In to Cards', 'Log in to Cards to access your decks, saved quizzes and study progress.'),
+    'register': ('Create a Cards Account',
+                 'Create a Cards account to build flashcard decks, save quizzes and track your progress.'),
+}
+
+
+def _landing_available(endpoint):
+    return endpoint != 'register' or current_app.config['PUBLIC_REGISTRATION_ENABLED']
 
 
 def _public_rows(section):
@@ -69,11 +91,21 @@ def search_metadata(context):
         return None
     path = request.path
     schema = 'WebPage'
+    details = {}
+    if request.method not in ('GET', 'HEAD'):
+        return None
     if endpoint == 'index':
         title = 'Cards | Flashcards, Practice Quizzes & Study Games'
         description = ('Create and study flashcards, take practice quizzes and play matching games. '
                        'Find public decks by topic and use spaced repetition to review what you learn.')
         schema = 'WebSite'
+    elif endpoint in LANDING_PAGES:
+        # Keep searches, per-deck routes, login destinations and age-check steps private.
+        if request.args or request.view_args or not _landing_available(endpoint):
+            return None
+        if endpoint == 'register' and session.get('signup_age_group'):
+            return None
+        title, description = LANDING_PAGES[endpoint]
     elif endpoint == 'library' and context.get('entries'):
         title = context['heading']
         description = f"Browse public {title.lower()} on Cards. Choose a topic and start studying."
@@ -88,7 +120,14 @@ def search_metadata(context):
             return None
         name = deck.description or 'Untitled'
         title = f'{name} Flashcards | Cards'
-        description = deck.detailed_description or f'Study {name} with {len(deck.cards)} flashcards. Review questions and answers or practice with a matching game.'
+        # Include the topics displayed on the deck, even when its creator skipped the summary.
+        topics = [tag.strip() for tag in (deck.tags or '').split(',') if tag.strip()]
+        details['learningResourceType'] = 'Flashcards'
+        description = deck.detailed_description or f'Study {name} with {len(deck.cards)} flashcards.'
+        if topics:
+            details['keywords'] = topics
+            if not deck.detailed_description:
+                description += f" Review {', '.join(topics)}."
         schema = 'LearningResource'
     elif endpoint == 'public_quiz_detail' and context.get('quiz'):
         quiz = context['quiz']
@@ -129,6 +168,7 @@ def search_metadata(context):
         'name': 'Cards' if schema == 'WebSite' else title, 'headline': title,
         'description': description, 'inLanguage': 'en',
         'image': _absolute(url_for('static', filename='cards-preview.png')),
+        **details,
     }
 
 
@@ -151,8 +191,9 @@ def _xml(paths, index=False):
 def sitemap():
     # Split large sites into bounded files. Keep a single file for smaller sites.
     counts = {section: _public_rows(section).count() for section in LIBRARY}
-    if sum(counts.values()) + 10 <= SITEMAP_SIZE:
-        return _xml(_site_paths(counts) + [
+    pages = _site_paths(counts)
+    if sum(counts.values()) + len(pages) <= SITEMAP_SIZE:
+        return _xml(pages + [
             path for section in LIBRARY for path in _content_paths(section, 1)
         ])
     files = ['/sitemap-pages-1.xml']
@@ -163,6 +204,7 @@ def sitemap():
 
 def _site_paths(counts):
     paths = ['/', '/privacy', '/terms', '/cookies', '/acceptable-use', '/contact']
+    paths.extend(url_for(endpoint) for endpoint in LANDING_PAGES if _landing_available(endpoint))
     paths.extend(url_for('library', section=section) for section, count in counts.items() if count)
     return paths
 

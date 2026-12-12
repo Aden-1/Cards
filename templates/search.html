@@ -19,6 +19,14 @@
     <input id="publicSearchInput" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" value="{{ query }}" placeholder="Search the public library">
     <button class="btn-primary-surface" type="submit">Search</button>
 </form>
+{% if not query %}
+{# Provide direct paths to public content before anyone enters a search. #}
+<nav class="toolbar-row mb-4" aria-label="Browse the public library">
+    <a class="btn-surface" href="{{ url_for('library', section='decks') }}">Browse flashcards</a>
+    <a class="btn-surface" href="{{ url_for('library', section='quizzes') }}">Browse quizzes</a>
+    <a class="btn-surface" href="{{ url_for('library', section='collections') }}">Browse collections</a>
+</nav>
+{% endif %}
 <section class="section-stack">
     <article class="surface p-4 fade-in">
         <div class="panel-header mb-3">

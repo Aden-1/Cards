@@ -34,6 +34,8 @@
             <h2 class="page-title home-section-title">Choose how you want to practice.</h2>
             <div class="hero-actions">
                 <a class="btn-primary-surface home-cta" href="{{ url_for('edit') if current_user else url_for('register') }}">Manage Decks</a>
+                {# A direct link lets visitors reach Search without submitting a query. #}
+                <a class="btn-surface home-cta" href="{{ url_for('search') }}">Search Library</a>
                 <a class="btn-surface home-cta" href="{{ url_for('view') }}">Study Mode</a>
                 <a class="btn-surface home-cta" href="{{ url_for('master') if current_user else url_for('login', next=url_for('master')) }}">Master Mode</a>
                 <a class="btn-surface home-cta" href="{{ url_for('match') }}">Matching Game</a>
