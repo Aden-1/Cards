@@ -3446,16 +3446,21 @@ def toggle_quiz_favorite_route():
         return _login_required_response()
     from models import Quiz, QuizFavorite
 
-    quiz_id = _int_value(_request_data().get('quiz_id'))
+    data = _request_data()
+    quiz_id = _int_value(data.get('quiz_id'))
     quiz = db.session.get(Quiz, quiz_id)
     if not quiz or not quiz.is_public:
         return jsonify({'error': 'Public quiz not found.'}), 404
     favorite = db.session.get(QuizFavorite, (_current_user_id(), quiz_id))
-    if favorite:
+    # Explicit state makes retries safe. Ordinary browser forms still toggle.
+    saved = _as_bool(data['saved']) if 'saved' in data else favorite is None
+    if favorite and not saved:
         db.session.delete(favorite)
-    else:
+    elif not favorite and saved:
         db.session.add(QuizFavorite(user_id=_current_user_id(), quiz_id=quiz_id))
     db.session.commit()
+    if _wants_json():
+        return jsonify(saved=saved)
     return redirect(
         request.referrer
         or url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz))
@@ -3483,6 +3488,12 @@ def rate_quiz_route():
             user_id=_current_user_id(), quiz_id=quiz_id, rating=rating,
         ))
     db.session.commit()
+    if _wants_json():
+        # Return the new totals without rendering the full public page.
+        count, average = db.session.query(
+            db.func.count(QuizRating.user_id), db.func.avg(QuizRating.rating),
+        ).filter_by(quiz_id=quiz_id).one()
+        return jsonify(rating=rating, count=count, average=round(float(average or 0), 1))
     return redirect(
         request.referrer
         or url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz))
@@ -3621,13 +3632,20 @@ def download_deck_tsv_route(deck_id):
 def toggle_deck_favorite_route():
     if not _current_user(): return _login_required_response()
     from models import Deck, DeckFavorite
-    deck_id = _int_value(_request_data().get('deck_id'))
+    data = _request_data()
+    deck_id = _int_value(data.get('deck_id'))
     deck = db.session.get(Deck, deck_id)
     if not deck or not deck.is_public: return jsonify({'error': 'Public deck not found.'}), 404
     favorite = db.session.get(DeckFavorite, (_current_user_id(), deck_id))
-    if favorite: db.session.delete(favorite)
-    else: db.session.add(DeckFavorite(user_id=_current_user_id(), deck_id=deck_id))
+    # Explicit state makes retries safe. Ordinary browser forms still toggle.
+    saved = _as_bool(data['saved']) if 'saved' in data else favorite is None
+    if favorite and not saved:
+        db.session.delete(favorite)
+    elif not favorite and saved:
+        db.session.add(DeckFavorite(user_id=_current_user_id(), deck_id=deck_id))
     db.session.commit()
+    if _wants_json():
+        return jsonify(saved=saved)
     return redirect(request.referrer or url_for('public_deck_detail', deck_slug=deck_url_slug(deck)))
 
 
@@ -3641,6 +3659,12 @@ def rate_deck_route():
     if record: record.rating = rating
     else: db.session.add(DeckRating(user_id=_current_user_id(), deck_id=deck_id, rating=rating))
     db.session.commit()
+    if _wants_json():
+        # Return the new totals without rendering the full public page.
+        count, average = db.session.query(
+            db.func.count(DeckRating.user_id), db.func.avg(DeckRating.rating),
+        ).filter_by(deck_id=deck_id).one()
+        return jsonify(rating=rating, count=count, average=round(float(average or 0), 1))
     return redirect(request.referrer or url_for('public_deck_detail', deck_slug=deck_url_slug(deck)))
 
 

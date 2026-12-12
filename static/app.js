@@ -215,6 +215,74 @@
     }
   };
 
+  // Small interactions only need the confirmed state, not another HTML page.
+  function showCommunityResult(form, result) {
+    if (form.dataset.ajax === 'bookmark') {
+      const button = form.querySelector('button');
+      form.dataset.saved = String(result.saved);
+      if (form.classList.contains('bookmark-form')) {
+        button.classList.toggle('is-bookmarked', result.saved);
+        button.title = result.saved ? 'Remove this deck from your bookmarks' : 'Bookmark this deck';
+        button.setAttribute('aria-label', button.title);
+      } else {
+        button.textContent = result.saved ? 'Remove Save' : 'Save Quiz';
+      }
+      return;
+    }
+    const count = result.count + (result.count === 1 ? ' rating' : ' ratings');
+    const average = result.average.toFixed(1);
+    const summary = document.querySelector('.deck-rating-summary');
+    if (summary) {
+      summary.querySelector('strong').textContent = average + ' / 5';
+      const total = summary.querySelector('.small-muted') || document.createElement('span');
+      total.className = 'small-muted';
+      total.textContent = '(' + count + ')';
+      summary.append(total);
+      form.querySelectorAll('[name="rating"]').forEach(button => {
+        button.classList.toggle('is-selected', Number(button.value) <= result.rating);
+        button.setAttribute('aria-pressed', String(Number(button.value) === result.rating));
+      });
+    } else {
+      document.querySelector('[data-quiz-rating]').textContent = average + ' average from ' + count;
+    }
+    window.cardsApp.showToast('Rating saved.', 'success');
+  }
+
+  // Delegation also works for forms inserted by a search or editor update.
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (event.defaultPrevented || !form.hasAttribute('data-ajax')) return;
+    event.preventDefault();
+    if (form.hasAttribute('aria-busy')) return;
+    const data = new FormData(form);
+    const button = event.submitter;
+    if (button?.name) data.append(button.name, button.value);
+    if (form.dataset.ajax === 'bookmark') data.set('saved', String(form.dataset.saved !== 'true'));
+    // A field named "action" can shadow form.action, so read the HTML attribute.
+    const url = new URL(form.getAttribute('action') || location.href, location.href);
+    if (url.origin !== location.origin) return;
+    const controls = [...form.querySelectorAll('button:enabled, input[type=submit]:enabled')];
+    form.setAttribute('aria-busy', 'true');
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      const response = await fetch(url, {
+        method: 'POST', body: data, mode: 'same-origin',
+        headers: {'X-CSRFToken': window.cardsCsrfToken, Accept: 'application/json'}
+      });
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('Could not confirm the change. Check your sign-in.');
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error?.message || result.error || 'Unable to save.');
+      showCommunityResult(form, result);
+    } catch (error) {
+      window.cardsApp.showToast(error.message, 'error');
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+      form.removeAttribute('aria-busy');
+    }
+  });
+
   function setupFeedback() {
     // Keep the original timestamp as a fallback for browsers without Intl.
     document.querySelectorAll('.feedback-entry time').forEach(function (time) {
@@ -404,7 +472,7 @@
 
     document.querySelectorAll('form').forEach((form) => {
       // Feedback handles its own asynchronous submit and retry state.
-      if (form.id === 'feedbackForm') return;
+      if (form.id === 'feedbackForm' || form.hasAttribute('data-ajax') || form.hasAttribute('data-master-action')) return;
       if ((form.method || '').toLowerCase() !== 'post') {
         return;
       }

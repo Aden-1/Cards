@@ -13,7 +13,7 @@
             <div class="public-deck-heading-main">
                 {% if deck.is_public %}
                     {% if current_user %}
-                    <form method="post" action="{{ url_for('toggle_deck_favorite') }}" class="bookmark-form">
+                    <form method="post" action="{{ url_for('toggle_deck_favorite') }}" data-ajax="bookmark" data-saved="{{ 'true' if is_favorite else 'false' }}" class="bookmark-form">
                         <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                         <button
                             class="bookmark-icon-button{{ ' is-bookmarked' if is_favorite else '' }}"
@@ -58,7 +58,7 @@
                 {% endif %}
             </span>
             {% if current_user %}
-            <form method="post" action="{{ url_for('rate_deck') }}" class="deck-star-rating" aria-label="Rate this deck from 1 to 5 stars">
+            <form method="post" action="{{ url_for('rate_deck') }}" data-ajax="rating" class="deck-star-rating" aria-label="Rate this deck from 1 to 5 stars">
                 <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                 <span class="small-muted rating-prompt">Your rating</span>
                 <span class="star-button-group" role="group" aria-label="Choose a deck rating">

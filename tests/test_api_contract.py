@@ -10,6 +10,24 @@ from tests.support import CardsTestCase
 
 
 class ApiContractTests(CardsTestCase):
+    def test_inline_bookmarks_and_ratings(self):
+        user_id = self.user_session()
+        with self.app.app_context():
+            deck_id = create_deck(user_id, 'Inline deck', is_public=True).deck_id
+            quiz_id = create_custom_quiz(user_id, 'Inline quiz', is_public=True).quiz_id
+        headers = {**self.csrf(), 'Accept': 'application/json'}
+        for path, fields in [('/decks', {'deck_id': deck_id}), ('/quizzes', {'quiz_id': quiz_id})]:
+            # Repeated requests after a lost response must not toggle the save off.
+            for saved in (True, True, False):
+                response = self.client.post(path + '/favorite', headers=headers,
+                                            data={**fields, 'saved': str(saved)})
+                self.assertEqual(response.get_json(), {'saved': saved})
+            for score in (5, 3):
+                response = self.client.post(path + '/rate', headers=headers,
+                                            data={**fields, 'rating': score})
+                self.assertEqual(response.get_json(), {'count': 1, 'rating': score, 'average': score})
+            self.assertEqual(self.client.post(path + '/favorite', data=fields, headers=self.csrf()).status_code, 302)
+
     def test_hybrid_browser_forms_redirect_instead_of_returning_json(self):
         self.user_session('browser-form-contract-user')
 
