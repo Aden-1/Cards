@@ -15,6 +15,39 @@
         </ul>
     </article>
     <article class="auth-card">
+        {# Render only the current step. Account inputs stay off the age screen. #}
+        {% set age_group = session.get('signup_age_group') %}
+        {% if registration_disabled %}
+        <h2 class="h3">Registration is temporarily closed</h2>
+        <p>{{ error }}</p>
+        <a href="{{ url_for('login') }}">Log in to an existing account</a>
+        {% elif age_group == 'under13' %}
+        <h2 class="h3">Registration unavailable</h2>
+        <p role="alert">{{ error }}</p>
+        <a href="{{ url_for('policy_privacy') }}">Read our Privacy Policy</a>
+        {% elif age_group not in ('minor', 'adult') %}
+        <form method="post" action="{{ url_for('register') }}" class="section-stack">
+            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+            <fieldset class="section-stack">
+                <legend class="h3">Which age group are you in?</legend>
+                <p class="muted-copy">We use this to check eligibility. You don’t need to give your birth date.</p>
+                {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+                {% for value, label in [('under13', 'Under 13'), ('minor', '13–17, or older and still a minor where I live'), ('adult', '18 or older and legally an adult where I live')] %}
+                <label class="form-check">
+                    <input class="form-check-input" type="radio" name="age_group" value="{{ value }}" required>
+                    <span class="form-check-label">{{ label }}</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+            <p class="muted-copy">Review our <a href="{{ url_for('policy_terms') }}">Terms of Service</a>,
+                <a href="{{ url_for('policy_acceptable-use') }}">Acceptable Use rules</a>
+                and <a href="{{ url_for('policy_privacy') }}">Privacy Policy</a>.</p>
+            <div class="auth-actions">
+                <button type="submit" class="btn-primary-surface">Continue</button>
+                <a class="btn-surface" href="{{ url_for('login') }}">Log In</a>
+            </div>
+        </form>
+        {% else %}
         <div>
             <span class="page-kicker">Join</span>
             <h2 class="h3 mb-2">Create Account</h2>
@@ -23,38 +56,44 @@
         {% if error %}
         <div class="alert alert-danger mb-0">{{ error }}</div>
         {% endif %}
-        {% if registration_disabled %}
-        <div class="alert alert-warning mb-0">Registration is temporarily disabled while launch checks are in progress.</div>
-        {% endif %}
         <form method="post" action="{{ url_for('register') }}" class="section-stack">
+            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <div>
                 <label class="form-label" for="username">Username</label>
-                <input class="form-control" type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="40" required placeholder="Choose a username" {% if registration_disabled %}disabled{% endif %}>
+                <input class="form-control" type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="40" required placeholder="Choose a username">
             </div>
             <div>
                 <label class="form-label" for="email">Email Optional</label>
-                <input class="form-control" type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" {% if registration_disabled %}disabled{% endif %}>
+                <input class="form-control" type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com">
             </div>
             <div>
                 <label class="form-label" for="password">Password</label>
-                <input class="form-control" type="password" id="password" name="password" autocomplete="new-password" minlength="12" required placeholder="12+ characters with a letter and number" {% if registration_disabled %}disabled{% endif %}>
+                <input class="form-control" type="password" id="password" name="password" autocomplete="new-password" minlength="12" required placeholder="12+ characters with a letter and number">
             </div>
             <div>
                 <label class="form-label" for="confirm_password">Confirm Password</label>
-                <input class="form-control" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="12" required placeholder="Repeat your password" {% if registration_disabled %}disabled{% endif %}>
+                <input class="form-control" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="12" required placeholder="Repeat your password">
             </div>
-            {# Provide the documents before signup without claiming a consent record. #}
-            <p class="muted-copy mb-0">You must be at least 13. Minors need permission from a parent or guardian.
-                Before creating an account, read our
-                <a href="{{ url_for('policy_terms') }}">Terms of Service</a>,
-                <a href="{{ url_for('policy_acceptable-use') }}">Acceptable Use rules</a>
-                and <a href="{{ url_for('policy_privacy') }}">Privacy Policy</a>.
-            </p>
+            <p class="muted-copy mb-0">Read how we handle your information in our
+                <a href="{{ url_for('policy_privacy') }}">Privacy Policy</a>.</p>
+            {% if age_group == 'minor' %}
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="guardian_permission" value="yes" required>
+                <span class="form-check-label">I reviewed the terms and privacy policy with my parent or legal guardian and have their permission to use Cards.</span>
+            </label>
+            {% endif %}
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="acceptTerms" name="accept_terms" value="yes" required>
+                <label class="form-check-label" for="acceptTerms">I agree to the
+                    <a href="{{ url_for('policy_terms') }}">Terms of Service</a> and
+                    <a href="{{ url_for('policy_acceptable-use') }}">Acceptable Use rules</a>.</label>
+            </div>
             <div class="auth-actions">
-                <button class="btn-primary-surface" type="submit" {% if registration_disabled %}disabled{% endif %}>Create Account</button>
+                <button class="btn-primary-surface" type="submit">Create Account</button>
                 <a class="btn-surface" href="{{ url_for('login') }}">Log In</a>
             </div>
         </form>
+        {% endif %}
     </article>
 </section>
 {% endblock %}

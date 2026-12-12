@@ -32,13 +32,22 @@ class AccountLifecycleTests(ProductionTestCase):
         finally:
             cards_app.app.config["TRUSTED_HOSTS"] = previous_hosts
 
-    def test_public_registration_creates_only_standard_users(self):
+    def _start_signup(self):
+        # Complete the age screen before testing account field validation.
         self._csrf()
+        response = self.client.post("/register", data={
+            "age_group": "adult", "csrf_token": "csrf-test-token",
+        })
+        self.assertEqual(response.status_code, 303)
+
+    def test_public_registration_creates_only_standard_users(self):
+        self._start_signup()
         response = self.client.post(
             "/register",
             data={
                 "csrf_token": "csrf-test-token",
                 "username": "member",
+                "accept_terms": "yes",
                 "password": "password12345",
                 "confirm_password": "password12345",
             },
@@ -49,12 +58,13 @@ class AccountLifecycleTests(ProductionTestCase):
             self.assertEqual(User.query.filter_by(username="member").one().role, "standard")
 
     def test_public_registration_rejects_invalid_email_when_provided(self):
-        self._csrf()
+        self._start_signup()
         response = self.client.post(
             "/register",
             data={
                 "csrf_token": "csrf-test-token",
                 "username": "member",
+                "accept_terms": "yes",
                 "email": "not-an-email",
                 "password": "password12345",
                 "confirm_password": "password12345",

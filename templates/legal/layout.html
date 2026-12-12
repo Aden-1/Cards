@@ -7,7 +7,7 @@
     <header>
         <p class="page-kicker">Cards · Pennsylvania, United States</p>
         <h1 class="page-title">{{ policies[page] }}</h1>
-        <p class="muted-copy">Last updated <time datetime="2026-12-11">December 11, 2026</time></p>
+        <p class="muted-copy">Last updated <time datetime="{{ policy_date.isoformat() }}">{{ policy_date.strftime('%B %d, %Y') }}</time></p>
     </header>
     {% block document %}{% endblock %}
     <hr>

@@ -851,6 +851,16 @@ def _queue_account_email(user_id, delivery_type):
         return False
 
 
+# Use the same revision on the policy pages and the registration audit entry.
+POLICY_DATE = datetime(2026, 12, 11).date()
+
+
+def _registration_error(message, status=400):
+    if _wants_json():
+        return api_error(message, status)
+    return render_template('register.html', error=message), status
+
+
 def register():
     from services import create_user, get_user, get_user_by_email
     from models import db
@@ -861,10 +871,31 @@ def register():
             return jsonify({'error': message}), 403
         return render_template('register.html', registration_disabled=True, error=message), 403
 
+    # Ask about eligibility before requesting account details. Keep the result
+    # in the signed session so editing the second form cannot change the answer.
+    age_group = session.get('signup_age_group')
+    if age_group == 'under13':
+        return _registration_error('You cannot create a Cards account at this age.', 403)
     if request.method == 'GET':
         return render_template('register.html')
 
-    data = _request_data()
+    # Only the submitted body can supply age and agreement fields.
+    data = _request_data() if request.is_json else request.form
+    if age_group not in ('minor', 'adult'):
+        choice = data.get('age_group')
+        if choice not in ('under13', 'minor', 'adult'):
+            return _registration_error('Select your age group to continue.')
+        session['signup_age_group'] = choice
+        if choice == 'under13':
+            return _registration_error('You cannot create a Cards account at this age.', 403)
+        # A separate request is always required to create an account.
+        return redirect(url_for('register'), code=303)
+
+    if age_group == 'minor' and data.get('guardian_permission') != 'yes':
+        return _registration_error('You need permission from a parent or legal guardian to sign up.')
+    if data.get('accept_terms') != 'yes':
+        return _registration_error('Please agree to the Terms of Service and Acceptable Use rules.')
+
     username = _display_username_input(data.get('username'))
     email = _canonical_email_input(data.get('email'))
     password = data.get('password') or ''
@@ -891,7 +922,11 @@ def register():
     _complete_login(user)
     if user.email:
         _queue_account_email(user.user_id, 'verification')
-    audit_event('account_registered', user, 'success', target_type='user', target_id=user.user_id)
+    # Record the user's statement, without implying independent verification.
+    audit_event(
+        'account_registered', user, 'success', target_type='user', target_id=user.user_id,
+        terms_accepted=POLICY_DATE.isoformat(), guardian_permission_attested=(age_group == 'minor'),
+    )
     return redirect(url_for('edit', notice='Account created', level='success'))
 
 
@@ -4232,7 +4267,7 @@ POLICIES = {
 
 
 def policy_page(page):
-    return render_template(f'legal/{page}.html', page=page, policies=POLICIES)
+    return render_template(f'legal/{page}.html', page=page, policies=POLICIES, policy_date=POLICY_DATE)
 
 
 def register_routes(app, app_limiter=None):
