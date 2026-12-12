@@ -95,7 +95,7 @@ def _commit_domain_error(message):
 
 
 def _locked_deck(deck_id):
-    """Lock the deck on PostgreSQL; SQLite serializes the eventual writer."""
+    """Lock the deck on PostgreSQL. SQLite ignores SELECT FOR UPDATE."""
     return Deck.query.filter(Deck.deck_id == deck_id).with_for_update().first()
 
 
@@ -2639,13 +2639,18 @@ def add_card(deck_id, question, answers):
     last_error = None
     for _ in range(ORDER_MUTATION_RETRIES):
         db.session.rollback()
-        deck = _locked_deck(deck_id)
-        if not deck:
-            return None
-        max_position = db.session.query(db.func.max(Card.position)).filter_by(deck_id=deck_id).scalar() or 0
-        card = Card(deck_id=deck_id, question=question, position=max_position + 1)
-        db.session.add(card)
         try:
+            # SQLite must reserve the writer before reading the last position.
+            # Otherwise simultaneous inserts can all choose the same number.
+            if db.engine.dialect.name == 'sqlite':
+                db.session.execute(text('BEGIN IMMEDIATE'))
+            if not _locked_deck(deck_id):
+                db.session.rollback()
+                return None
+
+            max_position = db.session.query(db.func.max(Card.position)).filter_by(deck_id=deck_id).scalar() or 0
+            card = Card(deck_id=deck_id, question=question, position=max_position + 1)
+            db.session.add(card)
             db.session.flush()
             db.session.add_all([CardAnswer(card_id=card.card_id, answer=answer_text) for answer_text in answers])
             db.session.commit()

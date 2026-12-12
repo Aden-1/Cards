@@ -4,6 +4,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Barrier
+from unittest.mock import patch
 
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
@@ -217,6 +219,11 @@ class DatabaseInvariantTests(CardsTestCase):
         self.assertEqual([card.card_id for card in remaining], [cards[0].card_id, cards[2].card_id])
         self.assertEqual([card.position for card in remaining], [1, 2])
 
+    def test_missing_deck_releases_the_sqlite_write_lock(self):
+        # A missing deck must not leave the connection holding a writer lock.
+        self.assertIsNone(add_card(999, 'Question', ['Answer']))
+        self.assertFalse(db.session().in_transaction())
+
     def test_concurrent_card_inserts_retry_without_duplicate_positions(self):
         with TemporaryDirectory() as directory:
             database_path = Path(directory) / 'concurrent.db'
@@ -234,16 +241,26 @@ class DatabaseInvariantTests(CardsTestCase):
                 db.session.commit()
                 deck_id = deck.deck_id
 
+            # Start all writers together. Correct position allocation should
+            # succeed on the first attempt without relying on retry timing.
+            start = Barrier(4, timeout=10)
+
             def insert(index):
                 with application.app_context():
+                    start.wait()
                     return add_card(deck_id, f'Concurrent {index}', [f'Answer {index}']).card_id
 
-            with ThreadPoolExecutor(max_workers=4) as executor:
-                card_ids = list(executor.map(insert, range(4)))
+            with patch('cards.services.core.ORDER_MUTATION_RETRIES', 1):
+                with ThreadPoolExecutor(max_workers=4) as executor:
+                    card_ids = list(executor.map(insert, range(4)))
             with application.app_context():
-                positions = [position for (position,) in db.session.query(Card.position).filter_by(deck_id=deck_id).order_by(Card.position)]
-                self.assertEqual(len(card_ids), 4)
-                self.assertEqual(positions, [1, 2, 3, 4])
+                cards = Card.query.filter_by(deck_id=deck_id).order_by(Card.position).all()
+                self.assertEqual(len(set(card_ids)), 4)
+                self.assertEqual([card.position for card in cards], [1, 2, 3, 4])
+                self.assertCountEqual(
+                    [(card.question, card.answers[0].answer) for card in cards],
+                    [(f'Concurrent {index}', f'Answer {index}') for index in range(4)],
+                )
 
             def reorder(_index):
                 with application.app_context():
