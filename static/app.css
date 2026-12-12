@@ -2498,14 +2498,15 @@ summary::-webkit-details-marker {
 }
 
 .study-deck-title > div { flex: 1 1 11rem; }
+.study-deck-links { margin-top: .6rem; gap: .5rem; }
 .study-deck-links a {
   display: inline-flex;
   gap: .35rem;
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  border-color: var(--line-strong);
+  text-decoration: none;
 }
 
 .study-settings {
