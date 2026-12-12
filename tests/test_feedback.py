@@ -9,14 +9,23 @@ from tests.support import CardsTestCase
 
 
 class FeedbackTests(CardsTestCase):
-    def test_guest_can_submit_without_personalizing_cached_pages(self):
+    def test_guest_cannot_view_or_submit_feedback(self):
         page = self.client.get('/')
-        self.assertIn(b'feedbackLauncher', page.data)
+        self.assertNotIn(b'feedbackLauncher', page.data)
+        self.assertNotIn(b'feedbackForm', page.data)
         self.assertEqual(page.headers['X-Cards-Public'], '1')
         self.assertNotIn('Set-Cookie', page.headers)
-        token = self.client.get('/feedback/token')
-        self.assertIn('no-store', token.headers['Cache-Control'])
-        headers = {'X-CSRFToken': token.json['csrf_token']}
+        self.assertEqual(self.client.get('/feedback/token').status_code, 404)
+        # A valid guest CSRF token must never substitute for signing in.
+        result = self.client.post('/feedback', headers=self.csrf(), json={'message': 'Test'})
+        self.assertEqual(result.status_code, 401)
+        with self.app.app_context():
+            self.assertEqual(Feedback.query.count(), 0)
+
+    def test_signed_in_user_can_submit_without_page_details(self):
+        self.user_session()
+        self.assertIn(b'feedbackLauncher', self.client.get('/', follow_redirects=True).data)
+        headers = self.csrf()
         with patch('services.enqueue_account_email') as email:
             result = self.client.post('/feedback', headers=headers, json={
                 'message': '  Please add audio.  ', 'page': 'search', 'include_page': False,
@@ -47,6 +56,7 @@ class FeedbackTests(CardsTestCase):
             self.assertNotEqual(feedback.created_at.year, 1999)
 
     def test_invalid_and_unprotected_submissions_are_rejected(self):
+        self.user_session()
         self.assertEqual(self.client.post('/feedback', json={'message': 'Test'}).status_code, 400)
         for message in (None, [], '   ', 'x' * 2001, 'a\x00b'):
             result = self.client.post('/feedback', headers=self.csrf(), json={'message': message})
@@ -55,6 +65,7 @@ class FeedbackTests(CardsTestCase):
             self.assertEqual(Feedback.query.count(), 0)
 
     def test_feedback_is_rate_limited(self):
+        self.user_session()
         with patch.dict(self.app.config['RATE_LIMITS'], feedback='1 per minute'):
             headers = self.csrf()
             for status in (201, 429):
@@ -62,6 +73,7 @@ class FeedbackTests(CardsTestCase):
                 self.assertEqual(result.status_code, status)
 
     def test_failed_save_does_not_leak_or_keep_the_message(self):
+        self.user_session()
         with patch.object(db.session, 'commit', side_effect=SQLAlchemyError('private message')):
             with self.assertLogs(self.app.logger, level='ERROR') as logs:
                 result = self.client.post('/feedback', headers=self.csrf(), json={'message': 'private message'})

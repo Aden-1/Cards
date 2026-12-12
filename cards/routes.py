@@ -4280,14 +4280,7 @@ def _feedback_page_name(endpoint):
     return labels.get(endpoint, endpoint.replace('_', ' ').title())
 
 
-def feedback_token():
-    # Public HTML can be shared or cached offline. Create a visitor's CSRF
-    # token only when needed, and never put it into the shared page.
-    response = jsonify(csrf_token=_ensure_csrf_token())
-    response.headers['Cache-Control'] = 'private, no-store'
-    return response
-
-
+@login_required
 def submit_feedback():
     from .models import Feedback
 
@@ -4380,7 +4373,6 @@ def register_routes(app, app_limiter=None):
         }
 
     # Main pages
-    app.add_url_rule('/feedback/token', endpoint='feedback_token', view_func=feedback_token)
     app.add_url_rule('/feedback', endpoint='submit_feedback',
                      view_func=_limit(submit_feedback, 'feedback', ['POST']), methods=['POST'])
     app.add_url_rule('/admin/feedback', endpoint='admin_feedback', view_func=admin_feedback)

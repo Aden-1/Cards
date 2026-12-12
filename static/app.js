@@ -261,13 +261,8 @@
       message.readOnly = true;
       if (page) page.disabled = true;
       try {
-        // Guests can start on a public cached page with no session token.
-        let token = window.cardsCsrfToken;
-        if (!token) {
-          const response = await fetch(form.dataset.tokenUrl, { referrerPolicy: 'no-referrer' });
-          if (!response.ok) throw new Error();
-          token = (await response.json()).csrf_token;
-        }
+        // Signed-in pages already include the session's CSRF token.
+        const token = window.cardsCsrfToken;
         const response = await fetch(form.action, {
           method: 'POST', referrerPolicy: 'no-referrer',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
