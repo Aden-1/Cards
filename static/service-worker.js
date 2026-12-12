@@ -1,13 +1,9 @@
-const CACHE_NAME = 'cards-public-v1';
-const PAGE_CACHE_NAME = 'cards-public-pages-v1';
+// Flask supplies the same content hashes used by the public pages.
+const CACHE_NAME = 'cards-public-assets-' + VERSION;
+const PAGE_CACHE_NAME = 'cards-public-pages-' + VERSION;
 const MAX_PUBLIC_PAGES = 40;
-const CORE_ASSETS = [
-  '/static/offline.html',
-  '/static/app.css',
-  '/static/app.js',
-  '/static/vendor/bootstrap/bootstrap.min.css',
-  '/static/vendor/bootstrap/bootstrap.bundle.min.js'
-];
+const offlinePage = CORE_ASSETS.find(path => path.includes('/offline.html?'));
+const offlineStyle = CORE_ASSETS.find(path => path.includes('/app.css?'));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
@@ -23,21 +19,32 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || request.mode !== 'navigate') { return; }
+  if (request.method !== 'GET') { return; }
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) { return; }
-  event.respondWith(fetch(request).then((response) => {
-    if (response.ok && response.headers.get('X-Cards-Public') === '1') {
-      const copy = response.clone();
-      caches.open(PAGE_CACHE_NAME).then(async (cache) => {
-        await cache.put(request, copy);
-        const keys = await cache.keys();
-        await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PUBLIC_PAGES)).map((key) => cache.delete(key)));
-      });
-    }
-    return response;
-  }).catch(async () => {
-    const cached = await caches.match(request);
-    return cached || caches.match('/static/offline.html');
+
+  // The static fallback page has no template engine to append a style hash.
+  const path = url.pathname + url.search;
+  const asset = path === '/static/app.css' ? offlineStyle : path;
+  if (CORE_ASSETS.includes(asset)) {
+    event.respondWith(caches.match(asset, { cacheName: CACHE_NAME })
+      .then(cached => cached || fetch(request)));
+    return;
+  }
+  if (request.mode !== 'navigate') { return; }
+
+  const network = fetch(request);
+  // A redirected response can be public even when its original URL was private.
+  event.waitUntil(network.then(async response => {
+    if (!response.ok || response.redirected || response.headers.get('X-Cards-Public') !== '1') { return; }
+    const copy = response.clone();
+    const cache = await caches.open(PAGE_CACHE_NAME);
+    await cache.put(request, copy);
+    const keys = await cache.keys();
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PUBLIC_PAGES)).map(key => cache.delete(key)));
+  }, () => {}));
+  event.respondWith(network.catch(async () => {
+    const cached = await caches.match(request, { cacheName: PAGE_CACHE_NAME });
+    return cached || caches.match(offlinePage, { cacheName: CACHE_NAME });
   }));
 });

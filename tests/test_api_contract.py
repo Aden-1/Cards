@@ -144,6 +144,9 @@ class ApiContractTests(CardsTestCase):
         self.assertEqual(worker.headers['Service-Worker-Allowed'], '/')
         self.assertIn('no-cache', worker.headers['Cache-Control'])
         self.assertIn(b'X-Cards-Public', worker.data)
+        # Offline requests must match the exact URLs in the rendered page.
+        for asset in re.findall(rb'/static/[^"\s]+\?v=[0-9a-f]{16}', self.client.get('/').data):
+            self.assertIn(asset, worker.data)
     def test_auth_required_json_mutation_has_safe_401(self):
         response = self.client.post(
             '/create_deck',
