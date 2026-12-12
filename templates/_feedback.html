@@ -1,0 +1,36 @@
+{# The only page context available to the widget is a fixed Flask endpoint. #}
+<button type="button" id="feedbackLauncher" class="feedback-launcher" aria-label="Give feedback"
+        aria-haspopup="dialog" aria-controls="feedbackDialog" hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M8 19H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-5l-5 3z"/>
+        <path d="M7.5 9h9M7.5 13h5.5"/>
+    </svg>
+    <span>Feedback</span>
+</button>
+<dialog class="feedback-dialog" id="feedbackDialog" aria-labelledby="feedbackHeading">
+    <div class="panel-header">
+        <h2 class="h4 mb-0" id="feedbackHeading">Share feedback</h2>
+        <button type="button" class="feedback-close" aria-label="Close feedback">&times;</button>
+    </div>
+    <form id="feedbackForm" method="post" action="{{ url_for('submit_feedback') }}"
+          data-token-url="{{ url_for('feedback_token') }}">
+        <label for="feedbackText">What could we improve?</label>
+        <textarea class="form-control" id="feedbackText" maxlength="2000" rows="5"
+                  placeholder="Tell us what worked or what got in your way." required autofocus></textarea>
+        <div class="feedback-count small-muted"><span id="feedbackCount">0</span> / 2,000</div>
+        {% if feedback_page_name %}
+        <label class="form-check">
+            <input type="checkbox" class="form-check-input" id="feedbackPage" value="{{ request.endpoint }}">
+            <span class="form-check-label">Include this page ({{ feedback_page_name }})</span>
+        </label>
+        {% endif %}
+        <p class="small-muted">Only Cards admins can read submissions. We save the time automatically. Please leave out personal details.</p>
+        <p id="feedbackError" class="alert alert-danger" role="alert" hidden></p>
+        <button type="submit" class="btn-primary-surface w-100">Send feedback</button>
+    </form>
+    <div id="feedbackThanks" role="status" hidden>
+        <p>Thanks! Your feedback has been saved.</p>
+        <button type="button" class="btn-surface w-100">Done</button>
+    </div>
+</dialog>

@@ -20,6 +20,7 @@ DEFAULT_RATE_LIMITS = {
     'account': '10 per hour',
     'delete_account': '3 per hour',
     'admin_users': '30 per hour',
+    'feedback': '10 per hour',
     'start_quiz': '10 per minute',
     'search': '60 per minute',
     'import_deck': '10 per hour',

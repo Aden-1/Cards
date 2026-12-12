@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from flask import Response, abort, current_app, g, jsonify, redirect, render_template, request, session, url_for
 from flask_limiter.util import get_remote_address
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy import text
 from sqlalchemy.orm import joinedload, selectinload
 from .api_contract import (
@@ -4270,8 +4270,64 @@ def edit_quiz_question_route():
     
     return _redirect_with_fragment('edit_quiz_route', fragment='quiz-editor', quiz_id=quiz_id, notice='Question updated', level='success')
 
-# Route registration.
-# Register every route on the Flask app.
+# Feedback uses page names rather than URLs, which can contain private tokens.
+def _feedback_page_name(endpoint):
+    labels = {
+        'index': 'Home', 'view': 'Study Cards', 'edit': 'Manage Decks',
+        'edit_quiz_route': 'Manage Quizzes', 'match': 'Matching Game',
+        'master': 'Master Deck', 'reorder': 'Reorder Game', 'quiz': 'Take a Quiz',
+    }
+    return labels.get(endpoint, endpoint.replace('_', ' ').title())
+
+
+def feedback_token():
+    # Public HTML can be shared or cached offline. Create a visitor's CSRF
+    # token only when needed, and never put it into the shared page.
+    response = jsonify(csrf_token=_ensure_csrf_token())
+    response.headers['Cache-Control'] = 'private, no-store'
+    return response
+
+
+def submit_feedback():
+    from .models import Feedback
+
+    if session.get('signup_age_group') == 'under13':
+        return api_error('Feedback is unavailable for this session.', 403)
+    if not request.is_json:
+        return api_error('Feedback requires JSON.', 415)
+    data = _request_data()
+    message = data.get('message')
+    if not isinstance(message, str) or not message.strip() or len(message) > 2000 or '\x00' in message:
+        return api_error('Enter a message of up to 2,000 characters.', 400)
+
+    # Accept only registered endpoint names, never a path supplied by a visitor.
+    page = None
+    if data.get('include_page') is True:
+        endpoint = data.get('page')
+        if not isinstance(endpoint, str) or endpoint not in current_app.view_functions:
+            return api_error('Uncheck the page option or refresh this page.', 400)
+        page = _feedback_page_name(endpoint)
+
+    try:
+        db.session.add(Feedback(message=message.strip(), page=page))
+        db.session.commit()
+    except SQLAlchemyError:
+        # SQL exception details can contain the message. Report only the failure.
+        db.session.rollback()
+        current_app.logger.error('feedback_save_failed')
+        return api_error('Could not save feedback. Please try again later.', 503)
+    return jsonify(saved=True), 201
+
+
+@admin_required
+def admin_feedback():
+    from .models import Feedback
+
+    # The primary key provides a stable order even for simultaneous submissions.
+    rows = _query_page(Feedback.query.order_by(Feedback.feedback_id.desc()), _requested_page(), 20)
+    return render_template('admin_feedback.html', messages=rows['items'], pagination=rows)
+
+
 # Only these fixed paths can select a policy template. Visitors can read them
 # before creating an account, even when registration is closed.
 POLICIES = {
@@ -4305,6 +4361,7 @@ def register_routes(app, app_limiter=None):
         csrf_token_required = _page_needs_csrf_token(user)
         return {
             'current_user': user,
+            'feedback_page_name': _feedback_page_name(request.endpoint) if request.endpoint else None,
             'active_theme': (user.theme_preference if user else None),
             'study_reminder': ({
                 'enabled': user.study_reminder_enabled,
@@ -4323,6 +4380,10 @@ def register_routes(app, app_limiter=None):
         }
 
     # Main pages
+    app.add_url_rule('/feedback/token', endpoint='feedback_token', view_func=feedback_token)
+    app.add_url_rule('/feedback', endpoint='submit_feedback',
+                     view_func=_limit(submit_feedback, 'feedback', ['POST']), methods=['POST'])
+    app.add_url_rule('/admin/feedback', endpoint='admin_feedback', view_func=admin_feedback)
     for page in POLICIES:
         app.add_url_rule(f'/{page}', endpoint=f'policy_{page}', defaults={'page': page}, view_func=policy_page)
     app.add_url_rule('/', endpoint='index', view_func=index)

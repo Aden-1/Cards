@@ -75,6 +75,7 @@
                             <li><a class="dropdown-item" href="{{ url_for('admin_users') }}">Admin Users</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('admin_featured_content') }}">Featured Content</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('admin_audit_log') }}">Audit Log</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_feedback') }}">Feedback Inbox</a></li>
                             {% endif %}
                             {% if current_user.role in ('moderator', 'admin') %}
                             <li><a class="dropdown-item" href="{{ url_for('moderation_reports') }}">Moderation Reports</a></li>
@@ -139,6 +140,7 @@
         <div>&copy; 2026 Cards</div>
     </div>
 </footer>
+{% include "_feedback.html" %}
 <script nonce="{{ csp_nonce }}" src="{{ asset_url('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
 <script nonce="{{ csp_nonce }}">
 window.cardsCsrfToken = {{ (ensure_csrf_token() if csrf_token_required else '') | tojson }};

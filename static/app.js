@@ -207,7 +207,102 @@
     }
   };
 
+  function setupFeedback() {
+    // Keep the original timestamp as a fallback for browsers without Intl.
+    document.querySelectorAll('.feedback-entry time').forEach(function (time) {
+      time.textContent = new Date(time.dateTime).toLocaleString();
+    });
+
+    const launcher = document.getElementById('feedbackLauncher');
+    const dialog = document.getElementById('feedbackDialog');
+    if (!launcher || !dialog) return;
+    const form = document.getElementById('feedbackForm');
+    const message = document.getElementById('feedbackText');
+    const count = document.getElementById('feedbackCount');
+    const page = document.getElementById('feedbackPage');
+    const error = document.getElementById('feedbackError');
+    const submit = form.querySelector('button[type="submit"]');
+    const thanks = document.getElementById('feedbackThanks');
+    const done = thanks.querySelector('button');
+
+    // A native dialog handles Escape and keyboard focus without leaving a quiz.
+    launcher.hidden = false;
+    launcher.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('.feedback-close').addEventListener('click', () => dialog.close());
+    done.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', function () {
+      thanks.hidden = true;
+      form.hidden = false;
+      launcher.focus({ preventScroll: true });
+    });
+    message.addEventListener('input', function () {
+      count.textContent = message.value.length;
+      error.hidden = true;
+    });
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const body = { message: message.value.trim() };
+      if (!body.message) {
+        error.textContent = 'Write a message before sending.';
+        error.hidden = false;
+        message.focus();
+        return;
+      }
+      // Never send the URL, query, fragment or page title with feedback.
+      if (page && page.checked) {
+        body.include_page = true;
+        body.page = page.value;
+      }
+      error.hidden = true;
+      submit.disabled = true;
+      submit.textContent = 'Saving…';
+      message.readOnly = true;
+      if (page) page.disabled = true;
+      try {
+        // Guests can start on a public cached page with no session token.
+        let token = window.cardsCsrfToken;
+        if (!token) {
+          const response = await fetch(form.dataset.tokenUrl, { referrerPolicy: 'no-referrer' });
+          if (!response.ok) throw new Error();
+          token = (await response.json()).csrf_token;
+        }
+        const response = await fetch(form.action, {
+          method: 'POST', referrerPolicy: 'no-referrer',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+          body: JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.saved) {
+          error.textContent = result.error || 'Could not save feedback. Please try again.';
+          error.hidden = false;
+          return;
+        }
+        form.reset();
+        count.textContent = '0';
+        if (dialog.open) {
+          form.hidden = true;
+          thanks.hidden = false;
+          done.focus();
+        } else {
+          window.cardsApp.showToast('Feedback saved.', 'success');
+        }
+      } catch {
+        // Keep the draft on screen if the connection drops.
+        error.textContent = 'Could not confirm delivery. Check your connection and try again.';
+        error.hidden = false;
+      } finally {
+        message.readOnly = false;
+        if (page) page.disabled = false;
+        submit.disabled = false;
+        submit.textContent = 'Send feedback';
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    setupFeedback();
     const tokenExchange = document.querySelector('[data-token-exchange]');
     if (tokenExchange) {
       const fragment = new URLSearchParams(window.location.hash.slice(1));
@@ -305,6 +400,8 @@
     }
 
     document.querySelectorAll('form').forEach((form) => {
+      // Feedback handles its own asynchronous submit and retry state.
+      if (form.id === 'feedbackForm') return;
       if ((form.method || '').toLowerCase() !== 'post') {
         return;
       }

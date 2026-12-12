@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import controls %}
+{% block title %}Feedback Inbox | Cards{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <span class="page-kicker">Admin Console</span>
+    <h1 class="page-title">Feedback inbox</h1>
+    <p class="page-description">Newest first. Times are shown in your local time zone.</p>
+</section>
+<section class="section-stack" aria-label="Feedback messages">
+    {% for item in messages %}
+    <article class="glass-panel feedback-entry">
+        <header class="panel-header">
+            <span class="status-chip">{{ item.page or 'Page not included' }}</span>
+            {# SQLite returns naive UTC. PostgreSQL includes its timezone offset. #}
+            <time class="small-muted" datetime="{{ item.created_at.isoformat() }}{% if not item.created_at.tzinfo %}Z{% endif %}">
+                {{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} {{ item.created_at.tzname() or 'UTC' }}
+            </time>
+        </header>
+        <p>{{ item.message }}</p>
+    </article>
+    {% else %}
+    <div class="empty-card">No feedback yet. New messages will appear here.</div>
+    {% endfor %}
+</section>
+{{ controls(pagination, 'admin_feedback', {}) }}
+{% endblock %}

@@ -1168,10 +1168,103 @@ textarea.form-control[rows="2"] {
   display: flex;
 }
 
+/* Keep the launcher clear of phone gesture areas and existing status toasts. */
+.feedback-launcher,
+.feedback-dialog {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  box-shadow: var(--shadow-card);
+}
+
+.feedback-launcher {
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .8rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2rem;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+
+.feedback-launcher:hover {
+  transform: translateY(-2px);
+}
+
+.feedback-dialog {
+  margin: 0;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+  padding: 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.feedback-dialog::backdrop {
+  background: rgba(6, 15, 38, .25);
+}
+
+.feedback-dialog .panel-header {
+  align-items: center;
+  margin-bottom: .85rem;
+}
+
+.feedback-close {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.feedback-dialog .small-muted {
+  font-size: .88rem;
+}
+
+.feedback-count {
+  text-align: right;
+  margin: .3rem 0;
+}
+
+.feedback-entry {
+  padding: 1.2rem;
+}
+
+.feedback-entry p {
+  margin: .75rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.site-footer .footer-shell {
+  padding-right: 9rem;
+}
+
+@media (max-width: 700px) {
+  .feedback-launcher {
+    padding: .75rem;
+  }
+  .feedback-launcher span {
+    display: none;
+  }
+  .site-footer .footer-shell {
+    padding-right: 3.75rem;
+  }
+}
+
 .feedback-message {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
   z-index: 100;
   min-width: 240px;
   max-width: min(360px, calc(100vw - 2rem));

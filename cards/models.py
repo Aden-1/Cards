@@ -68,6 +68,14 @@ class User(db.Model):
         return self.is_active and self.role == 'admin'
 
 
+class Feedback(db.Model):
+    """Keep messages separate from accounts, email delivery and audit logs."""
+    feedback_id = db.Column(db.Integer, primary_key=True)
+    message = db.Column(db.Text, nullable=False)
+    page = db.Column(db.String(100))
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 class AuditLog(db.Model):
     """Append-only operational audit records retained independently of accounts."""
     log_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
