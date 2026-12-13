@@ -58,7 +58,7 @@ This app already uses a Heroku-compatible `Procfile` with:
 
 ```text
 release: python -m flask db upgrade
-web: gunicorn app:app ...
+web: gunicorn 'app:start_web()' ...
 ```
 
 The release phase runs database migrations before the web dyno serves traffic.

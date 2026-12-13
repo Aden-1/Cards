@@ -1,0 +1,39 @@
+{
+  "id": "water-cycle",
+  "type": "deck",
+  "title": "The water cycle",
+  "description": "Sequence the stages, starting with liquid water warming in the sun.",
+  "tags": [
+    "earth science",
+    "water"
+  ],
+  "sortable": true,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Liquid water becomes vapor",
+      "answers": [
+        "Evaporation"
+      ]
+    },
+    {
+      "question": "Water vapor forms droplets",
+      "answers": [
+        "Condensation"
+      ]
+    },
+    {
+      "question": "Water falls from clouds",
+      "answers": [
+        "Precipitation"
+      ]
+    },
+    {
+      "question": "Water gathers in lakes and oceans",
+      "answers": [
+        "Collection",
+        "Accumulation"
+      ]
+    }
+  ]
+}

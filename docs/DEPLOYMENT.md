@@ -54,7 +54,7 @@ The website uses the root [Procfile](../Procfile). Its release step runs migrati
 
 ```text
 release: python -m flask db upgrade
-web: gunicorn app:app ...
+web: gunicorn 'app:start_web()' ...
 ```
 
 For `cards-background-worker`, copy [Procfile.worker](../Procfile.worker) to
@@ -65,9 +65,9 @@ that filename on deploy. Keep the website's root file unchanged.
 worker: python -m password_reset_worker
 ```
 
-`app:app` is the production-compatible WSGI export backed by
-`app.create_app()`. The worker builds its own factory application context and
-does not start route registration or web startup probes.
+`app:start_web()` publishes new [repository samples](../samples/README.md)
+before returning the WSGI application. The plain `app:app` export skips publication.
+The background worker builds its own application context without web startup probes.
 
 ## Password-Reset Worker
 

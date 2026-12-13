@@ -117,6 +117,15 @@ def create_app(config=None):
 app = create_app({'_USE_GLOBAL_LIMITER': True})
 
 
+def start_web():
+    """Publish once when the web server starts, never for CLI migrations or queue jobs."""
+    from cards.content.publisher import publish_samples
+
+    with app.app_context():
+        publish_samples()
+    return app
+
+
 def __getattr__(name):
     """Keep legacy ``app.<service>`` imports working without app coupling."""
     import cards.services as services
@@ -154,4 +163,4 @@ __all__ = [
 
 
 if __name__ == '__main__':
-    app.run(debug=not app.config['IS_PRODUCTION'])
+    start_web().run(debug=not app.config['IS_PRODUCTION'])

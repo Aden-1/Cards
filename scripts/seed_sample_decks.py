@@ -10,34 +10,18 @@ deleted and recreated.
 """
 
 import argparse
-import secrets
 
 from app import app
-from cards.models import Deck, User, db
+from cards.models import Deck, db
+from cards.content.publisher import sample_owner
 from cards.content.sample_decks import SAMPLE_DECKS
-from cards.services.core import _insert_deck_graph, get_user
-
-
-SAMPLE_USERNAME = "cards"
-
-
-def _create_sample_user():
-    user = get_user(SAMPLE_USERNAME)
-    if user:
-        return user, False
-
-    user = User(username=SAMPLE_USERNAME, role="standard", is_active=True)
-    # No shared/default credential is placed in source control or output.
-    user.set_password(secrets.token_urlsafe(48))
-    db.session.add(user)
-    db.session.flush()
-    return user, True
+from cards.services.core import _insert_deck_graph
 
 
 def seed_sample_decks(*, replace=False):
     """Create missing sample decks and return a summary dictionary."""
     try:
-        user, user_created = _create_sample_user()
+        user, user_created = sample_owner()
         sample_titles = [definition["title"] for definition in SAMPLE_DECKS]
         existing = {
             deck.description: deck

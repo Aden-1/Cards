@@ -1,0 +1,9 @@
+{
+  "id": "earth-science",
+  "type": "collection",
+  "title": "Earth science essentials",
+  "description": "Study the water cycle in sequence.",
+  "decks": [
+    "water-cycle"
+  ]
+}

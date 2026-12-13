@@ -491,6 +491,16 @@ def _populate_canonical_identity(_mapper, _connection, user):
     user.recovery_email_digest = recovery_email_digest(user.canonical_email)
 
 
+class SamplePublication(db.Model):
+    """Keep import IDs after deletion so restarts never restore removed content."""
+    sample_id = db.Column(db.String(100), primary_key=True)
+    fingerprint = db.Column(db.String(64), nullable=False)
+    owner_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='SET NULL'))
+    deck_id = db.Column(db.Integer, db.ForeignKey('deck.deck_id', ondelete='SET NULL'))
+    quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.quiz_id', ondelete='SET NULL'))
+    collection_id = db.Column(db.Integer, db.ForeignKey('curated_collection.collection_id', ondelete='SET NULL'))
+
+
 class ReservedLink(db.Model):
     # Independent of content lifetimes, including account deletion.
     digest = db.Column(db.String(64), primary_key=True)

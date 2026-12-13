@@ -1,0 +1,46 @@
+{
+  "id": "water-check",
+  "type": "quiz",
+  "title": "Water cycle practice",
+  "description": "Review water moving between the ground and atmosphere.",
+  "tags": [
+    "earth science",
+    "water"
+  ],
+  "questions": [
+    {
+      "question": "Which processes change the state of water?",
+      "type": "static",
+      "answer_mode": "choice",
+      "pool": "Changes of state",
+      "explanation": "Evaporation and condensation move water between liquid and gas.",
+      "options": [
+        {
+          "text": "Evaporation",
+          "is_correct": true
+        },
+        {
+          "text": "Collection",
+          "is_correct": false
+        },
+        {
+          "text": "Condensation",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What is water falling from clouds called?",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "pool": "Weather",
+      "explanation": "Rain, hail and snow are all precipitation.",
+      "options": [
+        {
+          "text": "Precipitation",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

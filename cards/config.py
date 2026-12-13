@@ -220,6 +220,7 @@ def load_config(overrides=None):
         'PUBLIC_REGISTRATION_ENABLED': _env_bool('PUBLIC_REGISTRATION_ENABLED', default=not is_production),
         'SENTRY_DSN': _env_str('SENTRY_DSN'),
         'SENTRY_TRACES_SAMPLE_RATE': float(_env_str('SENTRY_TRACES_SAMPLE_RATE', '0') or 0),
+        'SAMPLE_OWNER_ID': _env_str('SAMPLE_OWNER_ID'),
         'RELEASE_VERSION': _env_str('RELEASE_VERSION'),
         'MAIL_SERVER': _env_str('MAIL_SERVER'),
         'MAIL_PORT': _env_int('MAIL_PORT', 587),

@@ -34,6 +34,12 @@ A Flask/Python application that uses flashcards to help you learn using unique a
 Cards intentionally remains text-only: deck cards and quiz content do not accept
 or host image or video uploads.
 
+## Publish public samples on startup
+
+Add deck, quiz or collection JSON files under [samples/](samples/README.md).
+The web server publishes new IDs under the Cards account once per database.
+See the [copyable JSON examples](docs/sample-content).
+
 ## Quick Start
 
 This project targets Python `3.13`.
@@ -50,7 +56,7 @@ python -m pip install --require-hashes -r requirements-dev.txt
 python -m flask db upgrade
 
 # Run the app
-python -m flask run
+python -m flask --app app:start_web run
 ```
 
 Visit `http://localhost:5000`

@@ -18,6 +18,7 @@ from email.message import EmailMessage
 
 import click
 from flask import current_app
+from flask.cli import with_appcontext
 from itsdangerous import BadSignature, BadTimeSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy import and_, case, func, insert, or_, text, update
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -757,8 +758,8 @@ def _insert_deck_graph(user_id, description, detailed_description, tags, sortabl
     return deck_id
 
 
-def _insert_quiz_graph(user_id, title, description, tags, questions):
-    """Copy one bounded legacy-compatible quiz graph with ordered ID correlation."""
+def _insert_quiz_graph(user_id, title, description, tags, questions, *, is_public=False):
+    """Keep copies private by default and validate new public questions for scoring."""
     if len(questions) > _max_quiz_questions():
         raise ValueError(f'Quizzes may contain at most {_max_quiz_questions()} questions.')
     normalized_questions = []
@@ -767,7 +768,7 @@ def _insert_quiz_graph(user_id, title, description, tags, questions):
             'Question', question.get('question'), MAX_CARD_QUESTION_LENGTH, required=True
         )
         question_type, options = _validate_quiz_question_options(
-            question.get('type'), question.get('options'), require_scorable=False
+            question.get('type'), question.get('options'), require_scorable=is_public
         )
         answer_mode, pool, explanation = _quiz_question_details(
             question.get('answer_mode', 'choice'), question.get('pool'), question.get('explanation')
@@ -788,7 +789,7 @@ def _insert_quiz_graph(user_id, title, description, tags, questions):
             title=title,
             description=description,
             tags=tags,
-            is_public=False,
+            is_public=is_public,
         ).returning(Quiz.quiz_id)
     ).scalar_one()
 
@@ -4059,11 +4060,30 @@ def generate_quiz_data(deck_id=None, custom_quiz_id=None, *, pool=None, question
     return []
 
 
+@click.command('check-samples')
+@click.argument('folder', required=False, type=click.Path(exists=True, file_okay=False))
+@with_appcontext
+def check_samples_command(folder):
+    """Validate repository files without publishing anything."""
+    from pathlib import Path
+    from ..content.sample_files import SAMPLE_FOLDER, read_samples
+
+    samples, errors = read_samples(Path(folder) if folder else SAMPLE_FOLDER)
+    for item in samples.values():
+        for key in item.get('decks', []):
+            if samples.get(key, {}).get('type') != 'deck':
+                errors.append(f"{item['file']}: missing deck file for {key}.")
+    if errors:
+        raise click.ClickException('\n'.join(errors))
+    click.echo(f'Validated {len(samples)} sample files. No content published.')
+
+
 def register_cli_commands(flask_app):
     """Attach application CLI commands exactly once to one app instance."""
     from ..operations.legacy_repair import repair_legacy_schema_command
 
     for command in (
+        check_samples_command,
         provision_admin,
         set_user_role_command,
         rebuild_public_search_index_command,
