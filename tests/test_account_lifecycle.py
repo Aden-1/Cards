@@ -40,6 +40,16 @@ class AccountLifecycleTests(ProductionTestCase):
         })
         self.assertEqual(response.status_code, 303)
 
+    def test_public_registration_reserves_sample_publisher(self):
+        # The name remains reserved before the first sample is published.
+        self._start_signup()
+        response = self.client.post('/register', data={
+            'csrf_token': 'csrf-test-token', 'username': 'CaRdS', 'accept_terms': 'yes',
+            'password': 'password12345', 'confirm_password': 'password12345',
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b'username is already taken', response.data)
+
     def test_public_registration_creates_only_standard_users(self):
         self._start_signup()
         response = self.client.post(

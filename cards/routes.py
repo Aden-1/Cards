@@ -935,7 +935,8 @@ def register():
         return render_template('register.html', error=_password_requirements_message()), 400
     if password != confirm_password:
         return render_template('register.html', error='Passwords do not match.'), 400
-    if get_user(username):
+    # Reserve the publisher even on deployments that have no sample files yet.
+    if canonical_username(username) == 'cards' or get_user(username):
         return render_template('register.html', error='That username is already taken.'), 400
     if email and get_user_by_email(email):
         return render_template('register.html', error='That email is already in use.'), 400
@@ -1208,7 +1209,8 @@ def account():
     if email is not None and not _valid_email(email):
         return render_template('account.html', user=user, error='Enter a valid email address.'), 400
     existing_user = get_user(username)
-    if existing_user and existing_user.user_id != user.user_id:
+    claiming_publisher = canonical_username(username) == 'cards' and user.canonical_username != 'cards'
+    if claiming_publisher or (existing_user and existing_user.user_id != user.user_id):
         return render_template('account.html', user=user, error='That username is already taken.'), 400
     existing_email = get_user_by_email(email)
     if existing_email and existing_email.user_id != user.user_id:
