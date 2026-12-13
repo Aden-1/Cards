@@ -23,8 +23,6 @@
       }
       document.querySelector('[data-practice]')?.scrollIntoView({block: 'nearest', behavior: 'instant'});
     }
-    // Match calculates its tile widths from the available space.
-    window.dispatchEvent(new Event('resize'));
   }
 
   function bindFocus() {

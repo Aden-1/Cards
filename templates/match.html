@@ -4,7 +4,7 @@
 {% block title %}Cards | Match{% endblock %}
 
 {% block content %}
-<section class="page-intro">
+<section class="{{ 'visually-hidden' if match_deck else 'page-intro' }}">
     <span class="page-kicker">Matching Game</span>
     <h1 class="page-title">Match each question to its accepted answers.</h1>
     <p class="page-description">Use the redesigned board to reinforce recall through active pairing.</p>
@@ -34,20 +34,21 @@
         <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit') }}">Create one</a>.</div>
         {% endif %}
     </section>
-    <section class="flash-stage" data-practice id="matchGameSection">
+    <section class="flash-stage{% if match_deck and match_deck.card_count %} practice-panel matching-panel{% endif %}" data-practice id="matchGameSection">
         {% if match_deck %}
-        <div class="panel-header"><div><span class="page-kicker">Live Match</span><h2 class="h3 mb-1">{{ match_deck.description }}</h2><p class="muted-copy mb-0">{{ match_deck.card_count }} questions and {{ match_deck.answer_count }} answer tiles</p></div>
-            <div class="toolbar-row">
-                {% if match_deck.card_count %}{% include "_focus.html" %}{% endif %}
-                <button class="btn-surface" type="button" id="shuffleMatchBtn">Shuffle</button>
-            </div>
-        </div>
+        <header class="practice-heading">
+            <div><span class="small-muted">Matching</span><h2 class="h3 mb-0">{{ match_deck.description }}</h2></div>
+            {% if match_deck.card_count %}{% include "_focus.html" %}{% endif %}
+        </header>
         {% if error_message %}<div class="alert alert-danger mb-0">{{ error_message }}</div>{% endif %}
         {% if match_deck.card_count == 0 %}
         <div class="empty-card">This deck is empty. Add some cards to play.</div>
         {% else %}
-        <div class="small-muted" id="matchInstruction">Select a question tile, then click an answer. Correct matches disappear.</div>
-        <div class="game-stats"><div class="stat"><div class="stat-label">Questions Left</div><div class="stat-value" id="questionsRemaining">{{ match_deck.card_count }}</div></div><div class="stat"><div class="stat-label">Answers Left</div><div class="stat-value" id="answersRemaining">{{ match_deck.answer_count }}</div></div><div class="stat"><div class="stat-label">Goal</div><div class="stat-value">Clear All</div></div></div>
+        <div class="practice-info">
+            <span class="small-muted"><strong id="questionsRemaining">{{ match_deck.card_count }}</strong> questions · <strong id="answersRemaining">{{ match_deck.answer_count }}</strong> answers left</span>
+            <button class="btn-surface" type="button" id="shuffleMatchBtn">Shuffle</button>
+        </div>
+        <div class="small-muted" id="matchInstruction"></div>
         <div id="completionMessage" class="completion-container" hidden><div class="completion-message"><h3>Perfect!</h3><p>You've mastered all the cards. Great job.</p><a class="btn-primary-surface" href="{{ url_for('match', deck_slug=request.view_args.deck_slug, strategy=selected_strategy) }}">Restart Game</a></div></div>
         <div id="gameGridContainer">
             <div class="match-board" id="matchGrid">
@@ -55,7 +56,6 @@
                     <div class="match-column-header">
                         <div class="match-column-copy">
                             <span class="status-chip info">Questions</span>
-                            <span class="small-muted" id="questionHint">Select one first</span>
                         </div>
                         <div class="match-timer-shell" id="matchTimerShell" hidden>
                             <span class="small-muted">Timer:</span>
@@ -73,7 +73,6 @@
                 <section class="match-section answer-section">
                     <div class="match-column-header">
                         <span class="status-chip public">Answers</span>
-                        <span class="small-muted" id="answerHint">Then match the answer</span>
                     </div>
                     <div class="match-stack" id="answerStack"></div>
                 </section>
@@ -110,16 +109,17 @@ document.addEventListener('DOMContentLoaded', function() {
     updateStrategyHelp();
 
     {% if match_deck and match_deck.card_count %}
-    const MAX_BATCH_SIZE = 10;
-    const PROGRESSIVE_START_SIZE = 4;
+    // Use smaller rounds on short screens so both sides stay in reach.
+    const compactBoard = window.matchMedia('(max-width: 960px)').matches;
+    const MAX_BATCH_SIZE = compactBoard ? (window.innerHeight < 700 ? 3 : 4) : 8;
+    const PROGRESSIVE_START_SIZE = compactBoard ? 2 : 4;
     const TIMED_RECOVERY_SECONDS = 8;
-    const TIMED_RECOVERY_CHOICE_COUNT = 6;
+    const TIMED_RECOVERY_CHOICE_COUNT = Math.min(6, MAX_BATCH_SIZE);
     const matchDeckData = {{ match_deck | tojson if match_deck else 'null' }};
     const selectedStrategy = {{ selected_strategy | tojson }};
     let selectedQuestionId = null;
     let selectedAnswerId = null;
     let matchRequestPending = false;
-    let resizeRaf = null;
     let progressiveBatchSize = PROGRESSIVE_START_SIZE;
     let hasLoadedFirstBatch = false;
     let timedRecoveryMode = false;
@@ -142,11 +142,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const timedRecoveryQuestionSet = new Set();
     const timedRecoveryQuestionIds = [];
     const sessionWeakness = new Map();
-    {% if match_deck %}
-    const matchGameSection = document.getElementById('matchGameSection');
-    if (matchGameSection) { matchGameSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    {% endif %}
-
     function escapeHtml(value) {
         return String(value ?? '')
             .replace(/&/g, '&amp;')
@@ -186,35 +181,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function applyStrategyHints() {
-        const questionHint = document.getElementById('questionHint');
-        const answerHint = document.getElementById('answerHint');
         const instruction = document.getElementById('matchInstruction');
-        if (!questionHint || !answerHint) {
-            return;
-        }
-
         if (timedRecoveryMode) {
-            questionHint.textContent = 'One question at a time';
-            answerHint.textContent = 'Beat the timer';
-            if (instruction) {
-                instruction.textContent = 'Timed recovery is active. Pick the correct answer before the timer runs out.';
-            }
-            return;
-        }
-
-        if (selectedStrategy === 'reverse_pressure') {
-            questionHint.textContent = 'One question at a time';
-            answerHint.textContent = 'Choose the matching answer';
-            if (instruction) {
-                instruction.textContent = 'Read the current question, then choose the correct answer from the tiles below.';
-            }
-            return;
-        }
-
-        questionHint.textContent = 'Select one first';
-        answerHint.textContent = 'Then match the answer';
-        if (instruction) {
-            instruction.textContent = 'Select a question tile, then click an answer. Correct matches disappear.';
+            instruction.textContent = 'Choose the answer before time runs out.';
+        } else if (selectedStrategy === 'reverse_pressure') {
+            instruction.textContent = 'Choose the answer for the current question.';
+        } else {
+            instruction.textContent = 'Choose a question, then its answer.';
         }
     }
 
@@ -240,7 +213,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         const existing = activeAnswerIds.filter((answerId) => nextIds.includes(answerId));
         const missing = nextIds.filter((answerId) => !existing.includes(answerId));
-        activeAnswerIds = existing.concat(shuffleArray(missing));
+        // Insert replacements at random instead of giving the new pair away.
+        for (const id of missing) {
+            existing.splice(Math.floor(Math.random() * (existing.length + 1)), 0, id);
+        }
+        activeAnswerIds = existing;
     }
 
     function getQuestionWeight(questionId) {
@@ -311,50 +288,20 @@ document.addEventListener('DOMContentLoaded', function() {
         rebuildActiveAnswerOrder(activeAnswerIds.length === 0);
     }
 
-    function sizeMatchStacks() {
-        document.querySelectorAll('.match-stack').forEach((stack) => {
-            const tiles = Array.from(stack.querySelectorAll('.match-tile'));
-            if (!tiles.length) {
-                stack.style.removeProperty('grid-template-columns');
-                return;
-            }
-            const stackWidth = stack.clientWidth;
-            const gap = parseFloat(window.getComputedStyle(stack).gap || '0') || 0;
-            const desiredMaxColumns = Math.min(5, tiles.length);
-            let chosenColumns = 1;
-
-            if (window.innerWidth <= 640) {
-                chosenColumns = 1;
-            } else if (window.innerWidth <= 960) {
-                chosenColumns = Math.min(2, desiredMaxColumns);
-            } else {
-                const minimumTileWidth = 150;
-                for (let columns = desiredMaxColumns; columns >= 1; columns--) {
-                    const tileWidth = (stackWidth - gap * (columns - 1)) / columns;
-                    if (tileWidth >= minimumTileWidth || columns === 1) {
-                        chosenColumns = columns;
-                        break;
-                    }
-                }
-            }
-
-            stack.style.gridTemplateColumns = `repeat(${chosenColumns}, minmax(0, 1fr))`;
-
-            const fontSize = window.innerWidth <= 640 ? 0.9 : (window.innerWidth <= 960 ? 0.92 : 0.95);
-            tiles.forEach((tile) => {
-                tile.style.setProperty('--match-tile-font-size', `${fontSize}rem`);
-            });
-        });
-    }
-
-    function scheduleMatchStackSizing() {
-        if (resizeRaf !== null) {
-            cancelAnimationFrame(resizeRaf);
+    // Give every active question a playable answer before filling spare slots
+    // with synonyms. Preserve shuffled order and reveal more as matches clear.
+    function visibleAnswers() {
+        if (activeAnswerIds.length <= MAX_BATCH_SIZE) return activeAnswerIds;
+        const visible = new Set();
+        for (const card of activeQuestionPayloads()) {
+            const next = card.answer_objects.find(answer => !matchedAnswerIds.has(answer.answer_id));
+            if (next) visible.add(next.answer_id);
         }
-        resizeRaf = requestAnimationFrame(() => {
-            resizeRaf = null;
-            sizeMatchStacks();
-        });
+        for (const id of activeAnswerIds) {
+            if (visible.size >= MAX_BATCH_SIZE) break;
+            visible.add(id);
+        }
+        return activeAnswerIds.filter(id => visible.has(id));
     }
 
     function updateStats() {
@@ -370,7 +317,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (qEl) { qEl.textContent = unresolvedQuestionIds().length; }
             if (aEl) { aEl.textContent = unresolvedAnswerCount(); }
         }
-        scheduleMatchStackSizing();
     }
 
     function showFeedback(message, isSuccess) {
@@ -560,7 +506,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const renderedQuestionIds = (selectedStrategy === 'reverse_pressure' || timedRecoveryMode)
             ? (getFocusedQuestionId() ? [getFocusedQuestionId()] : [])
             : activeQuestionIds;
-        const renderedAnswerIds = timedRecoveryMode ? timedRecoveryAnswerIds : activeAnswerIds;
+        const renderedAnswerIds = timedRecoveryMode ? timedRecoveryAnswerIds : visibleAnswers();
 
         // Rebuilding the board removes the focused button. Keep its identity
         // so keyboard players can continue from the same place.
@@ -573,7 +519,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 class="match-tile question-tile${selected ? ' selected' : ''}"
                 data-type="question" data-question-id="${card.card_id}" data-answer-count="${remainingCount}">
                 <span class="tile-content">
-                    <span class="tile-label question-label">Question</span>
                     <span class="tile-text" data-rich-text>${escapeHtml(card.question)}</span>
                 </span>
                 <span class="answer-count-badge" id="badge-${card.card_id}">${remainingCount}</span>
@@ -587,7 +532,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 class="match-tile answer-tile${selected ? ' selected' : ''}"
                 data-type="answer" data-answer-id="${answer.answer_id}">
                 <span class="tile-content">
-                    <span class="tile-label answer-label">Answer</span>
                     <span class="tile-text" data-rich-text>${escapeHtml(answer.answer)}</span>
                 </span>
             </button>`;
@@ -671,7 +615,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             if (tileType === 'question') {
-                showFeedback('Choose the matching answer below', false);
+                showFeedback('Choose the matching answer', false);
                 return;
             }
             const answerId = parseInt(tile.dataset.answerId, 10);
@@ -807,7 +751,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     document.getElementById('shuffleMatchBtn')?.addEventListener('click', reshuffleVisibleTiles);
-    window.addEventListener('resize', scheduleMatchStackSizing, { passive: true });
     initializeMatchState();
     {% endif %}
 });

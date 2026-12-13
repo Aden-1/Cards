@@ -77,6 +77,13 @@ class StudyPageTests(CardsTestCase):
         self.assertNotIn(b'id="nextDeck"', guest_page)
         self.assertNotIn(b'href="/decks/empty-study-deck/study"', guest_page)
 
+    def test_matching_board_keeps_both_sides_in_one_activity(self):
+        # The two stacks need their own headings even when hints change mid-game.
+        page = self.client.get('/decks/two-study-cards/match').data
+        self.assertIn(b'practice-panel matching-panel', page)
+        self.assertIn(b'id="questionStack"', page)
+        self.assertIn(b'id="answerStack"', page)
+
     def test_game_pickers_skip_unused_game_scripts(self):
         # The first visit should not download board logic until there is a deck.
         self.assertNotIn(b'function renderMatchBoard', self.client.get('/match').data)

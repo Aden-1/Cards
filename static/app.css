@@ -2864,3 +2864,66 @@ body :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visi
 @media (max-width: 700px) and (orientation: portrait) {
   .rating-panel .flash-panels { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 }
+
+/* Both columns stay visible. Very long text can scroll within its own side. */
+#matchGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+  height: 100%;
+}
+#matchGrid .match-section {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+#matchGrid .match-stack {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-auto-rows: 1fr;
+  padding: .4rem;
+  overflow-y: auto;
+}
+#matchGrid .match-tile {
+  min-width: 0;
+  min-height: 5rem;
+  text-align: center;
+  border-style: solid;
+}
+#matchGrid .tile-content { justify-content: center; min-width: 0; }
+#matchGrid .tile-text { flex: none; padding: 0; }
+#matchGrid [data-answer-count="1"] .answer-count-badge { display: none; }
+#matchGrid .question-tile:not([data-answer-count="1"]) { padding-top: 2.4rem; }
+#matchGrid .match-column-header { min-height: 2rem; margin: 0 .4rem .3rem; }
+#matchGrid .match-timer-shell[hidden] { display: none; }
+.matching-panel #gameGridContainer { min-height: 0; }
+.matching-panel .practice-info { padding-top: .5rem; }
+.matching-panel .practice-info button { min-height: 44px; }
+@media (max-width: 960px) {
+  #matchGameSection.matching-panel {
+    height: calc(100dvh - 1rem);
+    min-height: 24rem;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: .5rem;
+  }
+  .practice-focus #matchGameSection.matching-panel { height: calc(100dvh - 8rem); }
+  #matchGrid { gap: .1rem; }
+  #matchGrid .match-stack { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  #matchGrid .match-tile { padding-inline: .4rem; min-height: 3.5rem; }
+  #matchGrid .tile-text { font-size: .95rem; }
+  #matchGrid .match-timer-shell > span { display: none; }
+  #matchGameSection .practice-info { gap: .3rem; }
+  #matchGameSection .practice-info button { padding-inline: .65rem; }
+}
+
+/* Save vertical space for the pairs in phone landscape. */
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 500px) {
+  #matchGameSection.matching-panel {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    min-height: 18rem;
+  }
+  #matchGameSection .practice-info { border: none; padding: 0; }
+  #matchGameSection :is(#matchInstruction, #gameGridContainer, .completion-container) { grid-column: 1 / -1; }
+  #matchGrid .match-tile { padding-block: .25rem; min-height: 44px; }
+  #matchGrid .question-tile:not([data-answer-count="1"]) { padding-right: 2.25rem; }
+}
