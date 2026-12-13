@@ -2480,7 +2480,6 @@ summary::-webkit-details-marker {
 }
 
 /* Separate deck navigation, session preferences and the controls for one card. */
-.study-deck-title,
 .study-deck-links,
 .study-settings,
 .study-progress,
@@ -2491,13 +2490,7 @@ summary::-webkit-details-marker {
   gap: .5rem 1rem;
 }
 
-.study-deck-title {
-  justify-content: space-between;
-  align-items: flex-start;
-  overflow-wrap: anywhere;
-}
-
-.study-deck-title > div { flex: 1 1 11rem; }
+.study-deck-title { overflow-wrap: anywhere; }
 .study-deck-links { margin-top: .6rem; gap: .5rem; }
 .study-deck-links a {
   display: inline-flex;
@@ -2624,13 +2617,14 @@ body.mobile-flashcards .site-header { position: relative; }
   grid-template-columns: minmax(0, 1fr);
   gap: .8rem;
 }
-.mobile-flashcards #studySection .flash-pane {
+#studySection .flash-pane {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding: 1.25rem;
+  min-width: 0;
   border-style: solid;
 }
 .mobile-flashcards :is(#cardQuestion, #answerCardContent) {
@@ -2639,7 +2633,6 @@ body.mobile-flashcards .site-header { position: relative; }
   max-width: 100%;
 }
 .mobile-flashcards #answerCardContent .muted-copy { font-size: 1.1rem; }
-.mobile-flashcards .study-deck-title > div { flex-basis: 100%; }
 .mobile-flashcards .study-deck-links a { flex: 1 1 auto; justify-content: center; }
 /* Keep the icon compact and the tap target large, even in the phone reader. */
 #starCard {
@@ -2654,11 +2647,11 @@ body.mobile-flashcards .site-header { position: relative; }
 }
 #starCard:hover { background: var(--surface-soft); }
 #starCard[aria-pressed="true"] svg { fill: currentColor; }
-.mobile-flashcards #studySection article:has(#starCard) {
+#studySection article:has(#starCard) {
   position: relative;
   padding-top: 3.25rem;
 }
-.mobile-flashcards #starCard { position: absolute; right: .4rem; top: .4rem; }
+#starCard { position: absolute; right: .4rem; top: .4rem; }
 body.mobile-flashcards .focus-exit { position: absolute; }
 .mobile-flashcards.reading-cards .feedback-launcher { visibility: hidden; }
 
@@ -2824,7 +2817,8 @@ body :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visi
   border-style: solid;
 }
 .rating-panel .flash-pane > * { max-width: 100%; min-width: 0; }
-.rating-panel .master-answer-item { font-size: 1.25rem; }
+:is(.rating-panel, .study-reader) .master-answer-item { font-size: 1.25rem; }
+.mobile-flashcards .master-answer-item { font-size: inherit; }
 .rating-panel .study-navigation button { width: 100%; height: 100%; overflow-wrap: anywhere; }
 .rating-panel .touch-action { display: none; }
 @media (pointer: coarse) {

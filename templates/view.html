@@ -62,18 +62,21 @@
     <section class="flash-stage" data-practice>
         {% if study_deck %}
             {# Deck links stay separate from the controls that move one card at a time. #}
-            <header class="study-deck-title">
-                <div>
-                    <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }}</h2>
-                    {% if previous_deck or next_deck %}
-                    <nav aria-label="Switch decks" class="study-deck-links">
-                        {% if previous_deck %}<a class="btn-surface" id="previousDeck" href="{{ url_for('view', deck_slug=previous_deck) }}"><span aria-hidden="true">←</span> Previous deck</a>{% endif %}
-                        {% if next_deck %}<a class="btn-surface" id="nextDeck" href="{{ url_for('view', deck_slug=next_deck) }}">Next deck <span aria-hidden="true">→</span></a>{% endif %}
-                    </nav>
-                    {% endif %}
-                </div>
-                {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
-            </header>
+            <div class="study-deck-title">
+                <header class="practice-heading">
+                    <div>
+                        <span class="small-muted">Study cards</span>
+                        <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }}</h2>
+                    </div>
+                    {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
+                </header>
+                {% if previous_deck or next_deck %}
+                <nav aria-label="Switch decks" class="study-deck-links">
+                    {% if previous_deck %}<a class="btn-surface" id="previousDeck" href="{{ url_for('view', deck_slug=previous_deck) }}"><span aria-hidden="true">←</span> Previous deck</a>{% endif %}
+                    {% if next_deck %}<a class="btn-surface" id="nextDeck" href="{{ url_for('view', deck_slug=next_deck) }}">Next deck <span aria-hidden="true">→</span></a>{% endif %}
+                </nav>
+                {% endif %}
+            </div>
             {% if study_deck.card_count == 0 %}
             <div class="empty-card">This deck is empty. Add some cards to study.</div>
             {% else %}
@@ -113,7 +116,7 @@
                 <div class="flash-panels" id="studySection">
                     <article class="flash-pane">
                         {% if can_star %}
-                        <button type="button" class="float-end" id="starCard" aria-label="Star card" aria-pressed="false">
+                        <button type="button" id="starCard" aria-label="Star card" aria-pressed="false">
                             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none"
                                  stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
                                 <path d="M12 2 15 8.4 22 9.4 17 14.4 18.2 21.5 12 18.1 5.8 21.5 7 14.4 2 9.4 9 8.4Z"/>
