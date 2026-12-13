@@ -1,0 +1,159 @@
+{
+  "id": "ser-vs-estar-spanish-present-tense-in-context-deck",
+  "type": "deck",
+  "title": "Ser vs. Estar: Spanish Present Tense in Context",
+  "description": "Choose the verb from the meaning of the sentence, then match its form to the subject.",
+  "tags": [
+    "spanish",
+    "ser vs estar",
+    "present tense"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Yo ___ de Puebla. (ser or estar, present indicative)",
+      "answers": [
+        "soy"
+      ]
+    },
+    {
+      "question": "Tú ___ de Granada. (ser or estar, present indicative)",
+      "answers": [
+        "eres"
+      ]
+    },
+    {
+      "question": "Ella ___ de Bogotá. (ser or estar, present indicative)",
+      "answers": [
+        "es"
+      ]
+    },
+    {
+      "question": "Nosotros ___ de Lima. (ser or estar, present indicative)",
+      "answers": [
+        "somos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ de Sevilla. (ser or estar, present indicative)",
+      "answers": [
+        "sois"
+      ]
+    },
+    {
+      "question": "Ustedes ___ de Quito. (ser or estar, present indicative)",
+      "answers": [
+        "son"
+      ]
+    },
+    {
+      "question": "Yo ___ en la biblioteca. (ser or estar, present indicative)",
+      "answers": [
+        "estoy"
+      ]
+    },
+    {
+      "question": "Tú ___ junto al ascensor. (ser or estar, present indicative)",
+      "answers": [
+        "estás"
+      ]
+    },
+    {
+      "question": "Ella ___ en el balcón. (ser or estar, present indicative)",
+      "answers": [
+        "está"
+      ]
+    },
+    {
+      "question": "Nosotros ___ en la playa. (ser or estar, present indicative)",
+      "answers": [
+        "estamos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ en la estación. (ser or estar, present indicative)",
+      "answers": [
+        "estáis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ en la fila. (ser or estar, present indicative)",
+      "answers": [
+        "están"
+      ]
+    },
+    {
+      "question": "Yo ___ pianista. (ser or estar, present indicative)",
+      "answers": [
+        "soy"
+      ]
+    },
+    {
+      "question": "Tú ___ dentista. (ser or estar, present indicative)",
+      "answers": [
+        "eres"
+      ]
+    },
+    {
+      "question": "Ella ___ arquitecta. (ser or estar, present indicative)",
+      "answers": [
+        "es"
+      ]
+    },
+    {
+      "question": "Nosotros ___ periodistas. (ser or estar, present indicative)",
+      "answers": [
+        "somos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ artistas. (ser or estar, present indicative)",
+      "answers": [
+        "sois"
+      ]
+    },
+    {
+      "question": "Ustedes ___ taxistas. (ser or estar, present indicative)",
+      "answers": [
+        "son"
+      ]
+    },
+    {
+      "question": "Yo ___ de buen humor hoy. (ser or estar, present indicative)",
+      "answers": [
+        "estoy"
+      ]
+    },
+    {
+      "question": "Tú ___ de vacaciones esta semana. (ser or estar, present indicative)",
+      "answers": [
+        "estás"
+      ]
+    },
+    {
+      "question": "Ella ___ cansada después del viaje. (ser or estar, present indicative)",
+      "answers": [
+        "está"
+      ]
+    },
+    {
+      "question": "Nosotros ___ de guardia esta noche. (ser or estar, present indicative)",
+      "answers": [
+        "estamos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ de viaje este mes. (ser or estar, present indicative)",
+      "answers": [
+        "estáis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ de mal humor ahora. (ser or estar, present indicative)",
+      "answers": [
+        "están"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "id": "sat-and-act-math-solving-linear-equations-quiz",
+  "type": "quiz",
+  "title": "SAT and ACT Math: Solving Linear Equations Practice Test",
+  "description": "Solve for a variable, clear denominators and recognize equations with zero or infinitely many solutions. Check each answer with an explanation.",
+  "tags": [
+    "sat",
+    "act",
+    "algebra",
+    "linear equations"
+  ],
+  "questions": [
+    {
+      "question": "A shop charges 18 dollars for setup and 4 per print. The total is 86 dollars. How many prints were ordered?",
+      "pool": "Application",
+      "explanation": "Remove the setup charge. The remaining 68 covers 17 prints at 4 each.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-17",
+          "is_correct": false
+        },
+        {
+          "text": "17",
+          "is_correct": true
+        },
+        {
+          "text": "16",
+          "is_correct": false
+        },
+        {
+          "text": "18",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A student turns 3(2x − 5) into 6x − 5. What expression should replace it?",
+      "pool": "Application",
+      "explanation": "The factor 3 multiplies both 2x and −5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "5x − 8",
+          "is_correct": false
+        },
+        {
+          "text": "6x − 15",
+          "is_correct": true
+        },
+        {
+          "text": "6x + 15",
+          "is_correct": false
+        },
+        {
+          "text": "2x − 15",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "When 4 is added to half a number, the result is 3 less than the number. Find it.",
+      "pool": "Application",
+      "explanation": "Solve x/2 + 4 = x − 3. Half the number is 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "13",
+          "is_correct": false
+        },
+        {
+          "text": "-14",
+          "is_correct": false
+        },
+        {
+          "text": "15",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Find x if 7x − 5 = 6x − 17.",
+      "pool": "Both sides",
+      "explanation": "Remove 6x from both sides. Now x − 5 = -17, so add 5. Hence x = -12.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "12",
+          "is_correct": false
+        },
+        {
+          "text": "-13",
+          "is_correct": false
+        },
+        {
+          "text": "-12",
+          "is_correct": true
+        },
+        {
+          "text": "-11",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find x if 8 − 3x = 47.",
+      "pool": "Negative coefficient",
+      "explanation": "Subtract 8. Divide 39 by −3, keeping the negative sign. Hence x = -13.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-12",
+          "is_correct": false
+        },
+        {
+          "text": "-13",
+          "is_correct": true
+        },
+        {
+          "text": "-14",
+          "is_correct": false
+        },
+        {
+          "text": "13",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "If 7x − 2 = 33, what is 2x + 1?",
+      "pool": "Application",
+      "explanation": "First find x = 35/7 = 5. Substitute into the requested expression.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": true
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "13",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "For which k is x = 3 a solution of kx + 7 = 1?",
+      "pool": "Application",
+      "explanation": "Substitute 3. Then 3k = −6. Divide by 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-2",
+          "is_correct": true
+        },
+        {
+          "text": "-6",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find x if (x + 7)/2 = 13.",
+      "pool": "Fractions",
+      "explanation": "Multiplying both sides by 2 gives x + 7 = 26. Subtract 7. Hence x = 19.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-19",
+          "is_correct": false
+        },
+        {
+          "text": "19",
+          "is_correct": true
+        },
+        {
+          "text": "18",
+          "is_correct": false
+        },
+        {
+          "text": "22",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Three identical cartons and a 2 kg crate weigh 29 kg together. Give the weight of one carton in kg.",
+      "pool": "Application",
+      "explanation": "Remove 2 kg and divide the remaining 27 kg among three cartons.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "-9",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": true
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which first step preserves the solutions of (x − 1)/4 = x + 2?",
+      "pool": "Application",
+      "explanation": "Multiply every term on both sides by 4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "x − 1 = 4x + 2",
+          "is_correct": false
+        },
+        {
+          "text": "x − 1 = 4x + 8",
+          "is_correct": true
+        },
+        {
+          "text": "x − 1 = x + 8",
+          "is_correct": false
+        },
+        {
+          "text": "x − 4 = x + 2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which solution set fits 9 − 3(x + 2) = 3 − 3x?",
+      "pool": "Solution sets",
+      "explanation": "The left side reduces to 3 − 3x.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "All real numbers",
+          "is_correct": true
+        },
+        {
+          "text": "Only x = 1",
+          "is_correct": false
+        },
+        {
+          "text": "No solution",
+          "is_correct": false
+        },
+        {
+          "text": "Only x = 0",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find x if 3 − 5x = -82.",
+      "pool": "Negative coefficient",
+      "explanation": "Subtract 3. Divide -85 by −5, keeping the negative sign. Hence x = 17.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "17",
+          "is_correct": true
+        },
+        {
+          "text": "16",
+          "is_correct": false
+        },
+        {
+          "text": "18",
+          "is_correct": false
+        },
+        {
+          "text": "-17",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find x if 6x + 4 = -26.",
+      "pool": "Two steps",
+      "explanation": "Subtract 4 to get -30, then divide by 6. Hence x = -5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-2",
+          "is_correct": false
+        },
+        {
+          "text": "-6",
+          "is_correct": false
+        },
+        {
+          "text": "-5",
+          "is_correct": true
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find x if 8(x − 6) = 96.",
+      "pool": "Grouping",
+      "explanation": "Divide by 8 first. Then x − 6 = 12. Add 6. Hence x = 18.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-18",
+          "is_correct": false
+        },
+        {
+          "text": "17",
+          "is_correct": false
+        },
+        {
+          "text": "18",
+          "is_correct": true
+        },
+        {
+          "text": "19",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which solution set fits 5(2x − 3) = 10x + 15?",
+      "pool": "Solution sets",
+      "explanation": "Removing 10x leaves −15 = 15.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Only x = 1",
+          "is_correct": false
+        },
+        {
+          "text": "All real numbers",
+          "is_correct": false
+        },
+        {
+          "text": "Only x = 0",
+          "is_correct": false
+        },
+        {
+          "text": "No solution",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Two odd integers differ by 2 and sum to 68. Find the smaller.",
+      "pool": "Application",
+      "explanation": "Write x + (x + 2) = 68. Remove 2 and halve 66. The pair is 33 and 35.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "34",
+          "is_correct": false
+        },
+        {
+          "text": "32",
+          "is_correct": false
+        },
+        {
+          "text": "33",
+          "is_correct": true
+        },
+        {
+          "text": "-33",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

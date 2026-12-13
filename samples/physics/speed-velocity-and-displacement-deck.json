@@ -1,0 +1,160 @@
+{
+  "id": "speed-velocity-and-displacement-deck",
+  "type": "deck",
+  "title": "Speed, Velocity and Displacement",
+  "description": "Follow a trip along one line and distinguish the total path from the change in position.",
+  "tags": [
+    "physics",
+    "motion",
+    "velocity",
+    "speed"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Walk 12 m east and 3 m west. What distance did you cover in meters?",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Move 12 m west, then 3 m east. With east positive, find displacement in meters.",
+      "answers": [
+        "-9"
+      ]
+    },
+    {
+      "question": "A cart goes from x = 3 m to x = 12 m in 6 seconds. Find average velocity in m/s.",
+      "answers": [
+        "1.5"
+      ]
+    },
+    {
+      "question": "A runner completes two 12 m laps in 6 s. Find average speed in m/s.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Cycle 36 m in 6 s and stop for 3 s. Find average speed over the whole interval in m/s.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Convert 54 km/h to m/s.",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Walk 20 m east and 8 m west. What distance did you cover in meters?",
+      "answers": [
+        "28"
+      ]
+    },
+    {
+      "question": "Move 20 m west, then 8 m east. With east positive, find displacement in meters.",
+      "answers": [
+        "-12"
+      ]
+    },
+    {
+      "question": "A cart goes from x = 8 m to x = 24 m in 8 seconds. Find average velocity in m/s.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "A runner completes two 20 m laps in 8 s. Find average speed in m/s.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Cycle 60 m in 8 s and stop for 4 s. Find average speed over the whole interval in m/s.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Convert 72 km/h to m/s.",
+      "answers": [
+        "20"
+      ]
+    },
+    {
+      "question": "Walk 30 m east and 15 m west. What distance did you cover in meters?",
+      "answers": [
+        "45"
+      ]
+    },
+    {
+      "question": "Move 30 m west, then 15 m east. With east positive, find displacement in meters.",
+      "answers": [
+        "-15"
+      ]
+    },
+    {
+      "question": "A cart goes from x = 15 m to x = 40 m in 10 seconds. Find average velocity in m/s.",
+      "answers": [
+        "2.5"
+      ]
+    },
+    {
+      "question": "A runner completes two 30 m laps in 10 s. Find average speed in m/s.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Cycle 90 m in 10 s and stop for 5 s. Find average speed over the whole interval in m/s.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Convert 90 km/h to m/s.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "Walk 42 m east and 24 m west. What distance did you cover in meters?",
+      "answers": [
+        "66"
+      ]
+    },
+    {
+      "question": "Move 42 m west, then 24 m east. With east positive, find displacement in meters.",
+      "answers": [
+        "-18"
+      ]
+    },
+    {
+      "question": "A cart goes from x = 24 m to x = 60 m in 12 seconds. Find average velocity in m/s.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "A runner completes two 42 m laps in 12 s. Find average speed in m/s.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Cycle 126 m in 12 s and stop for 6 s. Find average speed over the whole interval in m/s.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Convert 108 km/h to m/s.",
+      "answers": [
+        "30"
+      ]
+    }
+  ]
+}

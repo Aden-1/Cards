@@ -1,0 +1,317 @@
+{
+  "id": "ser-vs-estar-spanish-present-tense-in-context-quiz",
+  "type": "quiz",
+  "title": "Ser vs. Estar: Spanish Present Tense in Context Practice Test",
+  "description": "Choose the verb from the meaning of the sentence, then match its form to the subject. Check each answer with an explanation.",
+  "tags": [
+    "spanish",
+    "ser vs estar",
+    "present tense"
+  ],
+  "questions": [
+    {
+      "question": "Ellos ___ de Managua. (ser or estar, present indicative)",
+      "pool": "ser",
+      "explanation": "The sentence gives an origin. Ellos takes the third-person plural form of ser, son.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "soy",
+          "is_correct": false
+        },
+        {
+          "text": "estoy",
+          "is_correct": false
+        },
+        {
+          "text": "están",
+          "is_correct": false
+        },
+        {
+          "text": "son",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotras ___ en el jardín. (ser or estar, present indicative)",
+      "pool": "estar",
+      "explanation": "The sentence tells where someone is. Vosotras takes the informal plural vosotros form of estar, estáis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "estáis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ en el taller. (ser or estar, present indicative)",
+      "pool": "estar",
+      "explanation": "The sentence tells where someone is. Yo takes the first-person singular form of estar, estoy.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "estoy",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Complete with ser or estar. Lucía y yo ___ de Arequipa.",
+      "pool": "Application",
+      "explanation": "De identifies origin here. Lucía y yo includes the speaker, so use first-person plural.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "somos",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Complete with ser or estar. ¿Dónde ___ las llaves ahora?",
+      "pool": "Application",
+      "explanation": "The subject follows the verb. Las llaves is plural and the question asks for location.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "están",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ al lado del piano. (ser or estar, present indicative)",
+      "pool": "estar",
+      "explanation": "The sentence tells where someone is. Tú takes the informal singular tú form of estar, estás.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "estás",
+          "is_correct": true
+        },
+        {
+          "text": "es",
+          "is_correct": false
+        },
+        {
+          "text": "está",
+          "is_correct": false
+        },
+        {
+          "text": "eres",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Nosotras ___ de Córdoba. (ser or estar, present indicative)",
+      "pool": "ser",
+      "explanation": "The sentence gives an origin. Nosotras takes the first-person plural form of ser, somos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "sois",
+          "is_correct": false
+        },
+        {
+          "text": "estamos",
+          "is_correct": false
+        },
+        {
+          "text": "somos",
+          "is_correct": true
+        },
+        {
+          "text": "estáis",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Vosotras ___ de Toledo. (ser or estar, present indicative)",
+      "pool": "ser",
+      "explanation": "The sentence gives an origin. Vosotras takes the informal plural vosotros form of ser, sois.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "sois",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Ellos ___ detrás del escenario. (ser or estar, present indicative)",
+      "pool": "estar",
+      "explanation": "The sentence tells where someone is. Ellos takes the third-person plural form of estar, están.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "estoy",
+          "is_correct": false
+        },
+        {
+          "text": "son",
+          "is_correct": false
+        },
+        {
+          "text": "están",
+          "is_correct": true
+        },
+        {
+          "text": "soy",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ de Zaragoza. (ser or estar, present indicative)",
+      "pool": "ser",
+      "explanation": "The sentence gives an origin. Tú takes the informal singular tú form of ser, eres.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "eres",
+          "is_correct": true
+        },
+        {
+          "text": "está",
+          "is_correct": false
+        },
+        {
+          "text": "estás",
+          "is_correct": false
+        },
+        {
+          "text": "es",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Choose ser or estar in the present. El río ___ en el norte del país.",
+      "pool": "Application",
+      "explanation": "A physical location takes estar even when it is stable. El río is singular.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "está",
+          "is_correct": true
+        },
+        {
+          "text": "es",
+          "is_correct": false
+        },
+        {
+          "text": "están",
+          "is_correct": false
+        },
+        {
+          "text": "son",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ de Montevideo. (ser or estar, present indicative)",
+      "pool": "ser",
+      "explanation": "The sentence gives an origin. Yo takes the first-person singular form of ser, soy.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "soy",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Usted ___ en la cocina. (ser or estar, present indicative)",
+      "pool": "estar",
+      "explanation": "The sentence tells where someone is. Usted takes the third-person singular form of estar, está.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "está",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Complete with ser or estar. Mi hermana y mi prima ___ ingenieras.",
+      "pool": "Application",
+      "explanation": "Two people form a plural subject. Their profession calls for ser.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "son",
+          "is_correct": true
+        },
+        {
+          "text": "es",
+          "is_correct": false
+        },
+        {
+          "text": "están",
+          "is_correct": false
+        },
+        {
+          "text": "somos",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Nosotras ___ frente al museo. (ser or estar, present indicative)",
+      "pool": "estar",
+      "explanation": "The sentence tells where someone is. Nosotras takes the first-person plural form of estar, estamos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "estáis",
+          "is_correct": false
+        },
+        {
+          "text": "estamos",
+          "is_correct": true
+        },
+        {
+          "text": "somos",
+          "is_correct": false
+        },
+        {
+          "text": "sois",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Usted ___ de La Paz. (ser or estar, present indicative)",
+      "pool": "ser",
+      "explanation": "The sentence gives an origin. Usted takes the third-person singular form of ser, es.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "es",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

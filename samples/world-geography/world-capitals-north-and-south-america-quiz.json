@@ -1,0 +1,467 @@
+{
+  "id": "world-capitals-north-and-south-america-quiz",
+  "type": "quiz",
+  "title": "World Capitals: North and South America Practice Test",
+  "description": "Learn 21 selected country and capital pairs for North and South America. Practice both directions. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "north and south america"
+  ],
+  "questions": [
+    {
+      "question": "Which country has Santiago as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Santiago is the capital of Chile. Colombia has its capital in Bogotá.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Chile",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Montevideo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Montevideo is the capital of Uruguay. Venezuela has its capital in Caracas.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Uruguay",
+          "is_correct": true
+        },
+        {
+          "text": "Nicaragua",
+          "is_correct": false
+        },
+        {
+          "text": "Venezuela",
+          "is_correct": false
+        },
+        {
+          "text": "Belize",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Paramaribo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Paramaribo is the capital of Suriname. Uruguay has its capital in Montevideo.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Uruguay",
+          "is_correct": false
+        },
+        {
+          "text": "Honduras",
+          "is_correct": false
+        },
+        {
+          "text": "Mexico",
+          "is_correct": false
+        },
+        {
+          "text": "Suriname",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Georgetown as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Georgetown is the capital of Guyana. Paraguay has its capital in Asunción.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Guyana",
+          "is_correct": true
+        },
+        {
+          "text": "Paraguay",
+          "is_correct": false
+        },
+        {
+          "text": "Venezuela",
+          "is_correct": false
+        },
+        {
+          "text": "Belize",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Mexico City as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Mexico City is the capital of Mexico. Belize has its capital in Belmopan.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Brazil",
+          "is_correct": false
+        },
+        {
+          "text": "Mexico",
+          "is_correct": true
+        },
+        {
+          "text": "Nicaragua",
+          "is_correct": false
+        },
+        {
+          "text": "Belize",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Managua as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Managua is the capital of Nicaragua. Costa Rica has its capital in San José.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Paraguay",
+          "is_correct": false
+        },
+        {
+          "text": "Nicaragua",
+          "is_correct": true
+        },
+        {
+          "text": "Chile",
+          "is_correct": false
+        },
+        {
+          "text": "Costa Rica",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Brasília as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Brasília is the capital of Brazil. Chile has its capital in Santiago.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Chile",
+          "is_correct": false
+        },
+        {
+          "text": "Brazil",
+          "is_correct": true
+        },
+        {
+          "text": "Venezuela",
+          "is_correct": false
+        },
+        {
+          "text": "Paraguay",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Washington, D.C. as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Washington, D.C. is the capital of United States. Mexico has its capital in Mexico City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Honduras",
+          "is_correct": false
+        },
+        {
+          "text": "United States",
+          "is_correct": true
+        },
+        {
+          "text": "Argentina",
+          "is_correct": false
+        },
+        {
+          "text": "Mexico",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Panama City as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Panama City is the capital of Panama. Argentina has its capital in Buenos Aires.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ecuador",
+          "is_correct": false
+        },
+        {
+          "text": "Suriname",
+          "is_correct": false
+        },
+        {
+          "text": "Argentina",
+          "is_correct": false
+        },
+        {
+          "text": "Panama",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Ottawa as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Ottawa is the capital of Canada. United States has its capital in Washington, D.C..",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Canada",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has San Salvador as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "San Salvador is the capital of El Salvador. Honduras has its capital in Tegucigalpa.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Argentina",
+          "is_correct": false
+        },
+        {
+          "text": "Ecuador",
+          "is_correct": false
+        },
+        {
+          "text": "Honduras",
+          "is_correct": false
+        },
+        {
+          "text": "El Salvador",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Lima as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Lima is the capital of Peru. Suriname has its capital in Paramaribo.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Peru",
+          "is_correct": true
+        },
+        {
+          "text": "United States",
+          "is_correct": false
+        },
+        {
+          "text": "Suriname",
+          "is_correct": false
+        },
+        {
+          "text": "El Salvador",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Quito as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Quito is the capital of Ecuador. Guyana has its capital in Georgetown.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Guyana",
+          "is_correct": false
+        },
+        {
+          "text": "Mexico",
+          "is_correct": false
+        },
+        {
+          "text": "Ecuador",
+          "is_correct": true
+        },
+        {
+          "text": "Uruguay",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tegucigalpa as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tegucigalpa is the capital of Honduras. Nicaragua has its capital in Managua.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Nicaragua",
+          "is_correct": false
+        },
+        {
+          "text": "Honduras",
+          "is_correct": true
+        },
+        {
+          "text": "Guyana",
+          "is_correct": false
+        },
+        {
+          "text": "Brazil",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bogotá as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bogotá is the capital of Colombia. Ecuador has its capital in Quito.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Suriname",
+          "is_correct": false
+        },
+        {
+          "text": "Colombia",
+          "is_correct": true
+        },
+        {
+          "text": "United States",
+          "is_correct": false
+        },
+        {
+          "text": "Ecuador",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Belmopan as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Belmopan is the capital of Belize. Guatemala has its capital in Guatemala City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Chile",
+          "is_correct": false
+        },
+        {
+          "text": "Belize",
+          "is_correct": true
+        },
+        {
+          "text": "Costa Rica",
+          "is_correct": false
+        },
+        {
+          "text": "Guatemala",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Asunción as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Asunción is the capital of Paraguay. Peru has its capital in Lima.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Paraguay",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Buenos Aires as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Buenos Aires is the capital of Argentina. Brazil has its capital in Brasília.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Argentina",
+          "is_correct": true
+        },
+        {
+          "text": "Guyana",
+          "is_correct": false
+        },
+        {
+          "text": "Uruguay",
+          "is_correct": false
+        },
+        {
+          "text": "Brazil",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Guatemala City as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Guatemala City is the capital of Guatemala. El Salvador has its capital in San Salvador.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Guatemala",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has San José as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "San José is the capital of Costa Rica. Panama has its capital in Panama City.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Costa Rica",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Caracas as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Caracas is the capital of Venezuela. Canada has its capital in Ottawa.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Venezuela",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

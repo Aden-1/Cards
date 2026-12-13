@@ -1,0 +1,227 @@
+{
+  "id": "world-capitals-africa-deck",
+  "type": "deck",
+  "title": "World Capitals: Africa",
+  "description": "Learn 35 selected country and capital pairs for Africa. Practice both directions.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "africa"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Algeria • Name the national capital.",
+      "answers": [
+        "Algiers"
+      ]
+    },
+    {
+      "question": "Angola • Name the national capital.",
+      "answers": [
+        "Luanda"
+      ]
+    },
+    {
+      "question": "Botswana • Name the national capital.",
+      "answers": [
+        "Gaborone"
+      ]
+    },
+    {
+      "question": "Burkina Faso • Name the national capital.",
+      "answers": [
+        "Ouagadougou"
+      ]
+    },
+    {
+      "question": "Cameroon • Name the national capital.",
+      "answers": [
+        "Yaoundé",
+        "Yaounde"
+      ]
+    },
+    {
+      "question": "Chad • Name the national capital.",
+      "answers": [
+        "N'Djamena"
+      ]
+    },
+    {
+      "question": "Egypt • Name the national capital.",
+      "answers": [
+        "Cairo"
+      ]
+    },
+    {
+      "question": "Ethiopia • Name the national capital.",
+      "answers": [
+        "Addis Ababa"
+      ]
+    },
+    {
+      "question": "Gabon • Name the national capital.",
+      "answers": [
+        "Libreville"
+      ]
+    },
+    {
+      "question": "Ghana • Name the national capital.",
+      "answers": [
+        "Accra"
+      ]
+    },
+    {
+      "question": "Kenya • Name the national capital.",
+      "answers": [
+        "Nairobi"
+      ]
+    },
+    {
+      "question": "Liberia • Name the national capital.",
+      "answers": [
+        "Monrovia"
+      ]
+    },
+    {
+      "question": "Libya • Name the national capital.",
+      "answers": [
+        "Tripoli"
+      ]
+    },
+    {
+      "question": "Madagascar • Name the national capital.",
+      "answers": [
+        "Antananarivo"
+      ]
+    },
+    {
+      "question": "Malawi • Name the national capital.",
+      "answers": [
+        "Lilongwe"
+      ]
+    },
+    {
+      "question": "Mali • Name the national capital.",
+      "answers": [
+        "Bamako"
+      ]
+    },
+    {
+      "question": "Morocco • Name the national capital.",
+      "answers": [
+        "Rabat"
+      ]
+    },
+    {
+      "question": "Mozambique • Name the national capital.",
+      "answers": [
+        "Maputo"
+      ]
+    },
+    {
+      "question": "Namibia • Name the national capital.",
+      "answers": [
+        "Windhoek"
+      ]
+    },
+    {
+      "question": "Niger • Name the national capital.",
+      "answers": [
+        "Niamey"
+      ]
+    },
+    {
+      "question": "Nigeria • Name the national capital.",
+      "answers": [
+        "Abuja"
+      ]
+    },
+    {
+      "question": "Rwanda • Name the national capital.",
+      "answers": [
+        "Kigali"
+      ]
+    },
+    {
+      "question": "Senegal • Name the national capital.",
+      "answers": [
+        "Dakar"
+      ]
+    },
+    {
+      "question": "Tanzania • Name the national capital.",
+      "answers": [
+        "Dodoma"
+      ]
+    },
+    {
+      "question": "Tunisia • Name the national capital.",
+      "answers": [
+        "Tunis"
+      ]
+    },
+    {
+      "question": "Uganda • Name the national capital.",
+      "answers": [
+        "Kampala"
+      ]
+    },
+    {
+      "question": "Zambia • Name the national capital.",
+      "answers": [
+        "Lusaka"
+      ]
+    },
+    {
+      "question": "Zimbabwe • Name the national capital.",
+      "answers": [
+        "Harare"
+      ]
+    },
+    {
+      "question": "Democratic Republic of the Congo • Name the national capital.",
+      "answers": [
+        "Kinshasa"
+      ]
+    },
+    {
+      "question": "Republic of the Congo • Name the national capital.",
+      "answers": [
+        "Brazzaville"
+      ]
+    },
+    {
+      "question": "Somalia • Name the national capital.",
+      "answers": [
+        "Mogadishu"
+      ]
+    },
+    {
+      "question": "Sierra Leone • Name the national capital.",
+      "answers": [
+        "Freetown"
+      ]
+    },
+    {
+      "question": "South Sudan • Name the national capital.",
+      "answers": [
+        "Juba"
+      ]
+    },
+    {
+      "question": "Mauritania • Name the national capital.",
+      "answers": [
+        "Nouakchott"
+      ]
+    },
+    {
+      "question": "Guinea • Name the national capital.",
+      "answers": [
+        "Conakry"
+      ]
+    }
+  ]
+}

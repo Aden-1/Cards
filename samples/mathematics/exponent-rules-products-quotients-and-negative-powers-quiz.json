@@ -1,0 +1,363 @@
+{
+  "id": "exponent-rules-products-quotients-and-negative-powers-quiz",
+  "type": "quiz",
+  "title": "Exponent Rules: Products, Quotients and Negative Powers Practice Test",
+  "description": "Simplify powers with a common base and distinguish a negative exponent from a negative value. Includes explanations for each answer.",
+  "tags": [
+    "math",
+    "exponents",
+    "algebra"
+  ],
+  "questions": [
+    {
+      "question": "Simplify x^(−6) / x^(−8) to x^m. What is m?",
+      "pool": "Negative powers",
+      "explanation": "Subtracting a negative gives −6 + 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "14",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": true
+        },
+        {
+          "text": "-2",
+          "is_correct": false
+        },
+        {
+          "text": "48",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify x^4 × x^7 to x^m. What is m?",
+      "pool": "Product",
+      "explanation": "Add 4 and 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": true
+        },
+        {
+          "text": "28",
+          "is_correct": false
+        },
+        {
+          "text": "-11",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Write 7^(−2) as a reduced fraction.",
+      "pool": "Reciprocal",
+      "explanation": "Square 7 to get 49 and take its reciprocal.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-1/49",
+          "is_correct": false
+        },
+        {
+          "text": "1/7",
+          "is_correct": false
+        },
+        {
+          "text": "49",
+          "is_correct": false
+        },
+        {
+          "text": "1/49",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Simplify x^6 × x^8 to x^m. What is m?",
+      "pool": "Product",
+      "explanation": "Add 6 and 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-14",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": true
+        },
+        {
+          "text": "48",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "For nonzero x, which expression always equals 1?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Equal nonzero quantities divide to one. The exponent difference is zero.",
+      "options": [
+        {
+          "text": "x⁴ × x⁴",
+          "is_correct": false
+        },
+        {
+          "text": "x⁴ − x⁴",
+          "is_correct": false
+        },
+        {
+          "text": "x^(−1)",
+          "is_correct": false
+        },
+        {
+          "text": "x⁴ / x⁴",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which expression is equivalent to (2x³)²?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Square the coefficient and multiply the powers of x.",
+      "options": [
+        {
+          "text": "4x⁵",
+          "is_correct": false
+        },
+        {
+          "text": "4x⁶",
+          "is_correct": true
+        },
+        {
+          "text": "2x⁹",
+          "is_correct": false
+        },
+        {
+          "text": "2x⁶",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Write 6^(−2) as a reduced fraction.",
+      "pool": "Reciprocal",
+      "explanation": "Square 6 to get 36 and take its reciprocal.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "1/36",
+          "is_correct": true
+        },
+        {
+          "text": "-1/36",
+          "is_correct": false
+        },
+        {
+          "text": "36",
+          "is_correct": false
+        },
+        {
+          "text": "1/6",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify (x^6 × x^8) / x^7 to x^m. What is m?",
+      "pool": "Mixed",
+      "explanation": "Combine the numerator first. 6 + 8 − 7 = 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-2",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": true
+        },
+        {
+          "text": "48",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify (x^6)^8 to x^m. What is m?",
+      "pool": "Power",
+      "explanation": "Multiply 6 by 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "14",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": false
+        },
+        {
+          "text": "48",
+          "is_correct": true
+        },
+        {
+          "text": "-48",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify (x^4)^7 to x^m. What is m?",
+      "pool": "Power",
+      "explanation": "Multiply 4 by 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-28",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "28",
+          "is_correct": true
+        },
+        {
+          "text": "-3",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify x^6 / x^8 to x^m. What is m?",
+      "pool": "Quotient",
+      "explanation": "Subtract 8 from 6.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "48",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Simplify (x^4 × x^7) / x^6 to x^m. What is m?",
+      "pool": "Mixed",
+      "explanation": "Combine the numerator first. 4 + 7 − 6 = 5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "28",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": true
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify x^(−4) / x^(−7) to x^m. What is m?",
+      "pool": "Negative powers",
+      "explanation": "Subtracting a negative gives −4 + 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "28",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Simplify x^4 / x^7 to x^m. What is m?",
+      "pool": "Quotient",
+      "explanation": "Subtract 7 from 4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "28",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "-3",
+          "is_correct": true
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

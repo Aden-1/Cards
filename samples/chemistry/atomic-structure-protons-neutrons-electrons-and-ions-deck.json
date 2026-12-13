@@ -1,0 +1,161 @@
+{
+  "id": "atomic-structure-protons-neutrons-electrons-and-ions-deck",
+  "type": "deck",
+  "title": "Atomic Structure: Protons, Neutrons, Electrons and Ions",
+  "description": "Reconstruct an atom or ion from its mass number, charge and particle counts.",
+  "tags": [
+    "chemistry",
+    "isotopes",
+    "ions",
+    "atomic structure"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "C-14 has Z = 6. How many neutrons?",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "Na has 11 protons and charge +1. How many electrons?",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Give the signed charge in elementary units for 17 protons and 18 electrons.",
+      "answers": [
+        "-1"
+      ]
+    },
+    {
+      "question": "What is A for 12 protons, 12 neutrons and 10 electrons?",
+      "answers": [
+        "24"
+      ]
+    },
+    {
+      "question": "Which symbol fits 10 electrons and charge -2?",
+      "answers": [
+        "O"
+      ]
+    },
+    {
+      "question": "An isotope has A = 27 and 14 neutrons. Find Z.",
+      "answers": [
+        "13"
+      ]
+    },
+    {
+      "question": "F-19 has Z = 9. How many neutrons?",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Ca has 20 protons and charge +2. How many electrons?",
+      "answers": [
+        "18"
+      ]
+    },
+    {
+      "question": "Give the signed charge in elementary units for 7 protons and 7 electrons.",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "What is A for 16 protons, 18 neutrons and 18 electrons?",
+      "answers": [
+        "34"
+      ]
+    },
+    {
+      "question": "Which symbol fits 18 electrons and charge +1?",
+      "answers": [
+        "K"
+      ]
+    },
+    {
+      "question": "An isotope has A = 56 and 30 neutrons. Find Z.",
+      "answers": [
+        "26"
+      ]
+    },
+    {
+      "question": "Li-7 has Z = 3. How many neutrons?",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Ne has 10 protons and charge 0. How many electrons?",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Give the signed charge in elementary units for 35 protons and 36 electrons.",
+      "answers": [
+        "-1"
+      ]
+    },
+    {
+      "question": "What is A for 30 protons, 34 neutrons and 28 electrons?",
+      "answers": [
+        "64"
+      ]
+    },
+    {
+      "question": "Which symbol fits 18 electrons and charge -3?",
+      "answers": [
+        "P"
+      ]
+    },
+    {
+      "question": "An isotope has A = 63 and 34 neutrons. Find Z.",
+      "answers": [
+        "29"
+      ]
+    },
+    {
+      "question": "C has 6 protons and charge 0. How many electrons?",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Give the signed charge in elementary units for 11 protons and 10 electrons.",
+      "answers": [
+        "1",
+        "+1"
+      ]
+    },
+    {
+      "question": "What is A for 17 protons, 18 neutrons and 18 electrons?",
+      "answers": [
+        "35"
+      ]
+    },
+    {
+      "question": "Which symbol fits 10 electrons and charge +2?",
+      "answers": [
+        "Mg"
+      ]
+    },
+    {
+      "question": "An isotope has A = 16 and 8 neutrons. Find Z.",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "Al-27 has Z = 13. How many neutrons?",
+      "answers": [
+        "14"
+      ]
+    }
+  ]
+}

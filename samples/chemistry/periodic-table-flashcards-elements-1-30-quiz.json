@@ -1,0 +1,496 @@
+{
+  "id": "periodic-table-flashcards-elements-1-30-quiz",
+  "type": "quiz",
+  "title": "Periodic Table: Elements 1–30 Practice Test",
+  "description": "Learn the names and symbols from hydrogen through zinc. Identify elements by their proton counts. Check each answer with an explanation.",
+  "tags": [
+    "chemistry",
+    "periodic table",
+    "element symbols",
+    "atomic number"
+  ],
+  "questions": [
+    {
+      "question": "How many protons are in one He nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs He with helium at position 2. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 7?",
+      "pool": "Symbols",
+      "explanation": "The table pairs N with nitrogen at position 7. Its neighbor O has atomic number 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "O",
+          "is_correct": false
+        },
+        {
+          "text": "N",
+          "is_correct": true
+        },
+        {
+          "text": "C",
+          "is_correct": false
+        },
+        {
+          "text": "Ne",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 3?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Li with lithium at position 3. Its neighbor Be has atomic number 4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Li",
+          "is_correct": true
+        },
+        {
+          "text": "He",
+          "is_correct": false
+        },
+        {
+          "text": "C",
+          "is_correct": false
+        },
+        {
+          "text": "Be",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 19?",
+      "pool": "Symbols",
+      "explanation": "The table pairs K with potassium at position 19. Its neighbor Ca has atomic number 20.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ar",
+          "is_correct": false
+        },
+        {
+          "text": "Ca",
+          "is_correct": false
+        },
+        {
+          "text": "He",
+          "is_correct": false
+        },
+        {
+          "text": "K",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 8 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs O with oxygen at position 8. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "oxygen",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Sc.",
+      "pool": "Names",
+      "explanation": "The table pairs Sc with scandium at position 21. Its neighbor Ti has atomic number 22.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "scandium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 11?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Na with sodium at position 11. Its neighbor Mg has atomic number 12.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ne",
+          "is_correct": false
+        },
+        {
+          "text": "Mg",
+          "is_correct": false
+        },
+        {
+          "text": "Na",
+          "is_correct": true
+        },
+        {
+          "text": "Si",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Name the element written B.",
+      "pool": "Names",
+      "explanation": "The table pairs B with boron at position 5. Its neighbor C has atomic number 6.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "boron",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 4 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Be with beryllium at position 4. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "beryllium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 15?",
+      "pool": "Symbols",
+      "explanation": "The table pairs P with phosphorus at position 15. Its neighbor S has atomic number 16.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "S",
+          "is_correct": false
+        },
+        {
+          "text": "Ar",
+          "is_correct": false
+        },
+        {
+          "text": "Si",
+          "is_correct": false
+        },
+        {
+          "text": "P",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 28 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Ni with nickel at position 28. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "nickel",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Ne nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Ne with neon at position 10. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 23?",
+      "pool": "Symbols",
+      "explanation": "The table pairs V with vanadium at position 23. Its neighbor Cr has atomic number 24.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Fe",
+          "is_correct": false
+        },
+        {
+          "text": "Ti",
+          "is_correct": false
+        },
+        {
+          "text": "V",
+          "is_correct": true
+        },
+        {
+          "text": "Cr",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one C nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs C with carbon at position 6. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 27?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Co with cobalt at position 27. Its neighbor Ni has atomic number 28.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Co",
+          "is_correct": true
+        },
+        {
+          "text": "Fe",
+          "is_correct": false
+        },
+        {
+          "text": "Zn",
+          "is_correct": false
+        },
+        {
+          "text": "Ni",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Ar nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Ar with argon at position 18. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "18",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 16 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs S with sulfur at position 16. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "sulfur",
+          "is_correct": true
+        },
+        {
+          "text": "sulphur",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Si nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Si with silicon at position 14. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "14",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 12 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Mg with magnesium at position 12. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "magnesium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Cl.",
+      "pool": "Names",
+      "explanation": "The table pairs Cl with chlorine at position 17. Its neighbor Ar has atomic number 18.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "chlorine",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written F.",
+      "pool": "Names",
+      "explanation": "The table pairs F with fluorine at position 9. Its neighbor Ne has atomic number 10.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "fluorine",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Fe nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Fe with iron at position 26. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "26",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 24 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Cr with chromium at position 24. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "chromium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 20 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Ca with calcium at position 20. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "calcium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Mn.",
+      "pool": "Names",
+      "explanation": "The table pairs Mn with manganese at position 25. Its neighbor Fe has atomic number 26.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "manganese",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Ti nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Ti with titanium at position 22. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "22",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Cu.",
+      "pool": "Names",
+      "explanation": "The table pairs Cu with copper at position 29. Its neighbor Zn has atomic number 30.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "copper",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Zn nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Zn with zinc at position 30. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "30",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Al.",
+      "pool": "Names",
+      "explanation": "The table pairs Al with aluminium at position 13. Its neighbor Si has atomic number 14.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "aluminium",
+          "is_correct": true
+        },
+        {
+          "text": "aluminum",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written H.",
+      "pool": "Names",
+      "explanation": "The table pairs H with hydrogen at position 1. Its neighbor He has atomic number 2.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "hydrogen",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

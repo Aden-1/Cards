@@ -1,0 +1,12 @@
+{
+  "id": "spanish-collection",
+  "type": "collection",
+  "title": "Spanish Present Tense",
+  "description": "Practice regular verbs, ser versus estar and common irregular forms before combining them in mixed sentences.",
+  "decks": [
+    "spanish-present-tense-regular-ar-er-and-ir-verbs-deck",
+    "ser-vs-estar-spanish-present-tense-in-context-deck",
+    "spanish-irregular-verbs-ir-tener-and-hacer-deck",
+    "spanish-present-tense-mixed-verb-practice-deck"
+  ]
+}

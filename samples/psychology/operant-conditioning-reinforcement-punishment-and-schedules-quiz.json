@@ -1,0 +1,313 @@
+{
+  "id": "operant-conditioning-reinforcement-punishment-and-schedules-quiz",
+  "type": "quiz",
+  "title": "Operant Conditioning: Reinforcement, Punishment and Schedules Practice Test",
+  "description": "Classify a consequence using the change in behavior, then identify schedules by response count or time. Includes explanations for each answer.",
+  "tags": [
+    "psychology",
+    "operant conditioning",
+    "reinforcement"
+  ],
+  "questions": [
+    {
+      "question": "A point goes to the first correct answer after every ten-minute wait. What schedule?",
+      "pool": "Schedules",
+      "explanation": "The first eligible response after a constant time period earns the reward.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Fixed ratio",
+          "is_correct": false
+        },
+        {
+          "text": "Variable ratio",
+          "is_correct": false
+        },
+        {
+          "text": "Variable interval",
+          "is_correct": false
+        },
+        {
+          "text": "Fixed interval",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A worker earns a bonus for every 12 boxes packed. Which schedule?",
+      "pool": "Schedules",
+      "explanation": "A known response count earns each reward.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Variable interval",
+          "is_correct": false
+        },
+        {
+          "text": "Variable ratio",
+          "is_correct": false
+        },
+        {
+          "text": "Fixed ratio",
+          "is_correct": true
+        },
+        {
+          "text": "Fixed interval",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A timer resets to a random duration after each payoff. The next press after expiry earns the reward. What schedule?",
+      "pool": "Schedules",
+      "explanation": "The waiting time varies before a response can earn a reward.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Fixed ratio",
+          "is_correct": false
+        },
+        {
+          "text": "Variable ratio",
+          "is_correct": false
+        },
+        {
+          "text": "Variable interval",
+          "is_correct": true
+        },
+        {
+          "text": "Fixed interval",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A button silences a distracting tone. Button pressing becomes more frequent. Classify the consequence.",
+      "pool": "Consequences",
+      "explanation": "Removal of an unpleasant condition increases the behavior.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Negative reinforcement",
+          "is_correct": true
+        },
+        {
+          "text": "Positive reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Positive punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Negative punishment",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A dog receives a treat for sitting and sits more often. What process is shown?",
+      "pool": "Consequences",
+      "explanation": "Something is added and the target behavior increases.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Positive punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Negative punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Positive reinforcement",
+          "is_correct": true
+        },
+        {
+          "text": "Negative reinforcement",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A correction task follows careless spelling and errors become less frequent. Classify the consequence.",
+      "pool": "Consequences",
+      "explanation": "A consequence is added and the behavior decreases.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Negative punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Positive punishment",
+          "is_correct": true
+        },
+        {
+          "text": "Negative reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Positive reinforcement",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A game removes a token after an illegal move and illegal moves decrease. What is this?",
+      "pool": "Consequences",
+      "explanation": "Something valued is removed and the behavior decreases.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Negative reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Negative punishment",
+          "is_correct": true
+        },
+        {
+          "text": "Positive punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Positive reinforcement",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Finishing a checklist removes an unwanted extra task. Checklist completion increases. Which process?",
+      "pool": "Consequences",
+      "explanation": "Removal of an unpleasant condition increases the behavior.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Positive reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Negative reinforcement",
+          "is_correct": true
+        },
+        {
+          "text": "Negative punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Positive punishment",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A referee adds a penalty lap after shortcuts and shortcuts decline. What process fits?",
+      "pool": "Consequences",
+      "explanation": "A consequence is added and the behavior decreases.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Positive reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Negative reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Positive punishment",
+          "is_correct": true
+        },
+        {
+          "text": "Negative punishment",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A player loses a turn after shouting. Shouting becomes less frequent. Identify the consequence.",
+      "pool": "Consequences",
+      "explanation": "Something valued is removed and the behavior decreases.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Negative punishment",
+          "is_correct": true
+        },
+        {
+          "text": "Positive reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Negative reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Positive punishment",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A prize depends on a changing number of completed puzzles, averaging five. Classify the schedule.",
+      "pool": "Schedules",
+      "explanation": "The response count changes unpredictably.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Variable ratio",
+          "is_correct": true
+        },
+        {
+          "text": "Fixed ratio",
+          "is_correct": false
+        },
+        {
+          "text": "Fixed interval",
+          "is_correct": false
+        },
+        {
+          "text": "Variable interval",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A coach awards a point for passing. Passing increases. Classify the consequence.",
+      "pool": "Consequences",
+      "explanation": "Something is added and the target behavior increases.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Positive punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Negative punishment",
+          "is_correct": false
+        },
+        {
+          "text": "Negative reinforcement",
+          "is_correct": false
+        },
+        {
+          "text": "Positive reinforcement",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

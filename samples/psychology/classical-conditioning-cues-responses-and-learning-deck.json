@@ -1,0 +1,123 @@
+{
+  "id": "classical-conditioning-cues-responses-and-learning-deck",
+  "type": "deck",
+  "title": "Classical Conditioning: Cues, Responses and Learning",
+  "description": "Label each event in a learning sequence and distinguish changes in a learned response.",
+  "tags": [
+    "psychology",
+    "classical conditioning",
+    "learning"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Before training, lemon juice causes salivation. Classify the juice.",
+      "answers": [
+        "Unconditioned stimulus"
+      ]
+    },
+    {
+      "question": "A puff of air naturally causes a blink. Classify the puff.",
+      "answers": [
+        "Unconditioned stimulus"
+      ]
+    },
+    {
+      "question": "A child naturally blinks at a puff of air. Label the blink.",
+      "answers": [
+        "Unconditioned response"
+      ]
+    },
+    {
+      "question": "A sharp sound causes an automatic startle before training. Label the startle.",
+      "answers": [
+        "Unconditioned response"
+      ]
+    },
+    {
+      "question": "A tune paired with food now elicits salivation. Label the tune.",
+      "answers": [
+        "Conditioned stimulus"
+      ]
+    },
+    {
+      "question": "A flash predicts an air puff and now prompts a blink on its own. Label the flash.",
+      "answers": [
+        "Conditioned stimulus"
+      ]
+    },
+    {
+      "question": "A bell learned as a food cue produces salivation by itself. Label the salivation.",
+      "answers": [
+        "Conditioned response"
+      ]
+    },
+    {
+      "question": "A trained light cue causes a blink before the puff arrives. Classify the blink.",
+      "answers": [
+        "Conditioned response"
+      ]
+    },
+    {
+      "question": "During the first few pairings a response to a light starts to appear. Which phase?",
+      "answers": [
+        "Acquisition"
+      ]
+    },
+    {
+      "question": "A novel sound increasingly elicits a blink as pairings with air continue. Name the phase.",
+      "answers": [
+        "Acquisition"
+      ]
+    },
+    {
+      "question": "After repeated flashes without the puff, blinking to the flash fades. What occurred?",
+      "answers": [
+        "Extinction"
+      ]
+    },
+    {
+      "question": "A melody stops predicting a snack and salivation gradually falls. Identify the change.",
+      "answers": [
+        "Extinction"
+      ]
+    },
+    {
+      "question": "After extinction and a weekend break, the cue briefly triggers the old reaction. What happened?",
+      "answers": [
+        "Spontaneous recovery"
+      ]
+    },
+    {
+      "question": "The trained blink faded yesterday but reappears on today’s first cue without retraining. Name this effect.",
+      "answers": [
+        "Spontaneous recovery"
+      ]
+    },
+    {
+      "question": "A trained response to one bell also occurs for a slightly higher bell. What process fits?",
+      "answers": [
+        "Generalization"
+      ]
+    },
+    {
+      "question": "A child reacts to stripes similar to a trained pattern. Name the transfer.",
+      "answers": [
+        "Generalization"
+      ]
+    },
+    {
+      "question": "Only a high tone predicts food. The dog learns to ignore the low tone. What has it learned?",
+      "answers": [
+        "Discrimination"
+      ]
+    },
+    {
+      "question": "A learner reacts to the rewarded circle but ignores the similar oval. Identify the selective response pattern.",
+      "answers": [
+        "Discrimination"
+      ]
+    }
+  ]
+}

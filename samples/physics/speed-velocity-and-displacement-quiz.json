@@ -1,0 +1,304 @@
+{
+  "id": "speed-velocity-and-displacement-quiz",
+  "type": "quiz",
+  "title": "Speed, Velocity and Displacement Practice Test",
+  "description": "Follow a trip along one line and distinguish the total path from the change in position. Includes explanations for each answer.",
+  "tags": [
+    "physics",
+    "motion",
+    "velocity",
+    "speed"
+  ],
+  "questions": [
+    {
+      "question": "Travel equal distances at 30 and 60 km/h without stopping. Find average speed in km/h.",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "For two 60 km legs, times are 2 and 1 hours. Divide 120 by 3.",
+      "options": [
+        {
+          "text": "45",
+          "is_correct": false
+        },
+        {
+          "text": "35",
+          "is_correct": false
+        },
+        {
+          "text": "40",
+          "is_correct": true
+        },
+        {
+          "text": "50",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A runner completes two 72 m laps in 16 s. Find average speed in m/s.",
+      "pool": "Speed",
+      "explanation": "The distance is 144 m. Divide by 16, even though displacement is zero.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": true
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "-9",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Move 56 m west, then 35 m east. With east positive, find displacement in meters.",
+      "pool": "Displacement",
+      "explanation": "Use −56 + 35. The sign is negative because you end west of the start.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "0",
+          "is_correct": false
+        },
+        {
+          "text": "91",
+          "is_correct": false
+        },
+        {
+          "text": "-21",
+          "is_correct": true
+        },
+        {
+          "text": "21",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Convert 126 km/h to m/s.",
+      "pool": "Units",
+      "explanation": "126 × 1000 / 3600 = 35.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "35",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Walk 56 m east and 35 m west. What distance did you cover in meters?",
+      "pool": "Distance",
+      "explanation": "Both legs add to the path. 56 + 35 = 91.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "90",
+          "is_correct": false
+        },
+        {
+          "text": "92",
+          "is_correct": false
+        },
+        {
+          "text": "-91",
+          "is_correct": false
+        },
+        {
+          "text": "91",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Walk 72 m east and 48 m west. What distance did you cover in meters?",
+      "pool": "Distance",
+      "explanation": "Both legs add to the path. 72 + 48 = 120.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-120",
+          "is_correct": false
+        },
+        {
+          "text": "119",
+          "is_correct": false
+        },
+        {
+          "text": "121",
+          "is_correct": false
+        },
+        {
+          "text": "120",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Convert 144 km/h to m/s.",
+      "pool": "Units",
+      "explanation": "144 × 1000 / 3600 = 40.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "40",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A cart goes from x = 48 m to x = 112 m in 16 seconds. Find average velocity in m/s.",
+      "pool": "Velocity",
+      "explanation": "Change in position = 64 m. Divide by 16 seconds.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Cycle 168 m in 14 s and stop for 7 s. Find average speed over the whole interval in m/s.",
+      "pool": "Stops",
+      "explanation": "Count the stop. 168 m divided by 21 seconds gives 8 m/s.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "8",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A runner completes two 56 m laps in 14 s. Find average speed in m/s.",
+      "pool": "Speed",
+      "explanation": "The distance is 112 m. Divide by 14, even though displacement is zero.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": false
+        },
+        {
+          "text": "-8",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Move 72 m west, then 48 m east. With east positive, find displacement in meters.",
+      "pool": "Displacement",
+      "explanation": "Use −72 + 48. The sign is negative because you end west of the start.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "0",
+          "is_correct": false
+        },
+        {
+          "text": "24",
+          "is_correct": false
+        },
+        {
+          "text": "120",
+          "is_correct": false
+        },
+        {
+          "text": "-24",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Cycle 216 m in 16 s and stop for 8 s. Find average speed over the whole interval in m/s.",
+      "pool": "Stops",
+      "explanation": "Count the stop. 216 m divided by 24 seconds gives 9 m/s.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "9",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A cart goes from x = 35 m to x = 84 m in 14 seconds. Find average velocity in m/s.",
+      "pool": "Velocity",
+      "explanation": "Change in position = 49 m. Divide by 14 seconds.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4.5",
+          "is_correct": false
+        },
+        {
+          "text": "3.5",
+          "is_correct": true
+        },
+        {
+          "text": "-3.5",
+          "is_correct": false
+        },
+        {
+          "text": "2.5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which quantity must be zero after a nontrivial round trip back to the start?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "The final and initial positions match, so displacement is zero.",
+      "options": [
+        {
+          "text": "Average velocity",
+          "is_correct": true
+        },
+        {
+          "text": "Distance traveled",
+          "is_correct": false
+        },
+        {
+          "text": "Elapsed time",
+          "is_correct": false
+        },
+        {
+          "text": "Average speed",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

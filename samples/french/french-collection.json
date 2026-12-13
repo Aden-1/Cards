@@ -1,0 +1,11 @@
+{
+  "id": "french-collection",
+  "type": "collection",
+  "title": "French Present Tense",
+  "description": "Practice regular -er and -ir endings and the irregular forms of être, avoir and aller.",
+  "decks": [
+    "french-present-tense-regular-er-verbs-deck",
+    "french-present-tense-regular-ir-verbs-like-finir-deck",
+    "french-present-tense-etre-avoir-and-aller-deck"
+  ]
+}

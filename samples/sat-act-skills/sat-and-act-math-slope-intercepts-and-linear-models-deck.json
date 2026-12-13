@@ -1,0 +1,160 @@
+{
+  "id": "sat-and-act-math-slope-intercepts-and-linear-models-deck",
+  "type": "deck",
+  "title": "SAT and ACT Math: Slope, Intercepts and Linear Models",
+  "description": "Connect two points, an equation and a constant rate. Interpret starting values and predict when two plans cost the same.",
+  "tags": [
+    "sat",
+    "act",
+    "slope",
+    "linear functions"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Find the slope through (2, 14) and (5, 23).",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "A line of slope 3 passes through (5, 23). What is its y-intercept value?",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "A bike rental costs 8 dollars plus 3 per hour. Give the total in dollars for 2 hours.",
+      "answers": [
+        "14"
+      ]
+    },
+    {
+      "question": "At what x does y = 3x − 12 cross the x-axis?",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Two plans cost 8 + 5h and 18 + 3h dollars. At how many hours h are costs equal?",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "What is the slope of y = 14?",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "Find the slope through (3, -1) and (6, -13).",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "A line of slope -4 passes through (6, -13). What is its y-intercept value?",
+      "answers": [
+        "11"
+      ]
+    },
+    {
+      "question": "A studio booking costs 11 dollars plus 4 per hour. Give the total in dollars for 3 hours.",
+      "answers": [
+        "23"
+      ]
+    },
+    {
+      "question": "At what x does y = -4x + 20 cross the x-axis?",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Two plans cost 11 + 6h and 23 + 4h dollars. At how many hours h are costs equal?",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "What is the slope of x = 3?",
+      "answers": [
+        "Undefined"
+      ]
+    },
+    {
+      "question": "Find the slope through (4, 34) and (7, 49).",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "A line of slope 5 passes through (7, 49). What is its y-intercept value?",
+      "answers": [
+        "14"
+      ]
+    },
+    {
+      "question": "A kayak rental costs 14 dollars plus 5 per hour. Give the total in dollars for 4 hours.",
+      "answers": [
+        "34"
+      ]
+    },
+    {
+      "question": "At what x does y = 5x − 30 cross the x-axis?",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Two plans cost 14 + 7h and 28 + 5h dollars. At how many hours h are costs equal?",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "What is the slope of y = 34?",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "Find the slope through (5, 7) and (8, 1).",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "A line of slope -2 passes through (8, 1). What is its y-intercept value?",
+      "answers": [
+        "17"
+      ]
+    },
+    {
+      "question": "A tool rental costs 17 dollars plus 2 per hour. Give the total in dollars for 5 hours.",
+      "answers": [
+        "27"
+      ]
+    },
+    {
+      "question": "At what x does y = -2x + 14 cross the x-axis?",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Two plans cost 17 + 4h and 33 + 2h dollars. At how many hours h are costs equal?",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "What is the slope of x = 5?",
+      "answers": [
+        "Undefined"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,756 @@
+{
+  "id": "world-capitals-asia-quiz",
+  "type": "quiz",
+  "title": "World Capitals: Asia Practice Test",
+  "description": "Learn 34 selected country and capital pairs for Asia. Practice both directions. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "asia"
+  ],
+  "questions": [
+    {
+      "question": "Which country has Malé as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Malé is the capital of Maldives. Mongolia has its capital in Ulaanbaatar.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Korea",
+          "is_correct": false
+        },
+        {
+          "text": "Maldives",
+          "is_correct": true
+        },
+        {
+          "text": "Pakistan",
+          "is_correct": false
+        },
+        {
+          "text": "Mongolia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Yerevan as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Yerevan is the capital of Armenia. Azerbaijan has its capital in Baku.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Cambodia",
+          "is_correct": false
+        },
+        {
+          "text": "Iraq",
+          "is_correct": false
+        },
+        {
+          "text": "Azerbaijan",
+          "is_correct": false
+        },
+        {
+          "text": "Armenia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Ankara as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Ankara is the capital of Turkey. United Arab Emirates has its capital in Abu Dhabi.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bhutan",
+          "is_correct": false
+        },
+        {
+          "text": "United Arab Emirates",
+          "is_correct": false
+        },
+        {
+          "text": "Turkey",
+          "is_correct": true
+        },
+        {
+          "text": "Armenia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Baku as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Baku is the capital of Azerbaijan. Bahrain has its capital in Manama.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "China",
+          "is_correct": false
+        },
+        {
+          "text": "Azerbaijan",
+          "is_correct": true
+        },
+        {
+          "text": "Japan",
+          "is_correct": false
+        },
+        {
+          "text": "Bahrain",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Ulaanbaatar as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Ulaanbaatar is the capital of Mongolia. Myanmar has its capital in Naypyidaw.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Mongolia",
+          "is_correct": true
+        },
+        {
+          "text": "Myanmar",
+          "is_correct": false
+        },
+        {
+          "text": "Tajikistan",
+          "is_correct": false
+        },
+        {
+          "text": "Philippines",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Manama as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Manama is the capital of Bahrain. Bangladesh has its capital in Dhaka.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bangladesh",
+          "is_correct": false
+        },
+        {
+          "text": "Jordan",
+          "is_correct": false
+        },
+        {
+          "text": "Bahrain",
+          "is_correct": true
+        },
+        {
+          "text": "India",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Muscat as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Muscat is the capital of Oman. Pakistan has its capital in Islamabad.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Oman",
+          "is_correct": true
+        },
+        {
+          "text": "Pakistan",
+          "is_correct": false
+        },
+        {
+          "text": "South Korea",
+          "is_correct": false
+        },
+        {
+          "text": "United Arab Emirates",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tashkent as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tashkent is the capital of Uzbekistan. Vietnam has its capital in Hanoi.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Uzbekistan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tokyo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tokyo is the capital of Japan. Jordan has its capital in Amman.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Laos",
+          "is_correct": false
+        },
+        {
+          "text": "Myanmar",
+          "is_correct": false
+        },
+        {
+          "text": "Japan",
+          "is_correct": true
+        },
+        {
+          "text": "Jordan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Manila as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Manila is the capital of Philippines. Qatar has its capital in Doha.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Philippines",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bangkok as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bangkok is the capital of Thailand. Turkey has its capital in Ankara.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Thailand",
+          "is_correct": true
+        },
+        {
+          "text": "Bangladesh",
+          "is_correct": false
+        },
+        {
+          "text": "Afghanistan",
+          "is_correct": false
+        },
+        {
+          "text": "Turkey",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Islamabad as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Islamabad is the capital of Pakistan. Philippines has its capital in Manila.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Uzbekistan",
+          "is_correct": false
+        },
+        {
+          "text": "Philippines",
+          "is_correct": false
+        },
+        {
+          "text": "Tajikistan",
+          "is_correct": false
+        },
+        {
+          "text": "Pakistan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Astana as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Astana is the capital of Kazakhstan. Kuwait has its capital in Kuwait City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Kazakhstan",
+          "is_correct": true
+        },
+        {
+          "text": "Kuwait",
+          "is_correct": false
+        },
+        {
+          "text": "Oman",
+          "is_correct": false
+        },
+        {
+          "text": "Maldives",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Thimphu as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Thimphu is the capital of Bhutan. Cambodia has its capital in Phnom Penh.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Cambodia",
+          "is_correct": false
+        },
+        {
+          "text": "Kuwait",
+          "is_correct": false
+        },
+        {
+          "text": "Iraq",
+          "is_correct": false
+        },
+        {
+          "text": "Bhutan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Doha as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Doha is the capital of Qatar. Saudi Arabia has its capital in Riyadh.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Turkey",
+          "is_correct": false
+        },
+        {
+          "text": "Qatar",
+          "is_correct": true
+        },
+        {
+          "text": "Saudi Arabia",
+          "is_correct": false
+        },
+        {
+          "text": "Afghanistan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tehran as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tehran is the capital of Iran. Iraq has its capital in Baghdad.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Kuwait",
+          "is_correct": false
+        },
+        {
+          "text": "Iraq",
+          "is_correct": false
+        },
+        {
+          "text": "Maldives",
+          "is_correct": false
+        },
+        {
+          "text": "Iran",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kathmandu as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kathmandu is the capital of Nepal. Oman has its capital in Muscat.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Saudi Arabia",
+          "is_correct": false
+        },
+        {
+          "text": "Nepal",
+          "is_correct": true
+        },
+        {
+          "text": "Oman",
+          "is_correct": false
+        },
+        {
+          "text": "Turkey",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Phnom Penh as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Phnom Penh is the capital of Cambodia. China has its capital in Beijing.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Cambodia",
+          "is_correct": true
+        },
+        {
+          "text": "Japan",
+          "is_correct": false
+        },
+        {
+          "text": "China",
+          "is_correct": false
+        },
+        {
+          "text": "Kyrgyzstan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kabul as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kabul is the capital of Afghanistan. Armenia has its capital in Yerevan.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Afghanistan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Riyadh as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Riyadh is the capital of Saudi Arabia. South Korea has its capital in Seoul.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Armenia",
+          "is_correct": false
+        },
+        {
+          "text": "United Arab Emirates",
+          "is_correct": false
+        },
+        {
+          "text": "Saudi Arabia",
+          "is_correct": true
+        },
+        {
+          "text": "South Korea",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Abu Dhabi as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Abu Dhabi is the capital of United Arab Emirates. Uzbekistan has its capital in Tashkent.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Azerbaijan",
+          "is_correct": false
+        },
+        {
+          "text": "Uzbekistan",
+          "is_correct": false
+        },
+        {
+          "text": "United Arab Emirates",
+          "is_correct": true
+        },
+        {
+          "text": "Cambodia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Beijing as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Beijing is the capital of China. India has its capital in New Delhi.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "India",
+          "is_correct": false
+        },
+        {
+          "text": "China",
+          "is_correct": true
+        },
+        {
+          "text": "Laos",
+          "is_correct": false
+        },
+        {
+          "text": "Jordan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Dushanbe as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Dushanbe is the capital of Tajikistan. Thailand has its capital in Bangkok.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Tajikistan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has New Delhi as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "New Delhi is the capital of India. Iran has its capital in Tehran.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "India",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Amman as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Amman is the capital of Jordan. Kazakhstan has its capital in Astana.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Jordan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Seoul as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Seoul is the capital of South Korea. Tajikistan has its capital in Dushanbe.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Korea",
+          "is_correct": true
+        },
+        {
+          "text": "Tajikistan",
+          "is_correct": false
+        },
+        {
+          "text": "Azerbaijan",
+          "is_correct": false
+        },
+        {
+          "text": "Uzbekistan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kuwait City as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kuwait City is the capital of Kuwait. Kyrgyzstan has its capital in Bishkek.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Kuwait",
+          "is_correct": true
+        },
+        {
+          "text": "Kyrgyzstan",
+          "is_correct": false
+        },
+        {
+          "text": "Pakistan",
+          "is_correct": false
+        },
+        {
+          "text": "Mongolia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Beirut as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Beirut is the capital of Lebanon. Maldives has its capital in Malé.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maldives",
+          "is_correct": false
+        },
+        {
+          "text": "Oman",
+          "is_correct": false
+        },
+        {
+          "text": "Lebanon",
+          "is_correct": true
+        },
+        {
+          "text": "Saudi Arabia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Hanoi as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Hanoi is the capital of Vietnam. Afghanistan has its capital in Kabul.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Afghanistan",
+          "is_correct": false
+        },
+        {
+          "text": "Vietnam",
+          "is_correct": true
+        },
+        {
+          "text": "India",
+          "is_correct": false
+        },
+        {
+          "text": "Bangladesh",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Dhaka as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Dhaka is the capital of Bangladesh. Bhutan has its capital in Thimphu.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Bangladesh",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Baghdad as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Baghdad is the capital of Iraq. Japan has its capital in Tokyo.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Japan",
+          "is_correct": false
+        },
+        {
+          "text": "Mongolia",
+          "is_correct": false
+        },
+        {
+          "text": "Kyrgyzstan",
+          "is_correct": false
+        },
+        {
+          "text": "Iraq",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Naypyidaw as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Naypyidaw is the capital of Myanmar. Nepal has its capital in Kathmandu.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Myanmar",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Vientiane as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Vientiane is the capital of Laos. Lebanon has its capital in Beirut.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Laos",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bishkek as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bishkek is the capital of Kyrgyzstan. Laos has its capital in Vientiane.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Myanmar",
+          "is_correct": false
+        },
+        {
+          "text": "Philippines",
+          "is_correct": false
+        },
+        {
+          "text": "Laos",
+          "is_correct": false
+        },
+        {
+          "text": "Kyrgyzstan",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

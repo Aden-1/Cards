@@ -1,0 +1,11 @@
+{
+  "id": "psychology-collection",
+  "type": "collection",
+  "title": "Psychology: Learning and Memory",
+  "description": "Distinguish classical and operant conditioning, then identify memory processes in everyday situations.",
+  "decks": [
+    "classical-conditioning-cues-responses-and-learning-deck",
+    "operant-conditioning-reinforcement-punishment-and-schedules-deck",
+    "memory-encoding-storage-retrieval-and-long-term-systems-deck"
+  ]
+}

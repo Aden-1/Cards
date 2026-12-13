@@ -1,0 +1,170 @@
+{
+  "id": "spanish-present-tense-mixed-verb-practice-quiz",
+  "type": "quiz",
+  "title": "Spanish Present Tense: Mixed Verb Practice Practice Test",
+  "description": "Switch between regular and irregular verbs as the subject changes. Identify the subject even when it contains two names. Check each answer with an explanation.",
+  "tags": [
+    "spanish",
+    "present tense",
+    "conjugation",
+    "regular verbs"
+  ],
+  "questions": [
+    {
+      "question": "Mis vecinos ___ de Puno. (ser) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "The subject is plural and the verb expresses origin.",
+      "options": [
+        {
+          "text": "son",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Mi mochila ___ en casa. (estar) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "Mochila is singular and the sentence gives a location.",
+      "options": [
+        {
+          "text": "está",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Ada y Sol ___ novelas. (escribir) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "Two names take the plural ending -en.",
+      "options": [
+        {
+          "text": "escriben",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ un retrato. (hacer) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "The first-person singular has an irregular g.",
+      "options": [
+        {
+          "text": "hago",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Usted ___ un boleto. (tener) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "Usted uses the same form as ella.",
+      "options": [
+        {
+          "text": "tiene",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotras ___ cartas. (abrir) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "The vosotros ending for -ir is -ís.",
+      "options": [
+        {
+          "text": "abrís",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotros ___ una duda. (tener) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "Use the unshifted stem ten- and accented -éis.",
+      "options": [
+        {
+          "text": "tenéis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Las niñas ___ cerca. (vivir) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "The plural subject requires -en.",
+      "options": [
+        {
+          "text": "viven",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Ustedes ___ francés. (estudiar) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "The formal plural takes -an here.",
+      "options": [
+        {
+          "text": "estudian",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ con Ana. (hablar) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "Attach -as to habl-.",
+      "options": [
+        {
+          "text": "hablas",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Leo y yo ___ aquí. (comer) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "Use -emos for a group including the speaker.",
+      "options": [
+        {
+          "text": "comemos",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Raúl y yo ___ al puerto. (ir) Use the present indicative.",
+      "pool": "Agreement",
+      "answer_mode": "typed",
+      "type": "dynamic",
+      "explanation": "The speaker belongs to the group, so use nosotros.",
+      "options": [
+        {
+          "text": "vamos",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

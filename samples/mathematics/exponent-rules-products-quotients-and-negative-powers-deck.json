@@ -1,0 +1,159 @@
+{
+  "id": "exponent-rules-products-quotients-and-negative-powers-deck",
+  "type": "deck",
+  "title": "Exponent Rules: Products, Quotients and Negative Powers",
+  "description": "Simplify powers with a common base and distinguish a negative exponent from a negative value.",
+  "tags": [
+    "math",
+    "exponents",
+    "algebra"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Simplify x^2 × x^5 to x^m. What is m?",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Simplify x^2 / x^5 to x^m. What is m?",
+      "answers": [
+        "-3"
+      ]
+    },
+    {
+      "question": "Simplify (x^2)^5 to x^m. What is m?",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Write 2^(−2) as a reduced fraction.",
+      "answers": [
+        "1/4"
+      ]
+    },
+    {
+      "question": "Simplify (x^2 × x^5) / x^2 to x^m. What is m?",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Simplify x^(−2) / x^(−5) to x^m. What is m?",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Simplify x^5 × x^3 to x^m. What is m?",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "Simplify x^5 / x^3 to x^m. What is m?",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Simplify (x^5)^3 to x^m. What is m?",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Write 3^(−2) as a reduced fraction.",
+      "answers": [
+        "1/9"
+      ]
+    },
+    {
+      "question": "Simplify (x^5 × x^3) / x^3 to x^m. What is m?",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Simplify x^(−5) / x^(−3) to x^m. What is m?",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Simplify x^3 × x^4 to x^m. What is m?",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Simplify x^3 / x^4 to x^m. What is m?",
+      "answers": [
+        "-1"
+      ]
+    },
+    {
+      "question": "Simplify (x^3)^4 to x^m. What is m?",
+      "answers": [
+        "12"
+      ]
+    },
+    {
+      "question": "Write 4^(−2) as a reduced fraction.",
+      "answers": [
+        "1/16"
+      ]
+    },
+    {
+      "question": "Simplify (x^3 × x^4) / x^4 to x^m. What is m?",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Simplify x^(−3) / x^(−4) to x^m. What is m?",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "Simplify x^7 × x^2 to x^m. What is m?",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Simplify x^7 / x^2 to x^m. What is m?",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Simplify (x^7)^2 to x^m. What is m?",
+      "answers": [
+        "14"
+      ]
+    },
+    {
+      "question": "Write 5^(−2) as a reduced fraction.",
+      "answers": [
+        "1/25"
+      ]
+    },
+    {
+      "question": "Simplify (x^7 × x^2) / x^5 to x^m. What is m?",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Simplify x^(−7) / x^(−2) to x^m. What is m?",
+      "answers": [
+        "-5"
+      ]
+    }
+  ]
+}

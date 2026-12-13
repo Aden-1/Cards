@@ -1,0 +1,318 @@
+{
+  "id": "atomic-structure-protons-neutrons-electrons-and-ions-quiz",
+  "type": "quiz",
+  "title": "Atomic Structure: Protons, Neutrons, Electrons and Ions Practice Test",
+  "description": "Reconstruct an atom or ion from its mass number, charge and particle counts. Check each answer with an explanation.",
+  "tags": [
+    "chemistry",
+    "isotopes",
+    "ions",
+    "atomic structure"
+  ],
+  "questions": [
+    {
+      "question": "Cu-63 has Z = 29. How many neutrons?",
+      "pool": "Neutrons",
+      "explanation": "63 − 29 = 34.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "34",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which pair has the same number of electrons? Z values are Na 11, Mg 12, F 9 and Ne 10.",
+      "pool": "Application",
+      "explanation": "Sodium loses one electron and has ten, matching neutral neon.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Na⁺ and Ne",
+          "is_correct": true
+        },
+        {
+          "text": "Mg²⁺ and Na",
+          "is_correct": false
+        },
+        {
+          "text": "F and Ne",
+          "is_correct": false
+        },
+        {
+          "text": "Na and Mg",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What is A for 7 protons, 8 neutrons and 7 electrons?",
+      "pool": "Mass number",
+      "explanation": "Only nucleons count. 7 + 8 = 15.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "15",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Li has 3 protons and charge +1. How many electrons?",
+      "pool": "Electrons",
+      "explanation": "3 − (+1) = 2.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Give the signed charge in elementary units for 10 protons and 10 electrons.",
+      "pool": "Charge",
+      "explanation": "10 − 10 = 0.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "1",
+          "is_correct": false
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "0",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol fits 28 electrons and charge +2?",
+      "pool": "Identity",
+      "explanation": "28 + (+2) = 30 protons, identifying zinc.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ge",
+          "is_correct": false
+        },
+        {
+          "text": "Zn",
+          "is_correct": true
+        },
+        {
+          "text": "Ga",
+          "is_correct": false
+        },
+        {
+          "text": "Cu",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An isotope has A = 39 and 20 neutrons. Find Z.",
+      "pool": "Protons",
+      "explanation": "39 − 20 = 19 protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "19",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An isotope has A = 31 and 16 neutrons. Find Z.",
+      "pool": "Protons",
+      "explanation": "31 − 16 = 15 protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "15",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Fe-56 has Z = 26. How many neutrons?",
+      "pool": "Neutrons",
+      "explanation": "56 − 26 = 30.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "30",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "F has 9 protons and charge -1. How many electrons?",
+      "pool": "Electrons",
+      "explanation": "9 − (-1) = 10.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A neutral atom gains three electrons. What happens to A?",
+      "pool": "Application",
+      "explanation": "A counts protons and neutrons. The charge changes to −3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "It falls by 3",
+          "is_correct": false
+        },
+        {
+          "text": "It stays the same",
+          "is_correct": true
+        },
+        {
+          "text": "It becomes zero",
+          "is_correct": false
+        },
+        {
+          "text": "It rises by 3",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which change turns carbon-12 into carbon-13 while keeping the same charge?",
+      "pool": "Application",
+      "explanation": "Both nuclei contain six protons. The extra mass unit is a neutron.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Add one neutron",
+          "is_correct": true
+        },
+        {
+          "text": "Add one proton",
+          "is_correct": false
+        },
+        {
+          "text": "Remove one electron",
+          "is_correct": false
+        },
+        {
+          "text": "Add one electron",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Give the signed charge in elementary units for 20 protons and 18 electrons.",
+      "pool": "Charge",
+      "explanation": "20 − 18 = 2.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": true
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What is A for 35 protons, 46 neutrons and 36 electrons?",
+      "pool": "Mass number",
+      "explanation": "Only nucleons count. 35 + 46 = 81.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "81",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which data alone identify an element?",
+      "pool": "Application",
+      "explanation": "The atomic number uniquely labels an element. Several elements can share a mass number or electron count.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Mass number",
+          "is_correct": false
+        },
+        {
+          "text": "Proton count",
+          "is_correct": true
+        },
+        {
+          "text": "Electron count in an unspecified ion",
+          "is_correct": false
+        },
+        {
+          "text": "Neutron count",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol fits 18 electrons and charge -2?",
+      "pool": "Identity",
+      "explanation": "18 + (-2) = 16 protons, identifying sulfur.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ar",
+          "is_correct": false
+        },
+        {
+          "text": "Cl",
+          "is_correct": false
+        },
+        {
+          "text": "P",
+          "is_correct": false
+        },
+        {
+          "text": "S",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

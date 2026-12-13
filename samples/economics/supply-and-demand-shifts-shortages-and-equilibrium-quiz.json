@@ -1,0 +1,463 @@
+{
+  "id": "supply-and-demand-shifts-shortages-and-equilibrium-quiz",
+  "type": "quiz",
+  "title": "Supply and Demand: Shifts, Shortages and Equilibrium Practice Test",
+  "description": "Predict market outcomes when one condition changes and distinguish a shift from movement along a curve. Includes explanations for each answer.",
+  "tags": [
+    "economics",
+    "microeconomics",
+    "supply and demand"
+  ],
+  "questions": [
+    {
+      "question": "At the posted price buyers want 58 units and sellers offer 51. Identify the gap.",
+      "pool": "Market gap",
+      "explanation": "Quantity demanded minus quantity supplied is 7. Buyers want more than is available.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Surplus of 7",
+          "is_correct": false
+        },
+        {
+          "text": "Shortage of 109",
+          "is_correct": false
+        },
+        {
+          "text": "Shortage of 7",
+          "is_correct": true
+        },
+        {
+          "text": "Equilibrium",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A per-unit subsidy goes to carrot growers. Consider carrots. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Supply increases. Sellers offer more at every price. The new equilibrium moves down the demand curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 65 units and sellers offer 74. Identify the gap.",
+      "pool": "Market gap",
+      "explanation": "Quantity demanded minus quantity supplied is -9. Some units remain unsold.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Surplus of 9",
+          "is_correct": true
+        },
+        {
+          "text": "Shortage of 139",
+          "is_correct": false
+        },
+        {
+          "text": "Shortage of 9",
+          "is_correct": false
+        },
+        {
+          "text": "Equilibrium",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Demand rises and supply rises. What must happen to equilibrium in the stated model?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Both shifts raise quantity. The price effects point in opposite directions.",
+      "options": [
+        {
+          "text": "Price falls",
+          "is_correct": false
+        },
+        {
+          "text": "Quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Quantity rises",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A faster process cuts the cost of making tiles. Consider tiles. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Supply increases. Sellers offer more at every price. The new equilibrium moves down the demand curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shortage pushes up the cost of flour. Consider bagels. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Supply decreases. Sellers offer less at every price. The new equilibrium moves up the demand curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A storm closes several fishing ports. Consider fresh fish. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Supply decreases. Sellers offer less at every price. The new equilibrium moves up the demand curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 72 units and sellers offer 63. Identify the gap.",
+      "pool": "Market gap",
+      "explanation": "Quantity demanded minus quantity supplied is 9. Buyers want more than is available.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Shortage of 9",
+          "is_correct": true
+        },
+        {
+          "text": "Equilibrium",
+          "is_correct": false
+        },
+        {
+          "text": "Surplus of 9",
+          "is_correct": false
+        },
+        {
+          "text": "Shortage of 135",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Buyers switch from DVDs to streaming. Consider DVDs. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Demand decreases. Buyers want less at every price. The new equilibrium moves down the supply curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "The price of a good falls with the demand curve fixed. How do buyers respond?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "This is movement along the existing downward-sloping curve.",
+      "options": [
+        {
+          "text": "Demand shifts right",
+          "is_correct": false
+        },
+        {
+          "text": "Quantity demanded decreases",
+          "is_correct": false
+        },
+        {
+          "text": "Demand shifts left",
+          "is_correct": false
+        },
+        {
+          "text": "Quantity demanded increases",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "The price of a train ticket falls. Consider a complementary shuttle service. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Demand increases. Buyers want more at every price. The new equilibrium moves up the supply curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": true
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Fewer students enroll. Consider required textbooks. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Demand decreases. Buyers want less at every price. The new equilibrium moves down the supply curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Bus fares rise. Consider a competing train route. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Demand increases. Buyers want more at every price. The new equilibrium moves up the supply curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A tax per unit is imposed on sellers of umbrellas. Consider umbrellas. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Supply decreases. Sellers offer less at every price. The new equilibrium moves up the demand curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An orchard improves its yield per tree. Consider apples. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Supply increases. Sellers offer more at every price. The new equilibrium moves down the demand curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A competing substitute for oat milk gets cheaper. Consider oat milk. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Demand decreases. Buyers want less at every price. The new equilibrium moves down the supply curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": true
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 79 units and sellers offer 90. Identify the gap.",
+      "pool": "Market gap",
+      "explanation": "Quantity demanded minus quantity supplied is -11. Some units remain unsold.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Shortage of 11",
+          "is_correct": false
+        },
+        {
+          "text": "Shortage of 169",
+          "is_correct": false
+        },
+        {
+          "text": "Equilibrium",
+          "is_correct": false
+        },
+        {
+          "text": "Surplus of 11",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "More cyclists commute to work. Consider bike parking. What happens to equilibrium price and quantity?",
+      "pool": "Equilibrium",
+      "explanation": "Demand increases. Buyers want more at every price. The new equilibrium moves up the supply curve.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Price rises, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price rises, quantity rises",
+          "is_correct": true
+        },
+        {
+          "text": "Price falls, quantity falls",
+          "is_correct": false
+        },
+        {
+          "text": "Price falls, quantity rises",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "quadratic-formula-factoring-and-the-discriminant-deck",
+  "type": "deck",
+  "title": "Quadratic Formula, Factoring and the Discriminant",
+  "description": "Factor simple quadratics, apply the quadratic formula and use the discriminant to count real solutions.",
+  "tags": [
+    "math",
+    "quadratic formula",
+    "factoring",
+    "discriminant"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Give the larger root of (x − 2)(x + 5) = 0.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Find the smaller root of x² + 3x − 10 = 0.",
+      "answers": [
+        "-5"
+      ]
+    },
+    {
+      "question": "For x² + bx + c with roots 2 and -5, find c.",
+      "answers": [
+        "-10"
+      ]
+    },
+    {
+      "question": "If (x + 3)(x + 2) = x² + bx + c, find b.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Find the sole root of x² + 6x + 9 = 0.",
+      "answers": [
+        "-3"
+      ]
+    },
+    {
+      "question": "One root of x² − 5x + 6 = 0 is 3. Find the other.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Give the larger root of (x − 3)(x − 6) = 0.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Find the smaller root of x² − 9x + 18 = 0.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "For x² + bx + c with roots 3 and 6, find c.",
+      "answers": [
+        "18"
+      ]
+    },
+    {
+      "question": "If (x + 4)(x + 3) = x² + bx + c, find b.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Find the sole root of x² + 8x + 16 = 0.",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "One root of x² − 7x + 12 = 0 is 4. Find the other.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Give the larger root of (x − 4)(x + 7) = 0.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Find the smaller root of x² + 3x − 28 = 0.",
+      "answers": [
+        "-7"
+      ]
+    },
+    {
+      "question": "For x² + bx + c with roots 4 and -7, find c.",
+      "answers": [
+        "-28"
+      ]
+    },
+    {
+      "question": "If (x + 5)(x + 4) = x² + bx + c, find b.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Find the sole root of x² + 10x + 25 = 0.",
+      "answers": [
+        "-5"
+      ]
+    },
+    {
+      "question": "One root of x² − 9x + 20 = 0 is 5. Find the other.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Give the larger root of (x − 5)(x − 9) = 0.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Find the smaller root of x² − 14x + 45 = 0.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "For x² + bx + c with roots 5 and 9, find c.",
+      "answers": [
+        "45"
+      ]
+    },
+    {
+      "question": "If (x + 6)(x + 5) = x² + bx + c, find b.",
+      "answers": [
+        "11"
+      ]
+    },
+    {
+      "question": "Find the sole root of x² + 12x + 36 = 0.",
+      "answers": [
+        "-6"
+      ]
+    },
+    {
+      "question": "One root of x² − 11x + 30 = 0 is 6. Find the other.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 2x² − 7x + 3 = 0.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 3x² + 4x + 5 = 0.",
+      "answers": [
+        "-44"
+      ]
+    },
+    {
+      "question": "Find the discriminant of x² + 8x + 16 = 0.",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 2x² + 1x − 3 = 0.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 4x² − 4x + 1 = 0.",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 5x² + 2x + 2 = 0.",
+      "answers": [
+        "-36"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 3x² − 7x + 2 = 0.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "Find the discriminant of 2x² + 4x − 6 = 0.",
+      "answers": [
+        "64"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "id": "french-present-tense-regular-er-verbs-deck",
+  "type": "deck",
+  "title": "French Present Tense: Regular -ER Verbs",
+  "description": "Conjugate parler, danser, chanter, chercher, regarder, travailler with six subject forms and apply them in French sentences.",
+  "tags": [
+    "french",
+    "present tense",
+    "conjugation",
+    "-er"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "French present indicative • je + parler",
+      "answers": [
+        "parle"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + parler",
+      "answers": [
+        "parles"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + parler",
+      "answers": [
+        "parle"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + parler",
+      "answers": [
+        "parlons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + parler",
+      "answers": [
+        "parlez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + parler",
+      "answers": [
+        "parlent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + danser",
+      "answers": [
+        "danse"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + danser",
+      "answers": [
+        "danses"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + danser",
+      "answers": [
+        "danse"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + danser",
+      "answers": [
+        "dansons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + danser",
+      "answers": [
+        "dansez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + danser",
+      "answers": [
+        "dansent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + chanter",
+      "answers": [
+        "chante"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + chanter",
+      "answers": [
+        "chantes"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + chanter",
+      "answers": [
+        "chante"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + chanter",
+      "answers": [
+        "chantons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + chanter",
+      "answers": [
+        "chantez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + chanter",
+      "answers": [
+        "chantent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + chercher",
+      "answers": [
+        "cherche"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + chercher",
+      "answers": [
+        "cherches"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + chercher",
+      "answers": [
+        "cherche"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + chercher",
+      "answers": [
+        "cherchons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + chercher",
+      "answers": [
+        "cherchez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + chercher",
+      "answers": [
+        "cherchent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + regarder",
+      "answers": [
+        "regarde"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + regarder",
+      "answers": [
+        "regardes"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + regarder",
+      "answers": [
+        "regarde"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + regarder",
+      "answers": [
+        "regardons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + regarder",
+      "answers": [
+        "regardez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + regarder",
+      "answers": [
+        "regardent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + travailler",
+      "answers": [
+        "travaille"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + travailler",
+      "answers": [
+        "travailles"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + travailler",
+      "answers": [
+        "travaille"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + travailler",
+      "answers": [
+        "travaillons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + travailler",
+      "answers": [
+        "travaillez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + travailler",
+      "answers": [
+        "travaillent"
+      ]
+    }
+  ]
+}

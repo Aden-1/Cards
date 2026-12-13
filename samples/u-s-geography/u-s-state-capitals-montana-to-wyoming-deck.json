@@ -1,0 +1,165 @@
+{
+  "id": "u-s-state-capitals-montana-to-wyoming-deck",
+  "type": "deck",
+  "title": "U.S. State Capitals: Montana to Wyoming",
+  "description": "Learn 25 state capitals from Montana to Wyoming. Switch directions on the test.",
+  "tags": [
+    "geography",
+    "state capitals",
+    "us states"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "What is the state capital of Montana (MT)?",
+      "answers": [
+        "Helena"
+      ]
+    },
+    {
+      "question": "What is the state capital of Nebraska (NE)?",
+      "answers": [
+        "Lincoln"
+      ]
+    },
+    {
+      "question": "What is the state capital of Nevada (NV)?",
+      "answers": [
+        "Carson City"
+      ]
+    },
+    {
+      "question": "What is the state capital of New Hampshire (NH)?",
+      "answers": [
+        "Concord"
+      ]
+    },
+    {
+      "question": "What is the state capital of New Jersey (NJ)?",
+      "answers": [
+        "Trenton"
+      ]
+    },
+    {
+      "question": "What is the state capital of New Mexico (NM)?",
+      "answers": [
+        "Santa Fe"
+      ]
+    },
+    {
+      "question": "What is the state capital of New York (NY)?",
+      "answers": [
+        "Albany"
+      ]
+    },
+    {
+      "question": "What is the state capital of North Carolina (NC)?",
+      "answers": [
+        "Raleigh"
+      ]
+    },
+    {
+      "question": "What is the state capital of North Dakota (ND)?",
+      "answers": [
+        "Bismarck"
+      ]
+    },
+    {
+      "question": "What is the state capital of Ohio (OH)?",
+      "answers": [
+        "Columbus"
+      ]
+    },
+    {
+      "question": "What is the state capital of Oklahoma (OK)?",
+      "answers": [
+        "Oklahoma City"
+      ]
+    },
+    {
+      "question": "What is the state capital of Oregon (OR)?",
+      "answers": [
+        "Salem"
+      ]
+    },
+    {
+      "question": "What is the state capital of Pennsylvania (PA)?",
+      "answers": [
+        "Harrisburg"
+      ]
+    },
+    {
+      "question": "What is the state capital of Rhode Island (RI)?",
+      "answers": [
+        "Providence"
+      ]
+    },
+    {
+      "question": "What is the state capital of South Carolina (SC)?",
+      "answers": [
+        "Columbia"
+      ]
+    },
+    {
+      "question": "What is the state capital of South Dakota (SD)?",
+      "answers": [
+        "Pierre"
+      ]
+    },
+    {
+      "question": "What is the state capital of Tennessee (TN)?",
+      "answers": [
+        "Nashville"
+      ]
+    },
+    {
+      "question": "What is the state capital of Texas (TX)?",
+      "answers": [
+        "Austin"
+      ]
+    },
+    {
+      "question": "What is the state capital of Utah (UT)?",
+      "answers": [
+        "Salt Lake City"
+      ]
+    },
+    {
+      "question": "What is the state capital of Vermont (VT)?",
+      "answers": [
+        "Montpelier"
+      ]
+    },
+    {
+      "question": "What is the state capital of Virginia (VA)?",
+      "answers": [
+        "Richmond"
+      ]
+    },
+    {
+      "question": "What is the state capital of Washington (WA)?",
+      "answers": [
+        "Olympia"
+      ]
+    },
+    {
+      "question": "What is the state capital of West Virginia (WV)?",
+      "answers": [
+        "Charleston"
+      ]
+    },
+    {
+      "question": "What is the state capital of Wisconsin (WI)?",
+      "answers": [
+        "Madison"
+      ]
+    },
+    {
+      "question": "What is the state capital of Wyoming (WY)?",
+      "answers": [
+        "Cheyenne"
+      ]
+    }
+  ]
+}

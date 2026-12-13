@@ -1,0 +1,12 @@
+{
+  "id": "economics-collection",
+  "type": "collection",
+  "title": "Introductory Microeconomics",
+  "description": "Interpret supply and demand shifts, calculate elasticity, compare opportunity costs and analyze production costs.",
+  "decks": [
+    "supply-and-demand-shifts-shortages-and-equilibrium-deck",
+    "price-elasticity-of-demand-and-total-revenue-deck",
+    "opportunity-cost-and-comparative-advantage-deck",
+    "fixed-variable-average-and-marginal-costs-deck"
+  ]
+}

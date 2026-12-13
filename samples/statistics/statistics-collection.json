@@ -1,0 +1,10 @@
+{
+  "id": "statistics-collection",
+  "type": "collection",
+  "title": "Introductory Statistics",
+  "description": "Start with measures of center and range, then calculate variance, standard deviation and z-scores.",
+  "decks": [
+    "mean-median-mode-and-range-data-interpretation-deck",
+    "standard-deviation-variance-and-z-scores-deck"
+  ]
+}

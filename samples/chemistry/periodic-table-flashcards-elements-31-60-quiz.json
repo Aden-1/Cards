@@ -1,0 +1,492 @@
+{
+  "id": "periodic-table-flashcards-elements-31-60-quiz",
+  "type": "quiz",
+  "title": "Periodic Table: Elements 31–60 Practice Test",
+  "description": "Learn the names and symbols from gallium through neodymium. Identify elements by their proton counts. Check each answer with an explanation.",
+  "tags": [
+    "chemistry",
+    "periodic table",
+    "element symbols",
+    "atomic number"
+  ],
+  "questions": [
+    {
+      "question": "Which symbol belongs on a tile with atomic number 57?",
+      "pool": "Symbols",
+      "explanation": "The table pairs La with lanthanum at position 57. Its neighbor Ce has atomic number 58.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "La",
+          "is_correct": true
+        },
+        {
+          "text": "Nd",
+          "is_correct": false
+        },
+        {
+          "text": "Ce",
+          "is_correct": false
+        },
+        {
+          "text": "Ba",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Se nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Se with selenium at position 34. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "34",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Pr.",
+      "pool": "Names",
+      "explanation": "The table pairs Pr with praseodymium at position 59. Its neighbor Nd has atomic number 60.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "praseodymium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 58 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Ce with cerium at position 58. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "cerium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 51?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Sb with antimony at position 51. Its neighbor Te has atomic number 52.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Sn",
+          "is_correct": false
+        },
+        {
+          "text": "Xe",
+          "is_correct": false
+        },
+        {
+          "text": "Sb",
+          "is_correct": true
+        },
+        {
+          "text": "Te",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Nd nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Nd with neodymium at position 60. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "60",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 36 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Kr with krypton at position 36. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "krypton",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Nb.",
+      "pool": "Names",
+      "explanation": "The table pairs Nb with niobium at position 41. Its neighbor Mo has atomic number 42.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "niobium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 31?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Ga with gallium at position 31. Its neighbor Ge has atomic number 32.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Zn",
+          "is_correct": false
+        },
+        {
+          "text": "Ga",
+          "is_correct": true
+        },
+        {
+          "text": "Ge",
+          "is_correct": false
+        },
+        {
+          "text": "Se",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Pd nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Pd with palladium at position 46. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "46",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written As.",
+      "pool": "Names",
+      "explanation": "The table pairs As with arsenic at position 33. Its neighbor Se has atomic number 34.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "arsenic",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Xe nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Xe with xenon at position 54. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "54",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Sr nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Sr with strontium at position 38. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "38",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written In.",
+      "pool": "Names",
+      "explanation": "The table pairs In with indium at position 49. Its neighbor Sn has atomic number 50.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "indium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 40 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Zr with zirconium at position 40. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "zirconium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 43?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Tc with technetium at position 43. Its neighbor Ru has atomic number 44.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ru",
+          "is_correct": false
+        },
+        {
+          "text": "Tc",
+          "is_correct": true
+        },
+        {
+          "text": "Pd",
+          "is_correct": false
+        },
+        {
+          "text": "Mo",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An ion has 52 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Te with tellurium at position 52. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "tellurium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Cs.",
+      "pool": "Names",
+      "explanation": "The table pairs Cs with caesium at position 55. Its neighbor Ba has atomic number 56.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "caesium",
+          "is_correct": true
+        },
+        {
+          "text": "cesium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written I.",
+      "pool": "Names",
+      "explanation": "The table pairs I with iodine at position 53. Its neighbor Xe has atomic number 54.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "iodine",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Sn nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Sn with tin at position 50. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "50",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 32 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Ge with germanium at position 32. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "germanium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 39?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Y with yttrium at position 39. Its neighbor Zr has atomic number 40.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Sr",
+          "is_correct": false
+        },
+        {
+          "text": "Y",
+          "is_correct": true
+        },
+        {
+          "text": "Mo",
+          "is_correct": false
+        },
+        {
+          "text": "Zr",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An ion has 48 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Cd with cadmium at position 48. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "cadmium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Rb.",
+      "pool": "Names",
+      "explanation": "The table pairs Rb with rubidium at position 37. Its neighbor Sr has atomic number 38.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "rubidium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Mo nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Mo with molybdenum at position 42. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "42",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 35?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Br with bromine at position 35. Its neighbor Kr has atomic number 36.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Se",
+          "is_correct": false
+        },
+        {
+          "text": "Br",
+          "is_correct": true
+        },
+        {
+          "text": "Kr",
+          "is_correct": false
+        },
+        {
+          "text": "Sr",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 47?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Ag with silver at position 47. Its neighbor Cd has atomic number 48.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ag",
+          "is_correct": true
+        },
+        {
+          "text": "Cd",
+          "is_correct": false
+        },
+        {
+          "text": "Sn",
+          "is_correct": false
+        },
+        {
+          "text": "Pd",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Ba nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Ba with barium at position 56. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "56",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Rh.",
+      "pool": "Names",
+      "explanation": "The table pairs Rh with rhodium at position 45. Its neighbor Pd has atomic number 46.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "rhodium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 44 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Ru with ruthenium at position 44. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "ruthenium",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

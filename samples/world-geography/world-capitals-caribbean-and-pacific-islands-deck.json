@@ -1,0 +1,164 @@
+{
+  "id": "world-capitals-caribbean-and-pacific-islands-deck",
+  "type": "deck",
+  "title": "World Capitals: Caribbean and Pacific Islands",
+  "description": "Learn 24 selected country and capital pairs for Caribbean and Pacific Islands. Practice both directions.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "caribbean and pacific islands"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Antigua and Barbuda • Name the national capital.",
+      "answers": [
+        "St John’s",
+        "St. John's",
+        "Saint John's"
+      ]
+    },
+    {
+      "question": "Bahamas • Name the national capital.",
+      "answers": [
+        "Nassau"
+      ]
+    },
+    {
+      "question": "Barbados • Name the national capital.",
+      "answers": [
+        "Bridgetown"
+      ]
+    },
+    {
+      "question": "Cuba • Name the national capital.",
+      "answers": [
+        "Havana"
+      ]
+    },
+    {
+      "question": "Dominica • Name the national capital.",
+      "answers": [
+        "Roseau"
+      ]
+    },
+    {
+      "question": "Dominican Republic • Name the national capital.",
+      "answers": [
+        "Santo Domingo"
+      ]
+    },
+    {
+      "question": "Grenada • Name the national capital.",
+      "answers": [
+        "St. George's",
+        "Saint George's"
+      ]
+    },
+    {
+      "question": "Haiti • Name the national capital.",
+      "answers": [
+        "Port-au-Prince"
+      ]
+    },
+    {
+      "question": "Jamaica • Name the national capital.",
+      "answers": [
+        "Kingston"
+      ]
+    },
+    {
+      "question": "Saint Kitts and Nevis • Name the national capital.",
+      "answers": [
+        "Basseterre"
+      ]
+    },
+    {
+      "question": "Saint Lucia • Name the national capital.",
+      "answers": [
+        "Castries"
+      ]
+    },
+    {
+      "question": "Saint Vincent and the Grenadines • Name the national capital.",
+      "answers": [
+        "Kingstown"
+      ]
+    },
+    {
+      "question": "Trinidad and Tobago • Name the national capital.",
+      "answers": [
+        "Port of Spain"
+      ]
+    },
+    {
+      "question": "Australia • Name the national capital.",
+      "answers": [
+        "Canberra"
+      ]
+    },
+    {
+      "question": "Fiji • Name the national capital.",
+      "answers": [
+        "Suva"
+      ]
+    },
+    {
+      "question": "Marshall Islands • Name the national capital.",
+      "answers": [
+        "Majuro"
+      ]
+    },
+    {
+      "question": "Micronesia • Name the national capital.",
+      "answers": [
+        "Palikir"
+      ]
+    },
+    {
+      "question": "New Zealand • Name the national capital.",
+      "answers": [
+        "Wellington"
+      ]
+    },
+    {
+      "question": "Palau • Name the national capital.",
+      "answers": [
+        "Ngerulmud"
+      ]
+    },
+    {
+      "question": "Papua New Guinea • Name the national capital.",
+      "answers": [
+        "Port Moresby"
+      ]
+    },
+    {
+      "question": "Samoa • Name the national capital.",
+      "answers": [
+        "Apia"
+      ]
+    },
+    {
+      "question": "Solomon Islands • Name the national capital.",
+      "answers": [
+        "Honiara"
+      ]
+    },
+    {
+      "question": "Tonga • Name the national capital.",
+      "answers": [
+        "Nukuʻalofa",
+        "Nuku'alofa"
+      ]
+    },
+    {
+      "question": "Vanuatu • Name the national capital.",
+      "answers": [
+        "Port Vila"
+      ]
+    }
+  ]
+}

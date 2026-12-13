@@ -1,0 +1,443 @@
+{
+  "id": "english-irregular-verbs-participles-ending-in-n-quiz",
+  "type": "quiz",
+  "title": "English Irregular Verbs: Participles Ending in N Practice Test",
+  "description": "Practice 25 verbs in the simple past and present perfect. Complete full sentences on the test. Includes explanations for each answer.",
+  "tags": [
+    "english",
+    "esl",
+    "irregular verbs",
+    "past participles"
+  ],
+  "questions": [
+    {
+      "question": "Last Saturday they ___ the door code. (forget)",
+      "pool": "Simple past",
+      "explanation": "forget → forgot → forgotten. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "forgot",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the mistake. (forgive)",
+      "pool": "Present perfect",
+      "explanation": "forgive → forgave → forgiven. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "forgave",
+          "is_correct": false
+        },
+        {
+          "text": "forgiven",
+          "is_correct": true
+        },
+        {
+          "text": "forgive",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ matching scarves. (wear)",
+      "pool": "Simple past",
+      "explanation": "wear → wore → worn. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "wore",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the ball back. (throw)",
+      "pool": "Present perfect",
+      "explanation": "throw → threw → thrown. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "threw",
+          "is_correct": false
+        },
+        {
+          "text": "thrown",
+          "is_correct": true
+        },
+        {
+          "text": "throw",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the morning train. (ride)",
+      "pool": "Simple past",
+      "explanation": "ride → rode → ridden. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "rode",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ over the lake. (fly)",
+      "pool": "Simple past",
+      "explanation": "fly → flew → flown. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "flew",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ through the valley. (drive)",
+      "pool": "Present perfect",
+      "explanation": "drive → drove → driven. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "drive",
+          "is_correct": false
+        },
+        {
+          "text": "drove",
+          "is_correct": false
+        },
+        {
+          "text": "driven",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ fresh herbs. (grow)",
+      "pool": "Present perfect",
+      "explanation": "grow → grew → grown. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "grew",
+          "is_correct": false
+        },
+        {
+          "text": "grown",
+          "is_correct": true
+        },
+        {
+          "text": "grow",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "They have ___ upstairs. (go)",
+      "pool": "Present perfect",
+      "explanation": "go → went → gone. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "went",
+          "is_correct": false
+        },
+        {
+          "text": "gone",
+          "is_correct": true
+        },
+        {
+          "text": "go",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the shorter route. (take)",
+      "pool": "Present perfect",
+      "explanation": "take → took → taken. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "took",
+          "is_correct": false
+        },
+        {
+          "text": "taken",
+          "is_correct": true
+        },
+        {
+          "text": "take",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a short play. (write)",
+      "pool": "Present perfect",
+      "explanation": "write → wrote → written. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "wrote",
+          "is_correct": false
+        },
+        {
+          "text": "write",
+          "is_correct": false
+        },
+        {
+          "text": "written",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ into a peach. (bite)",
+      "pool": "Present perfect",
+      "explanation": "bite → bit → bitten. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "bite",
+          "is_correct": false
+        },
+        {
+          "text": "bit",
+          "is_correct": false
+        },
+        {
+          "text": "bitten",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the comet. (see)",
+      "pool": "Present perfect",
+      "explanation": "see → saw → seen. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "seen",
+          "is_correct": true
+        },
+        {
+          "text": "saw",
+          "is_correct": false
+        },
+        {
+          "text": "see",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "They have ___ to the manager. (speak)",
+      "pool": "Present perfect",
+      "explanation": "speak → spoke → spoken. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "speak",
+          "is_correct": false
+        },
+        {
+          "text": "spoke",
+          "is_correct": false
+        },
+        {
+          "text": "spoken",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ asleep early. (fall)",
+      "pool": "Simple past",
+      "explanation": "fall → fell → fallen. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "fell",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the dishes. (do)",
+      "pool": "Simple past",
+      "explanation": "do → did → done. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "did",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a public reading. (give)",
+      "pool": "Simple past",
+      "explanation": "give → gave → given. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "gave",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the leftover soup. (freeze)",
+      "pool": "Present perfect",
+      "explanation": "freeze → froze → frozen. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "freeze",
+          "is_correct": false
+        },
+        {
+          "text": "frozen",
+          "is_correct": true
+        },
+        {
+          "text": "froze",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the answer. (know)",
+      "pool": "Present perfect",
+      "explanation": "know → knew → known. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "known",
+          "is_correct": true
+        },
+        {
+          "text": "knew",
+          "is_correct": false
+        },
+        {
+          "text": "know",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the blue fabric. (choose)",
+      "pool": "Simple past",
+      "explanation": "choose → chose → chosen. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "chose",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the spare key. (hide)",
+      "pool": "Simple past",
+      "explanation": "hide → hid → hidden. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hid",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ all the berries. (eat)",
+      "pool": "Simple past",
+      "explanation": "eat → ate → eaten. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "ate",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a rough map. (draw)",
+      "pool": "Simple past",
+      "explanation": "draw → drew → drawn. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "drew",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a record. (break)",
+      "pool": "Present perfect",
+      "explanation": "break → broke → broken. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "broke",
+          "is_correct": false
+        },
+        {
+          "text": "broken",
+          "is_correct": true
+        },
+        {
+          "text": "break",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the spotlight. (steal)",
+      "pool": "Simple past",
+      "explanation": "steal → stole → stolen. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "stole",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "id": "french-present-tense-regular-ir-verbs-like-finir-deck",
+  "type": "deck",
+  "title": "French Present Tense: Regular -IR Verbs Like Finir",
+  "description": "Conjugate finir, choisir, réussir, réfléchir, bâtir, grandir with six subject forms and apply them in French sentences.",
+  "tags": [
+    "french",
+    "present tense",
+    "conjugation",
+    "-ir"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "French present indicative • je + finir",
+      "answers": [
+        "finis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + finir",
+      "answers": [
+        "finis"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + finir",
+      "answers": [
+        "finit"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + finir",
+      "answers": [
+        "finissons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + finir",
+      "answers": [
+        "finissez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + finir",
+      "answers": [
+        "finissent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + choisir",
+      "answers": [
+        "choisis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + choisir",
+      "answers": [
+        "choisis"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + choisir",
+      "answers": [
+        "choisit"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + choisir",
+      "answers": [
+        "choisissons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + choisir",
+      "answers": [
+        "choisissez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + choisir",
+      "answers": [
+        "choisissent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + réussir",
+      "answers": [
+        "réussis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + réussir",
+      "answers": [
+        "réussis"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + réussir",
+      "answers": [
+        "réussit"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + réussir",
+      "answers": [
+        "réussissons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + réussir",
+      "answers": [
+        "réussissez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + réussir",
+      "answers": [
+        "réussissent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + réfléchir",
+      "answers": [
+        "réfléchis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + réfléchir",
+      "answers": [
+        "réfléchis"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + réfléchir",
+      "answers": [
+        "réfléchit"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + réfléchir",
+      "answers": [
+        "réfléchissons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + réfléchir",
+      "answers": [
+        "réfléchissez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + réfléchir",
+      "answers": [
+        "réfléchissent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + bâtir",
+      "answers": [
+        "bâtis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + bâtir",
+      "answers": [
+        "bâtis"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + bâtir",
+      "answers": [
+        "bâtit"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + bâtir",
+      "answers": [
+        "bâtissons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + bâtir",
+      "answers": [
+        "bâtissez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + bâtir",
+      "answers": [
+        "bâtissent"
+      ]
+    },
+    {
+      "question": "French present indicative • je + grandir",
+      "answers": [
+        "grandis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + grandir",
+      "answers": [
+        "grandis"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + grandir",
+      "answers": [
+        "grandit"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + grandir",
+      "answers": [
+        "grandissons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + grandir",
+      "answers": [
+        "grandissez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + grandir",
+      "answers": [
+        "grandissent"
+      ]
+    }
+  ]
+}

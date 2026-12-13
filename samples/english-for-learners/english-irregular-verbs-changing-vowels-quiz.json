@@ -1,0 +1,280 @@
+{
+  "id": "english-irregular-verbs-changing-vowels-quiz",
+  "type": "quiz",
+  "title": "English Irregular Verbs: Changing Vowels Practice Test",
+  "description": "Practice 18 verbs in the simple past and present perfect. Complete full sentences on the test. Includes explanations for each answer.",
+  "tags": [
+    "english",
+    "esl",
+    "irregular verbs",
+    "past participles"
+  ],
+  "questions": [
+    {
+      "question": "Last Saturday they ___ team leaders. (become)",
+      "pool": "Simple past",
+      "explanation": "become → became → become. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "became",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ back early. (come)",
+      "pool": "Present perfect",
+      "explanation": "come → came → come. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "come",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a half marathon. (run)",
+      "pool": "Simple past",
+      "explanation": "run → ran → run. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "ran",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the next chapter. (begin)",
+      "pool": "Present perfect",
+      "explanation": "begin → began → begun. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "begin",
+          "is_correct": false
+        },
+        {
+          "text": "began",
+          "is_correct": false
+        },
+        {
+          "text": "begun",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the front bell. (ring)",
+      "pool": "Present perfect",
+      "explanation": "ring → rang → rung. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "rang",
+          "is_correct": false
+        },
+        {
+          "text": "rung",
+          "is_correct": true
+        },
+        {
+          "text": "ring",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ in the front row. (sit)",
+      "pool": "Simple past",
+      "explanation": "sit → sat → sat. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "sat",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ near the exit. (stand)",
+      "pool": "Present perfect",
+      "explanation": "stand → stood → stood. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "stood",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a meeting. (hold)",
+      "pool": "Simple past",
+      "explanation": "hold → held → held. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "held",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ across the pool. (swim)",
+      "pool": "Present perfect",
+      "explanation": "swim → swam → swum. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "swum",
+          "is_correct": true
+        },
+        {
+          "text": "swam",
+          "is_correct": false
+        },
+        {
+          "text": "swim",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the author. (meet)",
+      "pool": "Simple past",
+      "explanation": "meet → met → met. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "met",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the gate open. (swing)",
+      "pool": "Simple past",
+      "explanation": "swing → swung → swung. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "swung",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a new pond. (dig)",
+      "pool": "Present perfect",
+      "explanation": "dig → dug → dug. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "dug",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ before dawn. (rise)",
+      "pool": "Present perfect",
+      "explanation": "rise → rose → risen. Have calls for the past participle.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "rise",
+          "is_correct": false
+        },
+        {
+          "text": "risen",
+          "is_correct": true
+        },
+        {
+          "text": "rose",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the opening verse. (sing)",
+      "pool": "Simple past",
+      "explanation": "sing → sang → sung. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "sang",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the missing receipt. (find)",
+      "pool": "Present perfect",
+      "explanation": "find → found → found. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "found",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the label on the box. (stick)",
+      "pool": "Present perfect",
+      "explanation": "stick → stuck → stuck. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "stuck",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the regional title. (win)",
+      "pool": "Simple past",
+      "explanation": "win → won → won. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "won",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the last of the juice. (drink)",
+      "pool": "Simple past",
+      "explanation": "drink → drank → drunk. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "drank",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "id": "work-kinetic-energy-and-average-power-quiz",
+  "type": "quiz",
+  "title": "Work, Kinetic Energy and Average Power Practice Test",
+  "description": "Calculate energy transfer, identify negative work and compare equal work done over different times. Includes explanations for each answer.",
+  "tags": [
+    "physics",
+    "work",
+    "energy",
+    "power"
+  ],
+  "questions": [
+    {
+      "question": "A constant upward force supports a bag moving only horizontally. What work does that force do?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "The upward force has no component along the horizontal displacement.",
+      "options": [
+        {
+          "text": "Zero",
+          "is_correct": true
+        },
+        {
+          "text": "Negative work",
+          "is_correct": false
+        },
+        {
+          "text": "Positive work",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Kinetic energy falls from 280 J to 35 J. Give net work in joules.",
+      "pool": "Net work",
+      "explanation": "Final minus initial gives 35 − 280.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-246",
+          "is_correct": false
+        },
+        {
+          "text": "-245",
+          "is_correct": true
+        },
+        {
+          "text": "-244",
+          "is_correct": false
+        },
+        {
+          "text": "245",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A constant 30 N pull moves a cart 7 m along the pull. Find work by the pull in joules.",
+      "pool": "Work",
+      "explanation": "The vectors point together. Multiply 30 by 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "210",
+          "is_correct": true
+        },
+        {
+          "text": "209",
+          "is_correct": false
+        },
+        {
+          "text": "211",
+          "is_correct": false
+        },
+        {
+          "text": "-210",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A 14 kg toy cart moves at 8 m/s. Find kinetic energy in joules.",
+      "pool": "Kinetic energy",
+      "explanation": "Half the mass is 7. Multiply by speed squared, 64.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "448",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A constant 35 N pull moves a cart 8 m along the pull. Find work by the pull in joules.",
+      "pool": "Work",
+      "explanation": "The vectors point together. Multiply 35 by 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "279",
+          "is_correct": false
+        },
+        {
+          "text": "281",
+          "is_correct": false
+        },
+        {
+          "text": "-280",
+          "is_correct": false
+        },
+        {
+          "text": "280",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Two motors do equal work. Motor A takes half the time. Compare average powers.",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Power equals work divided by time. Halving time doubles power for equal work.",
+      "options": [
+        {
+          "text": "Equal power",
+          "is_correct": false
+        },
+        {
+          "text": "A has twice the power",
+          "is_correct": true
+        },
+        {
+          "text": "B has twice the power",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A 12 kg toy cart moves at 7 m/s. Find kinetic energy in joules.",
+      "pool": "Kinetic energy",
+      "explanation": "Half the mass is 6. Multiply by speed squared, 49.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "294",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An object has 7 J of kinetic energy. Its speed triples at fixed mass. Find its new energy in joules.",
+      "pool": "Scaling",
+      "explanation": "The squared speed increases by a factor of 9. Multiply 7 J by 9.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "63",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 7 N drag force acts opposite a 9 m displacement. Give work by drag in joules.",
+      "pool": "Resistance",
+      "explanation": "Opposite directions give −7 × 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-62",
+          "is_correct": false
+        },
+        {
+          "text": "-63",
+          "is_correct": true
+        },
+        {
+          "text": "-64",
+          "is_correct": false
+        },
+        {
+          "text": "63",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Kinetic energy falls from 210 J to 30 J. Give net work in joules.",
+      "pool": "Net work",
+      "explanation": "Final minus initial gives 30 − 210.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-179",
+          "is_correct": false
+        },
+        {
+          "text": "-180",
+          "is_correct": true
+        },
+        {
+          "text": "-181",
+          "is_correct": false
+        },
+        {
+          "text": "180",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A motor does 315 J in 9 s. Find average power in watts.",
+      "pool": "Power",
+      "explanation": "Divide 315 J by 9 s.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "34",
+          "is_correct": false
+        },
+        {
+          "text": "35",
+          "is_correct": true
+        },
+        {
+          "text": "36",
+          "is_correct": false
+        },
+        {
+          "text": "-35",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An object has 8 J of kinetic energy. Its speed triples at fixed mass. Find its new energy in joules.",
+      "pool": "Scaling",
+      "explanation": "The squared speed increases by a factor of 9. Multiply 8 J by 9.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "72",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 6 N drag force acts opposite a 8 m displacement. Give work by drag in joules.",
+      "pool": "Resistance",
+      "explanation": "Opposite directions give −6 × 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-49",
+          "is_correct": false
+        },
+        {
+          "text": "48",
+          "is_correct": false
+        },
+        {
+          "text": "-48",
+          "is_correct": true
+        },
+        {
+          "text": "-47",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A motor does 240 J in 8 s. Find average power in watts.",
+      "pool": "Power",
+      "explanation": "Divide 240 J by 8 s.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "29",
+          "is_correct": false
+        },
+        {
+          "text": "31",
+          "is_correct": false
+        },
+        {
+          "text": "-30",
+          "is_correct": false
+        },
+        {
+          "text": "30",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

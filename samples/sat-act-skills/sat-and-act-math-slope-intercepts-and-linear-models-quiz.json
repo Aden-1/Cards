@@ -1,0 +1,414 @@
+{
+  "id": "sat-and-act-math-slope-intercepts-and-linear-models-quiz",
+  "type": "quiz",
+  "title": "SAT and ACT Math: Slope, Intercepts and Linear Models Practice Test",
+  "description": "Connect two points, an equation and a constant rate. Interpret starting values and predict when two plans cost the same. Check each answer with an explanation.",
+  "tags": [
+    "sat",
+    "act",
+    "slope",
+    "linear functions"
+  ],
+  "questions": [
+    {
+      "question": "A court reservation costs 20 dollars plus 7 per hour. Give the total in dollars for 6 hours.",
+      "pool": "Prediction",
+      "explanation": "Add the fee once. 20 + 7 × 6 = 62.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-62",
+          "is_correct": false
+        },
+        {
+          "text": "62",
+          "is_correct": true
+        },
+        {
+          "text": "63",
+          "is_correct": false
+        },
+        {
+          "text": "61",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A tank holds 84 L at minute 2 and 60 L at minute 5. Give the signed rate in liters per minute assuming constant flow.",
+      "pool": "Application",
+      "explanation": "The volume changes by −24 L over 3 minutes.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-8",
+          "is_correct": true
+        },
+        {
+          "text": "-9",
+          "is_correct": false
+        },
+        {
+          "text": "-7",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the slope through (6, 62) and (9, 83).",
+      "pool": "Slope",
+      "explanation": "The changes are 21 vertically and 3 horizontally. Divide 21 by 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": true
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "-7",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A line of slope -6 passes through (10, -37). What is its y-intercept value?",
+      "pool": "Intercept",
+      "explanation": "Subtract mx from y. Here -37 − (-60) = 23.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-23",
+          "is_correct": false
+        },
+        {
+          "text": "-6",
+          "is_correct": false
+        },
+        {
+          "text": "23",
+          "is_correct": true
+        },
+        {
+          "text": "-37",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Two plans cost 23 + 8h and 43 + 6h dollars. At how many hours h are costs equal?",
+      "pool": "Comparison",
+      "explanation": "The first saves 20 upfront but adds 2 more per hour. Divide 20 by 2.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": true
+        },
+        {
+          "text": "9",
+          "is_correct": false
+        },
+        {
+          "text": "-10",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which point lies on the line through (0, 4) and (2, 10)?",
+      "pool": "Application",
+      "explanation": "The line has slope 3 and intercept 4. At x = 5, y = 19.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "(5, 14)",
+          "is_correct": false
+        },
+        {
+          "text": "(5, 15)",
+          "is_correct": false
+        },
+        {
+          "text": "(5, 24)",
+          "is_correct": false
+        },
+        {
+          "text": "(5, 19)",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "At what x does y = 7x − 56 cross the x-axis?",
+      "pool": "Zero",
+      "explanation": "Set y to 0. Then 7x = 56, so x = 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "9",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": true
+        },
+        {
+          "text": "-8",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What is the slope of y = 62?",
+      "pool": "Special lines",
+      "explanation": "A horizontal line has zero vertical change over any nonzero run.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "0",
+          "is_correct": true
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        },
+        {
+          "text": "Undefined",
+          "is_correct": false
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A line of slope 7 passes through (9, 83). What is its y-intercept value?",
+      "pool": "Intercept",
+      "explanation": "Subtract mx from y. Here 83 − (63) = 20.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "20",
+          "is_correct": true
+        },
+        {
+          "text": "-20",
+          "is_correct": false
+        },
+        {
+          "text": "83",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "At what x does y = -6x + 54 cross the x-axis?",
+      "pool": "Zero",
+      "explanation": "Set y to 0. Then -6x = -54, so x = 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-9",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": true
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "In P = 240 − 15t, P counts pages left after t days. What does 240 represent?",
+      "pool": "Application",
+      "explanation": "At day zero the product 15t vanishes.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Days needed",
+          "is_correct": false
+        },
+        {
+          "text": "Pages read by day 15",
+          "is_correct": false
+        },
+        {
+          "text": "Pages initially unread",
+          "is_correct": true
+        },
+        {
+          "text": "Pages read per day",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Two plans cost 20 + 9h and 38 + 7h dollars. At how many hours h are costs equal?",
+      "pool": "Comparison",
+      "explanation": "The first saves 18 upfront but adds 2 more per hour. Divide 18 by 2.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "9",
+          "is_correct": true
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "-9",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A taxi fare is linear in distance. A 3 km ride costs 11 dollars and a 7 km ride costs 19. What is the starting fee in dollars?",
+      "pool": "Application",
+      "explanation": "The rate is 8/4 = 2 dollars per km. Remove 6 from the first fare.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": true
+        },
+        {
+          "text": "-5",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the slope through (7, -19) and (10, -37).",
+      "pool": "Slope",
+      "explanation": "The changes are -18 vertically and 3 horizontally. Divide -18 by 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-6",
+          "is_correct": true
+        },
+        {
+          "text": "-5",
+          "is_correct": false
+        },
+        {
+          "text": "-7",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What is the slope of x = 7?",
+      "pool": "Special lines",
+      "explanation": "A vertical line has zero horizontal change. Division by zero is undefined.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "0",
+          "is_correct": false
+        },
+        {
+          "text": "Undefined",
+          "is_correct": true
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A van rental costs 23 dollars plus 6 per hour. Give the total in dollars for 7 hours.",
+      "pool": "Prediction",
+      "explanation": "Add the fee once. 23 + 6 × 7 = 65.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-65",
+          "is_correct": false
+        },
+        {
+          "text": "64",
+          "is_correct": false
+        },
+        {
+          "text": "65",
+          "is_correct": true
+        },
+        {
+          "text": "66",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

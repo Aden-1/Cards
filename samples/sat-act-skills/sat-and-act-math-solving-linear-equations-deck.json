@@ -1,0 +1,184 @@
+{
+  "id": "sat-and-act-math-solving-linear-equations-deck",
+  "type": "deck",
+  "title": "SAT and ACT Math: Solving Linear Equations",
+  "description": "Solve for a variable, clear denominators and recognize equations with zero or infinitely many solutions.",
+  "tags": [
+    "sat",
+    "act",
+    "algebra",
+    "linear equations"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Find x if 2x + 3 = -11.",
+      "answers": [
+        "-7"
+      ]
+    },
+    {
+      "question": "Find x if 3x − 4 = 2x.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Find x if 4(x − 5) = 16.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Find x if (x + 6)/5 = 6/10.",
+      "answers": [
+        "-3"
+      ]
+    },
+    {
+      "question": "Find x if 7 − 6x = -59.",
+      "answers": [
+        "11"
+      ]
+    },
+    {
+      "question": "Find x if 7x + 8 = 22.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Find x if 8x − 9 = 7x − 3.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Find x if 2(x − 10) = -36.",
+      "answers": [
+        "-8"
+      ]
+    },
+    {
+      "question": "Find x if (x + 3)/3 = 32/6.",
+      "answers": [
+        "13"
+      ]
+    },
+    {
+      "question": "Find x if 4 − 4x = -24.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Find x if 5x + 5 = -5.",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Find x if 6x − 6 = 5x − 1.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Find x if 7(x − 7) = 49.",
+      "answers": [
+        "14"
+      ]
+    },
+    {
+      "question": "Find x if (x + 8)/8 = 4/16.",
+      "answers": [
+        "-6"
+      ]
+    },
+    {
+      "question": "Find x if 9 − 2x = 3.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Find x if 3x + 10 = 34.",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "Find x if 4x − 3 = 3x − 14.",
+      "answers": [
+        "-11"
+      ]
+    },
+    {
+      "question": "Find x if 5(x − 4) = 40.",
+      "answers": [
+        "12"
+      ]
+    },
+    {
+      "question": "Find x if (x + 5)/6 = -8/12.",
+      "answers": [
+        "-9"
+      ]
+    },
+    {
+      "question": "Find x if 6 − 7x = -64.",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Find x if 8x + 7 = 127.",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Find x if 2x − 8 = x − 7.",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "Find x if 3(x − 9) = -39.",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "Find x if (x + 10)/4 = 52/8.",
+      "answers": [
+        "16"
+      ]
+    },
+    {
+      "question": "Which solution set fits 4(x + 3) = 4x + 12?",
+      "answers": [
+        "All real numbers"
+      ]
+    },
+    {
+      "question": "Which solution set fits 6x − 1 = 3(2x + 4)?",
+      "answers": [
+        "No solution"
+      ]
+    },
+    {
+      "question": "Which solution set fits 2(x − 5) + 3 = 2x − 7?",
+      "answers": [
+        "All real numbers"
+      ]
+    },
+    {
+      "question": "Which solution set fits 7(x + 1) = 7x + 8?",
+      "answers": [
+        "No solution"
+      ]
+    }
+  ]
+}

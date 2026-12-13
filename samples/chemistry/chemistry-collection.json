@@ -1,0 +1,13 @@
+{
+  "id": "chemistry-collection",
+  "type": "collection",
+  "title": "Chemistry: Elements and Atomic Structure",
+  "description": "Learn the symbols of all 118 elements in atomic number order, then use proton, neutron and electron counts to identify atoms and ions.",
+  "decks": [
+    "periodic-table-flashcards-elements-1-30-deck",
+    "periodic-table-flashcards-elements-31-60-deck",
+    "periodic-table-flashcards-elements-61-90-deck",
+    "periodic-table-flashcards-elements-91-118-deck",
+    "atomic-structure-protons-neutrons-electrons-and-ions-deck"
+  ]
+}

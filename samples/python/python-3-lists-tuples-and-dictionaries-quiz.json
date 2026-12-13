@@ -1,0 +1,314 @@
+{
+  "id": "python-3-lists-tuples-and-dictionaries-quiz",
+  "type": "quiz",
+  "title": "Python 3: Lists, Tuples and Dictionaries Practice Test",
+  "description": "Predict lookups and transformations in Python collections. Includes explanations for each answer.",
+  "tags": [
+    "python",
+    "programming",
+    "code tracing",
+    "lists"
+  ],
+  "questions": [
+    {
+      "question": "What does Python 3 print?  print(sorted([6,3,8,4])[-2])",
+      "pool": "Ordering",
+      "explanation": "Sort in ascending order unless reverse=True. Apply the index to the resulting list. The output is 6.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": true
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print({'red':[3,6]}['red'][1])",
+      "pool": "Keys",
+      "explanation": "Look up the exact key. A default is used only when the key is absent. The output is 6.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": true
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sum([[2,3],[4,5]][1]))",
+      "pool": "Nested lists",
+      "explanation": "Select the outer item before inspecting the inner sequence. The output is 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "9",
+          "is_correct": true
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([2,4,4,2,4].count(4))",
+      "pool": "Positions",
+      "explanation": "Index starts at zero and finds the first matching position. Count totals all matching entries. The output is 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len({'x':1,'y':1,'z':1}))",
+      "pool": "Size",
+      "explanation": "Count outer items or distinct dictionary keys. Repeated list values still count. The output is 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([7,7,1,7].index(7))",
+      "pool": "Positions",
+      "explanation": "Index starts at zero and finds the first matching position. Count totals all matching entries. The output is 0.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "0",
+          "is_correct": true
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print({'k':{'n':2}}['k']['n'])",
+      "pool": "Keys",
+      "explanation": "Look up the exact key. A default is used only when the key is absent. The output is 2.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": true
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(max([5,7] + [9,1]))",
+      "pool": "Aggregation",
+      "explanation": "Build the collection first. Then total its numbers or select its largest or smallest value. The output is 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([[7,8],[9,0]][-1][-1])",
+      "pool": "Nested lists",
+      "explanation": "Select the outer item before inspecting the inner sequence. The output is 0.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "1",
+          "is_correct": false
+        },
+        {
+          "text": "0",
+          "is_correct": true
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sorted((5,2,5,1))[2])",
+      "pool": "Ordering",
+      "explanation": "Sort in ascending order unless reverse=True. Apply the index to the resulting list. The output is 5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len([[],[1],[]]))",
+      "pool": "Size",
+      "explanation": "Count outer items or distinct dictionary keys. Repeated list values still count. The output is 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sum((4,5,6)[1:]))",
+      "pool": "Aggregation",
+      "explanation": "Build the collection first. Then total its numbers or select its largest or smallest value. The output is 11.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "13",
+          "is_correct": false
+        },
+        {
+          "text": "12",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

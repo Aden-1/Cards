@@ -1,0 +1,160 @@
+{
+  "id": "python-3-lists-tuples-and-dictionaries-deck",
+  "type": "deck",
+  "title": "Python 3: Lists, Tuples and Dictionaries",
+  "description": "Predict lookups and transformations in Python collections.",
+  "tags": [
+    "python",
+    "programming",
+    "code tracing",
+    "lists"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "What does Python 3 print?  print([[2,4],[6,8]][1][0])",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([[2,4],[6,8]][0][-1])",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([1,[2,3],4][1][1])",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len([[1,2,3],[4]]))",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print({'a':3,'b':8}['b'])",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print({'n':7}.get('m',4))",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print({'x':0}.get('x',9))",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print({'a':1,'a':5}['a'])",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len((8,)))",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len([3,3,5]))",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len({'a':1,'a':2}))",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len((2,(3,4),5)))",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([3,6,9].index(6))",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([8,1,8,2].count(8))",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print((7,4,2)[-2])",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print([3,5,7,9][1:][0])",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sum([4,5,6]))",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(max((8,3,9)))",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(min([7,-1,3]))",
+      "answers": [
+        "-1"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sum([1,2] * 3))",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sorted([8,2,6])[0])",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sorted([3,9,5])[-1])",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sorted([4,9,1])[1])",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(sorted([1,3,2], reverse=True)[0])",
+      "answers": [
+        "3"
+      ]
+    }
+  ]
+}

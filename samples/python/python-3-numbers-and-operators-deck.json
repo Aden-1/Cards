@@ -1,0 +1,160 @@
+{
+  "id": "python-3-numbers-and-operators-deck",
+  "type": "deck",
+  "title": "Python 3: Numbers and Operators",
+  "description": "Work through precedence, integer division, remainders and powers in Python 3.",
+  "tags": [
+    "python",
+    "programming",
+    "code tracing",
+    "numbers"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "What does Python 3 print?  print(3 + 4 * 5)",
+      "answers": [
+        "23"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print((3 + 4) * 5)",
+      "answers": [
+        "35"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(18 - 6 // 2)",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(8 + 3 ** 2)",
+      "answers": [
+        "17"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(17 // 5)",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(-17 // 5)",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(17 // -5)",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(-17 // -5)",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(17 % 5)",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(-17 % 5)",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(17 % -5)",
+      "answers": [
+        "-3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(20 % 4)",
+      "answers": [
+        "0"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(2 ** 5)",
+      "answers": [
+        "32"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(-4 ** 2)",
+      "answers": [
+        "-16"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print((-4) ** 2)",
+      "answers": [
+        "16"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(3 ** 0)",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(9 / 2)",
+      "answers": [
+        "4.5"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(10 / 5)",
+      "answers": [
+        "2.0"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(10 // 5)",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(7 / 2 * 4)",
+      "answers": [
+        "14.0"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print((17 % 6) * 2)",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(21 // (2 + 5))",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(5 * 3 % 4)",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(11 % 4 + 11 // 4)",
+      "answers": [
+        "5"
+      ]
+    }
+  ]
+}

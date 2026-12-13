@@ -1,0 +1,410 @@
+{
+  "id": "standard-deviation-variance-and-z-scores-quiz",
+  "type": "quiz",
+  "title": "Standard Deviation, Variance and Z-Scores Practice Test",
+  "description": "Choose the denominator, measure spread and compare scores on different scales. Check each answer with an explanation.",
+  "tags": [
+    "statistics",
+    "standard deviation",
+    "variance",
+    "z scores"
+  ],
+  "questions": [
+    {
+      "question": "A report gives variance as 25 square centimeters. Give the SD in centimeters.",
+      "pool": "Application",
+      "explanation": "Taking the positive square root restores the original unit.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "-5",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": true
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the sample variance of 56, 42, 49.",
+      "pool": "Sample variance",
+      "explanation": "Mean 49 gives squared deviations 49, 49, 0. Divide 98 by 3 − 1.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "49",
+          "is_correct": true
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "50",
+          "is_correct": false
+        },
+        {
+          "text": "98",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Mean 42, SD 6, score 33. Find z.",
+      "pool": "Standardize",
+      "explanation": "(33 − 42)/6 = -1.5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "42",
+          "is_correct": false
+        },
+        {
+          "text": "1.5",
+          "is_correct": false
+        },
+        {
+          "text": "-9",
+          "is_correct": false
+        },
+        {
+          "text": "-1.5",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "All five observations equal 8. What is their sample SD?",
+      "pool": "Application",
+      "explanation": "Every deviation is zero. The square root of 0/4 is zero.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "0",
+          "is_correct": true
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Times have SD 9 seconds. Add 42 seconds to every time. Give the new SD in seconds.",
+      "pool": "Shift",
+      "explanation": "The mean rises by 42 too. Each difference from it stays the same.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-9",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Mean 49, SD 7, score 70. Find z.",
+      "pool": "Standardize",
+      "explanation": "(70 − 49)/7 = 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "21",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "49",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Test A has mean 70 and SD 5. Test B has mean 80 and SD 4. Which score has the larger z?",
+      "pool": "Application",
+      "explanation": "A gives 9/5 = 1.8 and B gives 6/4 = 1.5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "86 on B",
+          "is_correct": false
+        },
+        {
+          "text": "Both are equal",
+          "is_correct": false
+        },
+        {
+          "text": "79 on A",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A sample of 9 has sum of squared deviations 1152 about its mean. Find the sample SD.",
+      "pool": "Sample SD",
+      "explanation": "Divide by 8 to obtain variance 144. Its square root is 12.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "144",
+          "is_correct": false
+        },
+        {
+          "text": "12",
+          "is_correct": true
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A runner records 54 seconds in a field with mean 60 and SD 3. Which description fits?",
+      "pool": "Application",
+      "explanation": "The signed difference is −6 seconds. Divide by 3 seconds.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Two SDs below the mean",
+          "is_correct": true
+        },
+        {
+          "text": "Six SDs below the mean",
+          "is_correct": false
+        },
+        {
+          "text": "Two SDs above the mean",
+          "is_correct": false
+        },
+        {
+          "text": "One SD below the mean",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Mean 48, SD 12, z = 1.5. Find the score.",
+      "pool": "Recover a value",
+      "explanation": "48 + (1.5) × 12 = 66.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "67",
+          "is_correct": false
+        },
+        {
+          "text": "-66",
+          "is_correct": false
+        },
+        {
+          "text": "65",
+          "is_correct": false
+        },
+        {
+          "text": "66",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Mean 55, SD 14, z = -3. Find the score.",
+      "pool": "Recover a value",
+      "explanation": "55 + (-3) × 14 = 13.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-13",
+          "is_correct": false
+        },
+        {
+          "text": "13",
+          "is_correct": true
+        },
+        {
+          "text": "12",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An entire population has 10 values. Squared deviations from its mean sum to 490. Find its SD.",
+      "pool": "Population SD",
+      "explanation": "Divide 490 by 10, then take the square root of 49.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": true
+        },
+        {
+          "text": "-7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the sample variance of 48, 36, 42.",
+      "pool": "Sample variance",
+      "explanation": "Mean 42 gives squared deviations 36, 36, 0. Divide 72 by 3 − 1.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "72",
+          "is_correct": false
+        },
+        {
+          "text": "36",
+          "is_correct": true
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "37",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A sample of 10 has sum of squared deviations 1764 about its mean. Find the sample SD.",
+      "pool": "Sample SD",
+      "explanation": "Divide by 9 to obtain variance 196. Its square root is 14.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "14",
+          "is_correct": true
+        },
+        {
+          "text": "196",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An entire population has 9 values. Squared deviations from its mean sum to 324. Find its SD.",
+      "pool": "Population SD",
+      "explanation": "Divide 324 by 9, then take the square root of 36.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-6",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": true
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Times have SD 10 seconds. Add 49 seconds to every time. Give the new SD in seconds.",
+      "pool": "Shift",
+      "explanation": "The mean rises by 49 too. Each difference from it stays the same.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "9",
+          "is_correct": false
+        },
+        {
+          "text": "10",
+          "is_correct": true
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "-10",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+{
+  "id": "u-s-state-capitals-alabama-to-missouri-quiz",
+  "type": "quiz",
+  "title": "U.S. State Capitals: Alabama to Missouri Practice Test",
+  "description": "Learn 25 state capitals from Alabama to Missouri. Switch directions on the test. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "state capitals",
+    "us states"
+  ],
+  "questions": [
+    {
+      "question": "Which state has its capital in Lansing?",
+      "pool": "Reverse recall",
+      "explanation": "Lansing is the capital of Michigan. Minnesota has its capital in St. Paul.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Michigan",
+          "is_correct": true
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": false
+        },
+        {
+          "text": "Colorado",
+          "is_correct": false
+        },
+        {
+          "text": "Alaska",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Denver?",
+      "pool": "Reverse recall",
+      "explanation": "Denver is the capital of Colorado. Connecticut has its capital in Hartford.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hawaii",
+          "is_correct": false
+        },
+        {
+          "text": "Iowa",
+          "is_correct": false
+        },
+        {
+          "text": "Connecticut",
+          "is_correct": false
+        },
+        {
+          "text": "Colorado",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in St. Paul?",
+      "pool": "Reverse recall",
+      "explanation": "St. Paul is the capital of Minnesota. Mississippi has its capital in Jackson.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Connecticut",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": false
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": false
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Atlanta?",
+      "pool": "Reverse recall",
+      "explanation": "Atlanta is the capital of Georgia. Hawaii has its capital in Honolulu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maine",
+          "is_correct": false
+        },
+        {
+          "text": "Iowa",
+          "is_correct": false
+        },
+        {
+          "text": "Georgia",
+          "is_correct": true
+        },
+        {
+          "text": "Hawaii",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Tallahassee?",
+      "pool": "Reverse recall",
+      "explanation": "Tallahassee is the capital of Florida. Georgia has its capital in Atlanta.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Florida",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Jefferson City?",
+      "pool": "Reverse recall",
+      "explanation": "Jefferson City is the capital of Missouri. Alabama has its capital in Montgomery.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Missouri",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Montgomery?",
+      "pool": "Reverse recall",
+      "explanation": "Montgomery is the capital of Alabama. Alaska has its capital in Juneau.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Alabama",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Baton Rouge?",
+      "pool": "Reverse recall",
+      "explanation": "Baton Rouge is the capital of Louisiana. Maine has its capital in Augusta.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maine",
+          "is_correct": false
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": false
+        },
+        {
+          "text": "Alaska",
+          "is_correct": false
+        },
+        {
+          "text": "Louisiana",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Sacramento?",
+      "pool": "Reverse recall",
+      "explanation": "Sacramento is the capital of California. Colorado has its capital in Denver.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "California",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Jackson?",
+      "pool": "Reverse recall",
+      "explanation": "Jackson is the capital of Mississippi. Missouri has its capital in Jefferson City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Missouri",
+          "is_correct": false
+        },
+        {
+          "text": "Arkansas",
+          "is_correct": false
+        },
+        {
+          "text": "Delaware",
+          "is_correct": false
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Topeka?",
+      "pool": "Reverse recall",
+      "explanation": "Topeka is the capital of Kansas. Kentucky has its capital in Frankfort.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Kansas",
+          "is_correct": true
+        },
+        {
+          "text": "Kentucky",
+          "is_correct": false
+        },
+        {
+          "text": "Missouri",
+          "is_correct": false
+        },
+        {
+          "text": "Massachusetts",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Juneau?",
+      "pool": "Reverse recall",
+      "explanation": "Juneau is the capital of Alaska. Arizona has its capital in Phoenix.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Connecticut",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": false
+        },
+        {
+          "text": "Hawaii",
+          "is_correct": false
+        },
+        {
+          "text": "Alaska",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Springfield?",
+      "pool": "Reverse recall",
+      "explanation": "Springfield is the capital of Illinois. Indiana has its capital in Indianapolis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Illinois",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Boston?",
+      "pool": "Reverse recall",
+      "explanation": "Boston is the capital of Massachusetts. Michigan has its capital in Lansing.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Massachusetts",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Augusta?",
+      "pool": "Reverse recall",
+      "explanation": "Augusta is the capital of Maine. Maryland has its capital in Annapolis.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maine",
+          "is_correct": true
+        },
+        {
+          "text": "Maryland",
+          "is_correct": false
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Indianapolis?",
+      "pool": "Reverse recall",
+      "explanation": "Indianapolis is the capital of Indiana. Iowa has its capital in Des Moines.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Iowa",
+          "is_correct": false
+        },
+        {
+          "text": "Maine",
+          "is_correct": false
+        },
+        {
+          "text": "Indiana",
+          "is_correct": true
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Annapolis?",
+      "pool": "Reverse recall",
+      "explanation": "Annapolis is the capital of Maryland. Massachusetts has its capital in Boston.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Missouri",
+          "is_correct": false
+        },
+        {
+          "text": "Massachusetts",
+          "is_correct": false
+        },
+        {
+          "text": "Arkansas",
+          "is_correct": false
+        },
+        {
+          "text": "Maryland",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Phoenix?",
+      "pool": "Reverse recall",
+      "explanation": "Phoenix is the capital of Arizona. Arkansas has its capital in Little Rock.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Arizona",
+          "is_correct": true
+        },
+        {
+          "text": "Idaho",
+          "is_correct": false
+        },
+        {
+          "text": "Delaware",
+          "is_correct": false
+        },
+        {
+          "text": "Arkansas",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Hartford?",
+      "pool": "Reverse recall",
+      "explanation": "Hartford is the capital of Connecticut. Delaware has its capital in Dover.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Delaware",
+          "is_correct": false
+        },
+        {
+          "text": "Idaho",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": false
+        },
+        {
+          "text": "Connecticut",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Little Rock?",
+      "pool": "Reverse recall",
+      "explanation": "Little Rock is the capital of Arkansas. California has its capital in Sacramento.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "California",
+          "is_correct": false
+        },
+        {
+          "text": "Illinois",
+          "is_correct": false
+        },
+        {
+          "text": "Arkansas",
+          "is_correct": true
+        },
+        {
+          "text": "Florida",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Honolulu?",
+      "pool": "Reverse recall",
+      "explanation": "Honolulu is the capital of Hawaii. Idaho has its capital in Boise.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hawaii",
+          "is_correct": true
+        },
+        {
+          "text": "Maryland",
+          "is_correct": false
+        },
+        {
+          "text": "Idaho",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Dover?",
+      "pool": "Reverse recall",
+      "explanation": "Dover is the capital of Delaware. Florida has its capital in Tallahassee.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Florida",
+          "is_correct": false
+        },
+        {
+          "text": "Kentucky",
+          "is_correct": false
+        },
+        {
+          "text": "Delaware",
+          "is_correct": true
+        },
+        {
+          "text": "Illinois",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Boise?",
+      "pool": "Reverse recall",
+      "explanation": "Boise is the capital of Idaho. Illinois has its capital in Springfield.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Illinois",
+          "is_correct": false
+        },
+        {
+          "text": "Idaho",
+          "is_correct": true
+        },
+        {
+          "text": "Massachusetts",
+          "is_correct": false
+        },
+        {
+          "text": "Kentucky",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Des Moines?",
+      "pool": "Reverse recall",
+      "explanation": "Des Moines is the capital of Iowa. Kansas has its capital in Topeka.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Mississippi",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": false
+        },
+        {
+          "text": "Iowa",
+          "is_correct": true
+        },
+        {
+          "text": "Maryland",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Frankfort?",
+      "pool": "Reverse recall",
+      "explanation": "Frankfort is the capital of Kentucky. Louisiana has its capital in Baton Rouge.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Kentucky",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

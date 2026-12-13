@@ -1,0 +1,160 @@
+{
+  "id": "sat-and-act-english-commas-semicolons-and-sentence-boundaries-deck",
+  "type": "deck",
+  "title": "SAT and ACT English: Commas, Semicolons and Sentence Boundaries",
+  "description": "Spot comma splices, punctuate introductory clauses and connect complete thoughts in standard written English.",
+  "tags": [
+    "sat",
+    "act",
+    "grammar",
+    "punctuation"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Comma, semicolon or no mark? When the curtain rose ___ three dancers stood in a circle.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Although the map looked old ___ the paths were accurate.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? If the oven cools too soon ___ the bread will sink.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? After the crowd left ___ we counted the chairs.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The first batch burned ___ we lowered the heat.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? One window faces east ___ the other overlooks the yard.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Rain filled the gutters ___ the garden stayed dry.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Two runners tied ___ both received medals.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The path curved sharply ___ but the cyclist held her line.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The tickets sold out ___ so we added a show.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Lena sorted the cards ___ and I labeled the boxes.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The gate was locked ___ yet the dog was outside.",
+      "answers": [
+        "Comma"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The music stopped ___ however, nobody moved.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The lens cracked ___ therefore, we canceled the shoot.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The hall was empty ___ meanwhile, a crowd gathered outside.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The rain eased ___ nevertheless, the field remained closed.",
+      "answers": [
+        "Semicolon"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The notebook with the green tabs ___ belongs to Priya.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? A stack of old postcards ___ fell from the shelf.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Every musician in the front row ___ received a red folder.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The last train from the mountains ___ arrives at dusk.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The guide unlocked the gate ___ and waved us through.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The owl spread its wings ___ and lifted off.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? We packed the samples ___ and sealed the cooler.",
+      "answers": [
+        "No mark"
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? I opened the letter ___ and read it twice.",
+      "answers": [
+        "No mark"
+      ]
+    }
+  ]
+}

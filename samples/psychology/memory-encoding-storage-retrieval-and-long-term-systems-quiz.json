@@ -1,0 +1,328 @@
+{
+  "id": "memory-encoding-storage-retrieval-and-long-term-systems-quiz",
+  "type": "quiz",
+  "title": "Memory: Encoding, Storage, Retrieval and Long-Term Systems Practice Test",
+  "description": "Use everyday examples to identify memory processes, types of long-term memory and ways of testing retention. Includes explanations for each answer.",
+  "tags": [
+    "psychology",
+    "memory",
+    "learning"
+  ],
+  "questions": [
+    {
+      "question": "A learner organizes unfamiliar items into categories as they arrive. Which stage?",
+      "pool": "Stages",
+      "explanation": "The learner is forming a representation during initial study.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Storage",
+          "is_correct": false
+        },
+        {
+          "text": "Retrieval",
+          "is_correct": false
+        },
+        {
+          "text": "Encoding",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "You recall the rain on your first morning at school. Which memory type?",
+      "pool": "Long-term memory",
+      "explanation": "The memory includes a particular personal experience.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semantic",
+          "is_correct": false
+        },
+        {
+          "text": "Procedural",
+          "is_correct": false
+        },
+        {
+          "text": "Episodic",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Knowing that Tokyo is the capital of Japan draws on which memory type?",
+      "pool": "Long-term memory",
+      "explanation": "The content is general knowledge or meaning.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semantic",
+          "is_correct": true
+        },
+        {
+          "text": "Episodic",
+          "is_correct": false
+        },
+        {
+          "text": "Procedural",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A forgotten list is mastered again in half the original time. Which measure reveals retention?",
+      "pool": "Measuring retention",
+      "explanation": "Reduced time or effort on a second learning attempt provides the evidence.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Recognition",
+          "is_correct": false
+        },
+        {
+          "text": "Relearning",
+          "is_correct": true
+        },
+        {
+          "text": "Recall",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A pianist plays a familiar scale automatically. Which memory type supports the movement?",
+      "pool": "Long-term memory",
+      "explanation": "A practiced action can be carried out without consciously reciting steps.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Procedural",
+          "is_correct": true
+        },
+        {
+          "text": "Semantic",
+          "is_correct": false
+        },
+        {
+          "text": "Episodic",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A musician calls up a learned melody before playing. Which stage is in focus?",
+      "pool": "Stages",
+      "explanation": "Information already learned is being accessed.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Storage",
+          "is_correct": false
+        },
+        {
+          "text": "Retrieval",
+          "is_correct": true
+        },
+        {
+          "text": "Encoding",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A quiz asks you to identify the correct formula among four displayed options. Which measure?",
+      "pool": "Measuring retention",
+      "explanation": "The learner selects or identifies a previously encountered item.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Relearning",
+          "is_correct": false
+        },
+        {
+          "text": "Recall",
+          "is_correct": false
+        },
+        {
+          "text": "Recognition",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Knowing the number of days in a week illustrates which memory type?",
+      "pool": "Long-term memory",
+      "explanation": "The content is general knowledge or meaning.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semantic",
+          "is_correct": true
+        },
+        {
+          "text": "Episodic",
+          "is_correct": false
+        },
+        {
+          "text": "Procedural",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An exam asks you to supply a definition without a word bank. Which measure?",
+      "pool": "Measuring retention",
+      "explanation": "The answer must be generated without seeing it in a list.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Relearning",
+          "is_correct": false
+        },
+        {
+          "text": "Recall",
+          "is_correct": true
+        },
+        {
+          "text": "Recognition",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A hint helps a student access an old name. What process has the hint supported?",
+      "pool": "Stages",
+      "explanation": "Information already learned is being accessed.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Storage",
+          "is_correct": false
+        },
+        {
+          "text": "Encoding",
+          "is_correct": false
+        },
+        {
+          "text": "Retrieval",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which stage concerns keeping a representation available between learning and testing?",
+      "pool": "Stages",
+      "explanation": "The emphasis is persistence over a delay.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Retrieval",
+          "is_correct": false
+        },
+        {
+          "text": "Encoding",
+          "is_correct": false
+        },
+        {
+          "text": "Storage",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What memory process accounts for retaining learned material overnight?",
+      "pool": "Stages",
+      "explanation": "The emphasis is persistence over a delay.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Encoding",
+          "is_correct": false
+        },
+        {
+          "text": "Retrieval",
+          "is_correct": false
+        },
+        {
+          "text": "Storage",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "While learning a name, a listener focuses on how it sounds. Which stage is emphasized?",
+      "pool": "Stages",
+      "explanation": "The learner is forming a representation during initial study.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Storage",
+          "is_correct": false
+        },
+        {
+          "text": "Retrieval",
+          "is_correct": false
+        },
+        {
+          "text": "Encoding",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "You mentally replay the moment your team crossed the finish line. Which memory type?",
+      "pool": "Long-term memory",
+      "explanation": "The memory includes a particular personal experience.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Procedural",
+          "is_correct": false
+        },
+        {
+          "text": "Semantic",
+          "is_correct": false
+        },
+        {
+          "text": "Episodic",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tying a knot smoothly without describing its steps uses which memory type?",
+      "pool": "Long-term memory",
+      "explanation": "A practiced action can be carried out without consciously reciting steps.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Procedural",
+          "is_correct": true
+        },
+        {
+          "text": "Semantic",
+          "is_correct": false
+        },
+        {
+          "text": "Episodic",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

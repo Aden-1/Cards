@@ -1,0 +1,1119 @@
+{
+  "id": "all-50-u-s-state-abbreviations-quiz",
+  "type": "quiz",
+  "title": "All 50 U.S. State Abbreviations Practice Test",
+  "description": "Practice the two-letter postal code for every U.S. state with a capital city as a cue. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "us states",
+    "postal codes"
+  ],
+  "questions": [
+    {
+      "question": "A shipping record shows NH. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NH is the USPS abbreviation for New Hampshire. Its state capital is Concord.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "New Hampshire",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows NY. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NY is the USPS abbreviation for New York. Its state capital is Albany.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Oregon",
+          "is_correct": false
+        },
+        {
+          "text": "South Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "New York",
+          "is_correct": true
+        },
+        {
+          "text": "North Carolina",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows SC. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "SC is the USPS abbreviation for South Carolina. Its state capital is Columbia.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Carolina",
+          "is_correct": true
+        },
+        {
+          "text": "South Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "Vermont",
+          "is_correct": false
+        },
+        {
+          "text": "Wisconsin",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows CO. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "CO is the USPS abbreviation for Colorado. Its state capital is Denver.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hawaii",
+          "is_correct": false
+        },
+        {
+          "text": "Colorado",
+          "is_correct": true
+        },
+        {
+          "text": "Iowa",
+          "is_correct": false
+        },
+        {
+          "text": "Connecticut",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MN. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MN is the USPS abbreviation for Minnesota. Its state capital is St. Paul.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New York",
+          "is_correct": false
+        },
+        {
+          "text": "Nevada",
+          "is_correct": false
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": true
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows IL. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "IL is the USPS abbreviation for Illinois. Its state capital is Springfield.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Illinois",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows WI. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "WI is the USPS abbreviation for Wisconsin. Its state capital is Madison.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Wisconsin",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows NE. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NE is the USPS abbreviation for Nebraska. Its state capital is Lincoln.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Nevada",
+          "is_correct": false
+        },
+        {
+          "text": "Oklahoma",
+          "is_correct": false
+        },
+        {
+          "text": "New York",
+          "is_correct": false
+        },
+        {
+          "text": "Nebraska",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows ME. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "ME is the USPS abbreviation for Maine. Its state capital is Augusta.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maryland",
+          "is_correct": false
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": false
+        },
+        {
+          "text": "Maine",
+          "is_correct": true
+        },
+        {
+          "text": "Nevada",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows TX. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "TX is the USPS abbreviation for Texas. Its state capital is Austin.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "West Virginia",
+          "is_correct": false
+        },
+        {
+          "text": "Utah",
+          "is_correct": false
+        },
+        {
+          "text": "Alaska",
+          "is_correct": false
+        },
+        {
+          "text": "Texas",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MA is the USPS abbreviation for Massachusetts. Its state capital is Boston.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Massachusetts",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows SD. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "SD is the USPS abbreviation for South Dakota. Its state capital is Pierre.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "South Dakota",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows OH. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "OH is the USPS abbreviation for Ohio. Its state capital is Columbus.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Utah",
+          "is_correct": false
+        },
+        {
+          "text": "Ohio",
+          "is_correct": true
+        },
+        {
+          "text": "Oklahoma",
+          "is_correct": false
+        },
+        {
+          "text": "South Carolina",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MS. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MS is the USPS abbreviation for Mississippi. Its state capital is Jackson.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Missouri",
+          "is_correct": false
+        },
+        {
+          "text": "New Hampshire",
+          "is_correct": false
+        },
+        {
+          "text": "North Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows NV. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NV is the USPS abbreviation for Nevada. Its state capital is Carson City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New Hampshire",
+          "is_correct": false
+        },
+        {
+          "text": "North Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "Oregon",
+          "is_correct": false
+        },
+        {
+          "text": "Nevada",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MI. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MI is the USPS abbreviation for Michigan. Its state capital is Lansing.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Nebraska",
+          "is_correct": false
+        },
+        {
+          "text": "New Mexico",
+          "is_correct": false
+        },
+        {
+          "text": "Michigan",
+          "is_correct": true
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows LA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "LA is the USPS abbreviation for Louisiana. Its state capital is Baton Rouge.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Minnesota",
+          "is_correct": false
+        },
+        {
+          "text": "Maine",
+          "is_correct": false
+        },
+        {
+          "text": "Louisiana",
+          "is_correct": true
+        },
+        {
+          "text": "Nebraska",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MO. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MO is the USPS abbreviation for Missouri. Its state capital is Jefferson City.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Missouri",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows ID. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "ID is the USPS abbreviation for Idaho. Its state capital is Boise.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Kentucky",
+          "is_correct": false
+        },
+        {
+          "text": "Illinois",
+          "is_correct": false
+        },
+        {
+          "text": "Idaho",
+          "is_correct": true
+        },
+        {
+          "text": "Massachusetts",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows CA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "CA is the USPS abbreviation for California. Its state capital is Sacramento.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "California",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows NJ. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NJ is the USPS abbreviation for New Jersey. Its state capital is Trenton.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New Jersey",
+          "is_correct": true
+        },
+        {
+          "text": "Rhode Island",
+          "is_correct": false
+        },
+        {
+          "text": "Ohio",
+          "is_correct": false
+        },
+        {
+          "text": "New Mexico",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows RI. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "RI is the USPS abbreviation for Rhode Island. Its state capital is Providence.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Utah",
+          "is_correct": false
+        },
+        {
+          "text": "South Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "Rhode Island",
+          "is_correct": true
+        },
+        {
+          "text": "West Virginia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows WV. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "WV is the USPS abbreviation for West Virginia. Its state capital is Charleston.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "West Virginia",
+          "is_correct": true
+        },
+        {
+          "text": "Connecticut",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": false
+        },
+        {
+          "text": "Wisconsin",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows VA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "VA is the USPS abbreviation for Virginia. Its state capital is Richmond.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Virginia",
+          "is_correct": true
+        },
+        {
+          "text": "California",
+          "is_correct": false
+        },
+        {
+          "text": "Washington",
+          "is_correct": false
+        },
+        {
+          "text": "Alabama",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows CT. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "CT is the USPS abbreviation for Connecticut. Its state capital is Hartford.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Delaware",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": false
+        },
+        {
+          "text": "Idaho",
+          "is_correct": false
+        },
+        {
+          "text": "Connecticut",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows NM. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NM is the USPS abbreviation for New Mexico. Its state capital is Santa Fe.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New York",
+          "is_correct": false
+        },
+        {
+          "text": "South Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "New Mexico",
+          "is_correct": true
+        },
+        {
+          "text": "Oklahoma",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows DE. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "DE is the USPS abbreviation for Delaware. Its state capital is Dover.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Florida",
+          "is_correct": false
+        },
+        {
+          "text": "Illinois",
+          "is_correct": false
+        },
+        {
+          "text": "Delaware",
+          "is_correct": true
+        },
+        {
+          "text": "Kentucky",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MT. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MT is the USPS abbreviation for Montana. Its state capital is Helena.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ohio",
+          "is_correct": false
+        },
+        {
+          "text": "Nebraska",
+          "is_correct": false
+        },
+        {
+          "text": "New Mexico",
+          "is_correct": false
+        },
+        {
+          "text": "Montana",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows FL. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "FL is the USPS abbreviation for Florida. Its state capital is Tallahassee.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Florida",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows ND. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "ND is the USPS abbreviation for North Dakota. Its state capital is Bismarck.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Texas",
+          "is_correct": false
+        },
+        {
+          "text": "North Dakota",
+          "is_correct": true
+        },
+        {
+          "text": "Rhode Island",
+          "is_correct": false
+        },
+        {
+          "text": "Ohio",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows VT. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "VT is the USPS abbreviation for Vermont. Its state capital is Montpelier.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Vermont",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows HI. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "HI is the USPS abbreviation for Hawaii. Its state capital is Honolulu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maryland",
+          "is_correct": false
+        },
+        {
+          "text": "Idaho",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": false
+        },
+        {
+          "text": "Hawaii",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows AZ. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "AZ is the USPS abbreviation for Arizona. Its state capital is Phoenix.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Idaho",
+          "is_correct": false
+        },
+        {
+          "text": "Arkansas",
+          "is_correct": false
+        },
+        {
+          "text": "Delaware",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows IN. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "IN is the USPS abbreviation for Indiana. Its state capital is Indianapolis.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Indiana",
+          "is_correct": true
+        },
+        {
+          "text": "Minnesota",
+          "is_correct": false
+        },
+        {
+          "text": "Maine",
+          "is_correct": false
+        },
+        {
+          "text": "Iowa",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows AR. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "AR is the USPS abbreviation for Arkansas. Its state capital is Little Rock.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Illinois",
+          "is_correct": false
+        },
+        {
+          "text": "Florida",
+          "is_correct": false
+        },
+        {
+          "text": "California",
+          "is_correct": false
+        },
+        {
+          "text": "Arkansas",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows KS. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "KS is the USPS abbreviation for Kansas. Its state capital is Topeka.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Missouri",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": true
+        },
+        {
+          "text": "Massachusetts",
+          "is_correct": false
+        },
+        {
+          "text": "Kentucky",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows TN. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "TN is the USPS abbreviation for Tennessee. Its state capital is Nashville.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Alabama",
+          "is_correct": false
+        },
+        {
+          "text": "Washington",
+          "is_correct": false
+        },
+        {
+          "text": "Tennessee",
+          "is_correct": true
+        },
+        {
+          "text": "Texas",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows UT. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "UT is the USPS abbreviation for Utah. Its state capital is Salt Lake City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Utah",
+          "is_correct": true
+        },
+        {
+          "text": "Vermont",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": false
+        },
+        {
+          "text": "Wisconsin",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows AK. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "AK is the USPS abbreviation for Alaska. Its state capital is Juneau.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hawaii",
+          "is_correct": false
+        },
+        {
+          "text": "Connecticut",
+          "is_correct": false
+        },
+        {
+          "text": "Arizona",
+          "is_correct": false
+        },
+        {
+          "text": "Alaska",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows WA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "WA is the USPS abbreviation for Washington. Its state capital is Olympia.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Washington",
+          "is_correct": true
+        },
+        {
+          "text": "Alaska",
+          "is_correct": false
+        },
+        {
+          "text": "Colorado",
+          "is_correct": false
+        },
+        {
+          "text": "West Virginia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows AL. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "AL is the USPS abbreviation for Alabama. Its state capital is Montgomery.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Alabama",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows OR. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "OR is the USPS abbreviation for Oregon. Its state capital is Salem.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Oregon",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows NC. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "NC is the USPS abbreviation for North Carolina. Its state capital is Raleigh.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "North Carolina",
+          "is_correct": true
+        },
+        {
+          "text": "Tennessee",
+          "is_correct": false
+        },
+        {
+          "text": "North Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "Pennsylvania",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows MD. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "MD is the USPS abbreviation for Maryland. Its state capital is Annapolis.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New Hampshire",
+          "is_correct": false
+        },
+        {
+          "text": "Missouri",
+          "is_correct": false
+        },
+        {
+          "text": "Maryland",
+          "is_correct": true
+        },
+        {
+          "text": "Massachusetts",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows IA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "IA is the USPS abbreviation for Iowa. Its state capital is Des Moines.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maryland",
+          "is_correct": false
+        },
+        {
+          "text": "Mississippi",
+          "is_correct": false
+        },
+        {
+          "text": "Kansas",
+          "is_correct": false
+        },
+        {
+          "text": "Iowa",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows PA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "PA is the USPS abbreviation for Pennsylvania. Its state capital is Harrisburg.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Pennsylvania",
+          "is_correct": true
+        },
+        {
+          "text": "Texas",
+          "is_correct": false
+        },
+        {
+          "text": "Washington",
+          "is_correct": false
+        },
+        {
+          "text": "Rhode Island",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows OK. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "OK is the USPS abbreviation for Oklahoma. Its state capital is Oklahoma City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Oklahoma",
+          "is_correct": true
+        },
+        {
+          "text": "Oregon",
+          "is_correct": false
+        },
+        {
+          "text": "South Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "Vermont",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows WY. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "WY is the USPS abbreviation for Wyoming. Its state capital is Cheyenne.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Florida",
+          "is_correct": false
+        },
+        {
+          "text": "Wyoming",
+          "is_correct": true
+        },
+        {
+          "text": "Alabama",
+          "is_correct": false
+        },
+        {
+          "text": "California",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows GA. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "GA is the USPS abbreviation for Georgia. Its state capital is Atlanta.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Maine",
+          "is_correct": false
+        },
+        {
+          "text": "Iowa",
+          "is_correct": false
+        },
+        {
+          "text": "Georgia",
+          "is_correct": true
+        },
+        {
+          "text": "Hawaii",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shipping record shows KY. Expand this state code.",
+      "pool": "Postal codes",
+      "explanation": "KY is the USPS abbreviation for Kentucky. Its state capital is Frankfort.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Kentucky",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

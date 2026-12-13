@@ -1,0 +1,159 @@
+{
+  "id": "price-elasticity-of-demand-and-total-revenue-deck",
+  "type": "deck",
+  "title": "Price Elasticity of Demand and Total Revenue",
+  "description": "Use absolute price elasticity, the midpoint method and changes in total revenue.",
+  "tags": [
+    "economics",
+    "elasticity",
+    "microeconomics"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "A 4% price rise reduces quantity demanded by 2%. Find the elasticity magnitude.",
+      "answers": [
+        "0.5"
+      ]
+    },
+    {
+      "question": "When price falls 4%, quantity demanded rises 2%. Classify demand.",
+      "answers": [
+        "Inelastic"
+      ]
+    },
+    {
+      "question": "Price goes from 90 to 110. Give the midpoint percent increase as a number.",
+      "answers": [
+        "20"
+      ]
+    },
+    {
+      "question": "A stall sells 20 tickets at 2 dollars each. Find revenue in dollars.",
+      "answers": [
+        "40"
+      ]
+    },
+    {
+      "question": "Sales change from 20 items at 4 dollars to 10 items at 6 dollars. Give the signed revenue change in dollars.",
+      "answers": [
+        "-20"
+      ]
+    },
+    {
+      "question": "Elasticity magnitude is 0.5. For a 4% price cut, what is the implied percent rise in quantity using that elasticity? Enter a number.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "A 6% price rise reduces quantity demanded by 6%. Find the elasticity magnitude.",
+      "answers": [
+        "1"
+      ]
+    },
+    {
+      "question": "When price falls 6%, quantity demanded rises 6%. Classify demand.",
+      "answers": [
+        "Unit elastic"
+      ]
+    },
+    {
+      "question": "Price goes from 85 to 115. Give the midpoint percent increase as a number.",
+      "answers": [
+        "30"
+      ]
+    },
+    {
+      "question": "A stall sells 30 tickets at 3 dollars each. Find revenue in dollars.",
+      "answers": [
+        "90"
+      ]
+    },
+    {
+      "question": "Sales change from 30 items at 4 dollars to 15 items at 6 dollars. Give the signed revenue change in dollars.",
+      "answers": [
+        "-30"
+      ]
+    },
+    {
+      "question": "Elasticity magnitude is 1. For a 6% price cut, what is the implied percent rise in quantity using that elasticity? Enter a number.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "A 8% price rise reduces quantity demanded by 16%. Find the elasticity magnitude.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "When price falls 8%, quantity demanded rises 16%. Classify demand.",
+      "answers": [
+        "Elastic"
+      ]
+    },
+    {
+      "question": "Price goes from 80 to 120. Give the midpoint percent increase as a number.",
+      "answers": [
+        "40"
+      ]
+    },
+    {
+      "question": "A stall sells 40 tickets at 4 dollars each. Find revenue in dollars.",
+      "answers": [
+        "160"
+      ]
+    },
+    {
+      "question": "Sales change from 40 items at 4 dollars to 20 items at 6 dollars. Give the signed revenue change in dollars.",
+      "answers": [
+        "-40"
+      ]
+    },
+    {
+      "question": "Elasticity magnitude is 2. For a 8% price cut, what is the implied percent rise in quantity using that elasticity? Enter a number.",
+      "answers": [
+        "16"
+      ]
+    },
+    {
+      "question": "A 10% price rise reduces quantity demanded by 30%. Find the elasticity magnitude.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "When price falls 10%, quantity demanded rises 30%. Classify demand.",
+      "answers": [
+        "Elastic"
+      ]
+    },
+    {
+      "question": "Price goes from 75 to 125. Give the midpoint percent increase as a number.",
+      "answers": [
+        "50"
+      ]
+    },
+    {
+      "question": "A stall sells 50 tickets at 5 dollars each. Find revenue in dollars.",
+      "answers": [
+        "250"
+      ]
+    },
+    {
+      "question": "Sales change from 50 items at 4 dollars to 25 items at 6 dollars. Give the signed revenue change in dollars.",
+      "answers": [
+        "-50"
+      ]
+    },
+    {
+      "question": "Elasticity magnitude is 3. For a 10% price cut, what is the implied percent rise in quantity using that elasticity? Enter a number.",
+      "answers": [
+        "30"
+      ]
+    }
+  ]
+}

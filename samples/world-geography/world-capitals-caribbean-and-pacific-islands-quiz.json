@@ -1,0 +1,570 @@
+{
+  "id": "world-capitals-caribbean-and-pacific-islands-quiz",
+  "type": "quiz",
+  "title": "World Capitals: Caribbean and Pacific Islands Practice Test",
+  "description": "Learn 24 selected country and capital pairs for Caribbean and Pacific Islands. Practice both directions. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "caribbean and pacific islands"
+  ],
+  "questions": [
+    {
+      "question": "Which country has Apia as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Apia is the capital of Samoa. Solomon Islands has its capital in Honiara.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Samoa",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Palikir as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Palikir is the capital of Micronesia. New Zealand has its capital in Wellington.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Micronesia",
+          "is_correct": true
+        },
+        {
+          "text": "Federated States of Micronesia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Wellington as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Wellington is the capital of New Zealand. Palau has its capital in Ngerulmud.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New Zealand",
+          "is_correct": true
+        },
+        {
+          "text": "Tonga",
+          "is_correct": false
+        },
+        {
+          "text": "Barbados",
+          "is_correct": false
+        },
+        {
+          "text": "Palau",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Port Moresby as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Port Moresby is the capital of Papua New Guinea. Samoa has its capital in Apia.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Samoa",
+          "is_correct": false
+        },
+        {
+          "text": "Papua New Guinea",
+          "is_correct": true
+        },
+        {
+          "text": "Dominica",
+          "is_correct": false
+        },
+        {
+          "text": "Antigua and Barbuda",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Havana as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Havana is the capital of Cuba. Dominica has its capital in Roseau.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Cuba",
+          "is_correct": true
+        },
+        {
+          "text": "Dominica",
+          "is_correct": false
+        },
+        {
+          "text": "Trinidad and Tobago",
+          "is_correct": false
+        },
+        {
+          "text": "Jamaica",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has St. George's as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "St. George's is the capital of Grenada. Haiti has its capital in Port-au-Prince.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Haiti",
+          "is_correct": false
+        },
+        {
+          "text": "Marshall Islands",
+          "is_correct": false
+        },
+        {
+          "text": "Grenada",
+          "is_correct": true
+        },
+        {
+          "text": "Saint Vincent and the Grenadines",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Port Vila as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Port Vila is the capital of Vanuatu. Antigua and Barbuda has its capital in St John’s.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Antigua and Barbuda",
+          "is_correct": false
+        },
+        {
+          "text": "Dominica",
+          "is_correct": false
+        },
+        {
+          "text": "Jamaica",
+          "is_correct": false
+        },
+        {
+          "text": "Vanuatu",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Suva as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Suva is the capital of Fiji. Marshall Islands has its capital in Majuro.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Marshall Islands",
+          "is_correct": false
+        },
+        {
+          "text": "Fiji",
+          "is_correct": true
+        },
+        {
+          "text": "Papua New Guinea",
+          "is_correct": false
+        },
+        {
+          "text": "Vanuatu",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Port of Spain as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Port of Spain is the capital of Trinidad and Tobago. Australia has its capital in Canberra.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Trinidad and Tobago",
+          "is_correct": true
+        },
+        {
+          "text": "Solomon Islands",
+          "is_correct": false
+        },
+        {
+          "text": "Australia",
+          "is_correct": false
+        },
+        {
+          "text": "New Zealand",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Santo Domingo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Santo Domingo is the capital of Dominican Republic. Grenada has its capital in St. George's.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Saint Lucia",
+          "is_correct": false
+        },
+        {
+          "text": "Grenada",
+          "is_correct": false
+        },
+        {
+          "text": "Fiji",
+          "is_correct": false
+        },
+        {
+          "text": "Dominican Republic",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Basseterre as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Basseterre is the capital of Saint Kitts and Nevis. Saint Lucia has its capital in Castries.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Saint Kitts and Nevis",
+          "is_correct": true
+        },
+        {
+          "text": "Fiji",
+          "is_correct": false
+        },
+        {
+          "text": "Saint Lucia",
+          "is_correct": false
+        },
+        {
+          "text": "Palau",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Port-au-Prince as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Port-au-Prince is the capital of Haiti. Jamaica has its capital in Kingston.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Jamaica",
+          "is_correct": false
+        },
+        {
+          "text": "Trinidad and Tobago",
+          "is_correct": false
+        },
+        {
+          "text": "Haiti",
+          "is_correct": true
+        },
+        {
+          "text": "Micronesia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kingston as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kingston is the capital of Jamaica. Saint Kitts and Nevis has its capital in Basseterre.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Jamaica",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Castries as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Castries is the capital of Saint Lucia. Saint Vincent and the Grenadines has its capital in Kingstown.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Saint Vincent and the Grenadines",
+          "is_correct": false
+        },
+        {
+          "text": "Saint Lucia",
+          "is_correct": true
+        },
+        {
+          "text": "Papua New Guinea",
+          "is_correct": false
+        },
+        {
+          "text": "Marshall Islands",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Nassau as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Nassau is the capital of Bahamas. Barbados has its capital in Bridgetown.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bahamas",
+          "is_correct": true
+        },
+        {
+          "text": "Saint Lucia",
+          "is_correct": false
+        },
+        {
+          "text": "Barbados",
+          "is_correct": false
+        },
+        {
+          "text": "Grenada",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Honiara as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Honiara is the capital of Solomon Islands. Tonga has its capital in Nukuʻalofa.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Solomon Islands",
+          "is_correct": true
+        },
+        {
+          "text": "Tonga",
+          "is_correct": false
+        },
+        {
+          "text": "Barbados",
+          "is_correct": false
+        },
+        {
+          "text": "Grenada",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Roseau as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Roseau is the capital of Dominica. Dominican Republic has its capital in Santo Domingo.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Dominica",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kingstown as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kingstown is the capital of Saint Vincent and the Grenadines. Trinidad and Tobago has its capital in Port of Spain.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Samoa",
+          "is_correct": false
+        },
+        {
+          "text": "Micronesia",
+          "is_correct": false
+        },
+        {
+          "text": "Trinidad and Tobago",
+          "is_correct": false
+        },
+        {
+          "text": "Saint Vincent and the Grenadines",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Canberra as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Canberra is the capital of Australia. Fiji has its capital in Suva.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Fiji",
+          "is_correct": false
+        },
+        {
+          "text": "Palau",
+          "is_correct": false
+        },
+        {
+          "text": "Australia",
+          "is_correct": true
+        },
+        {
+          "text": "Tonga",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bridgetown as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bridgetown is the capital of Barbados. Cuba has its capital in Havana.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Barbados",
+          "is_correct": true
+        },
+        {
+          "text": "Saint Vincent and the Grenadines",
+          "is_correct": false
+        },
+        {
+          "text": "Cuba",
+          "is_correct": false
+        },
+        {
+          "text": "Haiti",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Majuro as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Majuro is the capital of Marshall Islands. Micronesia has its capital in Palikir.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Marshall Islands",
+          "is_correct": true
+        },
+        {
+          "text": "Micronesia",
+          "is_correct": false
+        },
+        {
+          "text": "Antigua and Barbuda",
+          "is_correct": false
+        },
+        {
+          "text": "Samoa",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has St John’s as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "St John’s is the capital of Antigua and Barbuda. Bahamas has its capital in Nassau.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Antigua and Barbuda",
+          "is_correct": true
+        },
+        {
+          "text": "Saint Kitts and Nevis",
+          "is_correct": false
+        },
+        {
+          "text": "Dominican Republic",
+          "is_correct": false
+        },
+        {
+          "text": "Bahamas",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Nukuʻalofa as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Nukuʻalofa is the capital of Tonga. Vanuatu has its capital in Port Vila.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Tonga",
+          "is_correct": true
+        },
+        {
+          "text": "Vanuatu",
+          "is_correct": false
+        },
+        {
+          "text": "Haiti",
+          "is_correct": false
+        },
+        {
+          "text": "Cuba",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Ngerulmud as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Ngerulmud is the capital of Palau. Papua New Guinea has its capital in Port Moresby.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Vanuatu",
+          "is_correct": false
+        },
+        {
+          "text": "Papua New Guinea",
+          "is_correct": false
+        },
+        {
+          "text": "Cuba",
+          "is_correct": false
+        },
+        {
+          "text": "Palau",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

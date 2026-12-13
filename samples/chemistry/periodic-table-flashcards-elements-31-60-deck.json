@@ -1,0 +1,196 @@
+{
+  "id": "periodic-table-flashcards-elements-31-60-deck",
+  "type": "deck",
+  "title": "Periodic Table Flashcards: Elements 31–60",
+  "description": "Learn the names and symbols from gallium through neodymium. Identify elements by their proton counts.",
+  "tags": [
+    "chemistry",
+    "periodic table",
+    "element symbols",
+    "atomic number"
+  ],
+  "sortable": true,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Write the symbol for gallium, element 31.",
+      "answers": [
+        "Ga"
+      ]
+    },
+    {
+      "question": "Write the symbol for germanium, element 32.",
+      "answers": [
+        "Ge"
+      ]
+    },
+    {
+      "question": "Write the symbol for arsenic, element 33.",
+      "answers": [
+        "As"
+      ]
+    },
+    {
+      "question": "Write the symbol for selenium, element 34.",
+      "answers": [
+        "Se"
+      ]
+    },
+    {
+      "question": "Write the symbol for bromine, element 35.",
+      "answers": [
+        "Br"
+      ]
+    },
+    {
+      "question": "Write the symbol for krypton, element 36.",
+      "answers": [
+        "Kr"
+      ]
+    },
+    {
+      "question": "Write the symbol for rubidium, element 37.",
+      "answers": [
+        "Rb"
+      ]
+    },
+    {
+      "question": "Write the symbol for strontium, element 38.",
+      "answers": [
+        "Sr"
+      ]
+    },
+    {
+      "question": "Write the symbol for yttrium, element 39.",
+      "answers": [
+        "Y"
+      ]
+    },
+    {
+      "question": "Write the symbol for zirconium, element 40.",
+      "answers": [
+        "Zr"
+      ]
+    },
+    {
+      "question": "Write the symbol for niobium, element 41.",
+      "answers": [
+        "Nb"
+      ]
+    },
+    {
+      "question": "Write the symbol for molybdenum, element 42.",
+      "answers": [
+        "Mo"
+      ]
+    },
+    {
+      "question": "Write the symbol for technetium, element 43.",
+      "answers": [
+        "Tc"
+      ]
+    },
+    {
+      "question": "Write the symbol for ruthenium, element 44.",
+      "answers": [
+        "Ru"
+      ]
+    },
+    {
+      "question": "Write the symbol for rhodium, element 45.",
+      "answers": [
+        "Rh"
+      ]
+    },
+    {
+      "question": "Write the symbol for palladium, element 46.",
+      "answers": [
+        "Pd"
+      ]
+    },
+    {
+      "question": "Write the symbol for silver, element 47.",
+      "answers": [
+        "Ag"
+      ]
+    },
+    {
+      "question": "Write the symbol for cadmium, element 48.",
+      "answers": [
+        "Cd"
+      ]
+    },
+    {
+      "question": "Write the symbol for indium, element 49.",
+      "answers": [
+        "In"
+      ]
+    },
+    {
+      "question": "Write the symbol for tin, element 50.",
+      "answers": [
+        "Sn"
+      ]
+    },
+    {
+      "question": "Write the symbol for antimony, element 51.",
+      "answers": [
+        "Sb"
+      ]
+    },
+    {
+      "question": "Write the symbol for tellurium, element 52.",
+      "answers": [
+        "Te"
+      ]
+    },
+    {
+      "question": "Write the symbol for iodine, element 53.",
+      "answers": [
+        "I"
+      ]
+    },
+    {
+      "question": "Write the symbol for xenon, element 54.",
+      "answers": [
+        "Xe"
+      ]
+    },
+    {
+      "question": "Write the symbol for caesium (cesium), element 55.",
+      "answers": [
+        "Cs"
+      ]
+    },
+    {
+      "question": "Write the symbol for barium, element 56.",
+      "answers": [
+        "Ba"
+      ]
+    },
+    {
+      "question": "Write the symbol for lanthanum, element 57.",
+      "answers": [
+        "La"
+      ]
+    },
+    {
+      "question": "Write the symbol for cerium, element 58.",
+      "answers": [
+        "Ce"
+      ]
+    },
+    {
+      "question": "Write the symbol for praseodymium, element 59.",
+      "answers": [
+        "Pr"
+      ]
+    },
+    {
+      "question": "Write the symbol for neodymium, element 60.",
+      "answers": [
+        "Nd"
+      ]
+    }
+  ]
+}

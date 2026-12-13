@@ -1,0 +1,160 @@
+{
+  "id": "python-3-string-indexing-and-slicing-deck",
+  "type": "deck",
+  "title": "Python 3: String Indexing and Slicing",
+  "description": "Trace Python strings, negative indices, steps and methods.",
+  "tags": [
+    "python",
+    "programming",
+    "code tracing",
+    "string"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "What does Python 3 print?  print('planet'[0])",
+      "answers": [
+        "p"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('planet'[-1])",
+      "answers": [
+        "t"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('candle'[2])",
+      "answers": [
+        "n"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('candle'[-3])",
+      "answers": [
+        "d"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('garden'[1:4])",
+      "answers": [
+        "ard"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('garden'[:3])",
+      "answers": [
+        "gar"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('garden'[3:])",
+      "answers": [
+        "den"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('planet'[-3:])",
+      "answers": [
+        "net"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('planet'[::2])",
+      "answers": [
+        "pae"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('planet'[1::2])",
+      "answers": [
+        "lnt"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('garden'[::-1])",
+      "answers": [
+        "nedrag"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('abcdef'[4:1:-1])",
+      "answers": [
+        "edc"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('River'.lower())",
+      "answers": [
+        "river"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('sea'.upper())",
+      "answers": [
+        "SEA"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('paper'.replace('p','t'))",
+      "answers": [
+        "tater"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('banana'.count('an'))",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('go' * 3)",
+      "answers": [
+        "gogogo"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('sun' + 'set')",
+      "answers": [
+        "sunset"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('-'.join(['a','b','c']))",
+      "answers": [
+        "a-b-c"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('red blue'.split()[1])",
+      "answers": [
+        "blue"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len('space bar'))",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len('abracadabra'[::2]))",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len('river' * 3))",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len('a,b,c'.split(',')))",
+      "answers": [
+        "3"
+      ]
+    }
+  ]
+}

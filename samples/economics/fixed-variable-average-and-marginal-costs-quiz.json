@@ -1,0 +1,263 @@
+{
+  "id": "fixed-variable-average-and-marginal-costs-quiz",
+  "type": "quiz",
+  "title": "Fixed, Variable, Average and Marginal Costs Practice Test",
+  "description": "Use a short-run cost table to separate totals, per-unit figures and the cost of an extra unit. Includes explanations for each answer.",
+  "tags": [
+    "economics",
+    "microeconomics",
+    "costs"
+  ],
+  "questions": [
+    {
+      "question": "Making 9 units costs 189 in total. Find average total cost.",
+      "pool": "Average total",
+      "explanation": "Divide 189 by 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "21",
+          "is_correct": true
+        },
+        {
+          "text": "22",
+          "is_correct": false
+        },
+        {
+          "text": "20",
+          "is_correct": false
+        },
+        {
+          "text": "-21",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Fixed cost is 56. Variable cost is 88. Find total cost.",
+      "pool": "Total",
+      "explanation": "Add 56 and 88.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "145",
+          "is_correct": false
+        },
+        {
+          "text": "144",
+          "is_correct": true
+        },
+        {
+          "text": "-144",
+          "is_correct": false
+        },
+        {
+          "text": "143",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Total cost is 144 at 8 units and 177 at 11. Find added cost per extra unit over this interval.",
+      "pool": "Incremental",
+      "explanation": "The increase of 33 buys three extra units. Divide by 3.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "11",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Total cost is 144 including 56 fixed. Find average variable cost for 8 units.",
+      "pool": "Average variable",
+      "explanation": "Remove 56 before dividing 88 by 8.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "11",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Total cost rises from 144 to 157 as output rises from 8 to 9. Find marginal cost.",
+      "pool": "Marginal",
+      "explanation": "One extra unit costs 157 minus 144.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "13",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Rent is the only fixed cost at 72. Find fixed cost per unit at output 9.",
+      "pool": "Average fixed",
+      "explanation": "Spread 72 over 9 units.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "8",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Total cost is 189 including 72 fixed. Find average variable cost for 9 units.",
+      "pool": "Average variable",
+      "explanation": "Remove 72 before dividing 117 by 9.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "13",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Total cost is 189 at 9 units and 228 at 12. Find added cost per extra unit over this interval.",
+      "pool": "Incremental",
+      "explanation": "The increase of 39 buys three extra units. Divide by 3.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "13",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shop produces zero units but owes rent. Which value remains defined?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "The rent is still due. Per-unit costs would require division by zero.",
+      "options": [
+        {
+          "text": "Average variable cost",
+          "is_correct": false
+        },
+        {
+          "text": "Total fixed cost",
+          "is_correct": true
+        },
+        {
+          "text": "Average fixed cost",
+          "is_correct": false
+        },
+        {
+          "text": "Average total cost",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Making 8 units costs 144 in total. Find average total cost.",
+      "pool": "Average total",
+      "explanation": "Divide 144 by 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-18",
+          "is_correct": false
+        },
+        {
+          "text": "18",
+          "is_correct": true
+        },
+        {
+          "text": "17",
+          "is_correct": false
+        },
+        {
+          "text": "19",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Rent is the only fixed cost at 56. Find fixed cost per unit at output 8.",
+      "pool": "Average fixed",
+      "explanation": "Spread 56 over 8 units.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Total cost rises from 189 to 204 as output rises from 9 to 10. Find marginal cost.",
+      "pool": "Marginal",
+      "explanation": "One extra unit costs 204 minus 189.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "15",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Fixed cost is 72. Variable cost is 117. Find total cost.",
+      "pool": "Total",
+      "explanation": "Add 72 and 117.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "188",
+          "is_correct": false
+        },
+        {
+          "text": "-189",
+          "is_correct": false
+        },
+        {
+          "text": "190",
+          "is_correct": false
+        },
+        {
+          "text": "189",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Output doubles with fixed rent unchanged. What happens to average fixed cost?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "The same numerator is divided by twice the output.",
+      "options": [
+        {
+          "text": "It is unchanged",
+          "is_correct": false
+        },
+        {
+          "text": "It doubles",
+          "is_correct": false
+        },
+        {
+          "text": "It halves",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

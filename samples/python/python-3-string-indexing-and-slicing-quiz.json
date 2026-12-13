@@ -1,0 +1,206 @@
+{
+  "id": "python-3-string-indexing-and-slicing-quiz",
+  "type": "quiz",
+  "title": "Python 3: String Indexing and Slicing Practice Test",
+  "description": "Trace Python strings, negative indices, steps and methods. Includes explanations for each answer.",
+  "tags": [
+    "python",
+    "programming",
+    "code tracing",
+    "string"
+  ],
+  "questions": [
+    {
+      "question": "What does Python 3 print?  print('pencil'[5:0:-2])",
+      "pool": "Step",
+      "explanation": "Use the third slice value as a signed step. The stop stays exclusive. The output is lce.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "lce",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('thread'[1:-1])",
+      "pool": "Bounds",
+      "explanation": "Include the start and leave out the character at the stop. The output is hrea.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hrea",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('window'[-5])",
+      "pool": "Index",
+      "explanation": "Count from zero on the left or from -1 on the right. The output is i.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "i",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('silver'[4])",
+      "pool": "Index",
+      "explanation": "Count from zero on the left or from -1 on the right. The output is e.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "e",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('yellow'[::3])",
+      "pool": "Step",
+      "explanation": "Use the third slice value as a signed step. The stop stays exclusive. The output is yl.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "yl",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('ab' * 2 + 'c')",
+      "pool": "Joining",
+      "explanation": "Repetition copies the string. Join puts the separator between items. Split returns a list that can be indexed. The output is ababc.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "ababc",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(':'.join('cat'))",
+      "pool": "Joining",
+      "explanation": "Repetition copies the string. Join puts the separator between items. Split returns a list that can be indexed. The output is c:a:t.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "c:a:t",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('turtle'.find('t',1))",
+      "pool": "Methods",
+      "explanation": "A string method returns a result. A search returns an index, a count returns a number and replacement changes matching text in the result. The output is 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('pencil'[-5:-2])",
+      "pool": "Bounds",
+      "explanation": "Include the start and leave out the character at the stop. The output is enc.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "enc",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len('notebook'[2:-1]))",
+      "pool": "Length",
+      "explanation": "Evaluate the inner expression first. Each space counts as one character. A list length counts its items. The output is 5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": true
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print('skyline'.replace('y','i'))",
+      "pool": "Methods",
+      "explanation": "A string method returns a result. A search returns an index, a count returns a number and replacement changes matching text in the result. The output is skiline.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "skiline",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(len('a  b'))",
+      "pool": "Length",
+      "explanation": "Evaluate the inner expression first. Each space counts as one character. A list length counts its items. The output is 4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "4",
+          "is_correct": true
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

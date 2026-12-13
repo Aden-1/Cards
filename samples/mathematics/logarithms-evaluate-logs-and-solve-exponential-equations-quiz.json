@@ -1,0 +1,291 @@
+{
+  "id": "logarithms-evaluate-logs-and-solve-exponential-equations-quiz",
+  "type": "quiz",
+  "title": "Logarithms: Evaluate Logs and Solve Exponential Equations Practice Test",
+  "description": "Read a logarithm as a missing exponent and combine logs using product and quotient rules. Includes explanations for each answer.",
+  "tags": [
+    "math",
+    "logarithms",
+    "precalculus"
+  ],
+  "questions": [
+    {
+      "question": "Solve log_10(x + 1) = 3 for x.",
+      "pool": "Argument",
+      "explanation": "Convert to x + 1 = 1000. Subtract 1.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "999",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_6(1296).",
+      "pool": "Evaluate",
+      "explanation": "6^4 = 1296.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": true
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "-4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which single logarithm equals log_5(7) + log_5(3)?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Adding logarithms of the same base multiplies the arguments.",
+      "options": [
+        {
+          "text": "log_5(21)",
+          "is_correct": true
+        },
+        {
+          "text": "log_5(4)",
+          "is_correct": false
+        },
+        {
+          "text": "log_5(10)",
+          "is_correct": false
+        },
+        {
+          "text": "log_5(7/3)",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_10(10000) − log_10(10).",
+      "pool": "Difference",
+      "explanation": "Divide the arguments to get 1000, which is 10^3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which expression has no real value?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "No real power of 3 equals zero.",
+      "options": [
+        {
+          "text": "log_3(9)",
+          "is_correct": false
+        },
+        {
+          "text": "log_3(1)",
+          "is_correct": false
+        },
+        {
+          "text": "log_3(1/3)",
+          "is_correct": false
+        },
+        {
+          "text": "log_3(0)",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_10(1000).",
+      "pool": "Evaluate",
+      "explanation": "10^3 = 1000.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_6(1/36).",
+      "pool": "Fraction",
+      "explanation": "A reciprocal square gives 6^(−2).",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": true
+        },
+        {
+          "text": "-3",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_10(1/100).",
+      "pool": "Fraction",
+      "explanation": "A reciprocal square gives 10^(−2).",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Solve log_6(x + 1) = 4 for x.",
+      "pool": "Argument",
+      "explanation": "Convert to x + 1 = 1296. Subtract 1.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "1295",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_6(1296) + log_6(36).",
+      "pool": "Sum",
+      "explanation": "Add the exponents 4 and 2.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Solve 10^(x − 2) = 1000 for x.",
+      "pool": "Exponent",
+      "explanation": "Match exponents. x − 2 = 3, so add 2.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "5",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_6(7776) − log_6(6).",
+      "pool": "Difference",
+      "explanation": "Divide the arguments to get 1296, which is 6^4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": true
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "-4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Solve 6^(x − 2) = 1296 for x.",
+      "pool": "Exponent",
+      "explanation": "Match exponents. x − 2 = 4, so add 2.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Evaluate log_10(1000) + log_10(100).",
+      "pool": "Sum",
+      "explanation": "Add the exponents 3 and 2.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "5",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

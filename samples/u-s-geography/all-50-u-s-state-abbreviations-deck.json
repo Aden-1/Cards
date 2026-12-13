@@ -1,0 +1,315 @@
+{
+  "id": "all-50-u-s-state-abbreviations-deck",
+  "type": "deck",
+  "title": "All 50 U.S. State Abbreviations",
+  "description": "Practice the two-letter postal code for every U.S. state with a capital city as a cue.",
+  "tags": [
+    "geography",
+    "us states",
+    "postal codes"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Address a letter to Montgomery, Alabama. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "AL"
+      ]
+    },
+    {
+      "question": "Address a letter to Juneau, Alaska. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "AK"
+      ]
+    },
+    {
+      "question": "Address a letter to Phoenix, Arizona. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "AZ"
+      ]
+    },
+    {
+      "question": "Address a letter to Little Rock, Arkansas. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "AR"
+      ]
+    },
+    {
+      "question": "Address a letter to Sacramento, California. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "CA"
+      ]
+    },
+    {
+      "question": "Address a letter to Denver, Colorado. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "CO"
+      ]
+    },
+    {
+      "question": "Address a letter to Hartford, Connecticut. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "CT"
+      ]
+    },
+    {
+      "question": "Address a letter to Dover, Delaware. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "DE"
+      ]
+    },
+    {
+      "question": "Address a letter to Tallahassee, Florida. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "FL"
+      ]
+    },
+    {
+      "question": "Address a letter to Atlanta, Georgia. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "GA"
+      ]
+    },
+    {
+      "question": "Address a letter to Honolulu, Hawaii. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "HI"
+      ]
+    },
+    {
+      "question": "Address a letter to Boise, Idaho. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "ID"
+      ]
+    },
+    {
+      "question": "Address a letter to Springfield, Illinois. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "IL"
+      ]
+    },
+    {
+      "question": "Address a letter to Indianapolis, Indiana. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "IN"
+      ]
+    },
+    {
+      "question": "Address a letter to Des Moines, Iowa. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "IA"
+      ]
+    },
+    {
+      "question": "Address a letter to Topeka, Kansas. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "KS"
+      ]
+    },
+    {
+      "question": "Address a letter to Frankfort, Kentucky. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "KY"
+      ]
+    },
+    {
+      "question": "Address a letter to Baton Rouge, Louisiana. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "LA"
+      ]
+    },
+    {
+      "question": "Address a letter to Augusta, Maine. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "ME"
+      ]
+    },
+    {
+      "question": "Address a letter to Annapolis, Maryland. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MD"
+      ]
+    },
+    {
+      "question": "Address a letter to Boston, Massachusetts. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MA"
+      ]
+    },
+    {
+      "question": "Address a letter to Lansing, Michigan. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MI"
+      ]
+    },
+    {
+      "question": "Address a letter to St. Paul, Minnesota. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MN"
+      ]
+    },
+    {
+      "question": "Address a letter to Jackson, Mississippi. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MS"
+      ]
+    },
+    {
+      "question": "Address a letter to Jefferson City, Missouri. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MO"
+      ]
+    },
+    {
+      "question": "Address a letter to Helena, Montana. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "MT"
+      ]
+    },
+    {
+      "question": "Address a letter to Lincoln, Nebraska. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NE"
+      ]
+    },
+    {
+      "question": "Address a letter to Carson City, Nevada. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NV"
+      ]
+    },
+    {
+      "question": "Address a letter to Concord, New Hampshire. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NH"
+      ]
+    },
+    {
+      "question": "Address a letter to Trenton, New Jersey. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NJ"
+      ]
+    },
+    {
+      "question": "Address a letter to Santa Fe, New Mexico. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NM"
+      ]
+    },
+    {
+      "question": "Address a letter to Albany, New York. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NY"
+      ]
+    },
+    {
+      "question": "Address a letter to Raleigh, North Carolina. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "NC"
+      ]
+    },
+    {
+      "question": "Address a letter to Bismarck, North Dakota. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "ND"
+      ]
+    },
+    {
+      "question": "Address a letter to Columbus, Ohio. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "OH"
+      ]
+    },
+    {
+      "question": "Address a letter to Oklahoma City, Oklahoma. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "OK"
+      ]
+    },
+    {
+      "question": "Address a letter to Salem, Oregon. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "OR"
+      ]
+    },
+    {
+      "question": "Address a letter to Harrisburg, Pennsylvania. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "PA"
+      ]
+    },
+    {
+      "question": "Address a letter to Providence, Rhode Island. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "RI"
+      ]
+    },
+    {
+      "question": "Address a letter to Columbia, South Carolina. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "SC"
+      ]
+    },
+    {
+      "question": "Address a letter to Pierre, South Dakota. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "SD"
+      ]
+    },
+    {
+      "question": "Address a letter to Nashville, Tennessee. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "TN"
+      ]
+    },
+    {
+      "question": "Address a letter to Austin, Texas. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "TX"
+      ]
+    },
+    {
+      "question": "Address a letter to Salt Lake City, Utah. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "UT"
+      ]
+    },
+    {
+      "question": "Address a letter to Montpelier, Vermont. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "VT"
+      ]
+    },
+    {
+      "question": "Address a letter to Richmond, Virginia. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "VA"
+      ]
+    },
+    {
+      "question": "Address a letter to Olympia, Washington. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "WA"
+      ]
+    },
+    {
+      "question": "Address a letter to Charleston, West Virginia. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "WV"
+      ]
+    },
+    {
+      "question": "Address a letter to Madison, Wisconsin. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "WI"
+      ]
+    },
+    {
+      "question": "Address a letter to Cheyenne, Wyoming. Which two-letter state code goes before the ZIP Code?",
+      "answers": [
+        "WY"
+      ]
+    }
+  ]
+}

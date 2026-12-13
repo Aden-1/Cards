@@ -1,0 +1,266 @@
+{
+  "id": "sat-and-act-english-commas-semicolons-and-sentence-boundaries-quiz",
+  "type": "quiz",
+  "title": "SAT and ACT English: Commas, Semicolons and Sentence Boundaries Practice Test",
+  "description": "Spot comma splices, punctuate introductory clauses and connect complete thoughts in standard written English. Check each answer with an explanation.",
+  "tags": [
+    "sat",
+    "act",
+    "grammar",
+    "punctuation"
+  ],
+  "questions": [
+    {
+      "question": "Comma, semicolon or no mark? The motor hummed ___ the belt stayed still.",
+      "pool": "Independent clauses",
+      "explanation": "Each side can stand alone. A comma by itself would splice the clauses.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Comma",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": false
+        },
+        {
+          "text": "Semicolon",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The key to both cabinets ___ hangs behind the door.",
+      "pool": "Subject and verb",
+      "explanation": "“The key to both cabinets” is the subject. Keep it attached to its verb.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Comma",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": true
+        },
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The hall seats eighty ___ however, ninety people registered.",
+      "pool": "Transitions",
+      "explanation": "“however” is a transition. A semicolon separates the complete clauses before the transition.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "No mark",
+          "is_correct": false
+        },
+        {
+          "text": "Semicolon",
+          "is_correct": true
+        },
+        {
+          "text": "Comma",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The trail flooded ___ consequently, we took the ridge route.",
+      "pool": "Transitions",
+      "explanation": "“consequently” is a transition. A semicolon separates the complete clauses before the transition.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semicolon",
+          "is_correct": true
+        },
+        {
+          "text": "Comma",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? While the paint dried ___ Mira washed the brushes.",
+      "pool": "Introductory clauses",
+      "explanation": "“While the paint dried” depends on the clause that follows. Close the introduction with a comma.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": false
+        },
+        {
+          "text": "Comma",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Because two seats were empty ___ we invited our neighbors.",
+      "pool": "Introductory clauses",
+      "explanation": "“Because two seats were empty” depends on the clause that follows. Close the introduction with a comma.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "No mark",
+          "is_correct": false
+        },
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        },
+        {
+          "text": "Comma",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? A box of spare cables ___ sits under the desk.",
+      "pool": "Subject and verb",
+      "explanation": "“A box of spare cables” is the subject. Keep it attached to its verb.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        },
+        {
+          "text": "Comma",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Nina designed the cover ___ Omar drew the maps.",
+      "pool": "Independent clauses",
+      "explanation": "Each side can stand alone. A comma by itself would splice the clauses.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semicolon",
+          "is_correct": true
+        },
+        {
+          "text": "Comma",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The crew measured the gap ___ and cut a board.",
+      "pool": "Shared subject",
+      "explanation": "“and cut a board” shares the first verb’s subject. There is no second independent clause.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "No mark",
+          "is_correct": true
+        },
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        },
+        {
+          "text": "Comma",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? We could leave before dawn ___ or we could wait until noon.",
+      "pool": "Conjunctions",
+      "explanation": "“or” joins two full clauses, each with its own subject and verb.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        },
+        {
+          "text": "Comma",
+          "is_correct": true
+        },
+        {
+          "text": "No mark",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? The bus never came ___ so the cast walked home.",
+      "pool": "Conjunctions",
+      "explanation": "“so” joins two full clauses, each with its own subject and verb.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        },
+        {
+          "text": "No mark",
+          "is_correct": false
+        },
+        {
+          "text": "Comma",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Comma, semicolon or no mark? Tomas turned the dial ___ and waited for a click.",
+      "pool": "Shared subject",
+      "explanation": "“and waited for a click” shares the first verb’s subject. There is no second independent clause.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "No mark",
+          "is_correct": true
+        },
+        {
+          "text": "Comma",
+          "is_correct": false
+        },
+        {
+          "text": "Semicolon",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

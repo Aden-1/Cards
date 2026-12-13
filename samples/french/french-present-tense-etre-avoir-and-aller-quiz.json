@@ -1,0 +1,356 @@
+{
+  "id": "french-present-tense-etre-avoir-and-aller-quiz",
+  "type": "quiz",
+  "title": "French Present Tense: Être, Avoir and Aller Practice Test",
+  "description": "Conjugate être, avoir, aller with six subject forms and apply them in French sentences. Includes explanations for each answer.",
+  "tags": [
+    "french",
+    "present tense",
+    "conjugation",
+    "irregular verbs"
+  ],
+  "questions": [
+    {
+      "question": "Vous ___ à la bibliothèque. (être, présent)",
+      "pool": "être",
+      "explanation": "Learn the whole form together with its subject. vous êtes.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "êtes",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ un billet. (avoir, présent)",
+      "pool": "avoir",
+      "explanation": "Learn the whole form together with its subject. vous avez.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "avez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ au marché. (aller, présent)",
+      "pool": "aller",
+      "explanation": "Learn the whole form together with its subject. nous allons.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vais",
+          "is_correct": false
+        },
+        {
+          "text": "vas",
+          "is_correct": false
+        },
+        {
+          "text": "allons",
+          "is_correct": true
+        },
+        {
+          "text": "va",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Je ___ au marché. (aller, présent)",
+      "pool": "aller",
+      "explanation": "Learn the whole form together with its subject. je vais.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "vais",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "On ___ un billet. (avoir, présent)",
+      "pool": "avoir",
+      "explanation": "Learn the whole form together with its subject. elle a.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "a",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ à la bibliothèque. (être, présent)",
+      "pool": "être",
+      "explanation": "Learn the whole form together with its subject. tu es.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "es",
+          "is_correct": true
+        },
+        {
+          "text": "est",
+          "is_correct": false
+        },
+        {
+          "text": "suis",
+          "is_correct": false
+        },
+        {
+          "text": "sommes",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ au marché. (aller, présent)",
+      "pool": "aller",
+      "explanation": "Learn the whole form together with its subject. ils vont.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vont",
+          "is_correct": true
+        },
+        {
+          "text": "vais",
+          "is_correct": false
+        },
+        {
+          "text": "vas",
+          "is_correct": false
+        },
+        {
+          "text": "va",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ au marché. (aller, présent)",
+      "pool": "aller",
+      "explanation": "Learn the whole form together with its subject. vous allez.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "allez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ un billet. (avoir, présent)",
+      "pool": "avoir",
+      "explanation": "Learn the whole form together with its subject. ils ont.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "a",
+          "is_correct": false
+        },
+        {
+          "text": "as",
+          "is_correct": false
+        },
+        {
+          "text": "ont",
+          "is_correct": true
+        },
+        {
+          "text": "ai",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ à la bibliothèque. (être, présent)",
+      "pool": "être",
+      "explanation": "Learn the whole form together with its subject. ils sont.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "es",
+          "is_correct": false
+        },
+        {
+          "text": "est",
+          "is_correct": false
+        },
+        {
+          "text": "sont",
+          "is_correct": true
+        },
+        {
+          "text": "suis",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "J’___ un billet. (avoir, présent)",
+      "pool": "avoir",
+      "explanation": "Learn the whole form together with its subject. j’ai.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "ai",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ à la bibliothèque. (être, présent)",
+      "pool": "être",
+      "explanation": "Learn the whole form together with its subject. elle est.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "est",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ un billet. (avoir, présent)",
+      "pool": "avoir",
+      "explanation": "Learn the whole form together with its subject. nous avons.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "as",
+          "is_correct": false
+        },
+        {
+          "text": "a",
+          "is_correct": false
+        },
+        {
+          "text": "avons",
+          "is_correct": true
+        },
+        {
+          "text": "ai",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ un billet. (avoir, présent)",
+      "pool": "avoir",
+      "explanation": "Learn the whole form together with its subject. tu as.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "avons",
+          "is_correct": false
+        },
+        {
+          "text": "as",
+          "is_correct": true
+        },
+        {
+          "text": "ai",
+          "is_correct": false
+        },
+        {
+          "text": "a",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Il ___ au marché. (aller, présent)",
+      "pool": "aller",
+      "explanation": "Learn the whole form together with its subject. elle va.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "va",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Je ___ à la bibliothèque. (être, présent)",
+      "pool": "être",
+      "explanation": "Learn the whole form together with its subject. je suis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "suis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ au marché. (aller, présent)",
+      "pool": "aller",
+      "explanation": "Learn the whole form together with its subject. tu vas.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vas",
+          "is_correct": true
+        },
+        {
+          "text": "vais",
+          "is_correct": false
+        },
+        {
+          "text": "allons",
+          "is_correct": false
+        },
+        {
+          "text": "va",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ à la bibliothèque. (être, présent)",
+      "pool": "être",
+      "explanation": "Learn the whole form together with its subject. nous sommes.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "es",
+          "is_correct": false
+        },
+        {
+          "text": "sommes",
+          "is_correct": true
+        },
+        {
+          "text": "suis",
+          "is_correct": false
+        },
+        {
+          "text": "est",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

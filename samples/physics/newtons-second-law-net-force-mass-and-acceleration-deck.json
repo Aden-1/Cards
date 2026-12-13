@@ -1,0 +1,159 @@
+{
+  "id": "newtons-second-law-net-force-mass-and-acceleration-deck",
+  "type": "deck",
+  "title": "Newton’s Second Law: Net Force, Mass and Acceleration",
+  "description": "Draw a sign convention, combine horizontal forces and solve for an unknown force or acceleration.",
+  "tags": [
+    "physics",
+    "newton laws",
+    "net force"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "A 3 kg trolley accelerates at 2 m/s². Find net force in N.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "A net force of 6 N produces acceleration 2 m/s². Find mass in kg.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "A 3 kg box feels 3 N right and 9 N left. Take right as positive. Find acceleration in m/s².",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "A 3 kg cart needs 2 m/s² forward acceleration against 3 N of drag. Find the forward pull in N.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "A sled moves at constant velocity while pulled forward with 9 N. Find the magnitude of the only opposing force in N.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "A net force produces 4 m/s² for a 3 kg cart. With the same force on 6 kg, find acceleration in m/s².",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "A 4 kg trolley accelerates at 3 m/s². Find net force in N.",
+      "answers": [
+        "12"
+      ]
+    },
+    {
+      "question": "A net force of 12 N produces acceleration 3 m/s². Find mass in kg.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "A 4 kg box feels 5 N right and 17 N left. Take right as positive. Find acceleration in m/s².",
+      "answers": [
+        "-3"
+      ]
+    },
+    {
+      "question": "A 4 kg cart needs 3 m/s² forward acceleration against 5 N of drag. Find the forward pull in N.",
+      "answers": [
+        "17"
+      ]
+    },
+    {
+      "question": "A sled moves at constant velocity while pulled forward with 17 N. Find the magnitude of the only opposing force in N.",
+      "answers": [
+        "17"
+      ]
+    },
+    {
+      "question": "A net force produces 6 m/s² for a 4 kg cart. With the same force on 8 kg, find acceleration in m/s².",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "A 5 kg trolley accelerates at 4 m/s². Find net force in N.",
+      "answers": [
+        "20"
+      ]
+    },
+    {
+      "question": "A net force of 20 N produces acceleration 4 m/s². Find mass in kg.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "A 5 kg box feels 7 N right and 27 N left. Take right as positive. Find acceleration in m/s².",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "A 5 kg cart needs 4 m/s² forward acceleration against 7 N of drag. Find the forward pull in N.",
+      "answers": [
+        "27"
+      ]
+    },
+    {
+      "question": "A sled moves at constant velocity while pulled forward with 27 N. Find the magnitude of the only opposing force in N.",
+      "answers": [
+        "27"
+      ]
+    },
+    {
+      "question": "A net force produces 8 m/s² for a 5 kg cart. With the same force on 10 kg, find acceleration in m/s².",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "A 6 kg trolley accelerates at 5 m/s². Find net force in N.",
+      "answers": [
+        "30"
+      ]
+    },
+    {
+      "question": "A net force of 30 N produces acceleration 5 m/s². Find mass in kg.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "A 6 kg box feels 9 N right and 39 N left. Take right as positive. Find acceleration in m/s².",
+      "answers": [
+        "-5"
+      ]
+    },
+    {
+      "question": "A 6 kg cart needs 5 m/s² forward acceleration against 9 N of drag. Find the forward pull in N.",
+      "answers": [
+        "39"
+      ]
+    },
+    {
+      "question": "A sled moves at constant velocity while pulled forward with 39 N. Find the magnitude of the only opposing force in N.",
+      "answers": [
+        "39"
+      ]
+    },
+    {
+      "question": "A net force produces 10 m/s² for a 6 kg cart. With the same force on 12 kg, find acceleration in m/s².",
+      "answers": [
+        "5"
+      ]
+    }
+  ]
+}

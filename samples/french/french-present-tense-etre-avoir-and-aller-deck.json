@@ -1,0 +1,124 @@
+{
+  "id": "french-present-tense-etre-avoir-and-aller-deck",
+  "type": "deck",
+  "title": "French Present Tense: Être, Avoir and Aller",
+  "description": "Conjugate être, avoir, aller with six subject forms and apply them in French sentences.",
+  "tags": [
+    "french",
+    "present tense",
+    "conjugation",
+    "irregular verbs"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "French present indicative • je + être",
+      "answers": [
+        "suis"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + être",
+      "answers": [
+        "es"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + être",
+      "answers": [
+        "est"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + être",
+      "answers": [
+        "sommes"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + être",
+      "answers": [
+        "êtes"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + être",
+      "answers": [
+        "sont"
+      ]
+    },
+    {
+      "question": "French present indicative • je + avoir",
+      "answers": [
+        "ai"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + avoir",
+      "answers": [
+        "as"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + avoir",
+      "answers": [
+        "a"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + avoir",
+      "answers": [
+        "avons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + avoir",
+      "answers": [
+        "avez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + avoir",
+      "answers": [
+        "ont"
+      ]
+    },
+    {
+      "question": "French present indicative • je + aller",
+      "answers": [
+        "vais"
+      ]
+    },
+    {
+      "question": "French present indicative • tu + aller",
+      "answers": [
+        "vas"
+      ]
+    },
+    {
+      "question": "French present indicative • elle + aller",
+      "answers": [
+        "va"
+      ]
+    },
+    {
+      "question": "French present indicative • nous + aller",
+      "answers": [
+        "allons"
+      ]
+    },
+    {
+      "question": "French present indicative • vous + aller",
+      "answers": [
+        "allez"
+      ]
+    },
+    {
+      "question": "French present indicative • ils + aller",
+      "answers": [
+        "vont"
+      ]
+    }
+  ]
+}

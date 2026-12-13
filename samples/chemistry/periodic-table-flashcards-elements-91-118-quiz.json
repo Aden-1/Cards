@@ -1,0 +1,462 @@
+{
+  "id": "periodic-table-flashcards-elements-91-118-quiz",
+  "type": "quiz",
+  "title": "Periodic Table: Elements 91–118 Practice Test",
+  "description": "Learn the names and symbols from protactinium through oganesson. Identify elements by their proton counts. Check each answer with an explanation.",
+  "tags": [
+    "chemistry",
+    "periodic table",
+    "element symbols",
+    "atomic number"
+  ],
+  "questions": [
+    {
+      "question": "An ion has 110 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Ds with darmstadtium at position 110. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "darmstadtium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Mc.",
+      "pool": "Names",
+      "explanation": "The table pairs Mc with moscovium at position 115. Its neighbor Lv has atomic number 116.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "moscovium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Am.",
+      "pool": "Names",
+      "explanation": "The table pairs Am with americium at position 95. Its neighbor Cm has atomic number 96.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "americium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 97?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Bk with berkelium at position 97. Its neighbor Cf has atomic number 98.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bk",
+          "is_correct": true
+        },
+        {
+          "text": "Cf",
+          "is_correct": false
+        },
+        {
+          "text": "Cm",
+          "is_correct": false
+        },
+        {
+          "text": "Fm",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Rf nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Rf with rutherfordium at position 104. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "104",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 98 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Cf with californium at position 98. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "californium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 102 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs No with nobelium at position 102. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "nobelium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Es.",
+      "pool": "Names",
+      "explanation": "The table pairs Es with einsteinium at position 99. Its neighbor Fm has atomic number 100.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "einsteinium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Bh.",
+      "pool": "Names",
+      "explanation": "The table pairs Bh with bohrium at position 107. Its neighbor Hs has atomic number 108.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "bohrium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Fm nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Fm with fermium at position 100. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "100",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 114 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Fl with flerovium at position 114. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "flerovium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 93?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Np with neptunium at position 93. Its neighbor Pu has atomic number 94.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Np",
+          "is_correct": true
+        },
+        {
+          "text": "Pu",
+          "is_correct": false
+        },
+        {
+          "text": "U",
+          "is_correct": false
+        },
+        {
+          "text": "Cm",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 105?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Db with dubnium at position 105. Its neighbor Sg has atomic number 106.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hs",
+          "is_correct": false
+        },
+        {
+          "text": "Db",
+          "is_correct": true
+        },
+        {
+          "text": "Rf",
+          "is_correct": false
+        },
+        {
+          "text": "Sg",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 101?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Md with mendelevium at position 101. Its neighbor No has atomic number 102.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Rf",
+          "is_correct": false
+        },
+        {
+          "text": "No",
+          "is_correct": false
+        },
+        {
+          "text": "Fm",
+          "is_correct": false
+        },
+        {
+          "text": "Md",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 118 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Og with oganesson at position 118. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "oganesson",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Hs nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Hs with hassium at position 108. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "108",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 117?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Ts with tennessine at position 117. Its neighbor Og has atomic number 118.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ts",
+          "is_correct": true
+        },
+        {
+          "text": "Ra",
+          "is_correct": false
+        },
+        {
+          "text": "Lv",
+          "is_correct": false
+        },
+        {
+          "text": "Og",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Pa.",
+      "pool": "Names",
+      "explanation": "The table pairs Pa with protactinium at position 91. Its neighbor U has atomic number 92.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "protactinium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Lr.",
+      "pool": "Names",
+      "explanation": "The table pairs Lr with lawrencium at position 103. Its neighbor Rf has atomic number 104.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "lawrencium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Rg.",
+      "pool": "Names",
+      "explanation": "The table pairs Rg with roentgenium at position 111. Its neighbor Cn has atomic number 112.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "roentgenium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one U nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs U with uranium at position 92. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "92",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Cn nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Cn with copernicium at position 112. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "112",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 109?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Mt with meitnerium at position 109. Its neighbor Ds has atomic number 110.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hs",
+          "is_correct": false
+        },
+        {
+          "text": "Mt",
+          "is_correct": true
+        },
+        {
+          "text": "Ds",
+          "is_correct": false
+        },
+        {
+          "text": "Cn",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An ion has 94 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Pu with plutonium at position 94. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "plutonium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 113?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Nh with nihonium at position 113. Its neighbor Fl has atomic number 114.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Nh",
+          "is_correct": true
+        },
+        {
+          "text": "Lv",
+          "is_correct": false
+        },
+        {
+          "text": "Fl",
+          "is_correct": false
+        },
+        {
+          "text": "Cn",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Cm nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Cm with curium at position 96. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "96",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 106 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Sg with seaborgium at position 106. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "seaborgium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Lv nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Lv with livermorium at position 116. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "116",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

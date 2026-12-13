@@ -1,0 +1,793 @@
+{
+  "id": "world-capitals-africa-quiz",
+  "type": "quiz",
+  "title": "World Capitals: Africa Practice Test",
+  "description": "Learn 35 selected country and capital pairs for Africa. Practice both directions. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "africa"
+  ],
+  "questions": [
+    {
+      "question": "Which country has Conakry as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Conakry is the capital of Guinea. Algeria has its capital in Algiers.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Algeria",
+          "is_correct": false
+        },
+        {
+          "text": "Gabon",
+          "is_correct": false
+        },
+        {
+          "text": "Cameroon",
+          "is_correct": false
+        },
+        {
+          "text": "Guinea",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Gaborone as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Gaborone is the capital of Botswana. Burkina Faso has its capital in Ouagadougou.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Botswana",
+          "is_correct": true
+        },
+        {
+          "text": "Liberia",
+          "is_correct": false
+        },
+        {
+          "text": "Burkina Faso",
+          "is_correct": false
+        },
+        {
+          "text": "Ethiopia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Cairo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Cairo is the capital of Egypt. Ethiopia has its capital in Addis Ababa.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Egypt",
+          "is_correct": true
+        },
+        {
+          "text": "Ethiopia",
+          "is_correct": false
+        },
+        {
+          "text": "Liberia",
+          "is_correct": false
+        },
+        {
+          "text": "Mali",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Lilongwe as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Lilongwe is the capital of Malawi. Mali has its capital in Bamako.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Tanzania",
+          "is_correct": false
+        },
+        {
+          "text": "Mali",
+          "is_correct": false
+        },
+        {
+          "text": "Malawi",
+          "is_correct": true
+        },
+        {
+          "text": "Niger",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bamako as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bamako is the capital of Mali. Morocco has its capital in Rabat.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Tunisia",
+          "is_correct": false
+        },
+        {
+          "text": "Morocco",
+          "is_correct": false
+        },
+        {
+          "text": "Nigeria",
+          "is_correct": false
+        },
+        {
+          "text": "Mali",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Abuja as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Abuja is the capital of Nigeria. Rwanda has its capital in Kigali.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Nigeria",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Algiers as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Algiers is the capital of Algeria. Angola has its capital in Luanda.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Algeria",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Nairobi as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Nairobi is the capital of Kenya. Liberia has its capital in Monrovia.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Mali",
+          "is_correct": false
+        },
+        {
+          "text": "Liberia",
+          "is_correct": false
+        },
+        {
+          "text": "Kenya",
+          "is_correct": true
+        },
+        {
+          "text": "Niger",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Luanda as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Luanda is the capital of Angola. Botswana has its capital in Gaborone.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Egypt",
+          "is_correct": false
+        },
+        {
+          "text": "Kenya",
+          "is_correct": false
+        },
+        {
+          "text": "Angola",
+          "is_correct": true
+        },
+        {
+          "text": "Botswana",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kinshasa as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kinshasa is the capital of Democratic Republic of the Congo. Republic of the Congo has its capital in Brazzaville.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Democratic Republic of the Congo",
+          "is_correct": true
+        },
+        {
+          "text": "Mauritania",
+          "is_correct": false
+        },
+        {
+          "text": "Botswana",
+          "is_correct": false
+        },
+        {
+          "text": "Republic of the Congo",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tunis as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tunis is the capital of Tunisia. Uganda has its capital in Kampala.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Tunisia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Lusaka as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Lusaka is the capital of Zambia. Zimbabwe has its capital in Harare.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Zambia",
+          "is_correct": true
+        },
+        {
+          "text": "Zimbabwe",
+          "is_correct": false
+        },
+        {
+          "text": "Algeria",
+          "is_correct": false
+        },
+        {
+          "text": "Sierra Leone",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tripoli as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tripoli is the capital of Libya. Madagascar has its capital in Antananarivo.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Libya",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Addis Ababa as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Addis Ababa is the capital of Ethiopia. Gabon has its capital in Libreville.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Libya",
+          "is_correct": false
+        },
+        {
+          "text": "Morocco",
+          "is_correct": false
+        },
+        {
+          "text": "Gabon",
+          "is_correct": false
+        },
+        {
+          "text": "Ethiopia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Juba as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Juba is the capital of South Sudan. Mauritania has its capital in Nouakchott.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "South Sudan",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Windhoek as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Windhoek is the capital of Namibia. Niger has its capital in Niamey.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Niger",
+          "is_correct": false
+        },
+        {
+          "text": "Namibia",
+          "is_correct": true
+        },
+        {
+          "text": "Tanzania",
+          "is_correct": false
+        },
+        {
+          "text": "Zimbabwe",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Yaoundé as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Yaoundé is the capital of Cameroon. Chad has its capital in N'Djamena.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Cameroon",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Antananarivo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Antananarivo is the capital of Madagascar. Malawi has its capital in Lilongwe.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Namibia",
+          "is_correct": false
+        },
+        {
+          "text": "Madagascar",
+          "is_correct": true
+        },
+        {
+          "text": "Senegal",
+          "is_correct": false
+        },
+        {
+          "text": "Malawi",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Freetown as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Freetown is the capital of Sierra Leone. South Sudan has its capital in Juba.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Chad",
+          "is_correct": false
+        },
+        {
+          "text": "Sierra Leone",
+          "is_correct": true
+        },
+        {
+          "text": "South Sudan",
+          "is_correct": false
+        },
+        {
+          "text": "Angola",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Niamey as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Niamey is the capital of Niger. Nigeria has its capital in Abuja.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Democratic Republic of the Congo",
+          "is_correct": false
+        },
+        {
+          "text": "Nigeria",
+          "is_correct": false
+        },
+        {
+          "text": "Niger",
+          "is_correct": true
+        },
+        {
+          "text": "Tunisia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Rabat as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Rabat is the capital of Morocco. Mozambique has its capital in Maputo.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Morocco",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Brazzaville as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Brazzaville is the capital of Republic of the Congo. Somalia has its capital in Mogadishu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Burkina Faso",
+          "is_correct": false
+        },
+        {
+          "text": "Republic of the Congo",
+          "is_correct": true
+        },
+        {
+          "text": "Guinea",
+          "is_correct": false
+        },
+        {
+          "text": "Somalia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Dakar as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Dakar is the capital of Senegal. Tanzania has its capital in Dodoma.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Zimbabwe",
+          "is_correct": false
+        },
+        {
+          "text": "Sierra Leone",
+          "is_correct": false
+        },
+        {
+          "text": "Senegal",
+          "is_correct": true
+        },
+        {
+          "text": "Tanzania",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kigali as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kigali is the capital of Rwanda. Senegal has its capital in Dakar.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Somalia",
+          "is_correct": false
+        },
+        {
+          "text": "Senegal",
+          "is_correct": false
+        },
+        {
+          "text": "Zambia",
+          "is_correct": false
+        },
+        {
+          "text": "Rwanda",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Mogadishu as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Mogadishu is the capital of Somalia. Sierra Leone has its capital in Freetown.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Sierra Leone",
+          "is_correct": false
+        },
+        {
+          "text": "Somalia",
+          "is_correct": true
+        },
+        {
+          "text": "Algeria",
+          "is_correct": false
+        },
+        {
+          "text": "Cameroon",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kampala as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kampala is the capital of Uganda. Zambia has its capital in Lusaka.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Uganda",
+          "is_correct": true
+        },
+        {
+          "text": "Somalia",
+          "is_correct": false
+        },
+        {
+          "text": "Zambia",
+          "is_correct": false
+        },
+        {
+          "text": "Guinea",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Ouagadougou as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Ouagadougou is the capital of Burkina Faso. Cameroon has its capital in Yaoundé.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Burkina Faso",
+          "is_correct": true
+        },
+        {
+          "text": "Cameroon",
+          "is_correct": false
+        },
+        {
+          "text": "Libya",
+          "is_correct": false
+        },
+        {
+          "text": "Gabon",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Nouakchott as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Nouakchott is the capital of Mauritania. Guinea has its capital in Conakry.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Mauritania",
+          "is_correct": true
+        },
+        {
+          "text": "Burkina Faso",
+          "is_correct": false
+        },
+        {
+          "text": "Ethiopia",
+          "is_correct": false
+        },
+        {
+          "text": "Guinea",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Maputo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Maputo is the capital of Mozambique. Namibia has its capital in Windhoek.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Senegal",
+          "is_correct": false
+        },
+        {
+          "text": "Mozambique",
+          "is_correct": true
+        },
+        {
+          "text": "Namibia",
+          "is_correct": false
+        },
+        {
+          "text": "Zambia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Libreville as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Libreville is the capital of Gabon. Ghana has its capital in Accra.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Gabon",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Accra as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Accra is the capital of Ghana. Kenya has its capital in Nairobi.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Namibia",
+          "is_correct": false
+        },
+        {
+          "text": "Kenya",
+          "is_correct": false
+        },
+        {
+          "text": "Ghana",
+          "is_correct": true
+        },
+        {
+          "text": "Malawi",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has N'Djamena as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "N'Djamena is the capital of Chad. Egypt has its capital in Cairo.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Chad",
+          "is_correct": true
+        },
+        {
+          "text": "Egypt",
+          "is_correct": false
+        },
+        {
+          "text": "Malawi",
+          "is_correct": false
+        },
+        {
+          "text": "Kenya",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Monrovia as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Monrovia is the capital of Liberia. Libya has its capital in Tripoli.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Morocco",
+          "is_correct": false
+        },
+        {
+          "text": "Libya",
+          "is_correct": false
+        },
+        {
+          "text": "Nigeria",
+          "is_correct": false
+        },
+        {
+          "text": "Liberia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Harare as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Harare is the capital of Zimbabwe. Democratic Republic of the Congo has its capital in Kinshasa.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Angola",
+          "is_correct": false
+        },
+        {
+          "text": "Democratic Republic of the Congo",
+          "is_correct": false
+        },
+        {
+          "text": "Zimbabwe",
+          "is_correct": true
+        },
+        {
+          "text": "South Sudan",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Dodoma as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Dodoma is the capital of Tanzania. Tunisia has its capital in Tunis.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Sudan",
+          "is_correct": false
+        },
+        {
+          "text": "Tanzania",
+          "is_correct": true
+        },
+        {
+          "text": "Tunisia",
+          "is_correct": false
+        },
+        {
+          "text": "Democratic Republic of the Congo",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

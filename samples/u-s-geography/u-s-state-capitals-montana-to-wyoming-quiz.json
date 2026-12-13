@@ -1,0 +1,554 @@
+{
+  "id": "u-s-state-capitals-montana-to-wyoming-quiz",
+  "type": "quiz",
+  "title": "U.S. State Capitals: Montana to Wyoming Practice Test",
+  "description": "Learn 25 state capitals from Montana to Wyoming. Switch directions on the test. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "state capitals",
+    "us states"
+  ],
+  "questions": [
+    {
+      "question": "Which state has its capital in Columbus?",
+      "pool": "Reverse recall",
+      "explanation": "Columbus is the capital of Ohio. Oklahoma has its capital in Oklahoma City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ohio",
+          "is_correct": true
+        },
+        {
+          "text": "Utah",
+          "is_correct": false
+        },
+        {
+          "text": "Oklahoma",
+          "is_correct": false
+        },
+        {
+          "text": "South Carolina",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Olympia?",
+      "pool": "Reverse recall",
+      "explanation": "Olympia is the capital of Washington. West Virginia has its capital in Charleston.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Nebraska",
+          "is_correct": false
+        },
+        {
+          "text": "Washington",
+          "is_correct": true
+        },
+        {
+          "text": "New Mexico",
+          "is_correct": false
+        },
+        {
+          "text": "West Virginia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Raleigh?",
+      "pool": "Reverse recall",
+      "explanation": "Raleigh is the capital of North Carolina. North Dakota has its capital in Bismarck.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "North Carolina",
+          "is_correct": true
+        },
+        {
+          "text": "Tennessee",
+          "is_correct": false
+        },
+        {
+          "text": "Pennsylvania",
+          "is_correct": false
+        },
+        {
+          "text": "North Dakota",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Santa Fe?",
+      "pool": "Reverse recall",
+      "explanation": "Santa Fe is the capital of New Mexico. New York has its capital in Albany.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "New Mexico",
+          "is_correct": true
+        },
+        {
+          "text": "New York",
+          "is_correct": false
+        },
+        {
+          "text": "Oklahoma",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Richmond?",
+      "pool": "Reverse recall",
+      "explanation": "Richmond is the capital of Virginia. Washington has its capital in Olympia.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Virginia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Pierre?",
+      "pool": "Reverse recall",
+      "explanation": "Pierre is the capital of South Dakota. Tennessee has its capital in Nashville.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Wyoming",
+          "is_correct": false
+        },
+        {
+          "text": "Virginia",
+          "is_correct": false
+        },
+        {
+          "text": "Tennessee",
+          "is_correct": false
+        },
+        {
+          "text": "South Dakota",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Albany?",
+      "pool": "Reverse recall",
+      "explanation": "Albany is the capital of New York. North Carolina has its capital in Raleigh.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Oregon",
+          "is_correct": false
+        },
+        {
+          "text": "North Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "South Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "New York",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Charleston?",
+      "pool": "Reverse recall",
+      "explanation": "Charleston is the capital of West Virginia. Wisconsin has its capital in Madison.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Wisconsin",
+          "is_correct": false
+        },
+        {
+          "text": "West Virginia",
+          "is_correct": true
+        },
+        {
+          "text": "Nevada",
+          "is_correct": false
+        },
+        {
+          "text": "New York",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Salem?",
+      "pool": "Reverse recall",
+      "explanation": "Salem is the capital of Oregon. Pennsylvania has its capital in Harrisburg.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Tennessee",
+          "is_correct": false
+        },
+        {
+          "text": "Pennsylvania",
+          "is_correct": false
+        },
+        {
+          "text": "Virginia",
+          "is_correct": false
+        },
+        {
+          "text": "Oregon",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Salt Lake City?",
+      "pool": "Reverse recall",
+      "explanation": "Salt Lake City is the capital of Utah. Vermont has its capital in Montpelier.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Vermont",
+          "is_correct": false
+        },
+        {
+          "text": "Nevada",
+          "is_correct": false
+        },
+        {
+          "text": "Utah",
+          "is_correct": true
+        },
+        {
+          "text": "Wisconsin",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Columbia?",
+      "pool": "Reverse recall",
+      "explanation": "Columbia is the capital of South Carolina. South Dakota has its capital in Pierre.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Vermont",
+          "is_correct": false
+        },
+        {
+          "text": "Wisconsin",
+          "is_correct": false
+        },
+        {
+          "text": "South Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "South Carolina",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Carson City?",
+      "pool": "Reverse recall",
+      "explanation": "Carson City is the capital of Nevada. New Hampshire has its capital in Concord.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "North Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "New Hampshire",
+          "is_correct": false
+        },
+        {
+          "text": "Oregon",
+          "is_correct": false
+        },
+        {
+          "text": "Nevada",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Providence?",
+      "pool": "Reverse recall",
+      "explanation": "Providence is the capital of Rhode Island. South Carolina has its capital in Columbia.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Carolina",
+          "is_correct": false
+        },
+        {
+          "text": "Rhode Island",
+          "is_correct": true
+        },
+        {
+          "text": "Utah",
+          "is_correct": false
+        },
+        {
+          "text": "West Virginia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Madison?",
+      "pool": "Reverse recall",
+      "explanation": "Madison is the capital of Wisconsin. Wyoming has its capital in Cheyenne.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "New Hampshire",
+          "is_correct": false
+        },
+        {
+          "text": "Wisconsin",
+          "is_correct": true
+        },
+        {
+          "text": "Wyoming",
+          "is_correct": false
+        },
+        {
+          "text": "North Carolina",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Harrisburg?",
+      "pool": "Reverse recall",
+      "explanation": "Harrisburg is the capital of Pennsylvania. Rhode Island has its capital in Providence.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Pennsylvania",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Austin?",
+      "pool": "Reverse recall",
+      "explanation": "Austin is the capital of Texas. Utah has its capital in Salt Lake City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Nebraska",
+          "is_correct": false
+        },
+        {
+          "text": "West Virginia",
+          "is_correct": false
+        },
+        {
+          "text": "Utah",
+          "is_correct": false
+        },
+        {
+          "text": "Texas",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Lincoln?",
+      "pool": "Reverse recall",
+      "explanation": "Lincoln is the capital of Nebraska. Nevada has its capital in Carson City.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Oklahoma",
+          "is_correct": false
+        },
+        {
+          "text": "Nebraska",
+          "is_correct": true
+        },
+        {
+          "text": "Nevada",
+          "is_correct": false
+        },
+        {
+          "text": "New York",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Trenton?",
+      "pool": "Reverse recall",
+      "explanation": "Trenton is the capital of New Jersey. New Mexico has its capital in Santa Fe.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "New Jersey",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Concord?",
+      "pool": "Reverse recall",
+      "explanation": "Concord is the capital of New Hampshire. New Jersey has its capital in Trenton.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "North Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "New Jersey",
+          "is_correct": false
+        },
+        {
+          "text": "New Hampshire",
+          "is_correct": true
+        },
+        {
+          "text": "Pennsylvania",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Bismarck?",
+      "pool": "Reverse recall",
+      "explanation": "Bismarck is the capital of North Dakota. Ohio has its capital in Columbus.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "North Dakota",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Cheyenne?",
+      "pool": "Reverse recall",
+      "explanation": "Cheyenne is the capital of Wyoming. Montana has its capital in Helena.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Wyoming",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Oklahoma City?",
+      "pool": "Reverse recall",
+      "explanation": "Oklahoma City is the capital of Oklahoma. Oregon has its capital in Salem.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "South Dakota",
+          "is_correct": false
+        },
+        {
+          "text": "Vermont",
+          "is_correct": false
+        },
+        {
+          "text": "Oklahoma",
+          "is_correct": true
+        },
+        {
+          "text": "Oregon",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Nashville?",
+      "pool": "Reverse recall",
+      "explanation": "Nashville is the capital of Tennessee. Texas has its capital in Austin.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Tennessee",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Helena?",
+      "pool": "Reverse recall",
+      "explanation": "Helena is the capital of Montana. Nebraska has its capital in Lincoln.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Montana",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which state has its capital in Montpelier?",
+      "pool": "Reverse recall",
+      "explanation": "Montpelier is the capital of Vermont. Virginia has its capital in Richmond.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Wyoming",
+          "is_correct": false
+        },
+        {
+          "text": "New Hampshire",
+          "is_correct": false
+        },
+        {
+          "text": "Vermont",
+          "is_correct": true
+        },
+        {
+          "text": "Virginia",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

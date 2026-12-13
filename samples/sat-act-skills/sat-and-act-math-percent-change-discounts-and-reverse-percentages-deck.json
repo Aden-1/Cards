@@ -1,0 +1,164 @@
+{
+  "id": "sat-and-act-math-percent-change-discounts-and-reverse-percentages-deck",
+  "type": "deck",
+  "title": "SAT and ACT Math: Percent Change, Discounts and Reverse Percentages",
+  "description": "Choose the right base, recover original prices and combine successive changes.",
+  "tags": [
+    "sat",
+    "act",
+    "percent change",
+    "percentages"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Of 200 visitors to a museum, 10% arrive early. How many arrive early?",
+      "answers": [
+        "20"
+      ]
+    },
+    {
+      "question": "Weekly museum visits rose from 200 to 220. Give the percent increase as a number.",
+      "answers": [
+        "10",
+        "10%"
+      ]
+    },
+    {
+      "question": "After a 10% discount a print costs 180 dollars. Find its original price in dollars.",
+      "answers": [
+        "200"
+      ]
+    },
+    {
+      "question": "Start with 10,000 points. Gain 10%, then lose 10% of the new total. How many remain?",
+      "answers": [
+        "9900"
+      ]
+    },
+    {
+      "question": "A survey response rate climbs from 10% to 20%. How many percentage points did it gain?",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "A museum orders 10% more than last year’s 200 flyers. How many does it order now?",
+      "answers": [
+        "220"
+      ]
+    },
+    {
+      "question": "Of 300 visitors to a bakery, 25% arrive early. How many arrive early?",
+      "answers": [
+        "75"
+      ]
+    },
+    {
+      "question": "Weekly bakery visits rose from 300 to 375. Give the percent increase as a number.",
+      "answers": [
+        "25",
+        "25%"
+      ]
+    },
+    {
+      "question": "After a 25% discount a print costs 225 dollars. Find its original price in dollars.",
+      "answers": [
+        "300"
+      ]
+    },
+    {
+      "question": "Start with 10,000 points. Gain 25%, then lose 25% of the new total. How many remain?",
+      "answers": [
+        "9375"
+      ]
+    },
+    {
+      "question": "A survey response rate climbs from 12% to 37%. How many percentage points did it gain?",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "A bakery orders 25% more than last year’s 300 flyers. How many does it order now?",
+      "answers": [
+        "375"
+      ]
+    },
+    {
+      "question": "Of 400 visitors to a theater, 15% arrive early. How many arrive early?",
+      "answers": [
+        "60"
+      ]
+    },
+    {
+      "question": "Weekly theater visits rose from 400 to 460. Give the percent increase as a number.",
+      "answers": [
+        "15",
+        "15%"
+      ]
+    },
+    {
+      "question": "After a 15% discount a print costs 340 dollars. Find its original price in dollars.",
+      "answers": [
+        "400"
+      ]
+    },
+    {
+      "question": "Start with 10,000 points. Gain 15%, then lose 15% of the new total. How many remain?",
+      "answers": [
+        "9775"
+      ]
+    },
+    {
+      "question": "A survey response rate climbs from 14% to 29%. How many percentage points did it gain?",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "A theater orders 15% more than last year’s 400 flyers. How many does it order now?",
+      "answers": [
+        "460"
+      ]
+    },
+    {
+      "question": "Of 500 visitors to a library, 20% arrive early. How many arrive early?",
+      "answers": [
+        "100"
+      ]
+    },
+    {
+      "question": "Weekly library visits rose from 500 to 600. Give the percent increase as a number.",
+      "answers": [
+        "20",
+        "20%"
+      ]
+    },
+    {
+      "question": "After a 20% discount a print costs 400 dollars. Find its original price in dollars.",
+      "answers": [
+        "500"
+      ]
+    },
+    {
+      "question": "Start with 10,000 points. Gain 20%, then lose 20% of the new total. How many remain?",
+      "answers": [
+        "9600"
+      ]
+    },
+    {
+      "question": "A survey response rate climbs from 16% to 36%. How many percentage points did it gain?",
+      "answers": [
+        "20"
+      ]
+    },
+    {
+      "question": "A library orders 20% more than last year’s 500 flyers. How many does it order now?",
+      "answers": [
+        "600"
+      ]
+    }
+  ]
+}

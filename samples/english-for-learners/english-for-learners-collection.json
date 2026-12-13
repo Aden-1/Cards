@@ -1,0 +1,12 @@
+{
+  "id": "english-for-learners-collection",
+  "type": "collection",
+  "title": "English Irregular Verbs",
+  "description": "Learn simple past and past participle forms by grouping verbs with similar patterns.",
+  "decks": [
+    "english-irregular-verbs-changing-vowels-deck",
+    "english-irregular-verbs-participles-ending-in-n-deck",
+    "english-irregular-verbs-matching-past-forms-deck",
+    "english-irregular-verbs-tricky-spellings-and-unchanged-forms-deck"
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "id": "fraction-operations-add-subtract-multiply-and-divide-deck",
+  "type": "deck",
+  "title": "Fraction Operations: Add, Subtract, Multiply and Divide",
+  "description": "Solve unlike-denominator problems, reduce answers and interpret a fraction of a quantity.",
+  "tags": [
+    "math",
+    "fractions",
+    "prealgebra"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Reduce 1/2 + 1/3.",
+      "answers": [
+        "5/6"
+      ]
+    },
+    {
+      "question": "Reduce 5/6 − 1/4.",
+      "answers": [
+        "7/12"
+      ]
+    },
+    {
+      "question": "Reduce 2/3 × 3/7.",
+      "answers": [
+        "2/7"
+      ]
+    },
+    {
+      "question": "Reduce 5/8 ÷ 1/4.",
+      "answers": [
+        "5/2"
+      ]
+    },
+    {
+      "question": "Reduce 3/5 + 1/2.",
+      "answers": [
+        "11/10"
+      ]
+    },
+    {
+      "question": "Reduce 7/8 − 2/3.",
+      "answers": [
+        "5/24"
+      ]
+    },
+    {
+      "question": "What is 4/9 of 3/8 kg, in kg?",
+      "answers": [
+        "1/6"
+      ]
+    },
+    {
+      "question": "How many 2/5 L portions equal 3/4 L? Allow partial portions.",
+      "answers": [
+        "15/8"
+      ]
+    },
+    {
+      "question": "Reduce 5/12 + 1/8.",
+      "answers": [
+        "13/24"
+      ]
+    },
+    {
+      "question": "Reduce 9/10 − 3/5.",
+      "answers": [
+        "3/10"
+      ]
+    },
+    {
+      "question": "Reduce 3/7 × 7/9.",
+      "answers": [
+        "1/3"
+      ]
+    },
+    {
+      "question": "Reduce 7/9 ÷ 1/3.",
+      "answers": [
+        "7/3"
+      ]
+    },
+    {
+      "question": "Reduce 1/6 + 5/9.",
+      "answers": [
+        "13/18"
+      ]
+    },
+    {
+      "question": "Reduce 4/5 − 3/8.",
+      "answers": [
+        "17/40"
+      ]
+    },
+    {
+      "question": "What is 5/8 of 4/15 kg, in kg?",
+      "answers": [
+        "1/6"
+      ]
+    },
+    {
+      "question": "How many 5/6 L portions equal 2/3 L? Allow partial portions.",
+      "answers": [
+        "4/5"
+      ]
+    },
+    {
+      "question": "Reduce 3/4 + 5/6.",
+      "answers": [
+        "19/12"
+      ]
+    },
+    {
+      "question": "Reduce 7/12 − 1/3.",
+      "answers": [
+        "1/4"
+      ]
+    },
+    {
+      "question": "Reduce 7/10 × 5/14.",
+      "answers": [
+        "1/4"
+      ]
+    },
+    {
+      "question": "Reduce 3/5 ÷ 3/10.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Reduce 2/7 + 3/14.",
+      "answers": [
+        "1/2"
+      ]
+    },
+    {
+      "question": "Reduce 11/12 − 3/10.",
+      "answers": [
+        "37/60"
+      ]
+    },
+    {
+      "question": "What is 8/9 of 3/4 kg, in kg?",
+      "answers": [
+        "2/3"
+      ]
+    },
+    {
+      "question": "How many 7/12 L portions equal 7/8 L? Allow partial portions.",
+      "answers": [
+        "3/2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "world-geography-collection",
+  "type": "collection",
+  "title": "World Capitals by Region",
+  "description": "Practice 152 country and capital pairs across five regional decks.",
+  "decks": [
+    "world-capitals-europe-deck",
+    "world-capitals-asia-deck",
+    "world-capitals-africa-deck",
+    "world-capitals-north-and-south-america-deck",
+    "world-capitals-caribbean-and-pacific-islands-deck"
+  ]
+}

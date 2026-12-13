@@ -1,0 +1,357 @@
+{
+  "id": "spanish-irregular-verbs-ir-tener-and-hacer-quiz",
+  "type": "quiz",
+  "title": "Spanish Irregular Verbs: Ir, Tener and Hacer Practice Test",
+  "description": "Practice destinations, family relationships and activities with ir, tener and hacer. Check each answer with an explanation.",
+  "tags": [
+    "spanish",
+    "irregular verbs",
+    "ir",
+    "tener",
+    "hacer"
+  ],
+  "questions": [
+    {
+      "question": "Nosotras ___ a la plaza. (ir, tener or hacer, present indicative)",
+      "pool": "ir",
+      "explanation": "A destination calls for ir. Nosotras takes the first-person plural form of ir, vamos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vamos",
+          "is_correct": true
+        },
+        {
+          "text": "tenéis",
+          "is_correct": false
+        },
+        {
+          "text": "tenemos",
+          "is_correct": false
+        },
+        {
+          "text": "vais",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ los deberes. (ir, tener or hacer, present indicative)",
+      "pool": "hacer",
+      "explanation": "Use hacer for this activity. Yo takes the first-person singular form of hacer, hago.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hago",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Él ___ a la escuela. (ir, tener or hacer, present indicative)",
+      "pool": "ir",
+      "explanation": "A destination calls for ir. Él takes the third-person singular form of ir, va.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "va",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotras ___ una encuesta. (ir, tener or hacer, present indicative)",
+      "pool": "hacer",
+      "explanation": "Use hacer for this activity. Vosotras takes the informal plural vosotros form of hacer, hacéis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hacéis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nosotras ___ una excursión. (ir, tener or hacer, present indicative)",
+      "pool": "hacer",
+      "explanation": "Use hacer for this activity. Nosotras takes the first-person plural form of hacer, hacemos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vais",
+          "is_correct": false
+        },
+        {
+          "text": "hacéis",
+          "is_correct": false
+        },
+        {
+          "text": "hacemos",
+          "is_correct": true
+        },
+        {
+          "text": "vamos",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ una llamada. (ir, tener or hacer, present indicative)",
+      "pool": "hacer",
+      "explanation": "Use hacer for this activity. Tú takes the informal singular tú form of hacer, haces.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "va",
+          "is_correct": false
+        },
+        {
+          "text": "haces",
+          "is_correct": true
+        },
+        {
+          "text": "hace",
+          "is_correct": false
+        },
+        {
+          "text": "vas",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ dos hermanos. (ir, tener or hacer, present indicative)",
+      "pool": "tener",
+      "explanation": "Use tener for possession or family relationships. Tú takes the informal singular tú form of tener, tienes.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vas",
+          "is_correct": false
+        },
+        {
+          "text": "tiene",
+          "is_correct": false
+        },
+        {
+          "text": "tienes",
+          "is_correct": true
+        },
+        {
+          "text": "va",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ a la playa. (ir, tener or hacer, present indicative)",
+      "pool": "ir",
+      "explanation": "A destination calls for ir. Tú takes the informal singular tú form of ir, vas.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vas",
+          "is_correct": true
+        },
+        {
+          "text": "tiene",
+          "is_correct": false
+        },
+        {
+          "text": "va",
+          "is_correct": false
+        },
+        {
+          "text": "tienes",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ellas ___ dos sobrinas. (ir, tener or hacer, present indicative)",
+      "pool": "tener",
+      "explanation": "Use tener for possession or family relationships. Ellas takes the third-person plural form of tener, tienen.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "tienen",
+          "is_correct": true
+        },
+        {
+          "text": "tengo",
+          "is_correct": false
+        },
+        {
+          "text": "van",
+          "is_correct": false
+        },
+        {
+          "text": "voy",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ellas ___ una entrevista. (ir, tener or hacer, present indicative)",
+      "pool": "hacer",
+      "explanation": "Use hacer for this activity. Ellas takes the third-person plural form of hacer, hacen.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "hago",
+          "is_correct": false
+        },
+        {
+          "text": "hacen",
+          "is_correct": true
+        },
+        {
+          "text": "voy",
+          "is_correct": false
+        },
+        {
+          "text": "van",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ellas ___ al cine. (ir, tener or hacer, present indicative)",
+      "pool": "ir",
+      "explanation": "A destination calls for ir. Ellas takes the third-person plural form of ir, van.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "van",
+          "is_correct": true
+        },
+        {
+          "text": "tengo",
+          "is_correct": false
+        },
+        {
+          "text": "voy",
+          "is_correct": false
+        },
+        {
+          "text": "tienen",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Vosotras ___ al concierto. (ir, tener or hacer, present indicative)",
+      "pool": "ir",
+      "explanation": "A destination calls for ir. Vosotras takes the informal plural vosotros form of ir, vais.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "vais",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ al estadio. (ir, tener or hacer, present indicative)",
+      "pool": "ir",
+      "explanation": "A destination calls for ir. Yo takes the first-person singular form of ir, voy.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "voy",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Él ___ una reserva. (ir, tener or hacer, present indicative)",
+      "pool": "hacer",
+      "explanation": "Use hacer for this activity. Él takes the third-person singular form of hacer, hace.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hace",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ una abuela en Panamá. (ir, tener or hacer, present indicative)",
+      "pool": "tener",
+      "explanation": "Use tener for possession or family relationships. Yo takes the first-person singular form of tener, tengo.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "tengo",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotras ___ tres hermanas. (ir, tener or hacer, present indicative)",
+      "pool": "tener",
+      "explanation": "Use tener for possession or family relationships. Vosotras takes the informal plural vosotros form of tener, tenéis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "tenéis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nosotras ___ un tío en Lima. (ir, tener or hacer, present indicative)",
+      "pool": "tener",
+      "explanation": "Use tener for possession or family relationships. Nosotras takes the first-person plural form of tener, tenemos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "vamos",
+          "is_correct": false
+        },
+        {
+          "text": "vais",
+          "is_correct": false
+        },
+        {
+          "text": "tenéis",
+          "is_correct": false
+        },
+        {
+          "text": "tenemos",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Él ___ una prima en México. (ir, tener or hacer, present indicative)",
+      "pool": "tener",
+      "explanation": "Use tener for possession or family relationships. Él takes the third-person singular form of tener, tiene.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "tiene",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

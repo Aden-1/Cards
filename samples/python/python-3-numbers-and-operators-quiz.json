@@ -1,0 +1,314 @@
+{
+  "id": "python-3-numbers-and-operators-quiz",
+  "type": "quiz",
+  "title": "Python 3: Numbers and Operators Practice Test",
+  "description": "Work through precedence, integer division, remainders and powers in Python 3. Includes explanations for each answer.",
+  "tags": [
+    "python",
+    "programming",
+    "code tracing",
+    "numbers"
+  ],
+  "questions": [
+    {
+      "question": "What does Python 3 print?  print(36 // 5 % 4)",
+      "pool": "Nested arithmetic",
+      "explanation": "Resolve parentheses and powers, then work through each product, quotient or remainder in order. The output is 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(6 * 5 // 4)",
+      "pool": "Division",
+      "explanation": "True division produces a float. Floor division on integers produces an integer. Work left to right within the multiplicative group. The output is 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": true
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(2 ** 3 ** 2)",
+      "pool": "Powers",
+      "explanation": "Powers associate to the right. Parentheses decide whether a leading minus belongs to the base. The output is 512.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "513",
+          "is_correct": false
+        },
+        {
+          "text": "514",
+          "is_correct": false
+        },
+        {
+          "text": "511",
+          "is_correct": false
+        },
+        {
+          "text": "512",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(3 / 2 + 1)",
+      "pool": "Division",
+      "explanation": "True division produces a float. Floor division on integers produces an integer. Work left to right within the multiplicative group. The output is 2.5.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2.5",
+          "is_correct": true
+        },
+        {
+          "text": "3.5",
+          "is_correct": false
+        },
+        {
+          "text": "1.5",
+          "is_correct": false
+        },
+        {
+          "text": "4.5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print((12 - 2 ** 3) * 3)",
+      "pool": "Nested arithmetic",
+      "explanation": "Resolve parentheses and powers, then work through each product, quotient or remainder in order. The output is 12.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "12",
+          "is_correct": true
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": false
+        },
+        {
+          "text": "13",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print((-2) ** 3)",
+      "pool": "Powers",
+      "explanation": "Powers associate to the right. Parentheses decide whether a leading minus belongs to the base. The output is -8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-9",
+          "is_correct": false
+        },
+        {
+          "text": "-7",
+          "is_correct": false
+        },
+        {
+          "text": "-6",
+          "is_correct": false
+        },
+        {
+          "text": "-8",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(-22 // 7)",
+      "pool": "Floor",
+      "explanation": "Round the mathematical quotient down toward negative infinity. The output is -4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "-4",
+          "is_correct": true
+        },
+        {
+          "text": "-5",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(31 % 7)",
+      "pool": "Remainder",
+      "explanation": "Subtract the divisor times the floor quotient from the dividend. The output is 3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        },
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(2 * (7 - 3) + 1)",
+      "pool": "Precedence",
+      "explanation": "Evaluate the grouped parts and powers first, then multiplication or division before the outer addition or subtraction. The output is 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "9",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(-22 % 7)",
+      "pool": "Remainder",
+      "explanation": "Subtract the divisor times the floor quotient from the dividend. The output is 6.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": true
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(6 + 2 * 3 ** 2)",
+      "pool": "Precedence",
+      "explanation": "Evaluate the grouped parts and powers first, then multiplication or division before the outer addition or subtraction. The output is 24.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "23",
+          "is_correct": false
+        },
+        {
+          "text": "26",
+          "is_correct": false
+        },
+        {
+          "text": "25",
+          "is_correct": false
+        },
+        {
+          "text": "24",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "What does Python 3 print?  print(39 // 8)",
+      "pool": "Floor",
+      "explanation": "Round the mathematical quotient down toward negative infinity. The output is 4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "4",
+          "is_correct": true
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

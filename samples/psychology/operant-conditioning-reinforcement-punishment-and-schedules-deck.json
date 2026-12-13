@@ -1,0 +1,111 @@
+{
+  "id": "operant-conditioning-reinforcement-punishment-and-schedules-deck",
+  "type": "deck",
+  "title": "Operant Conditioning: Reinforcement, Punishment and Schedules",
+  "description": "Classify a consequence using the change in behavior, then identify schedules by response count or time.",
+  "tags": [
+    "psychology",
+    "operant conditioning",
+    "reinforcement"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Praise follows each clear presentation and clear presentations increase. Classify the praise.",
+      "answers": [
+        "Positive reinforcement"
+      ]
+    },
+    {
+      "question": "A study app adds a badge after review and review sessions increase. What consequence is operating?",
+      "answers": [
+        "Positive reinforcement"
+      ]
+    },
+    {
+      "question": "Submitting a form stops reminders and timely submissions increase. Classify this change.",
+      "answers": [
+        "Negative reinforcement"
+      ]
+    },
+    {
+      "question": "An umbrella keeps rain off a walker who now uses it more often. Which process?",
+      "answers": [
+        "Negative reinforcement"
+      ]
+    },
+    {
+      "question": "An extra cleanup duty follows littering and littering falls. Which process?",
+      "answers": [
+        "Positive punishment"
+      ]
+    },
+    {
+      "question": "A harsh alert follows an invalid entry and invalid entries decrease. Classify the alert.",
+      "answers": [
+        "Positive punishment"
+      ]
+    },
+    {
+      "question": "Players lose points for interruptions and interruptions decline. What happens here?",
+      "answers": [
+        "Negative punishment"
+      ]
+    },
+    {
+      "question": "A late arrival costs a preferred seat and late arrivals decrease. Which process?",
+      "answers": [
+        "Negative punishment"
+      ]
+    },
+    {
+      "question": "A shop gives a voucher after every eight purchases. Which schedule?",
+      "answers": [
+        "Fixed ratio"
+      ]
+    },
+    {
+      "question": "Every tenth completed puzzle earns a star. What schedule?",
+      "answers": [
+        "Fixed ratio"
+      ]
+    },
+    {
+      "question": "A game pays after an unpredictable number of successful moves. Which schedule?",
+      "answers": [
+        "Variable ratio"
+      ]
+    },
+    {
+      "question": "Rewards arrive after 2, 8, then 3 responses with unpredictable future counts. Name the schedule.",
+      "answers": [
+        "Variable ratio"
+      ]
+    },
+    {
+      "question": "The first check after each five-minute interval earns a token. What schedule?",
+      "answers": [
+        "Fixed interval"
+      ]
+    },
+    {
+      "question": "After each reward, exactly 60 seconds must pass before the next response pays. Which schedule?",
+      "answers": [
+        "Fixed interval"
+      ]
+    },
+    {
+      "question": "The first response after an unpredictable delay earns a token. Which schedule?",
+      "answers": [
+        "Variable interval"
+      ]
+    },
+    {
+      "question": "Rewards go to the first check after waits that vary from two to nine minutes. What schedule?",
+      "answers": [
+        "Variable interval"
+      ]
+    }
+  ]
+}

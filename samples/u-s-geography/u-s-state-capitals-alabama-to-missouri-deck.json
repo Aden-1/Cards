@@ -1,0 +1,166 @@
+{
+  "id": "u-s-state-capitals-alabama-to-missouri-deck",
+  "type": "deck",
+  "title": "U.S. State Capitals: Alabama to Missouri",
+  "description": "Learn 25 state capitals from Alabama to Missouri. Switch directions on the test.",
+  "tags": [
+    "geography",
+    "state capitals",
+    "us states"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "What is the state capital of Alabama (AL)?",
+      "answers": [
+        "Montgomery"
+      ]
+    },
+    {
+      "question": "What is the state capital of Alaska (AK)?",
+      "answers": [
+        "Juneau"
+      ]
+    },
+    {
+      "question": "What is the state capital of Arizona (AZ)?",
+      "answers": [
+        "Phoenix"
+      ]
+    },
+    {
+      "question": "What is the state capital of Arkansas (AR)?",
+      "answers": [
+        "Little Rock"
+      ]
+    },
+    {
+      "question": "What is the state capital of California (CA)?",
+      "answers": [
+        "Sacramento"
+      ]
+    },
+    {
+      "question": "What is the state capital of Colorado (CO)?",
+      "answers": [
+        "Denver"
+      ]
+    },
+    {
+      "question": "What is the state capital of Connecticut (CT)?",
+      "answers": [
+        "Hartford"
+      ]
+    },
+    {
+      "question": "What is the state capital of Delaware (DE)?",
+      "answers": [
+        "Dover"
+      ]
+    },
+    {
+      "question": "What is the state capital of Florida (FL)?",
+      "answers": [
+        "Tallahassee"
+      ]
+    },
+    {
+      "question": "What is the state capital of Georgia (GA)?",
+      "answers": [
+        "Atlanta"
+      ]
+    },
+    {
+      "question": "What is the state capital of Hawaii (HI)?",
+      "answers": [
+        "Honolulu"
+      ]
+    },
+    {
+      "question": "What is the state capital of Idaho (ID)?",
+      "answers": [
+        "Boise"
+      ]
+    },
+    {
+      "question": "What is the state capital of Illinois (IL)?",
+      "answers": [
+        "Springfield"
+      ]
+    },
+    {
+      "question": "What is the state capital of Indiana (IN)?",
+      "answers": [
+        "Indianapolis"
+      ]
+    },
+    {
+      "question": "What is the state capital of Iowa (IA)?",
+      "answers": [
+        "Des Moines"
+      ]
+    },
+    {
+      "question": "What is the state capital of Kansas (KS)?",
+      "answers": [
+        "Topeka"
+      ]
+    },
+    {
+      "question": "What is the state capital of Kentucky (KY)?",
+      "answers": [
+        "Frankfort"
+      ]
+    },
+    {
+      "question": "What is the state capital of Louisiana (LA)?",
+      "answers": [
+        "Baton Rouge"
+      ]
+    },
+    {
+      "question": "What is the state capital of Maine (ME)?",
+      "answers": [
+        "Augusta"
+      ]
+    },
+    {
+      "question": "What is the state capital of Maryland (MD)?",
+      "answers": [
+        "Annapolis"
+      ]
+    },
+    {
+      "question": "What is the state capital of Massachusetts (MA)?",
+      "answers": [
+        "Boston"
+      ]
+    },
+    {
+      "question": "What is the state capital of Michigan (MI)?",
+      "answers": [
+        "Lansing"
+      ]
+    },
+    {
+      "question": "What is the state capital of Minnesota (MN)?",
+      "answers": [
+        "St. Paul",
+        "Saint Paul"
+      ]
+    },
+    {
+      "question": "What is the state capital of Mississippi (MS)?",
+      "answers": [
+        "Jackson"
+      ]
+    },
+    {
+      "question": "What is the state capital of Missouri (MO)?",
+      "answers": [
+        "Jefferson City"
+      ]
+    }
+  ]
+}

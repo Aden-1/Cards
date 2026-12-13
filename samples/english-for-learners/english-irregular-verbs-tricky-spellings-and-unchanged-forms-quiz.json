@@ -1,0 +1,248 @@
+{
+  "id": "english-irregular-verbs-tricky-spellings-and-unchanged-forms-quiz",
+  "type": "quiz",
+  "title": "English Irregular Verbs: Tricky Spellings and Unchanged Forms Practice Test",
+  "description": "Practice 18 verbs in the simple past and present perfect. Complete full sentences on the test. Includes explanations for each answer.",
+  "tags": [
+    "english",
+    "esl",
+    "irregular verbs",
+    "past participles"
+  ],
+  "questions": [
+    {
+      "question": "Last Saturday they ___ the previous time. (beat)",
+      "pool": "Simple past",
+      "explanation": "beat → beat → beaten. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "beat",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the dog inside. (let)",
+      "pool": "Present perfect",
+      "explanation": "let → let → let. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "let",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the back gate. (shut)",
+      "pool": "Simple past",
+      "explanation": "shut → shut → shut. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "shut",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ every word. (mean)",
+      "pool": "Simple past",
+      "explanation": "mean → meant → meant. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "meant",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the news. (spread)",
+      "pool": "Simple past",
+      "explanation": "spread → spread → spread. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "spread",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the last ferry. (catch)",
+      "pool": "Present perfect",
+      "explanation": "catch → caught → caught. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "caught",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ their knees. (hurt)",
+      "pool": "Present perfect",
+      "explanation": "hurt → hurt → hurt. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hurt",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a blanket. (bring)",
+      "pool": "Simple past",
+      "explanation": "bring → brought → brought. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "brought",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the table. (lay)",
+      "pool": "Present perfect",
+      "explanation": "lay → laid → laid. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "laid",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ for a better timetable. (fight)",
+      "pool": "Simple past",
+      "explanation": "fight → fought → fought. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "fought",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the alarm. (set)",
+      "pool": "Present perfect",
+      "explanation": "set → set → set. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "set",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ about the schedule. (think)",
+      "pool": "Present perfect",
+      "explanation": "think → thought → thought. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "thought",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a bus pass. (buy)",
+      "pool": "Present perfect",
+      "explanation": "buy → bought → bought. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bought",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a cooking class. (teach)",
+      "pool": "Simple past",
+      "explanation": "teach → taught → taught. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "taught",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ away the dishes. (put)",
+      "pool": "Simple past",
+      "explanation": "put → put → put. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "put",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the ribbon. (cut)",
+      "pool": "Present perfect",
+      "explanation": "cut → cut → cut. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "cut",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the target score. (hit)",
+      "pool": "Simple past",
+      "explanation": "hit → hit → hit. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "hit",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ on the favorite. (bet)",
+      "pool": "Present perfect",
+      "explanation": "bet → bet → bet. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bet",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

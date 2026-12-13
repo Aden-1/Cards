@@ -1,0 +1,197 @@
+{
+  "id": "spanish-irregular-verbs-ir-tener-and-hacer-deck",
+  "type": "deck",
+  "title": "Spanish Irregular Verbs: Ir, Tener and Hacer",
+  "description": "Practice destinations, family relationships and activities with ir, tener and hacer.",
+  "tags": [
+    "spanish",
+    "irregular verbs",
+    "ir",
+    "tener",
+    "hacer"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Yo ___ al parque. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "voy"
+      ]
+    },
+    {
+      "question": "Tú ___ a la oficina. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "vas"
+      ]
+    },
+    {
+      "question": "Ella ___ al teatro. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "va"
+      ]
+    },
+    {
+      "question": "Nosotros ___ a la montaña. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "vamos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ a la piscina. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "vais"
+      ]
+    },
+    {
+      "question": "Ustedes ___ al centro. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "van"
+      ]
+    },
+    {
+      "question": "Yo ___ dos hermanas. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tengo"
+      ]
+    },
+    {
+      "question": "Tú ___ un hermano menor. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tienes"
+      ]
+    },
+    {
+      "question": "Ella ___ tres primos. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tiene"
+      ]
+    },
+    {
+      "question": "Nosotros ___ una tía en Chile. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tenemos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ dos sobrinos. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tenéis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ cuatro nietos. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tienen"
+      ]
+    },
+    {
+      "question": "Yo ___ la tarea. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hago"
+      ]
+    },
+    {
+      "question": "Tú ___ una pregunta. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "haces"
+      ]
+    },
+    {
+      "question": "Ella ___ un dibujo. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hace"
+      ]
+    },
+    {
+      "question": "Nosotros ___ ejercicio. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hacemos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ una pausa. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hacéis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ planes para mañana. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hacen"
+      ]
+    },
+    {
+      "question": "Yo ___ a casa. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "voy"
+      ]
+    },
+    {
+      "question": "Tú ___ al mercado. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "vas"
+      ]
+    },
+    {
+      "question": "Ella ___ a Madrid. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "va"
+      ]
+    },
+    {
+      "question": "Nosotros ___ al aeropuerto. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "vamos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ a clase. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "vais"
+      ]
+    },
+    {
+      "question": "Ustedes ___ a la farmacia. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "van"
+      ]
+    },
+    {
+      "question": "Yo ___ un perro gris. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tengo"
+      ]
+    },
+    {
+      "question": "Tú ___ dos gatos. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tienes"
+      ]
+    },
+    {
+      "question": "Ella ___ una bicicleta roja. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tiene"
+      ]
+    },
+    {
+      "question": "Nosotros ___ tres entradas. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tenemos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ un diccionario. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tenéis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ una casa en Perú. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "tienen"
+      ]
+    }
+  ]
+}

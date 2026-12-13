@@ -1,0 +1,159 @@
+{
+  "id": "logarithms-evaluate-logs-and-solve-exponential-equations-deck",
+  "type": "deck",
+  "title": "Logarithms: Evaluate Logs and Solve Exponential Equations",
+  "description": "Read a logarithm as a missing exponent and combine logs using product and quotient rules.",
+  "tags": [
+    "math",
+    "logarithms",
+    "precalculus"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Evaluate log_2(4).",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Evaluate log_2(1/4).",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Evaluate log_2(4) + log_2(4).",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Evaluate log_2(8) − log_2(2).",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Solve log_2(x + 1) = 2 for x.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Solve 2^(x − 2) = 4 for x.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Evaluate log_3(27).",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Evaluate log_3(1/9).",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Evaluate log_3(27) + log_3(9).",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Evaluate log_3(81) − log_3(3).",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Solve log_3(x + 1) = 3 for x.",
+      "answers": [
+        "26"
+      ]
+    },
+    {
+      "question": "Solve 3^(x − 2) = 27 for x.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Evaluate log_5(625).",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Evaluate log_5(1/25).",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Evaluate log_5(625) + log_5(25).",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Evaluate log_5(3125) − log_5(5).",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Solve log_5(x + 1) = 4 for x.",
+      "answers": [
+        "624"
+      ]
+    },
+    {
+      "question": "Solve 5^(x − 2) = 625 for x.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Evaluate log_4(16).",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Evaluate log_4(1/16).",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Evaluate log_4(16) + log_4(16).",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Evaluate log_4(64) − log_4(4).",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Solve log_4(x + 1) = 2 for x.",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Solve 4^(x − 2) = 16 for x.",
+      "answers": [
+        "4"
+      ]
+    }
+  ]
+}

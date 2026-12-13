@@ -1,0 +1,222 @@
+{
+  "id": "world-capitals-asia-deck",
+  "type": "deck",
+  "title": "World Capitals: Asia",
+  "description": "Learn 34 selected country and capital pairs for Asia. Practice both directions.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "asia"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Afghanistan • Name the national capital.",
+      "answers": [
+        "Kabul"
+      ]
+    },
+    {
+      "question": "Armenia • Name the national capital.",
+      "answers": [
+        "Yerevan"
+      ]
+    },
+    {
+      "question": "Azerbaijan • Name the national capital.",
+      "answers": [
+        "Baku"
+      ]
+    },
+    {
+      "question": "Bahrain • Name the national capital.",
+      "answers": [
+        "Manama"
+      ]
+    },
+    {
+      "question": "Bangladesh • Name the national capital.",
+      "answers": [
+        "Dhaka"
+      ]
+    },
+    {
+      "question": "Bhutan • Name the national capital.",
+      "answers": [
+        "Thimphu"
+      ]
+    },
+    {
+      "question": "Cambodia • Name the national capital.",
+      "answers": [
+        "Phnom Penh"
+      ]
+    },
+    {
+      "question": "China • Name the national capital.",
+      "answers": [
+        "Beijing"
+      ]
+    },
+    {
+      "question": "India • Name the national capital.",
+      "answers": [
+        "New Delhi"
+      ]
+    },
+    {
+      "question": "Iran • Name the national capital.",
+      "answers": [
+        "Tehran"
+      ]
+    },
+    {
+      "question": "Iraq • Name the national capital.",
+      "answers": [
+        "Baghdad"
+      ]
+    },
+    {
+      "question": "Japan • Name the national capital.",
+      "answers": [
+        "Tokyo"
+      ]
+    },
+    {
+      "question": "Jordan • Name the national capital.",
+      "answers": [
+        "Amman"
+      ]
+    },
+    {
+      "question": "Kazakhstan • Name the national capital.",
+      "answers": [
+        "Astana"
+      ]
+    },
+    {
+      "question": "Kuwait • Name the national capital.",
+      "answers": [
+        "Kuwait City"
+      ]
+    },
+    {
+      "question": "Kyrgyzstan • Name the national capital.",
+      "answers": [
+        "Bishkek"
+      ]
+    },
+    {
+      "question": "Laos • Name the national capital.",
+      "answers": [
+        "Vientiane"
+      ]
+    },
+    {
+      "question": "Lebanon • Name the national capital.",
+      "answers": [
+        "Beirut"
+      ]
+    },
+    {
+      "question": "Maldives • Name the national capital.",
+      "answers": [
+        "Malé",
+        "Male"
+      ]
+    },
+    {
+      "question": "Mongolia • Name the national capital.",
+      "answers": [
+        "Ulaanbaatar"
+      ]
+    },
+    {
+      "question": "Myanmar • Name the national capital.",
+      "answers": [
+        "Naypyidaw",
+        "Nay Pyi Taw"
+      ]
+    },
+    {
+      "question": "Nepal • Name the national capital.",
+      "answers": [
+        "Kathmandu"
+      ]
+    },
+    {
+      "question": "Oman • Name the national capital.",
+      "answers": [
+        "Muscat"
+      ]
+    },
+    {
+      "question": "Pakistan • Name the national capital.",
+      "answers": [
+        "Islamabad"
+      ]
+    },
+    {
+      "question": "Philippines • Name the national capital.",
+      "answers": [
+        "Manila"
+      ]
+    },
+    {
+      "question": "Qatar • Name the national capital.",
+      "answers": [
+        "Doha"
+      ]
+    },
+    {
+      "question": "Saudi Arabia • Name the national capital.",
+      "answers": [
+        "Riyadh"
+      ]
+    },
+    {
+      "question": "South Korea • Name the national capital.",
+      "answers": [
+        "Seoul"
+      ]
+    },
+    {
+      "question": "Tajikistan • Name the national capital.",
+      "answers": [
+        "Dushanbe"
+      ]
+    },
+    {
+      "question": "Thailand • Name the national capital.",
+      "answers": [
+        "Bangkok"
+      ]
+    },
+    {
+      "question": "Turkey • Name the national capital.",
+      "answers": [
+        "Ankara"
+      ]
+    },
+    {
+      "question": "United Arab Emirates • Name the national capital.",
+      "answers": [
+        "Abu Dhabi"
+      ]
+    },
+    {
+      "question": "Uzbekistan • Name the national capital.",
+      "answers": [
+        "Tashkent"
+      ]
+    },
+    {
+      "question": "Vietnam • Name the national capital.",
+      "answers": [
+        "Hanoi"
+      ]
+    }
+  ]
+}

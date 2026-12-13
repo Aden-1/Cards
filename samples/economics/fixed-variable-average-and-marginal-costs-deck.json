@@ -1,0 +1,159 @@
+{
+  "id": "fixed-variable-average-and-marginal-costs-deck",
+  "type": "deck",
+  "title": "Fixed, Variable, Average and Marginal Costs",
+  "description": "Use a short-run cost table to separate totals, per-unit figures and the cost of an extra unit.",
+  "tags": [
+    "economics",
+    "microeconomics",
+    "costs"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Fixed cost is 12. Variable cost is 12. Find total cost.",
+      "answers": [
+        "24"
+      ]
+    },
+    {
+      "question": "Rent is the only fixed cost at 12. Find fixed cost per unit at output 4.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Total cost is 24 including 12 fixed. Find average variable cost for 4 units.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Making 4 units costs 24 in total. Find average total cost.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Total cost rises from 24 to 29 as output rises from 4 to 5. Find marginal cost.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Total cost is 24 at 4 units and 33 at 7. Find added cost per extra unit over this interval.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Fixed cost is 20. Variable cost is 25. Find total cost.",
+      "answers": [
+        "45"
+      ]
+    },
+    {
+      "question": "Rent is the only fixed cost at 20. Find fixed cost per unit at output 5.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Total cost is 45 including 20 fixed. Find average variable cost for 5 units.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Making 5 units costs 45 in total. Find average total cost.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Total cost rises from 45 to 52 as output rises from 5 to 6. Find marginal cost.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Total cost is 45 at 5 units and 60 at 8. Find added cost per extra unit over this interval.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Fixed cost is 30. Variable cost is 42. Find total cost.",
+      "answers": [
+        "72"
+      ]
+    },
+    {
+      "question": "Rent is the only fixed cost at 30. Find fixed cost per unit at output 6.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Total cost is 72 including 30 fixed. Find average variable cost for 6 units.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Making 6 units costs 72 in total. Find average total cost.",
+      "answers": [
+        "12"
+      ]
+    },
+    {
+      "question": "Total cost rises from 72 to 81 as output rises from 6 to 7. Find marginal cost.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Total cost is 72 at 6 units and 93 at 9. Find added cost per extra unit over this interval.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "Fixed cost is 42. Variable cost is 63. Find total cost.",
+      "answers": [
+        "105"
+      ]
+    },
+    {
+      "question": "Rent is the only fixed cost at 42. Find fixed cost per unit at output 7.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Total cost is 105 including 42 fixed. Find average variable cost for 7 units.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "Making 7 units costs 105 in total. Find average total cost.",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Total cost rises from 105 to 116 as output rises from 7 to 8. Find marginal cost.",
+      "answers": [
+        "11"
+      ]
+    },
+    {
+      "question": "Total cost is 105 at 7 units and 132 at 10. Find added cost per extra unit over this interval.",
+      "answers": [
+        "9"
+      ]
+    }
+  ]
+}

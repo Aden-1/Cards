@@ -1,0 +1,268 @@
+{
+  "id": "geometry-area-perimeter-and-the-pythagorean-theorem-quiz",
+  "type": "quiz",
+  "title": "Geometry: Area, Perimeter and the Pythagorean Theorem Practice Test",
+  "description": "Find missing lengths, compare fencing to coverage and calculate rectangular diagonals. Includes explanations for each answer.",
+  "tags": [
+    "math",
+    "geometry",
+    "area",
+    "right triangles"
+  ],
+  "questions": [
+    {
+      "question": "A triangle has base 12, sloping side 10 and perpendicular height 8. What is its area?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Use the perpendicular height. Half of 12 times 8 gives 48.",
+      "options": [
+        {
+          "text": "96",
+          "is_correct": false
+        },
+        {
+          "text": "60",
+          "is_correct": false
+        },
+        {
+          "text": "40",
+          "is_correct": false
+        },
+        {
+          "text": "48",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 10 m by 19 m garden needs a fence except for a 2 m gate. How many meters of fence?",
+      "pool": "Perimeter",
+      "explanation": "Count two sides of each length and remove the opening. 2 × 29 − 2.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "55",
+          "is_correct": false
+        },
+        {
+          "text": "-56",
+          "is_correct": false
+        },
+        {
+          "text": "57",
+          "is_correct": false
+        },
+        {
+          "text": "56",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A wall is 17 m wide and 9 m tall. Exclude a 3 m² window. How many square meters remain?",
+      "pool": "Area",
+      "explanation": "The full area is 153 m². Remove 3 m².",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "150",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Find the area in cm² of a triangle with base 18 cm and perpendicular height 17 cm.",
+      "pool": "Triangle",
+      "explanation": "Half the base is 9. Multiply it by 17.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "153",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A right triangle has hypotenuse 15 and a leg 9. Find its other leg.",
+      "pool": "Missing leg",
+      "explanation": "Subtract squares. 225 − 81 = 144. The length is 12.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "12",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Find the area in cm² of a triangle with base 20 cm and perpendicular height 19 cm.",
+      "pool": "Triangle",
+      "explanation": "Half the base is 10. Multiply it by 19.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "190",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A rectangle doubles in both dimensions. By what factor does its area change?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Each side contributes a factor of two to the product.",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        },
+        {
+          "text": "4",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A rectangular screen measures 9 by 12 cm. Give the diagonal in cm.",
+      "pool": "Diagonal",
+      "explanation": "81 + 144 = 225. Take the positive square root.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "16",
+          "is_correct": false
+        },
+        {
+          "text": "15",
+          "is_correct": true
+        },
+        {
+          "text": "-15",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A wall is 19 m wide and 10 m tall. Exclude a 3 m² window. How many square meters remain?",
+      "pool": "Area",
+      "explanation": "The full area is 190 m². Remove 3 m².",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "187",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A rectangle has area 153 m² and length 17 m. What is its perimeter in meters?",
+      "pool": "Missing side",
+      "explanation": "Width = 153 / 17 = 9. Double 9 + 17.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "52",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A rectangular screen measures 12 by 16 cm. Give the diagonal in cm.",
+      "pool": "Diagonal",
+      "explanation": "144 + 256 = 400. Take the positive square root.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "20",
+          "is_correct": true
+        },
+        {
+          "text": "19",
+          "is_correct": false
+        },
+        {
+          "text": "21",
+          "is_correct": false
+        },
+        {
+          "text": "-20",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A 9 m by 17 m garden needs a fence except for a 2 m gate. How many meters of fence?",
+      "pool": "Perimeter",
+      "explanation": "Count two sides of each length and remove the opening. 2 × 26 − 2.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "50",
+          "is_correct": true
+        },
+        {
+          "text": "49",
+          "is_correct": false
+        },
+        {
+          "text": "51",
+          "is_correct": false
+        },
+        {
+          "text": "-50",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A rectangle has area 190 m² and length 19 m. What is its perimeter in meters?",
+      "pool": "Missing side",
+      "explanation": "Width = 190 / 19 = 10. Double 10 + 19.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "58",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A right triangle has hypotenuse 20 and a leg 12. Find its other leg.",
+      "pool": "Missing leg",
+      "explanation": "Subtract squares. 400 − 144 = 256. The length is 16.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "16",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

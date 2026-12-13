@@ -1,0 +1,500 @@
+{
+  "id": "periodic-table-flashcards-elements-61-90-quiz",
+  "type": "quiz",
+  "title": "Periodic Table: Elements 61–90 Practice Test",
+  "description": "Learn the names and symbols from promethium through thorium. Identify elements by their proton counts. Check each answer with an explanation.",
+  "tags": [
+    "chemistry",
+    "periodic table",
+    "element symbols",
+    "atomic number"
+  ],
+  "questions": [
+    {
+      "question": "An ion has 86 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Rn with radon at position 86. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "radon",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 69?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Tm with thulium at position 69. Its neighbor Yb has atomic number 70.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Tm",
+          "is_correct": true
+        },
+        {
+          "text": "Er",
+          "is_correct": false
+        },
+        {
+          "text": "Hf",
+          "is_correct": false
+        },
+        {
+          "text": "Yb",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 77?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Ir with iridium at position 77. Its neighbor Pt has atomic number 78.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Hg",
+          "is_correct": false
+        },
+        {
+          "text": "Pt",
+          "is_correct": false
+        },
+        {
+          "text": "Ir",
+          "is_correct": true
+        },
+        {
+          "text": "Os",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 89?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Ac with actinium at position 89. Its neighbor Th has atomic number 90.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "U",
+          "is_correct": false
+        },
+        {
+          "text": "Ac",
+          "is_correct": true
+        },
+        {
+          "text": "Th",
+          "is_correct": false
+        },
+        {
+          "text": "Ra",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An ion has 66 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Dy with dysprosium at position 66. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "dysprosium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Eu.",
+      "pool": "Names",
+      "explanation": "The table pairs Eu with europium at position 63. Its neighbor Gd has atomic number 64.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "europium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Re.",
+      "pool": "Names",
+      "explanation": "The table pairs Re with rhenium at position 75. Its neighbor Os has atomic number 76.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "rhenium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 82 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Pb with lead at position 82. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "lead",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Os nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Os with osmium at position 76. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "76",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Ho.",
+      "pool": "Names",
+      "explanation": "The table pairs Ho with holmium at position 67. Its neighbor Er has atomic number 68.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "holmium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 78 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Pt with platinum at position 78. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "platinum",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 85?",
+      "pool": "Symbols",
+      "explanation": "The table pairs At with astatine at position 85. Its neighbor Rn has atomic number 86.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Rn",
+          "is_correct": false
+        },
+        {
+          "text": "Po",
+          "is_correct": false
+        },
+        {
+          "text": "At",
+          "is_correct": true
+        },
+        {
+          "text": "Ba",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 81?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Tl with thallium at position 81. Its neighbor Pb has atomic number 82.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Pb",
+          "is_correct": false
+        },
+        {
+          "text": "Hg",
+          "is_correct": false
+        },
+        {
+          "text": "Po",
+          "is_correct": false
+        },
+        {
+          "text": "Tl",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Fr.",
+      "pool": "Names",
+      "explanation": "The table pairs Fr with francium at position 87. Its neighbor Ra has atomic number 88.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "francium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Gd nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Gd with gadolinium at position 64. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "64",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Hg nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Hg with mercury at position 80. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "80",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Bi.",
+      "pool": "Names",
+      "explanation": "The table pairs Bi with bismuth at position 83. Its neighbor Po has atomic number 84.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "bismuth",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 73?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Ta with tantalum at position 73. Its neighbor W has atomic number 74.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ta",
+          "is_correct": true
+        },
+        {
+          "text": "W",
+          "is_correct": false
+        },
+        {
+          "text": "Hf",
+          "is_correct": false
+        },
+        {
+          "text": "Os",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Ra nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Ra with radium at position 88. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "88",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Po nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Po with polonium at position 84. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "84",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 61?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Pm with promethium at position 61. Its neighbor Sm has atomic number 62.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Pm",
+          "is_correct": true
+        },
+        {
+          "text": "Sm",
+          "is_correct": false
+        },
+        {
+          "text": "Nd",
+          "is_correct": false
+        },
+        {
+          "text": "Gd",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An ion has 90 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Th with thorium at position 90. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "thorium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 70 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Yb with ytterbium at position 70. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "ytterbium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Au.",
+      "pool": "Names",
+      "explanation": "The table pairs Au with gold at position 79. Its neighbor Hg has atomic number 80.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "gold",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "An ion has 62 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs Sm with samarium at position 62. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "samarium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Name the element written Lu.",
+      "pool": "Names",
+      "explanation": "The table pairs Lu with lutetium at position 71. Its neighbor Hf has atomic number 72.",
+      "type": "dynamic",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "lutetium",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which symbol belongs on a tile with atomic number 65?",
+      "pool": "Symbols",
+      "explanation": "The table pairs Tb with terbium at position 65. Its neighbor Dy has atomic number 66.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Gd",
+          "is_correct": false
+        },
+        {
+          "text": "Er",
+          "is_correct": false
+        },
+        {
+          "text": "Tb",
+          "is_correct": true
+        },
+        {
+          "text": "Dy",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "An ion has 74 protons. Name its element.",
+      "pool": "Identity",
+      "explanation": "The table pairs W with tungsten at position 74. Ionization changes electrons while the proton count stays fixed.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "tungsten",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Hf nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Hf with hafnium at position 72. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "72",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "How many protons are in one Er nucleus?",
+      "pool": "Proton count",
+      "explanation": "The table pairs Er with erbium at position 68. Atomic number gives the number of protons.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "68",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

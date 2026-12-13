@@ -1,0 +1,844 @@
+{
+  "id": "world-capitals-europe-quiz",
+  "type": "quiz",
+  "title": "World Capitals: Europe Practice Test",
+  "description": "Learn 38 selected country and capital pairs for Europe. Practice both directions. Includes explanations for each answer.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "europe"
+  ],
+  "questions": [
+    {
+      "question": "Which country has Reykjavík as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Reykjavík is the capital of Iceland. Ireland has its capital in Dublin.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Portugal",
+          "is_correct": false
+        },
+        {
+          "text": "Ireland",
+          "is_correct": false
+        },
+        {
+          "text": "Iceland",
+          "is_correct": true
+        },
+        {
+          "text": "United Kingdom",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Lisbon as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Lisbon is the capital of Portugal. Romania has its capital in Bucharest.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Estonia",
+          "is_correct": false
+        },
+        {
+          "text": "Slovenia",
+          "is_correct": false
+        },
+        {
+          "text": "Romania",
+          "is_correct": false
+        },
+        {
+          "text": "Portugal",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Athens as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Athens is the capital of Greece. Hungary has its capital in Budapest.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Greece",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Minsk as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Minsk is the capital of Belarus. Moldova has its capital in Chișinău.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Belarus",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Valletta as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Valletta is the capital of Malta. Luxembourg has its capital in Luxembourg.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Malta",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Oslo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Oslo is the capital of Norway. Poland has its capital in Warsaw.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Lithuania",
+          "is_correct": false
+        },
+        {
+          "text": "Poland",
+          "is_correct": false
+        },
+        {
+          "text": "Sweden",
+          "is_correct": false
+        },
+        {
+          "text": "Norway",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Prague as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Prague is the capital of Czech Republic. Denmark has its capital in Copenhagen.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Czech Republic",
+          "is_correct": true
+        },
+        {
+          "text": "Denmark",
+          "is_correct": false
+        },
+        {
+          "text": "Greece",
+          "is_correct": false
+        },
+        {
+          "text": "Italy",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Riga as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Riga is the capital of Latvia. Lithuania has its capital in Vilnius.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Lithuania",
+          "is_correct": false
+        },
+        {
+          "text": "Latvia",
+          "is_correct": true
+        },
+        {
+          "text": "Bulgaria",
+          "is_correct": false
+        },
+        {
+          "text": "North Macedonia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bratislava as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bratislava is the capital of Slovakia. Slovenia has its capital in Ljubljana.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Slovakia",
+          "is_correct": true
+        },
+        {
+          "text": "Malta",
+          "is_correct": false
+        },
+        {
+          "text": "Slovenia",
+          "is_correct": false
+        },
+        {
+          "text": "Serbia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Dublin as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Dublin is the capital of Ireland. Italy has its capital in Rome.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Ireland",
+          "is_correct": true
+        },
+        {
+          "text": "Italy",
+          "is_correct": false
+        },
+        {
+          "text": "Romania",
+          "is_correct": false
+        },
+        {
+          "text": "Estonia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Helsinki as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Helsinki is the capital of Finland. France has its capital in Paris.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Iceland",
+          "is_correct": false
+        },
+        {
+          "text": "Poland",
+          "is_correct": false
+        },
+        {
+          "text": "France",
+          "is_correct": false
+        },
+        {
+          "text": "Finland",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Sofia as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Sofia is the capital of Bulgaria. Albania has its capital in Tirana.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bosnia and Herzegovina",
+          "is_correct": false
+        },
+        {
+          "text": "Liechtenstein",
+          "is_correct": false
+        },
+        {
+          "text": "Bulgaria",
+          "is_correct": true
+        },
+        {
+          "text": "Albania",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Zagreb as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Zagreb is the capital of Croatia. Czech Republic has its capital in Prague.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Croatia",
+          "is_correct": true
+        },
+        {
+          "text": "Germany",
+          "is_correct": false
+        },
+        {
+          "text": "Ireland",
+          "is_correct": false
+        },
+        {
+          "text": "Czech Republic",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tirana as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tirana is the capital of Albania. Serbia has its capital in Belgrade.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Malta",
+          "is_correct": false
+        },
+        {
+          "text": "Serbia",
+          "is_correct": false
+        },
+        {
+          "text": "Belarus",
+          "is_correct": false
+        },
+        {
+          "text": "Albania",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Vaduz as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Vaduz is the capital of Liechtenstein. Belarus has its capital in Minsk.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Liechtenstein",
+          "is_correct": true
+        },
+        {
+          "text": "France",
+          "is_correct": false
+        },
+        {
+          "text": "Belarus",
+          "is_correct": false
+        },
+        {
+          "text": "Croatia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Rome as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Rome is the capital of Italy. Norway has its capital in Oslo.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Italy",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Luxembourg as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Luxembourg is the capital of Luxembourg. Andorra has its capital in Andorra la Vella.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Andorra",
+          "is_correct": false
+        },
+        {
+          "text": "Austria",
+          "is_correct": false
+        },
+        {
+          "text": "Denmark",
+          "is_correct": false
+        },
+        {
+          "text": "Luxembourg",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Brussels as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Brussels is the capital of Belgium. Croatia has its capital in Zagreb.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Croatia",
+          "is_correct": false
+        },
+        {
+          "text": "Belgium",
+          "is_correct": true
+        },
+        {
+          "text": "Iceland",
+          "is_correct": false
+        },
+        {
+          "text": "France",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Berlin as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Berlin is the capital of Germany. Greece has its capital in Athens.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Germany",
+          "is_correct": true
+        },
+        {
+          "text": "Romania",
+          "is_correct": false
+        },
+        {
+          "text": "Italy",
+          "is_correct": false
+        },
+        {
+          "text": "Greece",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Tallinn as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Tallinn is the capital of Estonia. Latvia has its capital in Riga.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Estonia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Bucharest as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Bucharest is the capital of Romania. Spain has its capital in Madrid.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Romania",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Belgrade as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Belgrade is the capital of Serbia. Montenegro has its capital in Podgorica.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Serbia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Ljubljana as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Ljubljana is the capital of Slovenia. Ukraine has its capital in Kyiv.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Slovenia",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Podgorica as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Podgorica is the capital of Montenegro. North Macedonia has its capital in Skopje.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "North Macedonia",
+          "is_correct": false
+        },
+        {
+          "text": "Montenegro",
+          "is_correct": true
+        },
+        {
+          "text": "Austria",
+          "is_correct": false
+        },
+        {
+          "text": "Andorra",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Stockholm as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Stockholm is the capital of Sweden. United Kingdom has its capital in London.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Albania",
+          "is_correct": false
+        },
+        {
+          "text": "United Kingdom",
+          "is_correct": false
+        },
+        {
+          "text": "Slovakia",
+          "is_correct": false
+        },
+        {
+          "text": "Sweden",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Sarajevo as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Sarajevo is the capital of Bosnia and Herzegovina. Malta has its capital in Valletta.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bosnia and Herzegovina",
+          "is_correct": true
+        },
+        {
+          "text": "Belarus",
+          "is_correct": false
+        },
+        {
+          "text": "Croatia",
+          "is_correct": false
+        },
+        {
+          "text": "Malta",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Vienna as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Vienna is the capital of Austria. Belgium has its capital in Brussels.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Austria",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Paris as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Paris is the capital of France. Germany has its capital in Berlin.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "France",
+          "is_correct": true
+        },
+        {
+          "text": "Germany",
+          "is_correct": false
+        },
+        {
+          "text": "Portugal",
+          "is_correct": false
+        },
+        {
+          "text": "Ireland",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Kyiv as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Kyiv is the capital of Ukraine. Bulgaria has its capital in Sofia.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Bulgaria",
+          "is_correct": false
+        },
+        {
+          "text": "Ukraine",
+          "is_correct": true
+        },
+        {
+          "text": "Andorra",
+          "is_correct": false
+        },
+        {
+          "text": "North Macedonia",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Vilnius as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Vilnius is the capital of Lithuania. Slovakia has its capital in Bratislava.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Slovakia",
+          "is_correct": false
+        },
+        {
+          "text": "Albania",
+          "is_correct": false
+        },
+        {
+          "text": "Bosnia and Herzegovina",
+          "is_correct": false
+        },
+        {
+          "text": "Lithuania",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Madrid as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Madrid is the capital of Spain. Sweden has its capital in Stockholm.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Spain",
+          "is_correct": true
+        },
+        {
+          "text": "Bulgaria",
+          "is_correct": false
+        },
+        {
+          "text": "Lithuania",
+          "is_correct": false
+        },
+        {
+          "text": "Sweden",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Budapest as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Budapest is the capital of Hungary. Iceland has its capital in Reykjavík.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Poland",
+          "is_correct": false
+        },
+        {
+          "text": "Sweden",
+          "is_correct": false
+        },
+        {
+          "text": "Iceland",
+          "is_correct": false
+        },
+        {
+          "text": "Hungary",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Chișinău as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Chișinău is the capital of Moldova. Austria has its capital in Vienna.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Austria",
+          "is_correct": false
+        },
+        {
+          "text": "Moldova",
+          "is_correct": true
+        },
+        {
+          "text": "Denmark",
+          "is_correct": false
+        },
+        {
+          "text": "Greece",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Warsaw as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Warsaw is the capital of Poland. Portugal has its capital in Lisbon.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "United Kingdom",
+          "is_correct": false
+        },
+        {
+          "text": "Slovakia",
+          "is_correct": false
+        },
+        {
+          "text": "Poland",
+          "is_correct": true
+        },
+        {
+          "text": "Portugal",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has Andorra la Vella as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Andorra la Vella is the capital of Andorra. Liechtenstein has its capital in Vaduz.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Liechtenstein",
+          "is_correct": false
+        },
+        {
+          "text": "Belgium",
+          "is_correct": false
+        },
+        {
+          "text": "Finland",
+          "is_correct": false
+        },
+        {
+          "text": "Andorra",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Copenhagen as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Copenhagen is the capital of Denmark. Finland has its capital in Helsinki.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "Denmark",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Which country has Skopje as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "Skopje is the capital of North Macedonia. Bosnia and Herzegovina has its capital in Sarajevo.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Liechtenstein",
+          "is_correct": false
+        },
+        {
+          "text": "North Macedonia",
+          "is_correct": true
+        },
+        {
+          "text": "Bosnia and Herzegovina",
+          "is_correct": false
+        },
+        {
+          "text": "Belgium",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Which country has London as its capital?",
+      "pool": "Reverse recall",
+      "explanation": "London is the capital of United Kingdom. Estonia has its capital in Tallinn.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "United Kingdom",
+          "is_correct": true
+        },
+        {
+          "text": "Slovenia",
+          "is_correct": false
+        },
+        {
+          "text": "Serbia",
+          "is_correct": false
+        },
+        {
+          "text": "Estonia",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "sat-act-skills-collection",
+  "type": "collection",
+  "title": "SAT and ACT Math and English Skills",
+  "description": "Practice linear equations, slope, percent changes and sentence boundaries with focused drills.",
+  "decks": [
+    "sat-and-act-math-solving-linear-equations-deck",
+    "sat-and-act-math-slope-intercepts-and-linear-models-deck",
+    "sat-and-act-math-percent-change-discounts-and-reverse-percentages-deck",
+    "sat-and-act-english-commas-semicolons-and-sentence-boundaries-deck"
+  ]
+}

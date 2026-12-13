@@ -1,0 +1,287 @@
+{
+  "id": "constant-acceleration-kinematics-in-one-dimension-quiz",
+  "type": "quiz",
+  "title": "Constant Acceleration: Kinematics in One Dimension Practice Test",
+  "description": "Solve for time, displacement, acceleration and velocity with a defined positive direction. Includes explanations for each answer.",
+  "tags": [
+    "physics",
+    "kinematics",
+    "acceleration"
+  ],
+  "questions": [
+    {
+      "question": "A cart starts at 8 m/s and accelerates at 4 m/s² for 7 s. Find final velocity in m/s.",
+      "pool": "Final velocity",
+      "explanation": "Add 28 m/s to 8 m/s.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "36",
+          "is_correct": true
+        },
+        {
+          "text": "37",
+          "is_correct": false
+        },
+        {
+          "text": "-36",
+          "is_correct": false
+        },
+        {
+          "text": "35",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Velocity rises from 7 to 25 m/s at 3 m/s². How many seconds pass?",
+      "pool": "Time",
+      "explanation": "Divide the 18 m/s change by 3 m/s².",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A sled starts at rest with constant acceleration 8 m/s². Find displacement in meters after 7 s.",
+      "pool": "Displacement",
+      "explanation": "Half the acceleration times time squared is 4 × 49.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "196",
+          "is_correct": true
+        },
+        {
+          "text": "-196",
+          "is_correct": false
+        },
+        {
+          "text": "197",
+          "is_correct": false
+        },
+        {
+          "text": "195",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A tram accelerates uniformly from 8 to 36 m/s over 7 s. How far does it move in meters?",
+      "pool": "Mean velocity",
+      "explanation": "Average velocity is 22 m/s. Multiply by 7 s.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "154",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Starting at rest, a cart travels 36 m at constant acceleration 2 m/s². Find final speed in m/s.",
+      "pool": "No time",
+      "explanation": "Speed squared is 2 × 2 × 36 = 144. Take the positive square root.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "12",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A car moves west with eastward acceleration. What happens to speed before it stops?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Acceleration opposes the velocity, reducing its magnitude.",
+      "options": [
+        {
+          "text": "Increases",
+          "is_correct": false
+        },
+        {
+          "text": "Decreases",
+          "is_correct": true
+        },
+        {
+          "text": "Remains constant",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A cart starts at 7 m/s and accelerates at 3 m/s² for 6 s. Find final velocity in m/s.",
+      "pool": "Final velocity",
+      "explanation": "Add 18 m/s to 7 m/s.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "24",
+          "is_correct": false
+        },
+        {
+          "text": "-25",
+          "is_correct": false
+        },
+        {
+          "text": "25",
+          "is_correct": true
+        },
+        {
+          "text": "26",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Starting at rest, a cart travels 49 m at constant acceleration 2 m/s². Find final speed in m/s.",
+      "pool": "No time",
+      "explanation": "Speed squared is 2 × 2 × 49 = 196. Take the positive square root.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "14",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A train slows uniformly from 36 to 8 m/s in 7 seconds. Give signed acceleration in m/s².",
+      "pool": "Braking",
+      "explanation": "(8 − 36) / 7 = -4.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-4",
+          "is_correct": true
+        },
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "-5",
+          "is_correct": false
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A tram accelerates uniformly from 7 to 25 m/s over 6 s. How far does it move in meters?",
+      "pool": "Mean velocity",
+      "explanation": "Average velocity is 16 m/s. Multiply by 6 s.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "96",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Velocity rises from 8 to 36 m/s at 4 m/s². How many seconds pass?",
+      "pool": "Time",
+      "explanation": "Divide the 28 m/s change by 4 m/s².",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A train slows uniformly from 25 to 7 m/s in 6 seconds. Give signed acceleration in m/s².",
+      "pool": "Braking",
+      "explanation": "(7 − 25) / 6 = -3.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "-3",
+          "is_correct": true
+        },
+        {
+          "text": "-2",
+          "is_correct": false
+        },
+        {
+          "text": "-4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A cart has initial velocity −8 m/s and acceleration +2 m/s². When does it reverse direction?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Velocity reaches zero at −8 + 2t = 0 and is positive afterward.",
+      "options": [
+        {
+          "text": "At 4 s",
+          "is_correct": true
+        },
+        {
+          "text": "Never",
+          "is_correct": false
+        },
+        {
+          "text": "At 2 s",
+          "is_correct": false
+        },
+        {
+          "text": "At 8 s",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A sled starts at rest with constant acceleration 6 m/s². Find displacement in meters after 6 s.",
+      "pool": "Displacement",
+      "explanation": "Half the acceleration times time squared is 3 × 36.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "109",
+          "is_correct": false
+        },
+        {
+          "text": "-108",
+          "is_correct": false
+        },
+        {
+          "text": "108",
+          "is_correct": true
+        },
+        {
+          "text": "107",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

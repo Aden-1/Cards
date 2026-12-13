@@ -1,0 +1,123 @@
+{
+  "id": "memory-encoding-storage-retrieval-and-long-term-systems-deck",
+  "type": "deck",
+  "title": "Memory: Encoding, Storage, Retrieval and Long-Term Systems",
+  "description": "Use everyday examples to identify memory processes, types of long-term memory and ways of testing retention.",
+  "tags": [
+    "psychology",
+    "memory",
+    "learning"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "A reader links a new term to a familiar image while first studying it. Which stage?",
+      "answers": [
+        "Encoding"
+      ]
+    },
+    {
+      "question": "A student translates a new idea into her own words during the lecture. Which process?",
+      "answers": [
+        "Encoding"
+      ]
+    },
+    {
+      "question": "What process maintains a learned phone number across the weekend?",
+      "answers": [
+        "Storage"
+      ]
+    },
+    {
+      "question": "A memory remains available for years between uses. Name the maintenance stage.",
+      "answers": [
+        "Storage"
+      ]
+    },
+    {
+      "question": "A familiar scent brings a forgotten trip to mind. Which stage?",
+      "answers": [
+        "Retrieval"
+      ]
+    },
+    {
+      "question": "A learner brings a memorized formula to mind during a test. Which process?",
+      "answers": [
+        "Retrieval"
+      ]
+    },
+    {
+      "question": "Remembering the evening you received your first library card uses which long-term memory type?",
+      "answers": [
+        "Episodic"
+      ]
+    },
+    {
+      "question": "You picture yesterday’s lunch with a friend. Which type of memory?",
+      "answers": [
+        "Episodic"
+      ]
+    },
+    {
+      "question": "Knowing what a triangle is illustrates which long-term memory type?",
+      "answers": [
+        "Semantic"
+      ]
+    },
+    {
+      "question": "You know the meaning of the word generous without remembering learning it. Which memory type?",
+      "answers": [
+        "Semantic"
+      ]
+    },
+    {
+      "question": "Your fingers type a familiar sequence automatically. Which type of memory supports the skill?",
+      "answers": [
+        "Procedural"
+      ]
+    },
+    {
+      "question": "A cyclist balances smoothly after years of practice. Which memory type?",
+      "answers": [
+        "Procedural"
+      ]
+    },
+    {
+      "question": "A blank map asks you to write each capital from memory. Which measure?",
+      "answers": [
+        "Recall"
+      ]
+    },
+    {
+      "question": "You list as many studied words as possible without options. What is tested?",
+      "answers": [
+        "Recall"
+      ]
+    },
+    {
+      "question": "Choose the previously studied face from four photos. Which measure?",
+      "answers": [
+        "Recognition"
+      ]
+    },
+    {
+      "question": "A learner marks each word as seen earlier or new. What is tested?",
+      "answers": [
+        "Recognition"
+      ]
+    },
+    {
+      "question": "A poem took ten trials in spring and three in autumn to master again. Which measure?",
+      "answers": [
+        "Relearning"
+      ]
+    },
+    {
+      "question": "A musician needs fewer sessions to master an old piece again. What measure captures that saving?",
+      "answers": [
+        "Relearning"
+      ]
+    }
+  ]
+}

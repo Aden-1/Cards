@@ -1,0 +1,13 @@
+{
+  "id": "mathematics-collection",
+  "type": "collection",
+  "title": "Mathematics: Fractions to Logarithms",
+  "description": "Review fractions, powers, quadratics, geometry and logarithms with short calculation problems.",
+  "decks": [
+    "fraction-operations-add-subtract-multiply-and-divide-deck",
+    "exponent-rules-products-quotients-and-negative-powers-deck",
+    "quadratic-formula-factoring-and-the-discriminant-deck",
+    "geometry-area-perimeter-and-the-pythagorean-theorem-deck",
+    "logarithms-evaluate-logs-and-solve-exponential-equations-deck"
+  ]
+}

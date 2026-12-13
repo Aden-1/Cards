@@ -1,0 +1,227 @@
+{
+  "id": "mean-median-mode-and-range-data-interpretation-quiz",
+  "type": "quiz",
+  "title": "Mean, Median, Mode and Range: Data Interpretation Practice Test",
+  "description": "Work with unsorted data, outliers, missing scores and groups of unequal size. Check each answer with an explanation.",
+  "tags": [
+    "statistics",
+    "mean",
+    "median",
+    "mode",
+    "range"
+  ],
+  "questions": [
+    {
+      "question": "Find the mode of 21, 7, 9, 11, 7.",
+      "pool": "mode",
+      "explanation": "Only 7 appears twice.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Find the mean of 8, 7, 12, 13.",
+      "pool": "mean",
+      "explanation": "The 4 values total 40. Divide by 4 to get 10.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "In 2, 3, 4, 5, 6 the last entry becomes 36. Which rises by 30?",
+      "pool": "Interpretation",
+      "explanation": "The minimum stays fixed. The maximum rises by 30. The mean rises by only 6.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Range",
+          "is_correct": true
+        },
+        {
+          "text": "Mean",
+          "is_correct": false
+        },
+        {
+          "text": "Median",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the mean of 0, 12, 3, 0, 8.",
+      "pool": "mean",
+      "explanation": "The 5 values total 23. Divide by 5 to get 4.6.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "5.6",
+          "is_correct": false
+        },
+        {
+          "text": "4.6",
+          "is_correct": true
+        },
+        {
+          "text": "3.5999999999999996",
+          "is_correct": false
+        },
+        {
+          "text": "-4.6",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the range of 0, 8, 21, 5.",
+      "pool": "range",
+      "explanation": "Maximum minus minimum gives 21 − 0 = 21.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "21",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Five quizzes must average 16. Four scores total 63. What is needed on the last?",
+      "pool": "Interpretation",
+      "explanation": "Five times 16 gives 80. Subtract 63.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "21",
+          "is_correct": false
+        },
+        {
+          "text": "17",
+          "is_correct": true
+        },
+        {
+          "text": "16",
+          "is_correct": false
+        },
+        {
+          "text": "15",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the median of 6, 21, 28, 17, 18.",
+      "pool": "median",
+      "explanation": "Sort to get 6, 17, 18, 21, 28. The middle value is 18.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "18",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A class of 10 averages 60. A class of 30 averages 80. What is the combined mean?",
+      "pool": "Interpretation",
+      "explanation": "Divide 600 + 2,400 by 40. A simple average of the two means would give each class equal weight.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "78",
+          "is_correct": false
+        },
+        {
+          "text": "75",
+          "is_correct": true
+        },
+        {
+          "text": "70",
+          "is_correct": false
+        },
+        {
+          "text": "65",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Find the mode of 12, 19, 4, 6, 9, 19.",
+      "pool": "mode",
+      "explanation": "Only 19 appears twice.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "19",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Find the range of 9, 30, 5, 19, 12.",
+      "pool": "range",
+      "explanation": "Maximum minus minimum gives 30 − 5 = 25.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "25",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Find the median of 5, 1, 9, 26, 11.",
+      "pool": "median",
+      "explanation": "Sort to get 1, 5, 9, 11, 26. The middle value is 9.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "9",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "One reading in a set of eight rises by 24. How much does the mean increase?",
+      "pool": "Interpretation",
+      "explanation": "Only the total changes. Spread the extra 24 over eight readings.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "24",
+          "is_correct": false
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

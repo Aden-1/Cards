@@ -1,0 +1,247 @@
+{
+  "id": "world-capitals-europe-deck",
+  "type": "deck",
+  "title": "World Capitals: Europe",
+  "description": "Learn 38 selected country and capital pairs for Europe. Practice both directions.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "europe"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Austria • Name the national capital.",
+      "answers": [
+        "Vienna"
+      ]
+    },
+    {
+      "question": "Belgium • Name the national capital.",
+      "answers": [
+        "Brussels"
+      ]
+    },
+    {
+      "question": "Croatia • Name the national capital.",
+      "answers": [
+        "Zagreb"
+      ]
+    },
+    {
+      "question": "Czech Republic • Name the national capital.",
+      "answers": [
+        "Prague"
+      ]
+    },
+    {
+      "question": "Denmark • Name the national capital.",
+      "answers": [
+        "Copenhagen"
+      ]
+    },
+    {
+      "question": "Finland • Name the national capital.",
+      "answers": [
+        "Helsinki"
+      ]
+    },
+    {
+      "question": "France • Name the national capital.",
+      "answers": [
+        "Paris"
+      ]
+    },
+    {
+      "question": "Germany • Name the national capital.",
+      "answers": [
+        "Berlin"
+      ]
+    },
+    {
+      "question": "Greece • Name the national capital.",
+      "answers": [
+        "Athens"
+      ]
+    },
+    {
+      "question": "Hungary • Name the national capital.",
+      "answers": [
+        "Budapest"
+      ]
+    },
+    {
+      "question": "Iceland • Name the national capital.",
+      "answers": [
+        "Reykjavík",
+        "Reykjavik"
+      ]
+    },
+    {
+      "question": "Ireland • Name the national capital.",
+      "answers": [
+        "Dublin"
+      ]
+    },
+    {
+      "question": "Italy • Name the national capital.",
+      "answers": [
+        "Rome"
+      ]
+    },
+    {
+      "question": "Norway • Name the national capital.",
+      "answers": [
+        "Oslo"
+      ]
+    },
+    {
+      "question": "Poland • Name the national capital.",
+      "answers": [
+        "Warsaw"
+      ]
+    },
+    {
+      "question": "Portugal • Name the national capital.",
+      "answers": [
+        "Lisbon"
+      ]
+    },
+    {
+      "question": "Romania • Name the national capital.",
+      "answers": [
+        "Bucharest"
+      ]
+    },
+    {
+      "question": "Spain • Name the national capital.",
+      "answers": [
+        "Madrid"
+      ]
+    },
+    {
+      "question": "Sweden • Name the national capital.",
+      "answers": [
+        "Stockholm"
+      ]
+    },
+    {
+      "question": "United Kingdom • Name the national capital.",
+      "answers": [
+        "London"
+      ]
+    },
+    {
+      "question": "Estonia • Name the national capital.",
+      "answers": [
+        "Tallinn"
+      ]
+    },
+    {
+      "question": "Latvia • Name the national capital.",
+      "answers": [
+        "Riga"
+      ]
+    },
+    {
+      "question": "Lithuania • Name the national capital.",
+      "answers": [
+        "Vilnius"
+      ]
+    },
+    {
+      "question": "Slovakia • Name the national capital.",
+      "answers": [
+        "Bratislava"
+      ]
+    },
+    {
+      "question": "Slovenia • Name the national capital.",
+      "answers": [
+        "Ljubljana"
+      ]
+    },
+    {
+      "question": "Ukraine • Name the national capital.",
+      "answers": [
+        "Kyiv"
+      ]
+    },
+    {
+      "question": "Bulgaria • Name the national capital.",
+      "answers": [
+        "Sofia"
+      ]
+    },
+    {
+      "question": "Albania • Name the national capital.",
+      "answers": [
+        "Tirana"
+      ]
+    },
+    {
+      "question": "Serbia • Name the national capital.",
+      "answers": [
+        "Belgrade"
+      ]
+    },
+    {
+      "question": "Montenegro • Name the national capital.",
+      "answers": [
+        "Podgorica"
+      ]
+    },
+    {
+      "question": "North Macedonia • Name the national capital.",
+      "answers": [
+        "Skopje"
+      ]
+    },
+    {
+      "question": "Bosnia and Herzegovina • Name the national capital.",
+      "answers": [
+        "Sarajevo"
+      ]
+    },
+    {
+      "question": "Malta • Name the national capital.",
+      "answers": [
+        "Valletta"
+      ]
+    },
+    {
+      "question": "Luxembourg • Name the national capital.",
+      "answers": [
+        "Luxembourg",
+        "Luxembourg City"
+      ]
+    },
+    {
+      "question": "Andorra • Name the national capital.",
+      "answers": [
+        "Andorra la Vella"
+      ]
+    },
+    {
+      "question": "Liechtenstein • Name the national capital.",
+      "answers": [
+        "Vaduz"
+      ]
+    },
+    {
+      "question": "Belarus • Name the national capital.",
+      "answers": [
+        "Minsk"
+      ]
+    },
+    {
+      "question": "Moldova • Name the national capital.",
+      "answers": [
+        "Chișinău",
+        "Chisinau"
+      ]
+    }
+  ]
+}

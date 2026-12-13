@@ -1,0 +1,11 @@
+{
+  "id": "u-s-geography-collection",
+  "type": "collection",
+  "title": "U.S. State Capitals and Abbreviations",
+  "description": "Learn all 50 capitals in two groups, then connect each state to its two-letter postal abbreviation.",
+  "decks": [
+    "u-s-state-capitals-alabama-to-missouri-deck",
+    "u-s-state-capitals-montana-to-wyoming-deck",
+    "all-50-u-s-state-abbreviations-deck"
+  ]
+}

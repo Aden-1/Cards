@@ -1,0 +1,12 @@
+{
+  "id": "python-collection",
+  "type": "collection",
+  "title": "Python 3: Predict the Output",
+  "description": "Trace expressions involving arithmetic, strings, collections, ranges and comprehensions.",
+  "decks": [
+    "python-3-numbers-and-operators-deck",
+    "python-3-string-indexing-and-slicing-deck",
+    "python-3-lists-tuples-and-dictionaries-deck",
+    "python-3-loops-range-and-comprehensions-deck"
+  ]
+}

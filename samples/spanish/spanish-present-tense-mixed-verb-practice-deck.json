@@ -1,0 +1,124 @@
+{
+  "id": "spanish-present-tense-mixed-verb-practice-deck",
+  "type": "deck",
+  "title": "Spanish Present Tense: Mixed Verb Practice",
+  "description": "Switch between regular and irregular verbs as the subject changes. Identify the subject even when it contains two names.",
+  "tags": [
+    "spanish",
+    "conjugation",
+    "present tense",
+    "subject agreement"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Yo ___ una postal. (escribir, present indicative)",
+      "answers": [
+        "escribo"
+      ]
+    },
+    {
+      "question": "Tú ___ una postal. (escribir, present indicative)",
+      "answers": [
+        "escribes"
+      ]
+    },
+    {
+      "question": "Ella ___ una postal. (escribir, present indicative)",
+      "answers": [
+        "escribe"
+      ]
+    },
+    {
+      "question": "Nosotros ___ una postal. (escribir, present indicative)",
+      "answers": [
+        "escribimos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ una postal. (escribir, present indicative)",
+      "answers": [
+        "escribís"
+      ]
+    },
+    {
+      "question": "Ustedes ___ una postal. (escribir, present indicative)",
+      "answers": [
+        "escriben"
+      ]
+    },
+    {
+      "question": "Yo ___ una lista. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hago"
+      ]
+    },
+    {
+      "question": "Tú ___ la cama. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "haces"
+      ]
+    },
+    {
+      "question": "Ella ___ una tortilla. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hace"
+      ]
+    },
+    {
+      "question": "Nosotros ___ una foto. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hacemos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ un pastel. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hacéis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ un mapa. (ir, tener or hacer, present indicative)",
+      "answers": [
+        "hacen"
+      ]
+    },
+    {
+      "question": "Yo ___ de Caracas. (ser or estar, present indicative)",
+      "answers": [
+        "soy"
+      ]
+    },
+    {
+      "question": "Tú ___ en la terraza. (ser or estar, present indicative)",
+      "answers": [
+        "estás"
+      ]
+    },
+    {
+      "question": "Mateo ___ piloto. (ser or estar, present indicative)",
+      "answers": [
+        "es"
+      ]
+    },
+    {
+      "question": "Eva y yo ___ en la sala. (ser or estar, present indicative)",
+      "answers": [
+        "estamos"
+      ]
+    },
+    {
+      "question": "Vosotras ___ de Cádiz. (ser or estar, present indicative)",
+      "answers": [
+        "sois"
+      ]
+    },
+    {
+      "question": "Ustedes ___ en el tren. (ser or estar, present indicative)",
+      "answers": [
+        "están"
+      ]
+    }
+  ]
+}

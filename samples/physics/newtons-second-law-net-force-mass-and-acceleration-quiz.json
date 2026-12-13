@@ -1,0 +1,287 @@
+{
+  "id": "newtons-second-law-net-force-mass-and-acceleration-quiz",
+  "type": "quiz",
+  "title": "Newton’s Second Law: Net Force, Mass and Acceleration Practice Test",
+  "description": "Draw a sign convention, combine horizontal forces and solve for an unknown force or acceleration. Includes explanations for each answer.",
+  "tags": [
+    "physics",
+    "newton laws",
+    "net force"
+  ],
+  "questions": [
+    {
+      "question": "A net force produces 4 m/s² for a 7 kg cart. With the same force on 14 kg, find acceleration in m/s².",
+      "pool": "Mass change",
+      "explanation": "Doubling mass at fixed force halves 4.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 8 kg cart needs 3 m/s² forward acceleration against 13 N of drag. Find the forward pull in N.",
+      "pool": "Applied force",
+      "explanation": "Supply 24 N net plus 13 N to balance drag.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "37",
+          "is_correct": true
+        },
+        {
+          "text": "38",
+          "is_correct": false
+        },
+        {
+          "text": "36",
+          "is_correct": false
+        },
+        {
+          "text": "-37",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A 7 kg trolley accelerates at 2 m/s². Find net force in N.",
+      "pool": "Force",
+      "explanation": "Multiply 7 kg by 2 m/s².",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "13",
+          "is_correct": false
+        },
+        {
+          "text": "15",
+          "is_correct": false
+        },
+        {
+          "text": "14",
+          "is_correct": true
+        },
+        {
+          "text": "-14",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A puck moves right at constant speed in a straight line. What is the net force?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Velocity stays constant so acceleration and net force are zero.",
+      "options": [
+        {
+          "text": "To the left",
+          "is_correct": false
+        },
+        {
+          "text": "Zero",
+          "is_correct": true
+        },
+        {
+          "text": "To the right",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A net force produces 6 m/s² for a 8 kg cart. With the same force on 16 kg, find acceleration in m/s².",
+      "pool": "Mass change",
+      "explanation": "Doubling mass at fixed force halves 6.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "3",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A net force of 24 N produces acceleration 3 m/s². Find mass in kg.",
+      "pool": "Mass",
+      "explanation": "Mass is force divided by acceleration. 24/3 = 8.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "8",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 8 kg box feels 13 N right and 37 N left. Take right as positive. Find acceleration in m/s².",
+      "pool": "Opposition",
+      "explanation": "The net force is −24 N. Divide by 8 kg.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-2",
+          "is_correct": false
+        },
+        {
+          "text": "3",
+          "is_correct": false
+        },
+        {
+          "text": "-3",
+          "is_correct": true
+        },
+        {
+          "text": "-4",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A 8 kg trolley accelerates at 3 m/s². Find net force in N.",
+      "pool": "Force",
+      "explanation": "Multiply 8 kg by 3 m/s².",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "23",
+          "is_correct": false
+        },
+        {
+          "text": "25",
+          "is_correct": false
+        },
+        {
+          "text": "-24",
+          "is_correct": false
+        },
+        {
+          "text": "24",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 7 kg cart needs 2 m/s² forward acceleration against 11 N of drag. Find the forward pull in N.",
+      "pool": "Applied force",
+      "explanation": "Supply 14 N net plus 11 N to balance drag.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "24",
+          "is_correct": false
+        },
+        {
+          "text": "-25",
+          "is_correct": false
+        },
+        {
+          "text": "25",
+          "is_correct": true
+        },
+        {
+          "text": "26",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A sled moves at constant velocity while pulled forward with 25 N. Find the magnitude of the only opposing force in N.",
+      "pool": "Balance",
+      "explanation": "Constant velocity implies zero net force. The opposing force must match 25 N.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "25",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A sled moves at constant velocity while pulled forward with 37 N. Find the magnitude of the only opposing force in N.",
+      "pool": "Balance",
+      "explanation": "Constant velocity implies zero net force. The opposing force must match 37 N.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "37",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 7 kg box feels 11 N right and 25 N left. Take right as positive. Find acceleration in m/s².",
+      "pool": "Opposition",
+      "explanation": "The net force is −14 N. Divide by 7 kg.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2",
+          "is_correct": false
+        },
+        {
+          "text": "-3",
+          "is_correct": false
+        },
+        {
+          "text": "-2",
+          "is_correct": true
+        },
+        {
+          "text": "-1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Both mass and net force triple. What happens to acceleration?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "The factor of three cancels from F/m.",
+      "options": [
+        {
+          "text": "It rises ninefold",
+          "is_correct": false
+        },
+        {
+          "text": "It falls to one third",
+          "is_correct": false
+        },
+        {
+          "text": "It stays the same",
+          "is_correct": true
+        },
+        {
+          "text": "It triples",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A net force of 14 N produces acceleration 2 m/s². Find mass in kg.",
+      "pool": "Mass",
+      "explanation": "Mass is force divided by acceleration. 14/2 = 7.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "7",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

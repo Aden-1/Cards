@@ -1,0 +1,303 @@
+{
+  "id": "price-elasticity-of-demand-and-total-revenue-quiz",
+  "type": "quiz",
+  "title": "Price Elasticity of Demand and Total Revenue Practice Test",
+  "description": "Use absolute price elasticity, the midpoint method and changes in total revenue. Includes explanations for each answer.",
+  "tags": [
+    "economics",
+    "elasticity",
+    "microeconomics"
+  ],
+  "questions": [
+    {
+      "question": "In an elastic region, a small price increase causes what revenue change?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Quantity demanded falls proportionately more than price rises.",
+      "options": [
+        {
+          "text": "Revenue falls",
+          "is_correct": true
+        },
+        {
+          "text": "No change",
+          "is_correct": false
+        },
+        {
+          "text": "Revenue rises",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "When price falls 12%, quantity demanded rises 18%. Classify demand.",
+      "pool": "Classification",
+      "explanation": "The magnitude is 1.5. Compare it with 1.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Elastic",
+          "is_correct": true
+        },
+        {
+          "text": "Inelastic",
+          "is_correct": false
+        },
+        {
+          "text": "Unit elastic",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A stall sells 70 tickets at 7 dollars each. Find revenue in dollars.",
+      "pool": "Revenue",
+      "explanation": "Price times sales volume gives 7 × 70.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "490",
+          "is_correct": true
+        },
+        {
+          "text": "491",
+          "is_correct": false
+        },
+        {
+          "text": "-490",
+          "is_correct": false
+        },
+        {
+          "text": "489",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A 12% price rise reduces quantity demanded by 18%. Find the elasticity magnitude.",
+      "pool": "Magnitude",
+      "explanation": "Divide 18 by 12.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-1.5",
+          "is_correct": false
+        },
+        {
+          "text": "2.5",
+          "is_correct": false
+        },
+        {
+          "text": "0.5",
+          "is_correct": false
+        },
+        {
+          "text": "1.5",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Price rises from 9 to 11 while sales fall from 120 to 80. Find absolute midpoint elasticity.",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Price changes by 2/10. Quantity changes by 40/100 in magnitude. Divide 0.4 by 0.2.",
+      "options": [
+        {
+          "text": "0.5",
+          "is_correct": false
+        },
+        {
+          "text": "2",
+          "is_correct": true
+        },
+        {
+          "text": "4",
+          "is_correct": false
+        },
+        {
+          "text": "1",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Price goes from 65 to 135. Give the midpoint percent increase as a number.",
+      "pool": "Midpoint",
+      "explanation": "Divide 70 by the midpoint 100, then express it as a percent.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "70",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Sales change from 70 items at 4 dollars to 35 items at 6 dollars. Give the signed revenue change in dollars.",
+      "pool": "Change",
+      "explanation": "New revenue 210 minus old revenue 280 gives -70.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-70",
+          "is_correct": true
+        },
+        {
+          "text": "70",
+          "is_correct": false
+        },
+        {
+          "text": "-69",
+          "is_correct": false
+        },
+        {
+          "text": "-71",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Elasticity magnitude is 2.5. For a 14% price cut, what is the implied percent rise in quantity using that elasticity? Enter a number.",
+      "pool": "Response",
+      "explanation": "Multiply 14 by 2.5.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "35",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A stall sells 60 tickets at 6 dollars each. Find revenue in dollars.",
+      "pool": "Revenue",
+      "explanation": "Price times sales volume gives 6 × 60.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-360",
+          "is_correct": false
+        },
+        {
+          "text": "361",
+          "is_correct": false
+        },
+        {
+          "text": "359",
+          "is_correct": false
+        },
+        {
+          "text": "360",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Sales change from 60 items at 4 dollars to 30 items at 6 dollars. Give the signed revenue change in dollars.",
+      "pool": "Change",
+      "explanation": "New revenue 180 minus old revenue 240 gives -60.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-59",
+          "is_correct": false
+        },
+        {
+          "text": "-61",
+          "is_correct": false
+        },
+        {
+          "text": "60",
+          "is_correct": false
+        },
+        {
+          "text": "-60",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "When price falls 14%, quantity demanded rises 35%. Classify demand.",
+      "pool": "Classification",
+      "explanation": "The magnitude is 2.5. Compare it with 1.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Inelastic",
+          "is_correct": false
+        },
+        {
+          "text": "Unit elastic",
+          "is_correct": false
+        },
+        {
+          "text": "Elastic",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Price goes from 70 to 130. Give the midpoint percent increase as a number.",
+      "pool": "Midpoint",
+      "explanation": "Divide 60 by the midpoint 100, then express it as a percent.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "60",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Elasticity magnitude is 1.5. For a 12% price cut, what is the implied percent rise in quantity using that elasticity? Enter a number.",
+      "pool": "Response",
+      "explanation": "Multiply 12 by 1.5.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "18",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A 14% price rise reduces quantity demanded by 35%. Find the elasticity magnitude.",
+      "pool": "Magnitude",
+      "explanation": "Divide 35 by 14.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "2.5",
+          "is_correct": true
+        },
+        {
+          "text": "1.5",
+          "is_correct": false
+        },
+        {
+          "text": "-2.5",
+          "is_correct": false
+        },
+        {
+          "text": "3.5",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "id": "spanish-present-tense-regular-ar-er-and-ir-verbs-deck",
+  "type": "deck",
+  "title": "Spanish Present Tense: Regular -AR, -ER and -IR Verbs",
+  "description": "Build regular forms with hablar, comer, vivir, estudiar and aprender. Apply the endings to three new verbs.",
+  "tags": [
+    "spanish",
+    "present tense",
+    "conjugation",
+    "regular verbs"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Yo ___ en la radio. (hablar, present indicative)",
+      "answers": [
+        "hablo"
+      ]
+    },
+    {
+      "question": "Tú ___ en la radio. (hablar, present indicative)",
+      "answers": [
+        "hablas"
+      ]
+    },
+    {
+      "question": "Ella ___ en la radio. (hablar, present indicative)",
+      "answers": [
+        "habla"
+      ]
+    },
+    {
+      "question": "Nosotros ___ en la radio. (hablar, present indicative)",
+      "answers": [
+        "hablamos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ en la radio. (hablar, present indicative)",
+      "answers": [
+        "habláis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ en la radio. (hablar, present indicative)",
+      "answers": [
+        "hablan"
+      ]
+    },
+    {
+      "question": "Yo ___ en el patio. (comer, present indicative)",
+      "answers": [
+        "como"
+      ]
+    },
+    {
+      "question": "Tú ___ en el patio. (comer, present indicative)",
+      "answers": [
+        "comes"
+      ]
+    },
+    {
+      "question": "Ella ___ en el patio. (comer, present indicative)",
+      "answers": [
+        "come"
+      ]
+    },
+    {
+      "question": "Nosotros ___ en el patio. (comer, present indicative)",
+      "answers": [
+        "comemos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ en el patio. (comer, present indicative)",
+      "answers": [
+        "coméis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ en el patio. (comer, present indicative)",
+      "answers": [
+        "comen"
+      ]
+    },
+    {
+      "question": "Yo ___ cerca del río. (vivir, present indicative)",
+      "answers": [
+        "vivo"
+      ]
+    },
+    {
+      "question": "Tú ___ cerca del río. (vivir, present indicative)",
+      "answers": [
+        "vives"
+      ]
+    },
+    {
+      "question": "Ella ___ cerca del río. (vivir, present indicative)",
+      "answers": [
+        "vive"
+      ]
+    },
+    {
+      "question": "Nosotros ___ cerca del río. (vivir, present indicative)",
+      "answers": [
+        "vivimos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ cerca del río. (vivir, present indicative)",
+      "answers": [
+        "vivís"
+      ]
+    },
+    {
+      "question": "Ustedes ___ cerca del río. (vivir, present indicative)",
+      "answers": [
+        "viven"
+      ]
+    },
+    {
+      "question": "Yo ___ por la noche. (estudiar, present indicative)",
+      "answers": [
+        "estudio"
+      ]
+    },
+    {
+      "question": "Tú ___ por la noche. (estudiar, present indicative)",
+      "answers": [
+        "estudias"
+      ]
+    },
+    {
+      "question": "Ella ___ por la noche. (estudiar, present indicative)",
+      "answers": [
+        "estudia"
+      ]
+    },
+    {
+      "question": "Nosotros ___ por la noche. (estudiar, present indicative)",
+      "answers": [
+        "estudiamos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ por la noche. (estudiar, present indicative)",
+      "answers": [
+        "estudiáis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ por la noche. (estudiar, present indicative)",
+      "answers": [
+        "estudian"
+      ]
+    },
+    {
+      "question": "Yo ___ una canción nueva. (aprender, present indicative)",
+      "answers": [
+        "aprendo"
+      ]
+    },
+    {
+      "question": "Tú ___ una canción nueva. (aprender, present indicative)",
+      "answers": [
+        "aprendes"
+      ]
+    },
+    {
+      "question": "Ella ___ una canción nueva. (aprender, present indicative)",
+      "answers": [
+        "aprende"
+      ]
+    },
+    {
+      "question": "Nosotros ___ una canción nueva. (aprender, present indicative)",
+      "answers": [
+        "aprendemos"
+      ]
+    },
+    {
+      "question": "Vosotros ___ una canción nueva. (aprender, present indicative)",
+      "answers": [
+        "aprendéis"
+      ]
+    },
+    {
+      "question": "Ustedes ___ una canción nueva. (aprender, present indicative)",
+      "answers": [
+        "aprenden"
+      ]
+    }
+  ]
+}

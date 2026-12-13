@@ -1,0 +1,160 @@
+{
+  "id": "work-kinetic-energy-and-average-power-deck",
+  "type": "deck",
+  "title": "Work, Kinetic Energy and Average Power",
+  "description": "Calculate energy transfer, identify negative work and compare equal work done over different times.",
+  "tags": [
+    "physics",
+    "work",
+    "energy",
+    "power"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "A constant 10 N pull moves a cart 3 m along the pull. Find work by the pull in joules.",
+      "answers": [
+        "30"
+      ]
+    },
+    {
+      "question": "A 2 N drag force acts opposite a 4 m displacement. Give work by drag in joules.",
+      "answers": [
+        "-8"
+      ]
+    },
+    {
+      "question": "A 4 kg toy cart moves at 3 m/s. Find kinetic energy in joules.",
+      "answers": [
+        "18"
+      ]
+    },
+    {
+      "question": "A motor does 40 J in 4 s. Find average power in watts.",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Kinetic energy falls from 30 J to 10 J. Give net work in joules.",
+      "answers": [
+        "-20"
+      ]
+    },
+    {
+      "question": "An object has 3 J of kinetic energy. Its speed triples at fixed mass. Find its new energy in joules.",
+      "answers": [
+        "27"
+      ]
+    },
+    {
+      "question": "A constant 15 N pull moves a cart 4 m along the pull. Find work by the pull in joules.",
+      "answers": [
+        "60"
+      ]
+    },
+    {
+      "question": "A 3 N drag force acts opposite a 5 m displacement. Give work by drag in joules.",
+      "answers": [
+        "-15"
+      ]
+    },
+    {
+      "question": "A 6 kg toy cart moves at 4 m/s. Find kinetic energy in joules.",
+      "answers": [
+        "48"
+      ]
+    },
+    {
+      "question": "A motor does 75 J in 5 s. Find average power in watts.",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "Kinetic energy falls from 60 J to 15 J. Give net work in joules.",
+      "answers": [
+        "-45"
+      ]
+    },
+    {
+      "question": "An object has 4 J of kinetic energy. Its speed triples at fixed mass. Find its new energy in joules.",
+      "answers": [
+        "36"
+      ]
+    },
+    {
+      "question": "A constant 20 N pull moves a cart 5 m along the pull. Find work by the pull in joules.",
+      "answers": [
+        "100"
+      ]
+    },
+    {
+      "question": "A 4 N drag force acts opposite a 6 m displacement. Give work by drag in joules.",
+      "answers": [
+        "-24"
+      ]
+    },
+    {
+      "question": "A 8 kg toy cart moves at 5 m/s. Find kinetic energy in joules.",
+      "answers": [
+        "100"
+      ]
+    },
+    {
+      "question": "A motor does 120 J in 6 s. Find average power in watts.",
+      "answers": [
+        "20"
+      ]
+    },
+    {
+      "question": "Kinetic energy falls from 100 J to 20 J. Give net work in joules.",
+      "answers": [
+        "-80"
+      ]
+    },
+    {
+      "question": "An object has 5 J of kinetic energy. Its speed triples at fixed mass. Find its new energy in joules.",
+      "answers": [
+        "45"
+      ]
+    },
+    {
+      "question": "A constant 25 N pull moves a cart 6 m along the pull. Find work by the pull in joules.",
+      "answers": [
+        "150"
+      ]
+    },
+    {
+      "question": "A 5 N drag force acts opposite a 7 m displacement. Give work by drag in joules.",
+      "answers": [
+        "-35"
+      ]
+    },
+    {
+      "question": "A 10 kg toy cart moves at 6 m/s. Find kinetic energy in joules.",
+      "answers": [
+        "180"
+      ]
+    },
+    {
+      "question": "A motor does 175 J in 7 s. Find average power in watts.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "Kinetic energy falls from 150 J to 25 J. Give net work in joules.",
+      "answers": [
+        "-125"
+      ]
+    },
+    {
+      "question": "An object has 6 J of kinetic energy. Its speed triples at fixed mass. Find its new energy in joules.",
+      "answers": [
+        "54"
+      ]
+    }
+  ]
+}

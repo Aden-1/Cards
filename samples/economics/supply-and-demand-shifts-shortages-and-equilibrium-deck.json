@@ -1,0 +1,135 @@
+{
+  "id": "supply-and-demand-shifts-shortages-and-equilibrium-deck",
+  "type": "deck",
+  "title": "Supply and Demand: Shifts, Shortages and Equilibrium",
+  "description": "Predict market outcomes when one condition changes and distinguish a shift from movement along a curve.",
+  "tags": [
+    "economics",
+    "microeconomics",
+    "supply and demand"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "More families move to town. Consider rental homes. Which curve shifts and how?",
+      "answers": [
+        "Demand increases"
+      ]
+    },
+    {
+      "question": "Coffee becomes more expensive. Consider tea, a substitute. Which curve shifts and how?",
+      "answers": [
+        "Demand increases"
+      ]
+    },
+    {
+      "question": "Printing becomes cheaper. Consider paperback books. Which curve shifts and how?",
+      "answers": [
+        "Supply increases"
+      ]
+    },
+    {
+      "question": "A freeze destroys part of the peach harvest. Consider peaches. Which curve shifts and how?",
+      "answers": [
+        "Supply decreases"
+      ]
+    },
+    {
+      "question": "A local college grows. Consider student bus passes. Which curve shifts and how?",
+      "answers": [
+        "Demand increases"
+      ]
+    },
+    {
+      "question": "The price of cameras rises. Consider compatible lenses, a complement. Which curve shifts and how?",
+      "answers": [
+        "Demand decreases"
+      ]
+    },
+    {
+      "question": "New firms enter the local bicycle market. Which curve shifts and how?",
+      "answers": [
+        "Supply increases"
+      ]
+    },
+    {
+      "question": "Cotton costs rise. Consider cotton towels. Which curve shifts and how?",
+      "answers": [
+        "Supply decreases"
+      ]
+    },
+    {
+      "question": "Income rises. Consider a normal good. Which curve shifts and how?",
+      "answers": [
+        "Demand increases"
+      ]
+    },
+    {
+      "question": "Income rises. Consider an inferior good. Which curve shifts and how?",
+      "answers": [
+        "Demand decreases"
+      ]
+    },
+    {
+      "question": "A new loom increases the fabric each worker produces. Consider fabric. Which curve shifts and how?",
+      "answers": [
+        "Supply increases"
+      ]
+    },
+    {
+      "question": "Two bakeries close. Consider bread in their town. Which curve shifts and how?",
+      "answers": [
+        "Supply decreases"
+      ]
+    },
+    {
+      "question": "A tea trend increases interest in loose leaves. Consider loose tea. What happens to equilibrium price and quantity?",
+      "answers": [
+        "Price rises, quantity rises"
+      ]
+    },
+    {
+      "question": "Buyers lose interest in paper calendars. Consider calendars. What happens to equilibrium price and quantity?",
+      "answers": [
+        "Price falls, quantity falls"
+      ]
+    },
+    {
+      "question": "Fuel for delivery vans gets cheaper. Consider delivery services. What happens to equilibrium price and quantity?",
+      "answers": [
+        "Price falls, quantity rises"
+      ]
+    },
+    {
+      "question": "A key input becomes scarce and more expensive. Consider the finished product. What happens to equilibrium price and quantity?",
+      "answers": [
+        "Price rises, quantity falls"
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 30 units and sellers offer 27. Identify the gap.",
+      "answers": [
+        "Shortage of 3"
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 37 units and sellers offer 42. Identify the gap.",
+      "answers": [
+        "Surplus of 5"
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 44 units and sellers offer 39. Identify the gap.",
+      "answers": [
+        "Shortage of 5"
+      ]
+    },
+    {
+      "question": "At the posted price buyers want 51 units and sellers offer 58. Identify the gap.",
+      "answers": [
+        "Surplus of 7"
+      ]
+    }
+  ]
+}

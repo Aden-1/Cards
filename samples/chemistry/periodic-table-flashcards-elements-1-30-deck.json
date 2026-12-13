@@ -1,0 +1,196 @@
+{
+  "id": "periodic-table-flashcards-elements-1-30-deck",
+  "type": "deck",
+  "title": "Periodic Table Flashcards: Elements 1–30",
+  "description": "Learn the names and symbols from hydrogen through zinc. Identify elements by their proton counts.",
+  "tags": [
+    "chemistry",
+    "periodic table",
+    "element symbols",
+    "atomic number"
+  ],
+  "sortable": true,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Write the symbol for hydrogen, element 1.",
+      "answers": [
+        "H"
+      ]
+    },
+    {
+      "question": "Write the symbol for helium, element 2.",
+      "answers": [
+        "He"
+      ]
+    },
+    {
+      "question": "Write the symbol for lithium, element 3.",
+      "answers": [
+        "Li"
+      ]
+    },
+    {
+      "question": "Write the symbol for beryllium, element 4.",
+      "answers": [
+        "Be"
+      ]
+    },
+    {
+      "question": "Write the symbol for boron, element 5.",
+      "answers": [
+        "B"
+      ]
+    },
+    {
+      "question": "Write the symbol for carbon, element 6.",
+      "answers": [
+        "C"
+      ]
+    },
+    {
+      "question": "Write the symbol for nitrogen, element 7.",
+      "answers": [
+        "N"
+      ]
+    },
+    {
+      "question": "Write the symbol for oxygen, element 8.",
+      "answers": [
+        "O"
+      ]
+    },
+    {
+      "question": "Write the symbol for fluorine, element 9.",
+      "answers": [
+        "F"
+      ]
+    },
+    {
+      "question": "Write the symbol for neon, element 10.",
+      "answers": [
+        "Ne"
+      ]
+    },
+    {
+      "question": "Write the symbol for sodium, element 11.",
+      "answers": [
+        "Na"
+      ]
+    },
+    {
+      "question": "Write the symbol for magnesium, element 12.",
+      "answers": [
+        "Mg"
+      ]
+    },
+    {
+      "question": "Write the symbol for aluminium (aluminum), element 13.",
+      "answers": [
+        "Al"
+      ]
+    },
+    {
+      "question": "Write the symbol for silicon, element 14.",
+      "answers": [
+        "Si"
+      ]
+    },
+    {
+      "question": "Write the symbol for phosphorus, element 15.",
+      "answers": [
+        "P"
+      ]
+    },
+    {
+      "question": "Write the symbol for sulfur (sulphur), element 16.",
+      "answers": [
+        "S"
+      ]
+    },
+    {
+      "question": "Write the symbol for chlorine, element 17.",
+      "answers": [
+        "Cl"
+      ]
+    },
+    {
+      "question": "Write the symbol for argon, element 18.",
+      "answers": [
+        "Ar"
+      ]
+    },
+    {
+      "question": "Write the symbol for potassium, element 19.",
+      "answers": [
+        "K"
+      ]
+    },
+    {
+      "question": "Write the symbol for calcium, element 20.",
+      "answers": [
+        "Ca"
+      ]
+    },
+    {
+      "question": "Write the symbol for scandium, element 21.",
+      "answers": [
+        "Sc"
+      ]
+    },
+    {
+      "question": "Write the symbol for titanium, element 22.",
+      "answers": [
+        "Ti"
+      ]
+    },
+    {
+      "question": "Write the symbol for vanadium, element 23.",
+      "answers": [
+        "V"
+      ]
+    },
+    {
+      "question": "Write the symbol for chromium, element 24.",
+      "answers": [
+        "Cr"
+      ]
+    },
+    {
+      "question": "Write the symbol for manganese, element 25.",
+      "answers": [
+        "Mn"
+      ]
+    },
+    {
+      "question": "Write the symbol for iron, element 26.",
+      "answers": [
+        "Fe"
+      ]
+    },
+    {
+      "question": "Write the symbol for cobalt, element 27.",
+      "answers": [
+        "Co"
+      ]
+    },
+    {
+      "question": "Write the symbol for nickel, element 28.",
+      "answers": [
+        "Ni"
+      ]
+    },
+    {
+      "question": "Write the symbol for copper, element 29.",
+      "answers": [
+        "Cu"
+      ]
+    },
+    {
+      "question": "Write the symbol for zinc, element 30.",
+      "answers": [
+        "Zn"
+      ]
+    }
+  ]
+}

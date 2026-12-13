@@ -1,0 +1,358 @@
+{
+  "id": "classical-conditioning-cues-responses-and-learning-quiz",
+  "type": "quiz",
+  "title": "Classical Conditioning: Cues, Responses and Learning Practice Test",
+  "description": "Label each event in a learning sequence and distinguish changes in a learned response. Includes explanations for each answer.",
+  "tags": [
+    "psychology",
+    "classical conditioning",
+    "learning"
+  ],
+  "questions": [
+    {
+      "question": "A taste of lemon directly causes salivation before learning. Label the salivation.",
+      "pool": "Stimulus or response",
+      "explanation": "The reaction is elicited by the original natural trigger.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Unconditioned response",
+          "is_correct": true
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Two similar lights appear. Only the light paired with an air puff now triggers blinking. What is this evidence of?",
+      "pool": "Patterns of learning",
+      "explanation": "Responding is selective for cues with different predictive histories.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Spontaneous recovery",
+          "is_correct": false
+        },
+        {
+          "text": "Discrimination",
+          "is_correct": true
+        },
+        {
+          "text": "Acquisition",
+          "is_correct": false
+        },
+        {
+          "text": "Generalization",
+          "is_correct": false
+        },
+        {
+          "text": "Extinction",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A child flinches at a pattern that previously predicted a loud buzzer. Classify the flinch to the pattern.",
+      "pool": "Stimulus or response",
+      "explanation": "This reaction is elicited by a learned predictor.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Unconditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned response",
+          "is_correct": true
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A melody repeatedly preceded a sour taste. Now the listener salivates to the melody alone. Label that reaction.",
+      "pool": "Stimulus or response",
+      "explanation": "This reaction is elicited by a learned predictor.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Unconditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned response",
+          "is_correct": true
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "The response first grows stronger over successive reliable tone–food pairings. Which process?",
+      "pool": "Patterns of learning",
+      "explanation": "The cue is gaining predictive value during initial learning.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Generalization",
+          "is_correct": false
+        },
+        {
+          "text": "Extinction",
+          "is_correct": false
+        },
+        {
+          "text": "Spontaneous recovery",
+          "is_correct": false
+        },
+        {
+          "text": "Discrimination",
+          "is_correct": false
+        },
+        {
+          "text": "Acquisition",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A blue square repeatedly precedes a startling noise. It now evokes a flinch. Label the square.",
+      "pool": "Stimulus or response",
+      "explanation": "The once-neutral signal now predicts the natural trigger.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Conditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": true
+        },
+        {
+          "text": "Unconditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "After a pause following extinction, a dog briefly responds to the old food signal. What process fits?",
+      "pool": "Patterns of learning",
+      "explanation": "A weakened response returns after a rest without renewed pairing.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Extinction",
+          "is_correct": false
+        },
+        {
+          "text": "Spontaneous recovery",
+          "is_correct": true
+        },
+        {
+          "text": "Generalization",
+          "is_correct": false
+        },
+        {
+          "text": "Acquisition",
+          "is_correct": false
+        },
+        {
+          "text": "Discrimination",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A tone has come to predict a lemon taste. The tone alone prompts salivation. What is the tone?",
+      "pool": "Stimulus or response",
+      "explanation": "The once-neutral signal now predicts the natural trigger.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": true
+        },
+        {
+          "text": "Unconditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned response",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A bright light naturally causes pupil constriction. Classify the constriction.",
+      "pool": "Stimulus or response",
+      "explanation": "The reaction is elicited by the original natural trigger.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Unconditioned response",
+          "is_correct": true
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A tone is played alone across many trials. A previously learned response to it weakens. What is this called?",
+      "pool": "Patterns of learning",
+      "explanation": "The previously predictive cue occurs repeatedly without the expected event and responding declines.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Generalization",
+          "is_correct": false
+        },
+        {
+          "text": "Extinction",
+          "is_correct": true
+        },
+        {
+          "text": "Discrimination",
+          "is_correct": false
+        },
+        {
+          "text": "Acquisition",
+          "is_correct": false
+        },
+        {
+          "text": "Spontaneous recovery",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A sudden loud noise causes a natural startle. Label the noise.",
+      "pool": "Stimulus or response",
+      "explanation": "The event triggers a reaction without prior pairing.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Conditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": true
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned response",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Food naturally produces salivation before any cue training. What role does the food play?",
+      "pool": "Stimulus or response",
+      "explanation": "The event triggers a reaction without prior pairing.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Unconditioned stimulus",
+          "is_correct": true
+        },
+        {
+          "text": "Conditioned stimulus",
+          "is_correct": false
+        },
+        {
+          "text": "Conditioned response",
+          "is_correct": false
+        },
+        {
+          "text": "Unconditioned response",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "After training with one shade of green, several nearby shades trigger the response. Identify the process.",
+      "pool": "Patterns of learning",
+      "explanation": "Responding transfers to a similar cue.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Acquisition",
+          "is_correct": false
+        },
+        {
+          "text": "Spontaneous recovery",
+          "is_correct": false
+        },
+        {
+          "text": "Extinction",
+          "is_correct": false
+        },
+        {
+          "text": "Generalization",
+          "is_correct": true
+        },
+        {
+          "text": "Discrimination",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

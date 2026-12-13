@@ -1,0 +1,356 @@
+{
+  "id": "spanish-present-tense-regular-ar-er-and-ir-verbs-quiz",
+  "type": "quiz",
+  "title": "Spanish Present Tense: Regular -AR, -ER and -IR Verbs Practice Test",
+  "description": "Build regular forms with hablar, comer, vivir, estudiar and aprender. Apply the endings to three new verbs. Check each answer with an explanation.",
+  "tags": [
+    "spanish",
+    "present tense",
+    "conjugation",
+    "regular verbs"
+  ],
+  "questions": [
+    {
+      "question": "Nosotros ___ pan fresco. (comprar, present indicative)",
+      "pool": "-ar",
+      "explanation": "Nosotros takes the first-person plural form. Keep compr- and add -amos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "compran",
+          "is_correct": false
+        },
+        {
+          "text": "compramos",
+          "is_correct": true
+        },
+        {
+          "text": "compráis",
+          "is_correct": false
+        },
+        {
+          "text": "compro",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ella ___ agua con limón. (beber, present indicative)",
+      "pool": "-er",
+      "explanation": "Ella takes the third-person singular form. Keep beb- and add -e.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bebe",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotros ___ agua con limón. (beber, present indicative)",
+      "pool": "-er",
+      "explanation": "Vosotros takes the informal plural vosotros form. Keep beb- and add -éis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bebéis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nosotros ___ la ventana. (abrir, present indicative)",
+      "pool": "-ir",
+      "explanation": "Nosotros takes the first-person plural form. Keep abr- and add -imos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "abro",
+          "is_correct": false
+        },
+        {
+          "text": "abrís",
+          "is_correct": false
+        },
+        {
+          "text": "abrimos",
+          "is_correct": true
+        },
+        {
+          "text": "abren",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ la ventana. (abrir, present indicative)",
+      "pool": "-ir",
+      "explanation": "Yo takes the first-person singular form. Keep abr- and add -o.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "abro",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ pan fresco. (comprar, present indicative)",
+      "pool": "-ar",
+      "explanation": "Yo takes the first-person singular form. Keep compr- and add -o.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "compro",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotros ___ la ventana. (abrir, present indicative)",
+      "pool": "-ir",
+      "explanation": "Vosotros takes the informal plural vosotros form. Keep abr- and add -ís.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "abrís",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ la ventana. (abrir, present indicative)",
+      "pool": "-ir",
+      "explanation": "Tú takes the informal singular tú form. Keep abr- and add -es.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "abrís",
+          "is_correct": false
+        },
+        {
+          "text": "abres",
+          "is_correct": true
+        },
+        {
+          "text": "abrimos",
+          "is_correct": false
+        },
+        {
+          "text": "abre",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Yo ___ agua con limón. (beber, present indicative)",
+      "pool": "-er",
+      "explanation": "Yo takes the first-person singular form. Keep beb- and add -o.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bebo",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ pan fresco. (comprar, present indicative)",
+      "pool": "-ar",
+      "explanation": "Tú takes the informal singular tú form. Keep compr- and add -as.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "compras",
+          "is_correct": true
+        },
+        {
+          "text": "compráis",
+          "is_correct": false
+        },
+        {
+          "text": "compramos",
+          "is_correct": false
+        },
+        {
+          "text": "compra",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ustedes ___ pan fresco. (comprar, present indicative)",
+      "pool": "-ar",
+      "explanation": "Ustedes takes the third-person plural form. Keep compr- and add -an.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "compra",
+          "is_correct": false
+        },
+        {
+          "text": "compran",
+          "is_correct": true
+        },
+        {
+          "text": "compro",
+          "is_correct": false
+        },
+        {
+          "text": "compras",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ella ___ la ventana. (abrir, present indicative)",
+      "pool": "-ir",
+      "explanation": "Ella takes the third-person singular form. Keep abr- and add -e.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "abre",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vosotros ___ pan fresco. (comprar, present indicative)",
+      "pool": "-ar",
+      "explanation": "Vosotros takes the informal plural vosotros form. Keep compr- and add -áis.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "compráis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Ustedes ___ agua con limón. (beber, present indicative)",
+      "pool": "-er",
+      "explanation": "Ustedes takes the third-person plural form. Keep beb- and add -en.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "bebes",
+          "is_correct": false
+        },
+        {
+          "text": "bebo",
+          "is_correct": false
+        },
+        {
+          "text": "bebe",
+          "is_correct": false
+        },
+        {
+          "text": "beben",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tú ___ agua con limón. (beber, present indicative)",
+      "pool": "-er",
+      "explanation": "Tú takes the informal singular tú form. Keep beb- and add -es.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "bebéis",
+          "is_correct": false
+        },
+        {
+          "text": "bebes",
+          "is_correct": true
+        },
+        {
+          "text": "bebemos",
+          "is_correct": false
+        },
+        {
+          "text": "bebe",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Ustedes ___ la ventana. (abrir, present indicative)",
+      "pool": "-ir",
+      "explanation": "Ustedes takes the third-person plural form. Keep abr- and add -en.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "abres",
+          "is_correct": false
+        },
+        {
+          "text": "abro",
+          "is_correct": false
+        },
+        {
+          "text": "abre",
+          "is_correct": false
+        },
+        {
+          "text": "abren",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Ella ___ pan fresco. (comprar, present indicative)",
+      "pool": "-ar",
+      "explanation": "Ella takes the third-person singular form. Keep compr- and add -a.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "compra",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nosotros ___ agua con limón. (beber, present indicative)",
+      "pool": "-er",
+      "explanation": "Nosotros takes the first-person plural form. Keep beb- and add -emos.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "bebemos",
+          "is_correct": true
+        },
+        {
+          "text": "bebéis",
+          "is_correct": false
+        },
+        {
+          "text": "bebo",
+          "is_correct": false
+        },
+        {
+          "text": "beben",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

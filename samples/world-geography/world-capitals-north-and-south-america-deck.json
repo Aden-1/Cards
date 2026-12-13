@@ -1,0 +1,148 @@
+{
+  "id": "world-capitals-north-and-south-america-deck",
+  "type": "deck",
+  "title": "World Capitals: North and South America",
+  "description": "Learn 21 selected country and capital pairs for North and South America. Practice both directions.",
+  "tags": [
+    "geography",
+    "world capitals",
+    "countries",
+    "north and south america"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Canada • Name the national capital.",
+      "answers": [
+        "Ottawa"
+      ]
+    },
+    {
+      "question": "United States • Name the national capital.",
+      "answers": [
+        "Washington, D.C.",
+        "Washington DC",
+        "Washington, DC"
+      ]
+    },
+    {
+      "question": "Mexico • Name the national capital.",
+      "answers": [
+        "Mexico City"
+      ]
+    },
+    {
+      "question": "Belize • Name the national capital.",
+      "answers": [
+        "Belmopan"
+      ]
+    },
+    {
+      "question": "Guatemala • Name the national capital.",
+      "answers": [
+        "Guatemala City"
+      ]
+    },
+    {
+      "question": "El Salvador • Name the national capital.",
+      "answers": [
+        "San Salvador"
+      ]
+    },
+    {
+      "question": "Honduras • Name the national capital.",
+      "answers": [
+        "Tegucigalpa"
+      ]
+    },
+    {
+      "question": "Nicaragua • Name the national capital.",
+      "answers": [
+        "Managua"
+      ]
+    },
+    {
+      "question": "Costa Rica • Name the national capital.",
+      "answers": [
+        "San José",
+        "San Jose"
+      ]
+    },
+    {
+      "question": "Panama • Name the national capital.",
+      "answers": [
+        "Panama City"
+      ]
+    },
+    {
+      "question": "Argentina • Name the national capital.",
+      "answers": [
+        "Buenos Aires"
+      ]
+    },
+    {
+      "question": "Brazil • Name the national capital.",
+      "answers": [
+        "Brasília",
+        "Brasilia"
+      ]
+    },
+    {
+      "question": "Chile • Name the national capital.",
+      "answers": [
+        "Santiago"
+      ]
+    },
+    {
+      "question": "Colombia • Name the national capital.",
+      "answers": [
+        "Bogotá",
+        "Bogota"
+      ]
+    },
+    {
+      "question": "Ecuador • Name the national capital.",
+      "answers": [
+        "Quito"
+      ]
+    },
+    {
+      "question": "Guyana • Name the national capital.",
+      "answers": [
+        "Georgetown"
+      ]
+    },
+    {
+      "question": "Paraguay • Name the national capital.",
+      "answers": [
+        "Asunción",
+        "Asuncion"
+      ]
+    },
+    {
+      "question": "Peru • Name the national capital.",
+      "answers": [
+        "Lima"
+      ]
+    },
+    {
+      "question": "Suriname • Name the national capital.",
+      "answers": [
+        "Paramaribo"
+      ]
+    },
+    {
+      "question": "Uruguay • Name the national capital.",
+      "answers": [
+        "Montevideo"
+      ]
+    },
+    {
+      "question": "Venezuela • Name the national capital.",
+      "answers": [
+        "Caracas"
+      ]
+    }
+  ]
+}

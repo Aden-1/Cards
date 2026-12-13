@@ -1,0 +1,12 @@
+{
+  "id": "physics-collection",
+  "type": "collection",
+  "title": "Physics: Motion, Forces and Energy",
+  "description": "Follow motion in one dimension, relate net force to acceleration and calculate work, energy and power.",
+  "decks": [
+    "speed-velocity-and-displacement-deck",
+    "constant-acceleration-kinematics-in-one-dimension-deck",
+    "newtons-second-law-net-force-mass-and-acceleration-deck",
+    "work-kinetic-energy-and-average-power-deck"
+  ]
+}

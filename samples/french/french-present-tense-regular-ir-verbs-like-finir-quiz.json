@@ -1,0 +1,356 @@
+{
+  "id": "french-present-tense-regular-ir-verbs-like-finir-quiz",
+  "type": "quiz",
+  "title": "French Present Tense: Regular -IR Verbs Like Finir Practice Test",
+  "description": "Conjugate finir, choisir, réussir, réfléchir, bâtir, grandir with six subject forms and apply them in French sentences. Includes explanations for each answer.",
+  "tags": [
+    "french",
+    "present tense",
+    "conjugation",
+    "-ir"
+  ],
+  "questions": [
+    {
+      "question": "Je ___ le test. (réussir, présent)",
+      "pool": "réussir",
+      "explanation": "The stem réuss- takes -is with je.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "réussis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ vite. (grandir, présent)",
+      "pool": "grandir",
+      "explanation": "The stem grand- takes -issons with nous.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "grandissons",
+          "is_correct": true
+        },
+        {
+          "text": "grandissez",
+          "is_correct": false
+        },
+        {
+          "text": "grandit",
+          "is_correct": false
+        },
+        {
+          "text": "grandis",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ une place. (choisir, présent)",
+      "pool": "choisir",
+      "explanation": "The stem chois- takes -issons with nous.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "choisis",
+          "is_correct": false
+        },
+        {
+          "text": "choisissez",
+          "is_correct": false
+        },
+        {
+          "text": "choisit",
+          "is_correct": false
+        },
+        {
+          "text": "choisissons",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ à la question. (réfléchir, présent)",
+      "pool": "réfléchir",
+      "explanation": "The stem réfléch- takes -is with tu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "réfléchissez",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchissons",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchit",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ vite. (grandir, présent)",
+      "pool": "grandir",
+      "explanation": "The stem grand- takes -issent with ils.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "grandis",
+          "is_correct": false
+        },
+        {
+          "text": "grandissent",
+          "is_correct": true
+        },
+        {
+          "text": "grandit",
+          "is_correct": false
+        },
+        {
+          "text": "grandissons",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ à la question. (réfléchir, présent)",
+      "pool": "réfléchir",
+      "explanation": "The stem réfléch- takes -issons with nous.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "réfléchis",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchit",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchissez",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchissons",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ une cabane. (bâtir, présent)",
+      "pool": "bâtir",
+      "explanation": "The stem bât- takes -it with elle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bâtit",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ le test. (réussir, présent)",
+      "pool": "réussir",
+      "explanation": "The stem réuss- takes -it with elle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "réussit",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ une place. (choisir, présent)",
+      "pool": "choisir",
+      "explanation": "The stem chois- takes -is with tu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "choisit",
+          "is_correct": false
+        },
+        {
+          "text": "choisissez",
+          "is_correct": false
+        },
+        {
+          "text": "choisissons",
+          "is_correct": false
+        },
+        {
+          "text": "choisis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Je ___ le gâteau. (finir, présent)",
+      "pool": "finir",
+      "explanation": "The stem fin- takes -is with je.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "finis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ le gâteau. (finir, présent)",
+      "pool": "finir",
+      "explanation": "The stem fin- takes -issez with vous.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "finissez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ le gâteau. (finir, présent)",
+      "pool": "finir",
+      "explanation": "The stem fin- takes -it with elle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "finit",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Je ___ une cabane. (bâtir, présent)",
+      "pool": "bâtir",
+      "explanation": "The stem bât- takes -is with je.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bâtis",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ le test. (réussir, présent)",
+      "pool": "réussir",
+      "explanation": "The stem réuss- takes -issez with vous.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "réussissez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ une cabane. (bâtir, présent)",
+      "pool": "bâtir",
+      "explanation": "The stem bât- takes -issez with vous.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bâtissez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ vite. (grandir, présent)",
+      "pool": "grandir",
+      "explanation": "The stem grand- takes -is with tu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "grandissez",
+          "is_correct": false
+        },
+        {
+          "text": "grandit",
+          "is_correct": false
+        },
+        {
+          "text": "grandis",
+          "is_correct": true
+        },
+        {
+          "text": "grandissons",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ une place. (choisir, présent)",
+      "pool": "choisir",
+      "explanation": "The stem chois- takes -issent with ils.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "choisissons",
+          "is_correct": false
+        },
+        {
+          "text": "choisis",
+          "is_correct": false
+        },
+        {
+          "text": "choisit",
+          "is_correct": false
+        },
+        {
+          "text": "choisissent",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ à la question. (réfléchir, présent)",
+      "pool": "réfléchir",
+      "explanation": "The stem réfléch- takes -issent with ils.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "réfléchissons",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchissent",
+          "is_correct": true
+        },
+        {
+          "text": "réfléchis",
+          "is_correct": false
+        },
+        {
+          "text": "réfléchit",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "id": "standard-deviation-variance-and-z-scores-deck",
+  "type": "deck",
+  "title": "Standard Deviation, Variance and Z-Scores",
+  "description": "Choose the denominator, measure spread and compare scores on different scales.",
+  "tags": [
+    "statistics",
+    "standard deviation",
+    "variance",
+    "z scores"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "Find the sample variance of 16, 12, 14.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "An entire population has 5 values. Squared deviations from its mean sum to 20. Find its SD.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Mean 14, SD 2, score 10. Find z.",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Mean 20, SD 4, z = 2. Find the score.",
+      "answers": [
+        "28"
+      ]
+    },
+    {
+      "question": "Times have SD 5 seconds. Add 14 seconds to every time. Give the new SD in seconds.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "A sample of 5 has sum of squared deviations 64 about its mean. Find the sample SD.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Find the sample variance of 24, 18, 21.",
+      "answers": [
+        "9"
+      ]
+    },
+    {
+      "question": "An entire population has 6 values. Squared deviations from its mean sum to 54. Find its SD.",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "Mean 21, SD 3, score 25.5. Find z.",
+      "answers": [
+        "1.5"
+      ]
+    },
+    {
+      "question": "Mean 27, SD 6, z = -1.5. Find the score.",
+      "answers": [
+        "18"
+      ]
+    },
+    {
+      "question": "Times have SD 6 seconds. Add 21 seconds to every time. Give the new SD in seconds.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "A sample of 6 has sum of squared deviations 180 about its mean. Find the sample SD.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "Find the sample variance of 32, 24, 28.",
+      "answers": [
+        "16"
+      ]
+    },
+    {
+      "question": "An entire population has 7 values. Squared deviations from its mean sum to 112. Find its SD.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "Mean 28, SD 4, score 36. Find z.",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "Mean 34, SD 8, z = -2. Find the score.",
+      "answers": [
+        "18"
+      ]
+    },
+    {
+      "question": "Times have SD 7 seconds. Add 28 seconds to every time. Give the new SD in seconds.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "A sample of 7 has sum of squared deviations 384 about its mean. Find the sample SD.",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "Find the sample variance of 40, 30, 35.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "An entire population has 8 values. Squared deviations from its mean sum to 200. Find its SD.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "Mean 35, SD 5, score 30. Find z.",
+      "answers": [
+        "-1"
+      ]
+    },
+    {
+      "question": "Mean 41, SD 10, z = 1. Find the score.",
+      "answers": [
+        "51"
+      ]
+    },
+    {
+      "question": "Times have SD 8 seconds. Add 35 seconds to every time. Give the new SD in seconds.",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "A sample of 8 has sum of squared deviations 700 about its mean. Find the sample SD.",
+      "answers": [
+        "10"
+      ]
+    }
+  ]
+}

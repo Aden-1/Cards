@@ -1,0 +1,159 @@
+{
+  "id": "constant-acceleration-kinematics-in-one-dimension-deck",
+  "type": "deck",
+  "title": "Constant Acceleration: Kinematics in One Dimension",
+  "description": "Solve for time, displacement, acceleration and velocity with a defined positive direction.",
+  "tags": [
+    "physics",
+    "kinematics",
+    "acceleration"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "A cart starts at 3 m/s and accelerates at 2 m/s² for 2 s. Find final velocity in m/s.",
+      "answers": [
+        "7"
+      ]
+    },
+    {
+      "question": "A train slows uniformly from 7 to 3 m/s in 2 seconds. Give signed acceleration in m/s².",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Velocity rises from 3 to 7 m/s at 2 m/s². How many seconds pass?",
+      "answers": [
+        "2"
+      ]
+    },
+    {
+      "question": "A sled starts at rest with constant acceleration 4 m/s². Find displacement in meters after 2 s.",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "A tram accelerates uniformly from 3 to 7 m/s over 2 s. How far does it move in meters?",
+      "answers": [
+        "10"
+      ]
+    },
+    {
+      "question": "Starting at rest, a cart travels 4 m at constant acceleration 2 m/s². Find final speed in m/s.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "A cart starts at 4 m/s and accelerates at 3 m/s² for 3 s. Find final velocity in m/s.",
+      "answers": [
+        "13"
+      ]
+    },
+    {
+      "question": "A train slows uniformly from 13 to 4 m/s in 3 seconds. Give signed acceleration in m/s².",
+      "answers": [
+        "-3"
+      ]
+    },
+    {
+      "question": "Velocity rises from 4 to 13 m/s at 3 m/s². How many seconds pass?",
+      "answers": [
+        "3"
+      ]
+    },
+    {
+      "question": "A sled starts at rest with constant acceleration 6 m/s². Find displacement in meters after 3 s.",
+      "answers": [
+        "27"
+      ]
+    },
+    {
+      "question": "A tram accelerates uniformly from 4 to 13 m/s over 3 s. How far does it move in meters?",
+      "answers": [
+        "25.5"
+      ]
+    },
+    {
+      "question": "Starting at rest, a cart travels 9 m at constant acceleration 2 m/s². Find final speed in m/s.",
+      "answers": [
+        "6"
+      ]
+    },
+    {
+      "question": "A cart starts at 5 m/s and accelerates at 4 m/s² for 4 s. Find final velocity in m/s.",
+      "answers": [
+        "21"
+      ]
+    },
+    {
+      "question": "A train slows uniformly from 21 to 5 m/s in 4 seconds. Give signed acceleration in m/s².",
+      "answers": [
+        "-4"
+      ]
+    },
+    {
+      "question": "Velocity rises from 5 to 21 m/s at 4 m/s². How many seconds pass?",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "A sled starts at rest with constant acceleration 8 m/s². Find displacement in meters after 4 s.",
+      "answers": [
+        "64"
+      ]
+    },
+    {
+      "question": "A tram accelerates uniformly from 5 to 21 m/s over 4 s. How far does it move in meters?",
+      "answers": [
+        "52"
+      ]
+    },
+    {
+      "question": "Starting at rest, a cart travels 16 m at constant acceleration 2 m/s². Find final speed in m/s.",
+      "answers": [
+        "8"
+      ]
+    },
+    {
+      "question": "A cart starts at 6 m/s and accelerates at 2 m/s² for 5 s. Find final velocity in m/s.",
+      "answers": [
+        "16"
+      ]
+    },
+    {
+      "question": "A train slows uniformly from 16 to 6 m/s in 5 seconds. Give signed acceleration in m/s².",
+      "answers": [
+        "-2"
+      ]
+    },
+    {
+      "question": "Velocity rises from 6 to 16 m/s at 2 m/s². How many seconds pass?",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "A sled starts at rest with constant acceleration 4 m/s². Find displacement in meters after 5 s.",
+      "answers": [
+        "50"
+      ]
+    },
+    {
+      "question": "A tram accelerates uniformly from 6 to 16 m/s over 5 s. How far does it move in meters?",
+      "answers": [
+        "55"
+      ]
+    },
+    {
+      "question": "Starting at rest, a cart travels 25 m at constant acceleration 2 m/s². Find final speed in m/s.",
+      "answers": [
+        "10"
+      ]
+    }
+  ]
+}

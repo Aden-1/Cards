@@ -1,0 +1,315 @@
+{
+  "id": "opportunity-cost-and-comparative-advantage-quiz",
+  "type": "quiz",
+  "title": "Opportunity Cost and Comparative Advantage Practice Test",
+  "description": "Read production possibilities, compare trade-offs and judge exchange rates for two producers. Includes explanations for each answer.",
+  "tags": [
+    "economics",
+    "trade",
+    "comparative advantage"
+  ],
+  "questions": [
+    {
+      "question": "In equal time, one worker at B makes 9 trays and one at A makes 8. Which has absolute advantage in trays?",
+      "pool": "Absolute advantage",
+      "explanation": "Compare output directly. 9 exceeds 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "A",
+          "is_correct": false
+        },
+        {
+          "text": "Neither",
+          "is_correct": false
+        },
+        {
+          "text": "B",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "In one day A makes 48 bowls or 8 trays. B makes 63 bowls or 7 trays. Who has comparative advantage in bowls?",
+      "pool": "Comparative advantage",
+      "explanation": "A sacrifices 1/6 tray per bowl and B sacrifices 1/9. B gives up less.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "A",
+          "is_correct": false
+        },
+        {
+          "text": "Neither",
+          "is_correct": false
+        },
+        {
+          "text": "B",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "One day yields 63 bowls or 9 trays. How many bowls does one tray cost?",
+      "pool": "Trade-off",
+      "explanation": "Divide 63 by 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "-7",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A shop can make 8 desks or 48 chairs. Give the cost of one chair in desks as a fraction.",
+      "pool": "Reverse cost",
+      "explanation": "Divide 8 by 48 and reduce.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "1/6",
+          "is_correct": true
+        },
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "1/48",
+          "is_correct": false
+        },
+        {
+          "text": "1/7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "In equal time, one worker at A makes 8 trays and one at B makes 7. Which has absolute advantage in trays?",
+      "pool": "Absolute advantage",
+      "explanation": "Compare output directly. 8 exceeds 7.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "B",
+          "is_correct": false
+        },
+        {
+          "text": "Neither",
+          "is_correct": false
+        },
+        {
+          "text": "A",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A trades away 6 bowls per tray produced, B gives up 9. How many bowls of production are saved by moving 8 trays from B to A?",
+      "pool": "Specialization",
+      "explanation": "Save 3 bowls per tray on 8 trays.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "24",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "A tray costs A 6 bowls and B 9 bowls. Which rate in bowls per tray gives both a strict gain?",
+      "pool": "Exchange",
+      "explanation": "The price must be strictly between 6 and 9.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "6",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": true
+        },
+        {
+          "text": "9",
+          "is_correct": false
+        },
+        {
+          "text": "10",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A makes 10 mugs or 5 plates. B makes 6 mugs or 2 plates in equal time. Who has comparative advantage in mugs?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "One mug costs A half a plate but costs B only a third. A has the absolute advantage in mugs.",
+      "options": [
+        {
+          "text": "Neither",
+          "is_correct": false
+        },
+        {
+          "text": "A",
+          "is_correct": false
+        },
+        {
+          "text": "B",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "One day yields 48 bowls or 8 trays. How many bowls does one tray cost?",
+      "pool": "Trade-off",
+      "explanation": "Divide 48 by 8.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "-6",
+          "is_correct": false
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        },
+        {
+          "text": "6",
+          "is_correct": true
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A shop can make 9 desks or 63 chairs. Give the cost of one chair in desks as a fraction.",
+      "pool": "Reverse cost",
+      "explanation": "Divide 9 by 63 and reduce.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "1/8",
+          "is_correct": false
+        },
+        {
+          "text": "1/7",
+          "is_correct": true
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        },
+        {
+          "text": "1/63",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Both workshops give up exactly 4 cups per bowl. Who has comparative advantage in bowls?",
+      "pool": "Application",
+      "type": "static",
+      "answer_mode": "choice",
+      "explanation": "Their opportunity costs match. There is no lower-cost producer.",
+      "options": [
+        {
+          "text": "The larger workshop",
+          "is_correct": false
+        },
+        {
+          "text": "Neither",
+          "is_correct": true
+        },
+        {
+          "text": "The smaller workshop",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A tray costs A 7 bowls and B 10 bowls. Which rate in bowls per tray gives both a strict gain?",
+      "pool": "Exchange",
+      "explanation": "The price must be strictly between 7 and 10.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "10",
+          "is_correct": false
+        },
+        {
+          "text": "8",
+          "is_correct": true
+        },
+        {
+          "text": "11",
+          "is_correct": false
+        },
+        {
+          "text": "7",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "A trades away 7 bowls per tray produced, B gives up 10. How many bowls of production are saved by moving 9 trays from B to A?",
+      "pool": "Specialization",
+      "explanation": "Save 3 bowls per tray on 9 trays.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "27",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "In one day B makes 63 bowls or 9 trays. A makes 80 bowls or 8 trays. Who has comparative advantage in bowls?",
+      "pool": "Comparative advantage",
+      "explanation": "B sacrifices 1/7 tray per bowl and A sacrifices 1/10. A gives up less.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "Neither",
+          "is_correct": false
+        },
+        {
+          "text": "B",
+          "is_correct": false
+        },
+        {
+          "text": "A",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}

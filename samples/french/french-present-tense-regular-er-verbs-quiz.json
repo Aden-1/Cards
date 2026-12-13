@@ -1,0 +1,356 @@
+{
+  "id": "french-present-tense-regular-er-verbs-quiz",
+  "type": "quiz",
+  "title": "French Present Tense: Regular -ER Verbs Practice Test",
+  "description": "Conjugate parler, danser, chanter, chercher, regarder, travailler with six subject forms and apply them in French sentences. Includes explanations for each answer.",
+  "tags": [
+    "french",
+    "present tense",
+    "conjugation",
+    "-er"
+  ],
+  "questions": [
+    {
+      "question": "Nous ___ le matin. (travailler, présent)",
+      "pool": "travailler",
+      "explanation": "The stem travaill- takes -ons with nous.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "travaillons",
+          "is_correct": true
+        },
+        {
+          "text": "travaillez",
+          "is_correct": false
+        },
+        {
+          "text": "travaille",
+          "is_correct": false
+        },
+        {
+          "text": "travailles",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ le samedi. (danser, présent)",
+      "pool": "danser",
+      "explanation": "The stem dans- takes -es with tu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "dansez",
+          "is_correct": false
+        },
+        {
+          "text": "danses",
+          "is_correct": true
+        },
+        {
+          "text": "dansons",
+          "is_correct": false
+        },
+        {
+          "text": "danse",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ la sortie. (chercher, présent)",
+      "pool": "chercher",
+      "explanation": "The stem cherch- takes -ent with ils.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "cherches",
+          "is_correct": false
+        },
+        {
+          "text": "cherche",
+          "is_correct": false
+        },
+        {
+          "text": "cherchent",
+          "is_correct": true
+        },
+        {
+          "text": "cherchons",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ le matin. (travailler, présent)",
+      "pool": "travailler",
+      "explanation": "The stem travaill- takes -es with tu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "travaillons",
+          "is_correct": false
+        },
+        {
+          "text": "travaille",
+          "is_correct": false
+        },
+        {
+          "text": "travailles",
+          "is_correct": true
+        },
+        {
+          "text": "travaillez",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Je ___ la lune. (regarder, présent)",
+      "pool": "regarder",
+      "explanation": "The stem regard- takes -e with je.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "regarde",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ la sortie. (chercher, présent)",
+      "pool": "chercher",
+      "explanation": "The stem cherch- takes -ons with nous.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "cherches",
+          "is_correct": false
+        },
+        {
+          "text": "cherchons",
+          "is_correct": true
+        },
+        {
+          "text": "cherche",
+          "is_correct": false
+        },
+        {
+          "text": "cherchez",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ la lune. (regarder, présent)",
+      "pool": "regarder",
+      "explanation": "The stem regard- takes -ez with vous.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "regardez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ dans la voiture. (chanter, présent)",
+      "pool": "chanter",
+      "explanation": "The stem chant- takes -ez with vous.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "chantez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ la lune. (regarder, présent)",
+      "pool": "regarder",
+      "explanation": "The stem regard- takes -e with elle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "regarde",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ le samedi. (danser, présent)",
+      "pool": "danser",
+      "explanation": "The stem dans- takes -ent with ils.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "danse",
+          "is_correct": false
+        },
+        {
+          "text": "danses",
+          "is_correct": false
+        },
+        {
+          "text": "dansons",
+          "is_correct": false
+        },
+        {
+          "text": "dansent",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ français à la maison. (parler, présent)",
+      "pool": "parler",
+      "explanation": "The stem parl- takes -e with elle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "parle",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Je ___ dans la voiture. (chanter, présent)",
+      "pool": "chanter",
+      "explanation": "The stem chant- takes -e with je.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "chante",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Vous ___ français à la maison. (parler, présent)",
+      "pool": "parler",
+      "explanation": "The stem parl- takes -ez with vous.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "parlez",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Nous ___ le samedi. (danser, présent)",
+      "pool": "danser",
+      "explanation": "The stem dans- takes -ons with nous.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "dansez",
+          "is_correct": false
+        },
+        {
+          "text": "danse",
+          "is_correct": false
+        },
+        {
+          "text": "danses",
+          "is_correct": false
+        },
+        {
+          "text": "dansons",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Il ___ dans la voiture. (chanter, présent)",
+      "pool": "chanter",
+      "explanation": "The stem chant- takes -e with elle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "chante",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Je ___ français à la maison. (parler, présent)",
+      "pool": "parler",
+      "explanation": "The stem parl- takes -e with je.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "parle",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Tu ___ la sortie. (chercher, présent)",
+      "pool": "chercher",
+      "explanation": "The stem cherch- takes -es with tu.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "cherchons",
+          "is_correct": false
+        },
+        {
+          "text": "cherche",
+          "is_correct": false
+        },
+        {
+          "text": "cherches",
+          "is_correct": true
+        },
+        {
+          "text": "cherchez",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "question": "Elles ___ le matin. (travailler, présent)",
+      "pool": "travailler",
+      "explanation": "The stem travaill- takes -ent with ils.",
+      "type": "static",
+      "answer_mode": "choice",
+      "options": [
+        {
+          "text": "travailles",
+          "is_correct": false
+        },
+        {
+          "text": "travaille",
+          "is_correct": false
+        },
+        {
+          "text": "travaillent",
+          "is_correct": true
+        },
+        {
+          "text": "travaillons",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

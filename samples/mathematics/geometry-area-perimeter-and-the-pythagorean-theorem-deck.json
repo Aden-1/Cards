@@ -1,0 +1,160 @@
+{
+  "id": "geometry-area-perimeter-and-the-pythagorean-theorem-deck",
+  "type": "deck",
+  "title": "Geometry: Area, Perimeter and the Pythagorean Theorem",
+  "description": "Find missing lengths, compare fencing to coverage and calculate rectangular diagonals.",
+  "tags": [
+    "math",
+    "geometry",
+    "area",
+    "right triangles"
+  ],
+  "sortable": false,
+  "featured": false,
+  "cards": [
+    {
+      "question": "A 5 m by 9 m garden needs a fence except for a 2 m gate. How many meters of fence?",
+      "answers": [
+        "26"
+      ]
+    },
+    {
+      "question": "A wall is 9 m wide and 5 m tall. Exclude a 3 m² window. How many square meters remain?",
+      "answers": [
+        "42"
+      ]
+    },
+    {
+      "question": "Find the area in cm² of a triangle with base 10 cm and perpendicular height 9 cm.",
+      "answers": [
+        "45"
+      ]
+    },
+    {
+      "question": "A rectangular screen measures 3 by 4 cm. Give the diagonal in cm.",
+      "answers": [
+        "5"
+      ]
+    },
+    {
+      "question": "A right triangle has hypotenuse 5 and a leg 3. Find its other leg.",
+      "answers": [
+        "4"
+      ]
+    },
+    {
+      "question": "A rectangle has area 45 m² and length 9 m. What is its perimeter in meters?",
+      "answers": [
+        "28"
+      ]
+    },
+    {
+      "question": "A 6 m by 11 m garden needs a fence except for a 2 m gate. How many meters of fence?",
+      "answers": [
+        "32"
+      ]
+    },
+    {
+      "question": "A wall is 11 m wide and 6 m tall. Exclude a 3 m² window. How many square meters remain?",
+      "answers": [
+        "63"
+      ]
+    },
+    {
+      "question": "Find the area in cm² of a triangle with base 12 cm and perpendicular height 11 cm.",
+      "answers": [
+        "66"
+      ]
+    },
+    {
+      "question": "A rectangular screen measures 5 by 12 cm. Give the diagonal in cm.",
+      "answers": [
+        "13"
+      ]
+    },
+    {
+      "question": "A right triangle has hypotenuse 13 and a leg 5. Find its other leg.",
+      "answers": [
+        "12"
+      ]
+    },
+    {
+      "question": "A rectangle has area 66 m² and length 11 m. What is its perimeter in meters?",
+      "answers": [
+        "34"
+      ]
+    },
+    {
+      "question": "A 7 m by 13 m garden needs a fence except for a 2 m gate. How many meters of fence?",
+      "answers": [
+        "38"
+      ]
+    },
+    {
+      "question": "A wall is 13 m wide and 7 m tall. Exclude a 3 m² window. How many square meters remain?",
+      "answers": [
+        "88"
+      ]
+    },
+    {
+      "question": "Find the area in cm² of a triangle with base 14 cm and perpendicular height 13 cm.",
+      "answers": [
+        "91"
+      ]
+    },
+    {
+      "question": "A rectangular screen measures 8 by 15 cm. Give the diagonal in cm.",
+      "answers": [
+        "17"
+      ]
+    },
+    {
+      "question": "A right triangle has hypotenuse 17 and a leg 8. Find its other leg.",
+      "answers": [
+        "15"
+      ]
+    },
+    {
+      "question": "A rectangle has area 91 m² and length 13 m. What is its perimeter in meters?",
+      "answers": [
+        "40"
+      ]
+    },
+    {
+      "question": "A 8 m by 15 m garden needs a fence except for a 2 m gate. How many meters of fence?",
+      "answers": [
+        "44"
+      ]
+    },
+    {
+      "question": "A wall is 15 m wide and 8 m tall. Exclude a 3 m² window. How many square meters remain?",
+      "answers": [
+        "117"
+      ]
+    },
+    {
+      "question": "Find the area in cm² of a triangle with base 16 cm and perpendicular height 15 cm.",
+      "answers": [
+        "120"
+      ]
+    },
+    {
+      "question": "A rectangular screen measures 7 by 24 cm. Give the diagonal in cm.",
+      "answers": [
+        "25"
+      ]
+    },
+    {
+      "question": "A right triangle has hypotenuse 25 and a leg 7. Find its other leg.",
+      "answers": [
+        "24"
+      ]
+    },
+    {
+      "question": "A rectangle has area 120 m² and length 15 m. What is its perimeter in meters?",
+      "answers": [
+        "46"
+      ]
+    }
+  ]
+}

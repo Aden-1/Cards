@@ -1,0 +1,287 @@
+{
+  "id": "english-irregular-verbs-matching-past-forms-quiz",
+  "type": "quiz",
+  "title": "English Irregular Verbs: Matching Past Forms Practice Test",
+  "description": "Practice 21 verbs in the simple past and present perfect. Complete full sentences on the test. Includes explanations for each answer.",
+  "tags": [
+    "english",
+    "esl",
+    "irregular verbs",
+    "past participles"
+  ],
+  "questions": [
+    {
+      "question": "They have ___ the whole story. (tell)",
+      "pool": "Present perfect",
+      "explanation": "tell → told → told. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "told",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the station. (leave)",
+      "pool": "Simple past",
+      "explanation": "leave → left → left. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "left",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a set of keys. (lose)",
+      "pool": "Present perfect",
+      "explanation": "lose → lost → lost. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "lost",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the entrance fee. (pay)",
+      "pool": "Simple past",
+      "explanation": "pay → paid → paid. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "paid",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a friend a pen. (lend)",
+      "pool": "Present perfect",
+      "explanation": "lend → lent → lent. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "lent",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ lunch together. (have)",
+      "pool": "Simple past",
+      "explanation": "have → had → had. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "had",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the fabric. (feel)",
+      "pool": "Present perfect",
+      "explanation": "feel → felt → felt. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "felt",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the group. (lead)",
+      "pool": "Simple past",
+      "explanation": "lead → led → led. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "led",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ an appointment. (make)",
+      "pool": "Present perfect",
+      "explanation": "make → made → made. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "made",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ a journal. (keep)",
+      "pool": "Present perfect",
+      "explanation": "keep → kept → kept. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "kept",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the afternoon indoors. (spend)",
+      "pool": "Present perfect",
+      "explanation": "spend → spent → spent. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "spent",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ near the window. (sleep)",
+      "pool": "Simple past",
+      "explanation": "sleep → slept → slept. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "slept",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the neighbors’ cat. (feed)",
+      "pool": "Present perfect",
+      "explanation": "feed → fed → fed. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "fed",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the news. (hear)",
+      "pool": "Simple past",
+      "explanation": "hear → heard → heard. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "heard",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a wooden bench. (build)",
+      "pool": "Simple past",
+      "explanation": "build → built → built. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "built",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a bicycle. (sell)",
+      "pool": "Simple past",
+      "explanation": "sell → sold → sold. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "sold",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ a postcard. (send)",
+      "pool": "Simple past",
+      "explanation": "send → sent → sent. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "sent",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "Last Saturday they ___ the steps. (sweep)",
+      "pool": "Simple past",
+      "explanation": "sweep → swept → swept. Last Saturday places this event in a finished past period.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "swept",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the wire. (bend)",
+      "pool": "Present perfect",
+      "explanation": "bend → bent → bent. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "bent",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ the instructions. (understand)",
+      "pool": "Present perfect",
+      "explanation": "understand → understood → understood. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "understood",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "question": "They have ___ goodbye. (say)",
+      "pool": "Present perfect",
+      "explanation": "say → said → said. Have calls for the past participle.",
+      "type": "dynamic",
+      "answer_mode": "typed",
+      "options": [
+        {
+          "text": "said",
+          "is_correct": true
+        }
+      ]
+    }
+  ]
+}
