@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_public_report.html" import report_dialog %}
 {% from "_public_rating.html" import public_rating with context %}
 
 {% block title %}Cards | Public Deck{% endblock %}
@@ -117,39 +118,6 @@
 </section>
 
 {% if deck.is_public and current_user and deck.owned_by != user_id %}
-<div class="modal fade deck-report-modal" id="reportDeckModal" tabindex="-1" aria-labelledby="reportDeckModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="{{ url_for('report_deck') }}" class="modal-content" data-ajax="page">
-            <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
-            <div class="modal-header">
-                <div>
-                    <span class="page-kicker mb-2">Community safety</span>
-                    <h2 class="modal-title h4" id="reportDeckModalTitle">Report {{ deck.description }}</h2>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close report form"></button>
-            </div>
-            <div class="modal-body section-stack">
-                <p class="muted-copy mb-0">Tell the moderation team why this deck needs review.</p>
-                <div>
-                    <label class="form-label" for="deckReportReason">Reason</label>
-                    <select class="form-select" id="deckReportReason" name="reason" required>
-                        <option value="inaccurate">Inaccurate</option>
-                        <option value="spam">Spam</option>
-                        <option value="copyright">Copyright concern</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label" for="deckReportDetail">Additional details <span class="small-muted">(optional)</span></label>
-                    <textarea class="form-control" id="deckReportDetail" name="detail" rows="4" maxlength="500" placeholder="Share any context that will help the moderation team."></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-ghost-surface" type="button" data-bs-dismiss="modal">Cancel</button>
-                <button class="btn-danger-surface" type="submit">Submit Report</button>
-            </div>
-        </form>
-    </div>
-</div>
+{{ report_dialog('deck', deck.deck_id, deck.description) }}
 {% endif %}
 {% endblock %}

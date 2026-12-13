@@ -1,0 +1,37 @@
+{# Keep reporting outside the preview layout so the form never pushes actions aside. #}
+{% macro report_dialog(kind, item_id, title) %}
+<div class="modal fade deck-report-modal" id="report{{ kind|capitalize }}Modal" tabindex="-1" aria-labelledby="report{{ kind|capitalize }}ModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{{ url_for('report_' ~ kind) }}" class="modal-content" data-ajax="page">
+            <input type="hidden" name="{{ kind }}_id" value="{{ item_id }}">
+            <div class="modal-header">
+                <div>
+                    <span class="page-kicker mb-2">Community safety</span>
+                    <h2 class="modal-title h4" id="report{{ kind|capitalize }}ModalTitle">Report {{ title }}</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close report form"></button>
+            </div>
+            <div class="modal-body section-stack">
+                <p class="muted-copy mb-0">Tell the moderation team why this {{ kind }} needs review.</p>
+                <div>
+                    <label class="form-label" for="{{ kind }}ReportReason">Reason</label>
+                    <select class="form-select" id="{{ kind }}ReportReason" name="reason" required>
+                        <option value="inaccurate">Inaccurate</option>
+                        <option value="spam">Spam</option>
+                        <option value="copyright">Copyright concern</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="{{ kind }}ReportDetail">Additional details <span class="small-muted">(optional)</span></label>
+                    <textarea class="form-control" id="{{ kind }}ReportDetail" name="detail" rows="4" maxlength="500" placeholder="Share any context that will help the moderation team."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-ghost-surface" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn-danger-surface" type="submit">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endmacro %}

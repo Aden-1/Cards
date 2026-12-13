@@ -864,6 +864,13 @@ summary.btn-summary.primary {
   padding-block: 1.15rem;
 }
 
+/* Let long titles wrap without squeezing the visibility badge into letters. */
+.public-deck-heading-row > .status-chip,
+.public-deck-preview-heading > .status-chip {
+  flex: none;
+  white-space: nowrap;
+}
+
 .public-deck-heading-main {
   display: flex;
   align-items: center;
@@ -1875,6 +1882,17 @@ summary::-webkit-details-marker {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border-bottom-width: 1px;
+}
+
+/* A long URL or formula should wrap instead of widening the quiz grid. */
+.quiz-preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quiz-preview .public-preview-list,
+.quiz-preview .answer-list {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .public-preview-list {

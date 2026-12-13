@@ -778,6 +778,10 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertEqual(preview.count('class="star-rating-button is-selected"'), 5)
         self.assertIn('Rate this quiz 5 out of 5 stars', preview)
         self.assertNotIn('id="quizRating"', preview)
+        # Quiz actions and the report dialog follow the deck preview layout.
+        self.assertIn('public-deck-actions-row', preview)
+        self.assertIn('data-bs-target="#reportQuizModal"', preview)
+        self.assertIn('id="reportQuizModal"', preview)
         self.assertEqual(self.client.post(
             '/quizzes/report',
             data={'quiz_id': quiz_id, 'reason': 'inaccurate', 'detail': 'Check answer.'},
