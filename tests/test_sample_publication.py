@@ -79,8 +79,9 @@ class PublicationTests(CardsTestCase):
                      '/decks/the-water-cycle/match', '/collections/earth-science-essentials'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
         search = self.client.get('/search?q=water').data
-        self.assertIn(b'The water cycle', search)
-        self.assertIn(b'Water cycle practice', search)
+        # Both titles should open previews, leaving the game actions separate.
+        self.assertIn(b'href="/decks/the-water-cycle">The water cycle</a>', search)
+        self.assertIn(b'href="/quizzes/water-cycle-practice">Water cycle practice</a>', search)
         response = self.client.post('/quiz/start', data={'quiz_source': f'custom:{quiz_id}'},
                                     headers=self.csrf(), follow_redirects=True)
         self.assertIn(b'id="quizForm"', response.data)

@@ -51,7 +51,8 @@
             {% for quiz in quizzes %}
             <article class="public-card">
                 <div class="panel-header">
-                    <h3 class="h5 mb-0">{{ quiz.title }}</h3>
+                    {# The title opens the preview. Only Take Quiz starts a session. #}
+                    <h3 class="public-deck-preview-title"><a href="{{ url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) }}">{{ quiz.title }}</a></h3>
                     <span class="status-chip public">Public</span>
                 </div>
                 {% if quiz.is_owned %}<div class="status-chip success">You own this quiz</div>{% endif %}

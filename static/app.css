@@ -792,9 +792,17 @@ summary.btn-summary.primary {
   line-height: 1.2;
 }
 
-.public-deck-preview-title a:is(:hover, :focus-visible) {
+/* Make preview links recognizable on touchscreens without hovering. */
+.public-deck-preview-title a {
+  display: inline-block;
+  padding-block: .25rem;
   text-decoration: underline;
+  text-decoration-color: var(--line-strong);
   text-underline-offset: .2em;
+}
+
+.public-deck-preview-title a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
 }
 
 .public-deck-preview-facts {
