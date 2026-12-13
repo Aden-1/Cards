@@ -2986,3 +2986,25 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
 .quiz-panel .option-checkbox { margin: 0; flex-shrink: 0; }
 .quiz-panel .quiz-stack { grid-template-columns: minmax(0, 1fr); }
 .quiz-panel .quiz-question { min-width: 0; }
+
+/* In landscape, share a row for game details so actions fit below the cards. */
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 500px) {
+  .practice-focus:has(.practice-panel) main { padding-bottom: .5rem; }
+  .practice-focus .rating-panel,
+  .practice-focus #reorderSection.sequence-panel,
+  .practice-focus #matchGameSection.matching-panel {
+    min-height: 0;
+    height: calc(100dvh - 4.75rem - env(safe-area-inset-top));
+  }
+  .rating-panel, #reorderSection.sequence-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .rating-panel { grid-template-rows: auto 1fr auto; }
+  .rating-panel :is(.flash-panels, .study-navigation),
+  #reorderSection :is(#reorderList, #reorderStatus, #checkOrderBtn) { grid-column: 1 / -1; }
+  .rating-panel .practice-info, #reorderSection .practice-info { border: none; padding: 0; }
+  .rating-panel .flash-panels .flash-pane { min-height: 0; padding: .5rem; }
+  .rating-panel .flash-pane :is(.h4, .master-answer-item) { font-size: 1.25rem; }
+  #reorderSection.sequence-panel { min-height: 0; grid-template-rows: auto auto minmax(4rem, 1fr) auto; }
+}
