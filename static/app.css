@@ -2957,14 +2957,25 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   font-size: .95rem;
 }
 .reorder-question { font-weight: 600; overflow-wrap: anywhere; }
-.reorder-controls { grid-auto-flow: column; gap: .35rem; }
+/* Center the arrows independently of font metrics and keep full-size touch targets. */
+.reorder-controls { grid-auto-flow: column; gap: 6px; }
 .reorder-controls button {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  font-size: 1.3rem;
+  border-radius: 12px;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
 }
-.reorder-controls button:disabled { opacity: .45; }
+[data-theme="dark"] .reorder-controls button {
+  background: #83c2ff;
+  border-color: #9ad0ff;
+  color: #0c2748;
+}
+.reorder-controls button:disabled { opacity: .45; transform: none; }
 @media (max-width: 960px) {
   #reorderSection.sequence-panel {
     height: calc(100dvh - 1rem);
@@ -2975,7 +2986,6 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   .practice-focus #reorderSection.sequence-panel { height: calc(100dvh - 8rem); }
   #reorderList { gap: .4rem; }
   .reorder-item { padding: .35rem; gap: .4rem; }
-  .reorder-controls { gap: .1rem; }
 }
 
 /* Keep live quiz choices aligned, including multi-line options on phones. */
