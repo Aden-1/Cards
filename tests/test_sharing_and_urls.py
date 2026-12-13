@@ -773,6 +773,11 @@ class SharingAndUrlTests(CardsTestCase):
             '/quizzes/rate', data={'quiz_id': quiz_id, 'rating': 5},
             headers=self.csrf(),
         ).status_code, 302)
+        # Reload the preview to verify the saved rating is reflected in all five stars.
+        preview = self.client.get('/quizzes/community-quiz').get_data(as_text=True)
+        self.assertEqual(preview.count('class="star-rating-button is-selected"'), 5)
+        self.assertIn('Rate this quiz 5 out of 5 stars', preview)
+        self.assertNotIn('id="quizRating"', preview)
         self.assertEqual(self.client.post(
             '/quizzes/report',
             data={'quiz_id': quiz_id, 'reason': 'inaccurate', 'detail': 'Check answer.'},

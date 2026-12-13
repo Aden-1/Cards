@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_public_rating.html" import public_rating with context %}
 
 {% block title %}Cards | Public Deck{% endblock %}
 
@@ -48,37 +49,7 @@
         <div class="public-deck-row public-deck-facts-row">
             <span class="deck-fact"><strong>{{ deck.cards|length }}</strong> card{{ '' if deck.cards|length == 1 else 's' }}</span>
             {% if deck.is_public %}
-            <span class="deck-fact deck-rating-summary">
-                <span>Deck rating</span>
-                {% if rating_count %}
-                <strong>{{ average_rating }} / 5</strong>
-                <span class="small-muted">({{ rating_count }} rating{{ '' if rating_count == 1 else 's' }})</span>
-                {% else %}
-                <strong>Not rated yet</strong>
-                {% endif %}
-            </span>
-            {% if current_user %}
-            <form method="post" action="{{ url_for('rate_deck') }}" data-ajax="rating" class="deck-star-rating" aria-label="Rate this deck from 1 to 5 stars">
-                <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
-                <span class="small-muted rating-prompt">Your rating</span>
-                <span class="star-button-group" role="group" aria-label="Choose a deck rating">
-                    {% for score in range(1, 6) %}
-                    <button
-                        class="star-rating-button{{ ' is-selected' if my_rating and score <= my_rating else '' }}"
-                        type="submit"
-                        name="rating"
-                        value="{{ score }}"
-                        title="Rate this deck {{ score }} out of 5 stars"
-                        aria-label="Rate this deck {{ score }} out of 5 stars"
-                        aria-pressed="{{ 'true' if my_rating == score else 'false' }}"
-                        data-preserve-submit-label="true"
-                    ><span aria-hidden="true"></span></button>
-                    {% endfor %}
-                </span>
-            </form>
-            {% else %}
-            <a class="small-muted deck-rating-login" href="{{ url_for('login', next=request.full_path) }}">Log in to rate</a>
-            {% endif %}
+            {{ public_rating('deck', deck.deck_id) }}
             {% endif %}
         </div>
 

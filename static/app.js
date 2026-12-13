@@ -310,7 +310,8 @@
     }
     const count = result.count + (result.count === 1 ? ' rating' : ' ratings');
     const average = result.average.toFixed(1);
-    const summary = document.querySelector('.deck-rating-summary');
+    // Update only the summary next to the submitted stars.
+    const summary = form.closest('.public-deck-facts-row').querySelector('.deck-rating-summary');
     if (summary) {
       summary.querySelector('strong').textContent = average + ' / 5';
       const total = summary.querySelector('.small-muted') || document.createElement('span');
@@ -321,8 +322,6 @@
         button.classList.toggle('is-selected', Number(button.value) <= result.rating);
         button.setAttribute('aria-pressed', String(Number(button.value) === result.rating));
       });
-    } else {
-      document.querySelector('[data-quiz-rating]').textContent = average + ' average from ' + count;
     }
     window.cardsApp.showToast('Rating saved.', 'success');
   }
