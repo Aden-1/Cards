@@ -2927,3 +2927,59 @@ body :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visi
   #matchGrid .match-tile { padding-block: .25rem; min-height: 44px; }
   #matchGrid .question-tile:not([data-answer-count="1"]) { padding-right: 2.25rem; }
 }
+
+/* Give the sequence the center of the page and keep each pair of arrows beside its card. */
+.sequence-layout {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 56rem;
+  margin-inline: auto;
+  gap: .75rem;
+}
+.sequence-layout .selection-panel { padding: .2rem 1rem; }
+.study-switch { list-style: disclosure-closed; list-style-position: inside; line-height: 44px; }
+details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .5rem; }
+.sequence-panel .practice-info { padding-top: .5rem; }
+.sequence-panel .practice-info label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.sequence-panel input { width: 1.1rem; height: 1.1rem; }
+.sequence-panel #checkOrderBtn { min-height: 46px; }
+#reorderList {
+  gap: .5rem;
+  grid-auto-rows: minmax(min-content, 1fr);
+  overflow-y: auto;
+  padding: .3rem;
+}
+.reorder-item {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: .45rem .65rem;
+  gap: .7rem;
+  border-radius: 1rem;
+}
+.reorder-index {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  width: 44px;
+  height: 44px;
+  font-size: .95rem;
+}
+.reorder-question { font-weight: 600; overflow-wrap: anywhere; }
+.reorder-controls { grid-auto-flow: column; gap: .35rem; }
+.reorder-controls button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.3rem;
+}
+.reorder-controls button:disabled { opacity: .45; }
+@media (max-width: 960px) {
+  #reorderSection.sequence-panel {
+    height: calc(100dvh - 1rem);
+    min-height: 24rem;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    gap: .5rem;
+  }
+  .practice-focus #reorderSection.sequence-panel { height: calc(100dvh - 8rem); }
+  #reorderList { gap: .4rem; }
+  .reorder-item { padding: .35rem; gap: .4rem; }
+  .reorder-controls { gap: .1rem; }
+}

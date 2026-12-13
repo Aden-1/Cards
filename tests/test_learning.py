@@ -70,6 +70,11 @@ class LearningTests(CardsTestCase):
                 self.assertEqual(response.status_code, 204)
         invalid = dict(mode='exam', correct=True)
         self.assertEqual(self.client.post(path, json=invalid, headers=self.csrf()).status_code, 400)
+        # The active list keeps its navigation separate from the collapsed picker.
+        page = self.client.get('/decks/ocean/reorder').data
+        self.assertIn(b'id="orderRow"', page)
+        self.assertIn(b'id="showOrderAnswers"', page)
+        self.assertIn(b'aria-label="Card order"', page)
         order = dict(deck_id=self.deck, ordered_card_ids=[self.first, self.second])
         self.assertEqual(self.client.post('/check_reorder', json=order, headers=self.csrf()).status_code, 200)
         with self.app.app_context():
