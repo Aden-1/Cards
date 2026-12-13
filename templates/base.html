@@ -19,13 +19,11 @@
     <div class="app-shell">
         <div class="site-nav">
             <div class="brand-lockup">
-                {# Match the preview's thick C at every size, independent of installed fonts. #}
+                {# Center the visible C, including its rounded tips, within the square. #}
                 <a class="brand-mark" href="{{ url_for('index') }}" aria-label="Cards home">
-                    <svg viewBox="0 0 74 74" width="100%" height="100%" aria-hidden="true" fill="currentColor">
-                        <path d="M51 21 C48 20 45 20 41 20 C30 20 23 27 23 37
-                                 C23 48 30 54 41 54 C45 54 48 54 51 53 V44
-                                 C48 45 46 45 43 45 C37 45 34.5 42 34.5 37
-                                 C34.5 32 38 29 43 29 C46 29 49 30 51 30 Z"/>
+                    <svg viewBox="0 0 74 74" width="100%" height="100%" aria-hidden="true"
+                         fill="none" stroke="currentColor" stroke-width="6.2" stroke-linecap="round">
+                        <path d="M49.736 26.5 A14.9 14.9 0 1 0 49.736 47.5"/>
                     </svg>
                 </a>
                 <a class="brand-copy" href="{{ url_for('index') }}">
