@@ -2983,3 +2983,12 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   .reorder-item { padding: .35rem; gap: .4rem; }
   .reorder-controls { gap: .1rem; }
 }
+
+/* Keep live quiz choices aligned, including multi-line options on phones. */
+.quiz-picker, .quiz-panel { max-width: 64rem; margin-inline: auto; }
+.quiz-picker { padding: .2rem 1rem; margin-bottom: .75rem; }
+.quiz-panel { padding: clamp(.9rem, 2vw, 1.4rem); }
+.quiz-panel .option-row { display: flex; align-items: center; cursor: pointer; }
+.quiz-panel .option-checkbox { margin: 0; flex-shrink: 0; }
+.quiz-panel .quiz-stack { grid-template-columns: minmax(0, 1fr); }
+.quiz-panel .quiz-question { min-width: 0; }

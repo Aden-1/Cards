@@ -4,11 +4,13 @@
 {% block title %}Cards | Quiz{% endblock %}
 
 {% block content %}
-<section class="page-intro">
+<section class="{{ 'visually-hidden' if quiz_data else 'page-intro' }}">
     <span class="page-kicker">Quiz Launcher</span>
     <h1 class="page-title">Turn decks and custom quizzes into scored practice.</h1>
     <p class="page-description">Generate a quiz from a deck or open one of your saved custom quizzes without leaving the current interface.</p>
 </section>
+{# Keep launch options accessible without pushing a live attempt below the fold. #}
+{% if quiz_data %}<details class="quiz-picker surface focus-hide"><summary class="study-switch">Choose another quiz</summary>{% endif %}
 <section class="editor-grid fade-in">
     <article class="editor-card">
         <span class="page-kicker">Deck Source</span>
@@ -69,6 +71,7 @@
         {% endif %}
     </article>
 </section>
+{% if quiz_data %}</details>{% endif %}
 {% if quiz_error %}
 <div class="alert alert-danger mt-4" role="alert">{{ quiz_error }}</div>
 {% endif %}
@@ -87,11 +90,15 @@
 </section>
 {% endif %}
 {% if quiz_data %}
-<section class="surface p-4 fade-in mt-4" data-practice id="quizGameSection">
-    <div class="panel-header mb-3">
-        <div><span class="page-kicker">Live Quiz</span><h2 class="h3 mb-1">Answer every question, then score the run.</h2>{% if deadline_at %}<p class="muted-copy mb-0" id="quizTimer">Time remaining: {{ time_limit_seconds // 60 }}:00</p>{% endif %}</div>
+<section class="surface practice-panel quiz-panel" data-practice id="quizGameSection">
+    <header class="practice-heading">
+        <div>
+            <span class="small-muted">{{ 'Custom quiz' if selected_custom_quiz_id else 'Deck quiz' }}</span>
+            <h2 class="h3 mb-0">{{ quiz_data|length }} question{{ '' if quiz_data|length == 1 else 's' }}</h2>
+        </div>
         {% include "_focus.html" %}
-    </div>
+    </header>
+    {% if deadline_at %}<p class="practice-info mb-0" id="quizTimer">Time remaining: {{ time_limit_seconds // 60 }}:00</p>{% endif %}
     <div class="quiz-stack" id="quizForm">
         {% for q in quiz_data %}
         <article class="quiz-question-shell quiz-question" data-question-id="{{ q.id }}">
