@@ -52,6 +52,29 @@
     else if (active()) setFocus(false);
   });
 
+  // Ratings replace the card through AJAX. Delegate clicks so the next card works too.
+  document.addEventListener('click', event => {
+    const card = event.target.closest('#masteryAnswerCard');
+    if (!card) return;
+    const answers = card.querySelector('#masteryAnswerContent');
+    const reveal = answers.hidden;
+    answers.hidden = !reveal;
+    card.querySelector('.reveal-hint').hidden = reveal;
+    card.setAttribute('aria-expanded', String(reveal));
+    card.classList.toggle('answer-visible', reveal);
+  });
+
+  function showPracticePanel() {
+    if (active() || !window.matchMedia('(max-width: 960px)').matches) return;
+    const panel = document.querySelector('.practice-panel');
+    if (!panel) return;
+    // Keep a newly opened exam plan visible, including its timer and date controls.
+    const exam = location.hash === '#mastery-practice' ? null : document.querySelector('#mastery-sidebar details[open]');
+    (exam || panel).scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+  window.addEventListener('load', () => requestAnimationFrame(showPracticePanel));
+  document.addEventListener('cardsUpdated', () => requestAnimationFrame(showPracticePanel));
+
   // Keep card actions in the phone reader, with deck settings a scroll above.
   const reader = document.querySelector('.study-reader');
   if (reader) {

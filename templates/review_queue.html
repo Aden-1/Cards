@@ -1,38 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Cards | Due Review{% endblock %}
 {% block content %}
-<section class="page-intro">
+<section class="{{ 'visually-hidden' if current_review else 'page-intro' }}">
     <span class="page-kicker">Scheduled Practice</span>
     <h1 class="page-title">Due review queue</h1>
     <p class="page-description">Work through scheduled cards across all of your decks in one focused pass.</p>
 </section>
-<section class="metrics-grid stagger mb-4">
-    <article class="metric-card"><span class="metric-value">{{ due_count }}</span><span class="metric-label">Due now</span></article>
-    <article class="metric-card"><span class="metric-value">{{ completed_count }}</span><span class="metric-label">Reviewed this pass</span></article>
-    <article class="metric-card"><span class="metric-value">{{ remaining_count }}</span><span class="metric-label">Remaining this pass</span></article>
-</section>
 {% if current_review %}
-<section class="master-card current fade-in" data-practice>
-    <div class="panel-header">
-        <div><span class="page-kicker">{{ current_review.card.deck.description }}</span><h2 class="h4 mb-0" data-rich-text>{{ current_review.card.question }}</h2></div>
-        {% include "_focus.html" %}
-        <span class="score-chip">{{ remaining_count }} remaining</span>
-    </div>
-    <details class="detail-panel mt-4">
-        <summary class="btn-surface">Reveal accepted answers</summary>
-        <div class="answer-list mt-3">{% for answer in current_review.card.answers %}<div class="answer-row"><span class="answer-row-text" data-rich-text>{{ answer.answer }}</span></div>{% endfor %}</div>
-    </details>
-    <div class="master-actions mt-4">
-        {% for rating, label, button_class in [('dont_know', "Don't Know", 'btn-danger-surface'), ('still_learning', 'Still Learning', 'btn-surface'), ('understood', 'Understood', 'btn-primary-surface')] %}
-        <form method="post" action="{{ url_for('review_queue_rate') }}" data-ajax="page">
-            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-            <input type="hidden" name="deck_id" value="{{ current_review.card.deck_id }}">
-            <input type="hidden" name="card_id" value="{{ current_review.card_id }}">
-            <input type="hidden" name="rating" value="{{ rating }}">
-            <button class="{{ button_class }}" type="submit">{{ label }}</button>
-        </form>
-        {% endfor %}
-    </div>
+<section class="master-card current practice-panel rating-panel review-panel" data-practice>
+    {% with card=current_review.card, deck=current_review.card.deck, reviewing=true %}
+    {% include "_rating_card.html" %}
+    {% endwith %}
 </section>
 {% elif due_count %}
 <section class="completion-message fade-in">

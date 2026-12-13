@@ -2791,3 +2791,76 @@ body :is(a, button, summary, input, select, textarea, [tabindex="0"]):focus-visi
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Keep the activity and the focus control in the same places across games. */
+.practice-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.practice-heading, .practice-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+.practice-heading > div { min-width: 0; }
+.practice-heading .focus-start { flex-shrink: 0; }
+.practice-info {
+  flex-wrap: wrap;
+  padding-top: .8rem;
+  border-top: 1px solid var(--line);
+}
+.review-panel { max-width: 64rem; margin-inline: auto; }
+.rating-panel .flash-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rating-panel .flash-pane {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-width: 0;
+  color: var(--ink);
+  border-style: solid;
+}
+.rating-panel .flash-pane > * { max-width: 100%; min-width: 0; }
+.rating-panel .master-answer-item { font-size: 1.25rem; }
+.rating-panel .study-navigation button { width: 100%; height: 100%; overflow-wrap: anywhere; }
+.rating-panel .touch-action { display: none; }
+@media (pointer: coarse) {
+  .rating-panel .mouse-action { display: none; }
+  .rating-panel .touch-action { display: inline; }
+}
+@media (max-width: 960px) {
+  /* Scroll to the live game with the deck picker accessible above it. */
+  html:has(.practice-panel) { scroll-padding-top: 0; }
+  body:has(.practice-panel) .site-header { position: relative; }
+  body:has(.practice-panel) .selection-panel { order: 0; }
+  body:has(.practice-panel) .feedback-launcher {
+    position: static;
+    display: flex;
+    margin: 1rem 1rem 1rem auto;
+  }
+  .practice-panel {
+    gap: .75rem;
+    scroll-margin-top: .5rem;
+    padding: .9rem;
+    animation: none;
+  }
+  .practice-heading .h3 { font-size: 1.25rem; }
+  .practice-heading .focus-start { font-size: .875rem; padding-inline: .6rem; }
+  .rating-panel {
+    min-height: calc(100dvh - 1rem);
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .practice-focus .rating-panel { min-height: calc(100dvh - 8rem); }
+  .rating-panel .flash-pane { min-height: 7rem; padding: 1rem; }
+  .rating-panel :is(.flash-pane .h4, .master-answer-item) {
+    font-size: clamp(1.45rem, 6vw, 2rem);
+    line-height: 1.35;
+  }
+  .rating-panel .study-navigation button { padding-inline: .2rem; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .rating-panel .flash-panels { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}

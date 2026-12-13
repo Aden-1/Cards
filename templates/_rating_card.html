@@ -1,0 +1,42 @@
+{# Mastery and scheduled reviews share the same reveal and rating controls. #}
+<header class="practice-heading">
+    <div>
+        <span class="small-muted">{{ 'Review queue' if reviewing else 'Mastery' }}</span>
+        <h2 class="h3 mb-0">{{ deck.description }}</h2>
+    </div>
+    {% include "_focus.html" %}
+</header>
+<div class="practice-info small-muted">
+    {% if reviewing %}
+    <span>{{ remaining_count }} remaining</span>
+    <span>{{ completed_count }} reviewed this pass</span>
+    {% else %}
+    <span>{{ card.review_reason or card.status|capitalize }}</span>
+    <span>{{ mastery_snapshot.stats.mastered }} of {{ mastery_snapshot.stats.total }} mastered</span>
+    {% endif %}
+</div>
+<div class="flash-panels">
+    <article class="flash-pane">
+        <div class="h4 mb-0" data-rich-text>{{ card.question }}</div>
+    </article>
+    <button type="button" id="masteryAnswerCard" class="flash-pane" aria-expanded="false" aria-controls="masteryAnswerContent">
+        <span class="muted-copy reveal-hint"><span class="mouse-action">Click</span><span class="touch-action">Tap</span> to show the answer</span>
+        <span class="master-answer-list" id="masteryAnswerContent" hidden>
+            {% for answer in card.answers %}
+            <span class="master-answer-item" data-rich-text>{{ answer.answer if reviewing else answer }}</span>
+            {% endfor %}
+        </span>
+    </button>
+</div>
+<div class="study-navigation" role="group" aria-label="Rate your recall">
+    {% for rating, label, style in [('dont_know', "Don't Know", 'btn-danger-surface'), ('still_learning', 'Still Learning', 'btn-surface'), ('understood', 'Understood', 'btn-primary-surface')] %}
+    <form method="post" action="{{ url_for('review_queue_rate' if reviewing else 'master_rate') }}" data-ajax="page">
+        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+        <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
+        <input type="hidden" name="card_id" value="{{ card.card_id }}">
+        {% if not reviewing %}<input type="hidden" name="strategy" value="{{ selected_strategy }}">{% endif %}
+        <input type="hidden" name="rating" value="{{ rating }}">
+        <button class="{{ style }}" type="submit">{{ label }}</button>
+    </form>
+    {% endfor %}
+</div>

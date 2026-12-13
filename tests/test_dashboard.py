@@ -85,6 +85,10 @@ class DashboardTests(CardsTestCase):
                 })
 
         first_page = self.client.get('/review?restart=1').get_data(as_text=True)
+        # The same reveal button and three ratings work in Review and Mastery.
+        self.assertIn('id="masteryAnswerCard"', first_page)
+        self.assertIn('aria-controls="masteryAnswerContent"', first_page)
+        self.assertEqual(first_page.count('action="/review/rate"'), 3)
         self.assertIn('First due question', first_page)
         self.assertNotIn('Second due question', first_page)
         self.assertNotIn('Hidden due question', first_page)
