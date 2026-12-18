@@ -27,6 +27,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 from cryptography.fernet import Fernet, InvalidToken
 
+from ..performance import current_sample
 from ..database import public_rows
 from ..urls import reserve_slug
 from ..identity import canonical_email, canonical_username, display_username, recovery_email_digest
@@ -1951,7 +1952,11 @@ def _homepage_selection(featured_limit, tag_limit, day):
     lock = current_app.extensions.setdefault('homepage_refresh_lock', Lock())
     with lock:
         cached = current_app.extensions.get('cards_homepage')
-        if cached and cached['key'] == key and time.monotonic() < cached['expires']:
+        hit = cached is not None and cached['key'] == key and time.monotonic() < cached['expires']
+        sample = current_sample()
+        if sample is not None:
+            sample.cache_hit = hit
+        if hit:
             return cached
         selection = _load_homepage_selection(featured_limit, tag_limit, day)
         selection.update(key=key, expires=time.monotonic() + ttl)

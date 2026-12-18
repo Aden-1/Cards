@@ -7,6 +7,8 @@ from limits.storage.redis import RedisStorage
 from limits.strategies import FixedWindowRateLimiter
 from limits.util import WindowStats
 
+from .performance import current_sample
+
 
 # Keep the same keys, costs and first-hit expiry as limits' fixed-window script.
 # A denied request still counts and never extends the original window.
@@ -32,9 +34,14 @@ class CardsFixedWindow(FixedWindowRateLimiter):
 
         # Always ask Valkey to make the decision, even for repeated hits.
         key = item.key_for(*identifiers)
+        started = time.perf_counter()
         count, ttl = self.count_and_ttl(
             keys=[self.storage.prefixed_key(key)], args=[item.get_expiry(), cost],
         )
+        # Include multiple independent limits without recording their identifiers.
+        sample = current_sample()
+        if sample is not None:
+            sample.valkey = (sample.valkey or 0) + (time.perf_counter() - started) * 1000
         windows = request.environ.setdefault('cards.rate_windows', {})
         windows[key] = WindowStats(time.time() + max(ttl, 0), max(item.amount - count, 0))
         return count <= item.amount

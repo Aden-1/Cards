@@ -84,6 +84,7 @@
                             {% if current_user.is_admin %}
                             <li><a class="dropdown-item" href="{{ url_for('admin_users') }}">Admin Users</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('admin_featured_content') }}">Featured Content</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('admin_performance') }}">Performance</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('admin_audit_log') }}">Audit Log</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('admin_feedback') }}">Feedback Inbox</a></li>
                             {% endif %}

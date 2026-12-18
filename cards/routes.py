@@ -1473,6 +1473,12 @@ def admin_users():
 
 
 @admin_required
+def admin_performance():
+    # Show aggregate numbers only to a currently authorized administrator.
+    return render_template('admin_performance.html', rows=current_app.extensions['performance'].summary())
+
+
+@admin_required
 def admin_audit_log():
     from models import AuditLog
 
@@ -4872,6 +4878,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/theme', endpoint='update_theme', view_func=_limit(update_theme_route, 'account', ['POST']), methods=['POST'])
     app.add_url_rule('/account/reminder', endpoint='update_study_reminder', view_func=_limit(update_study_reminder_route, 'account', ['POST']), methods=['POST'])
     app.add_url_rule('/admin/users', endpoint='admin_users', view_func=_limit(admin_users, 'admin_users', ['POST']), methods=['GET', 'POST'])
+    app.add_url_rule('/admin/performance', view_func=admin_performance)
     app.add_url_rule('/admin/audit-log', endpoint='admin_audit_log', view_func=admin_audit_log, methods=['GET'])
     app.add_url_rule('/admin/featured', endpoint='admin_featured_content', view_func=_limit(admin_featured_content_route, 'content_mutation', ['POST']), methods=['GET', 'POST'])
     app.add_url_rule('/moderation/reports', endpoint='moderation_reports', view_func=_limit(moderation_reports_route, 'content_mutation', ['POST']), methods=['GET', 'POST'])

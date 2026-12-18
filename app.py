@@ -14,6 +14,7 @@ from cards.config import (
     validate_rate_limit,
     validate_rate_limits,
 )
+from cards.performance import install_timings
 from cards.database import configure_engine, configure_public_reads
 from cards.extensions import compress, create_limiter, db, limiter, migrate
 from cards.models import (
@@ -75,6 +76,7 @@ def create_app(config=None):
         configure_engine(db.engine)
         if flask_app.config.get('REGISTER_ROUTES', True):
             configure_public_reads(flask_app, db.engine)
+            install_timings(flask_app, db.engine)
     migrate.init_app(flask_app, db)
     with flask_app.app_context():
         _upgrade_local_sqlite_database(flask_app)

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Performance | Cards{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <span class="page-kicker">Admin console</span>
+    <h1 class="page-title">Request performance</h1>
+    <p class="page-description">Last 200 requests per endpoint on this web process, cleared on restart. Times in milliseconds, slowest p95 first.</p>
+</section>
+<article class="surface p-3">
+    {# Reuse the mobile admin cards so metric names remain readable. #}
+    <div class="table-responsive">
+        <table class="table admin-records align-middle">
+            <thead><tr>
+                {% for label in ['Endpoint', 'Requests', 'p50', 'p95', 'p99', 'Slow', '5xx', 'Queries', 'SQL', 'Valkey', 'Cache'] %}
+                <th>{{ label }}</th>
+                {% endfor %}
+            </tr></thead>
+            <tbody>
+            {% for row in rows %}
+            <tr>
+                <td data-label="Endpoint"><strong>{{ row.endpoint }}</strong></td>
+                <td data-label="Requests">{{ row.count }}</td>
+                {% for value in row.percentiles %}<td data-label="{{ ['p50','p95','p99'][loop.index0] }}">{{ value }}</td>{% endfor %}
+                <td data-label="Slow">{{ row.slow }}</td>
+                <td data-label="5xx">{{ row.errors }}</td>
+                <td data-label="Queries">{{ row.queries }}</td>
+                <td data-label="SQL">{{ row.sql }}</td>
+                <td data-label="Valkey">{{ row.valkey if row.valkey is not none else '—' }}</td>
+                <td data-label="Cache">{{ row.cache ~ '%' if row.cache is not none else '—' }}</td>
+            </tr>
+            {% else %}<tr><td colspan="11">No requests recorded yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="small-muted">Slow counts requests taking at least 750 ms. Percentiles measure server processing through response preparation. Small samples can vary widely.</p>
+    <p class="small-muted mb-0">Queries and SQL execution time are averages excluding connection setup. Valkey measures rate limiting when used. Cache shows homepage selection hits.</p>
+</article>
+{% endblock %}
