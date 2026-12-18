@@ -1,6 +1,38 @@
 """Database connection safety and small cross-backend helpers."""
 
-from sqlalchemy import event, text
+from flask import current_app
+from sqlalchemy import create_engine, event, text
+
+from .extensions import db
+
+
+def configure_public_reads(app, engine):
+    """Keep autocommit off the ORM pool and cap the extra connections per process."""
+    if engine.dialect.name != 'postgresql' or not app.config['PUBLIC_READ_POOL']:
+        return
+
+    # Reuse the exact database and TLS settings. PostgreSQL enforces read-only
+    # transactions even if a future caller accidentally includes a writable CTE.
+    options = engine.url.query.get('options', '')
+    url = engine.url.update_query_dict({'options': f'{options} -c default_transaction_read_only=on'.strip()})
+    app.extensions['public_reads'] = create_engine(
+        url, isolation_level='AUTOCOMMIT', pool_size=2, max_overflow=0,
+        pool_timeout=app.config['SQLALCHEMY_ENGINE_OPTIONS']['pool_timeout'],
+        pool_use_lifo=True, pool_pre_ping=True,
+    )
+
+
+def public_rows(statement):
+    """Run one independent SELECT. Always respect an existing transaction."""
+    if not statement.is_select:
+        raise ValueError('Public reads require a SELECT.')
+    reader = current_app.extensions.get('public_reads')
+    if reader is None or db.session().in_transaction():
+        return db.session.execute(statement).all()
+
+    # Consume the result before returning the connection to the pool.
+    with reader.connect() as connection:
+        return connection.execute(statement).all()
 
 
 def configure_engine(engine):

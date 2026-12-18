@@ -207,6 +207,8 @@ def load_config(overrides=None):
         'PREFERRED_URL_SCHEME': 'https' if is_production else 'http',
         'MAX_CONTENT_LENGTH': _env_int('MAX_CONTENT_LENGTH', 2 * 1024 * 1024),
         # Set to zero to bypass the small per-process homepage cache.
+        # A small, separate pool keeps read-only queries out of write transactions.
+        'PUBLIC_READ_POOL': _env_bool('PUBLIC_READ_POOL', default=True),
         'HOMEPAGE_CACHE_SECONDS': _env_int('HOMEPAGE_CACHE_SECONDS', 300 if is_production else 0),
         'PRECOMPRESS_STATIC': _env_bool('PRECOMPRESS_STATIC', default=is_production),
         'COMPRESS_ALGORITHM': ['br', 'gzip'],

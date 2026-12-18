@@ -60,5 +60,37 @@ class PostgresSmokeTests(unittest.TestCase):
         self.assertEqual([item['deck_id'] for item in results['decks']], [deck.deck_id])
 
 
+class PublicReadTests(unittest.TestCase):
+    def setUp(self):
+        # Run only on an explicitly supplied disposable PostgreSQL database.
+        url = os.environ.get('TEST_POSTGRES_URL')
+        if not url:
+            self.skipTest('Set TEST_POSTGRES_URL for PostgreSQL read tests.')
+        app = cards_app.create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': url,
+                                    'PUBLIC_READ_POOL': True})
+        self.enterContext(app.app_context())
+        self.reader = app.extensions['public_reads']
+        self.addCleanup(self.reader.dispose)
+        self.addCleanup(db.engine.dispose)
+        self.addCleanup(db.session.remove)
+
+    def test_autocommit_is_read_only_and_does_not_escape_into_an_orm_transaction(self):
+        from cards.database import public_rows
+        from sqlalchemy import text
+
+        with self.reader.connect() as connection:
+            self.assertTrue(connection.connection.driver_connection.autocommit)
+            self.assertEqual(connection.exec_driver_sql('SHOW transaction_read_only').scalar(), 'on')
+        self.assertEqual(public_rows(db.select(1))[0][0], 1)
+        self.assertFalse(db.session().in_transaction())
+        with self.assertRaises(ValueError):
+            public_rows(db.delete(cards_app.Deck))
+
+        # An existing transaction must keep its own connection and isolation.
+        pid = db.session.execute(text('SELECT pg_backend_pid()')).scalar()
+        self.assertEqual(public_rows(db.select(db.func.pg_backend_pid()))[0][0], pid)
+        self.assertFalse(db.session.connection().connection.driver_connection.autocommit)
+
+
 if __name__ == '__main__':
     unittest.main()

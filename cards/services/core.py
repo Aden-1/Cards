@@ -26,6 +26,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 from cryptography.fernet import Fernet, InvalidToken
 
+from ..database import public_rows
 from ..urls import reserve_slug
 from ..identity import canonical_email, canonical_username, display_username, recovery_email_digest
 from ..csv_safety import spreadsheet_safe_cell
@@ -1995,7 +1996,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
         DeckTag.tag_normalized.in_(tags.keys()), Deck.is_public, ~Deck.is_suspended,
     ).group_by(DeckTag.tag_normalized)
     by_id, previews, labels = {}, {}, {}
-    for row in db.session.execute(decks.union_all(live_tags)):
+    for row in public_rows(decks.union_all(live_tags)):
         if row.deck_id is None:
             labels[row.slug] = row.description
             continue
@@ -2532,7 +2533,7 @@ def _search_page(query_text, fts_query, user_id, limit, offset):
         db.select(func.count()).where(DeckRating.deck_id == deck_id).scalar_subquery().label('ratings'),
         db.select(func.avg(DeckRating.rating)).where(DeckRating.deck_id == deck_id).scalar_subquery().label('average'),
     ).order_by(page.c.score.desc(), page.c.item_type, page.c.item_id)
-    return db.session.execute(statement).all()
+    return public_rows(statement)
 
 
 def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=None):

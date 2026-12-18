@@ -15,7 +15,6 @@ from urllib.parse import urlsplit
 from flask import Response, abort, current_app, g, jsonify, redirect, render_template, request, session, url_for
 from flask_limiter.util import get_remote_address
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy import text
 from sqlalchemy.orm import joinedload, selectinload
 from .api_contract import (
     api_error,
@@ -28,6 +27,7 @@ from .seo import register_discovery
 from .static_assets import asset_url, asset_version, is_current_asset_version, prepare_static_assets, precompressed_asset
 from .config import validate_rate_limit
 from .csv_safety import spreadsheet_safe_cell
+from .database import public_rows
 from .extensions import db, limiter
 from .identity import canonical_email, canonical_username, display_username
 from .services.authorization import audit_event, current_readable_deck, has_role
@@ -687,7 +687,7 @@ def readyz():
     from models import db
 
     try:
-        db.session.execute(text('SELECT 1'))
+        public_rows(db.select(1))
         return api_response({'status': 'ready', 'database': 'ok'}, 200)
     except Exception:
         current_app.logger.exception('database_readiness_check_failed')
