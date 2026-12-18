@@ -3,6 +3,7 @@
 from flask import current_app
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
 
 from .extensions import db
 
@@ -25,7 +26,7 @@ def configure_public_reads(app, engine):
 
 
 def public_rows(statement):
-    """Run one independent SELECT. Always respect an existing transaction."""
+    """Load a public SELECT and any explicitly requested relationships. Always respect an existing transaction."""
     if not statement.is_select:
         raise ValueError('Public reads require a SELECT.')
     reader = current_app.extensions.get('public_reads')
@@ -36,8 +37,10 @@ def public_rows(statement):
     # no results have been returned. Never replay writes or ordinary SQL errors.
     for attempt in range(2):
         try:
-            with reader.connect() as connection:
-                return connection.execute(statement).all()
+            # Detach fully loaded previews before the template runs. A new
+            # session per request keeps one visitor's objects out of others.
+            with Session(reader) as session:
+                return session.execute(statement).all()
         except DBAPIError as error:
             if attempt or not error.connection_invalidated:
                 raise

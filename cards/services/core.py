@@ -616,7 +616,12 @@ def _quiz_query_with_content():
 
 def public_quiz_by_slug(slug):
     """Check publication before loading content, without a separate ID lookup."""
-    return _quiz_query_with_content().filter_by(slug=slug, is_public=True, is_suspended=False).first()
+    # The preview and SEO metadata need only the public creator fields.
+    query = _quiz_query_with_content().options(
+        joinedload(Quiz.owner).load_only(User.username, User.is_active),
+    ).filter_by(slug=slug, is_public=True, is_suspended=False)
+    rows = public_rows(query.statement)
+    return rows[0][0] if rows else None
 
 
 def get_quiz_with_content(quiz_id):
@@ -1708,7 +1713,12 @@ def _deck_query_with_content():
 
 def public_deck_by_slug(slug):
     """Check publication before loading content, without a separate ID lookup."""
-    return _deck_query_with_content().filter_by(slug=slug, is_public=True, is_suspended=False).first()
+    # The preview and SEO metadata need only the public creator fields.
+    query = _deck_query_with_content().options(
+        joinedload(Deck.owner).load_only(User.username, User.is_active),
+    ).filter_by(slug=slug, is_public=True, is_suspended=False)
+    rows = public_rows(query.statement)
+    return rows[0][0] if rows else None
 
 
 def get_deck_with_content(deck_id):

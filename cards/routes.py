@@ -2429,10 +2429,11 @@ def _guest_study_decks():
     from .models import Deck, SamplePublication, User
 
     samples = db.select(SamplePublication.deck_id).where(SamplePublication.deck_id.is_not(None))
-    return db.session.query(Deck.slug, Deck.description).join(User, Deck.owned_by == User.user_id).filter(
+    decks = db.select(Deck.slug, Deck.description).join(User, Deck.owned_by == User.user_id).where(
         User.is_active, Deck.is_public, ~Deck.is_suspended, Deck.cards.any(),
         Deck.is_featured | Deck.deck_id.in_(samples),
-    ).order_by(Deck.is_featured.desc(), Deck.deck_id.desc()).limit(3).all()
+    ).order_by(Deck.is_featured.desc(), Deck.deck_id.desc()).limit(3)
+    return public_rows(decks)
 
 
 def view(deck_slug=None):
@@ -3476,6 +3477,8 @@ def public_quiz_detail_route(quiz_slug):
     from services import get_quiz_with_content, public_quiz_by_slug
 
     # Legacy links still redirect to the canonical public URL.
+    # Load the signed-in account before the preview's partial creator record.
+    _current_user()
     quiz_id = id_from_url_slug(quiz_slug)
     quiz = get_quiz_with_content(quiz_id) if quiz_id else public_quiz_by_slug(quiz_slug)
     if not quiz or not quiz.is_public or quiz.is_suspended:
@@ -3495,9 +3498,11 @@ def _community_summary(ratings, favorites, key, item_id, user_id):
         saved = db.select(favorites.user_id).where(
             getattr(favorites, key) == item_id, favorites.user_id == user_id,
         ).exists()
-    return db.session.query(
+    # Signed-in readers keep their current session. Guests need only the totals.
+    totals = db.select(
         db.func.count(ratings.user_id), db.func.avg(ratings.rating), mine, saved,
-    ).filter(getattr(ratings, key) == item_id).one()
+    ).where(getattr(ratings, key) == item_id)
+    return public_rows(totals)[0]
 
 
 def _render_public_quiz(quiz, *, can_copy, **extra):
@@ -3692,6 +3697,8 @@ def public_deck_detail_route(deck_slug):
     from services import get_deck_with_content, public_deck_by_slug
 
     # Legacy links still redirect to the canonical public URL.
+    # Load the signed-in account before the preview's partial creator record.
+    _current_user()
     deck_id = id_from_url_slug(deck_slug)
     deck = get_deck_with_content(deck_id) if deck_id else public_deck_by_slug(deck_slug)
     if not deck or not deck.is_public or deck.is_suspended:

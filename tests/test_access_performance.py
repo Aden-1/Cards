@@ -30,6 +30,12 @@ class AccessPerformanceTests(ProductionTestCase):
         self.assertIn(b'Question', response.data)
         self.assertLessEqual(len(statements), 3)
 
+        # A guest should not need a separate creator lookup.
+        statements.clear()
+        guest = self.client.get(f'/decks/{slug}')
+        self.assertIn(b'public_owner', guest.data)
+        self.assertLessEqual(len(statements), 3, statements)
+
         self._login_session(owner_id)
         statements.clear()
         response = self.client.get(f'/decks/{slug}')

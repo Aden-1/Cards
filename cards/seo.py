@@ -5,6 +5,7 @@ from xml.etree import ElementTree as XML
 from flask import Response, abort, current_app, g, render_template, request, session, url_for
 from jinja2 import pass_context
 
+from .database import public_rows
 from .extensions import db
 from .models import CuratedCollection, Deck, Quiz, User
 
@@ -73,7 +74,9 @@ def library(section):
         abort(404)
     page = int(page)
     key = LIBRARY[section][1]
-    rows = _public_rows(section).order_by(key.desc()).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).all()
+    # Library entries are already limited to public, active creators.
+    query = _public_rows(section).order_by(key.desc()).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)
+    rows = public_rows(query.statement)
     if page > 1 and not rows:
         abort(404)
     return render_template(
