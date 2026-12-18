@@ -1,6 +1,6 @@
 # Cards
 
-[Visit cardslearning.app](https://cardslearning.app/) · [Search the public library](https://cardslearning.app/search)
+[cardslearning.app](https://cardslearning.app/)
 
 Cards is a study app for creating flashcards, practicing with quizzes, and preparing for exams. Browse public decks, quizzes, and collections without an account, or sign in to save your progress.
 
@@ -27,7 +27,7 @@ python -m flask db upgrade
 python -m flask --app app:start_web run
 ```
 
-Open [localhost:5000](http://localhost:5000/). On startup, Cards publishes new [sample decks, quizzes, and collections](samples/README.md) to the local database.
+Open `localhost:5000`. On startup, Cards publishes new [sample decks, quizzes, and collections](samples/README.md) to the local database.
 
 ## Project resources
 
