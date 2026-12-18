@@ -75,6 +75,17 @@ class PublicReadTests(unittest.TestCase):
         self.addCleanup(db.engine.dispose)
         self.addCleanup(db.session.remove)
 
+    def test_web_warmup_returns_a_read_only_connection_to_the_pool(self):
+        from unittest.mock import patch
+        from cards.database import warm_public_reader
+
+        # Production-only warmup must not hold a checkout or start a session.
+        with patch.dict(self.app.config, IS_PRODUCTION=True):
+            warm_public_reader(self.app)
+        self.assertEqual(self.reader.pool.checkedout(), 0)
+        self.assertEqual(self.reader.pool.checkedin(), 1)
+        self.assertFalse(db.session().in_transaction())
+
     def test_concurrent_guests_get_independent_responses(self):
         from concurrent.futures import ThreadPoolExecutor
 

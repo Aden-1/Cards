@@ -131,7 +131,7 @@ heroku config:set GUNICORN_GRACEFUL_TIMEOUT=25 -a your-cards-staging
 heroku config:set DB_POOL_SIZE=5 -a your-cards-staging
 heroku config:set DB_MAX_OVERFLOW=2 -a your-cards-staging
 heroku config:set DB_POOL_TIMEOUT=10 -a your-cards-staging
-heroku config:set DB_POOL_RECYCLE=300 -a your-cards-staging
+heroku config:set DB_POOL_RECYCLE=1800 -a your-cards-staging
 ```
 
 ### Production
@@ -149,7 +149,7 @@ heroku config:set GUNICORN_GRACEFUL_TIMEOUT=25 -a your-cards-production
 heroku config:set DB_POOL_SIZE=5 -a your-cards-production
 heroku config:set DB_MAX_OVERFLOW=2 -a your-cards-production
 heroku config:set DB_POOL_TIMEOUT=10 -a your-cards-production
-heroku config:set DB_POOL_RECYCLE=300 -a your-cards-production
+heroku config:set DB_POOL_RECYCLE=1800 -a your-cards-production
 ```
 
 Notes:

@@ -15,7 +15,7 @@ from cards.config import (
     validate_rate_limits,
 )
 from cards.performance import install_timings
-from cards.database import configure_engine, configure_public_reads
+from cards.database import configure_engine, configure_public_reads, warm_public_reader
 from cards.extensions import compress, create_limiter, db, limiter, migrate
 from cards.models import (
     Card,
@@ -127,6 +127,8 @@ def start_web():
 
     with app.app_context():
         publish_samples()
+        # Warm only the web process. Workers and migrations never need this pool.
+        warm_public_reader(app)
     return app
 
 

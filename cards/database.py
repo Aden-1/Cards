@@ -2,7 +2,7 @@
 
 from flask import current_app
 from sqlalchemy import create_engine, event, text
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .extensions import db
@@ -19,10 +19,24 @@ def configure_public_reads(app, engine):
     url = engine.url.update_query_dict({'options': f'{options} -c default_transaction_read_only=on'.strip()})
     app.extensions['public_reads'] = create_engine(
         url, isolation_level='AUTOCOMMIT', pool_size=2, max_overflow=0,
+        connect_args=app.config['SQLALCHEMY_ENGINE_OPTIONS']['connect_args'],
         pool_timeout=app.config['SQLALCHEMY_ENGINE_OPTIONS']['pool_timeout'],
         # The SELECT itself verifies this connection. The ORM still pre-pings.
         pool_use_lifo=True, pool_pre_ping=False,
     )
+
+
+def warm_public_reader(app):
+    """Pay for one TLS handshake before the first guest arrives."""
+    reader = app.extensions.get('public_reads')
+    if reader is None or not app.config['IS_PRODUCTION']:
+        return
+    try:
+        with reader.connect() as connection:
+            connection.exec_driver_sql('SELECT 1')
+    except SQLAlchemyError:
+        # A transient failure can recover on the next checkout. Never log the URL.
+        app.logger.warning('Public database warmup deferred until first use.')
 
 
 def public_rows(statement):

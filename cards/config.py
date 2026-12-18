@@ -137,7 +137,14 @@ def build_engine_options(database_url):
         return {}
     return {
         'pool_pre_ping': True,
-        'pool_recycle': _env_int('DB_POOL_RECYCLE', 300),
+        # Reuse the most recently healthy socket. Leave TLS options in the URL.
+        'pool_use_lifo': True,
+        'pool_recycle': _env_int('DB_POOL_RECYCLE', 1800),
+        'connect_args': {
+            'keepalives': 1, 'keepalives_idle': 60,
+            'keepalives_interval': 15, 'keepalives_count': 4,
+            'connect_timeout': 5,
+        },
         'pool_size': _env_int('DB_POOL_SIZE', 5),
         'max_overflow': _env_int('DB_MAX_OVERFLOW', 2),
         'pool_timeout': _env_int('DB_POOL_TIMEOUT', 10),
