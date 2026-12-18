@@ -7,11 +7,16 @@
 <section class="page-intro">
     <span class="page-kicker">Creator Studio</span>
     <h1 class="page-title">Manage decks and cards</h1>
-    <p class="page-description">A brand-new authoring experience while keeping every existing deck workflow intact.</p>
+    {# Use native anchors so jumping between tools preserves unsaved fields. #}
+    <nav class="toolbar-row mt-3" aria-label="Deck tools">
+        <a class="btn-primary-surface" href="#deck-create">Create</a>
+        <a class="btn-surface" href="#deck-import">Import</a>
+        <a class="btn-surface" href="#decks-section">My decks</a>
+    </nav>
 </section>
 <section class="section-stack fade-in">
     <div class="editor-grid">
-        <article class="editor-card">
+        <article class="editor-card" id="deck-create">
             <div class="panel-header mb-3">
                 <div>
                     <span class="page-kicker">New Deck</span>

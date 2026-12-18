@@ -732,6 +732,13 @@
         navigate(url, 'pushState');
       });
       window.addEventListener('popstate', () => {
+        // Jumping to a section of the same editor should leave drafts in place.
+        const previous = new URL(main.dataset.currentUrl);
+        if (previous.pathname === location.pathname && previous.search === location.search &&
+            previous.hash !== location.hash) {
+          main.dataset.currentUrl = location.href;
+          return;
+        }
         // Back/Forward must not throw away an in-progress editor draft.
         if (main.querySelector('[data-dirty]') && !confirm('Leave this editor with unsaved changes?')) {
           history.pushState({}, '', main.dataset.currentUrl);
