@@ -27,28 +27,35 @@ def count_practice(user_id, mode, correct):
 
 
 def game_statistics(user_id):
-    # Use existing history for these modes so past practice is included.
+    # Keep the user predicate in every branch. Separate aggregates avoid
+    # multiplying counts when a learner has history in several games.
     mastery = CardMasteryProgress
-    reviews, understood = db.session.query(
-        func.sum(mastery.reviewed_count), func.sum(mastery.understood_count),
-    ).filter(mastery.user_id == user_id).one()
     match = MatchPairProgress
-    hits, misses = db.session.query(
-        func.sum(match.correct_count), func.sum(match.incorrect_count),
-    ).filter(match.user_id == user_id).one()
-    quizzes = db.session.query(
+    progress = db.select(
+        db.literal('mastery').label('mode'), func.sum(mastery.reviewed_count),
+        func.sum(mastery.understood_count),
+    ).where(mastery.user_id == user_id)
+    pairs = db.select(
+        db.literal('pairs'), func.sum(match.correct_count + match.incorrect_count),
+        func.sum(match.correct_count),
+    ).where(match.user_id == user_id)
+    quizzes = db.select(
         QuizResult.source_type, func.sum(QuizResult.question_count), func.sum(QuizResult.score),
-    ).filter(QuizResult.user_id == user_id).group_by(QuizResult.source_type)
-    scores = {source: (questions, score) for source, questions, score in quizzes}
-    totals = {row.mode: row for row in PracticeTotal.query.filter_by(user_id=user_id)}
+    ).where(QuizResult.user_id == user_id).group_by(QuizResult.source_type)
+    practice = db.select(
+        PracticeTotal.mode, PracticeTotal.attempts, PracticeTotal.correct,
+    ).where(PracticeTotal.user_id == user_id)
+    scores = {
+        mode: (attempts or 0, correct or 0)
+        for mode, attempts, correct in db.session.execute(progress.union_all(pairs, quizzes, practice))
+    }
     rows = []
     for key, label in {**FLASH_MODES, 'reorder': 'Reorder rounds', 'review': 'Due reviews', 'exam': 'Exam practice'}.items():
-        row = totals.get(key)
-        correct = row.correct if row else 0
-        rows.append((label, row.attempts if row else 0, None if key in ('flip', 'reverse') else correct))
+        attempts, correct = scores.get(key, (0, 0))
+        rows.append((label, attempts, None if key in ('flip', 'reverse') else correct))
     rows.extend([
-        ('Mastery (all ratings)', reviews or 0, understood or 0),
-        ('Match pairs', (hits or 0) + (misses or 0), hits or 0),
+        ('Mastery (all ratings)', *scores['mastery']),
+        ('Match pairs', *scores['pairs']),
         ('Deck quiz questions', *scores.get('deck', (0, 0))),
         ('Custom quiz questions', *scores.get('custom', (0, 0))),
     ])

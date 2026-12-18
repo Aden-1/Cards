@@ -1891,18 +1891,19 @@ def get_dashboard_data(user_id, deck_limit=6):
     today_start = datetime.now(timezone.utc).replace(
         tzinfo=None, hour=0, minute=0, second=0, microsecond=0
     )
-    cards_touched_today = CardMasteryProgress.query.filter(
+    # A scalar subquery avoids both a second trip and multiplying match counts.
+    touched = db.select(func.count()).where(
         CardMasteryProgress.user_id == user_id,
         CardMasteryProgress.updated_at >= today_start,
-    ).count()
+    ).scalar_subquery()
     match_totals = db.session.query(
+        touched,
         func.coalesce(func.sum(MatchPairProgress.correct_count), 0),
         func.coalesce(func.sum(MatchPairProgress.incorrect_count), 0),
     ).filter(
         MatchPairProgress.user_id == user_id
     ).one()
-    match_correct = int(match_totals[0] or 0)
-    match_incorrect = int(match_totals[1] or 0)
+    cards_touched_today, match_correct, match_incorrect = match_totals
     match_attempts = match_correct + match_incorrect
     total_cards = sum(deck['card_count'] for deck in decks)
     mastered_cards = sum(deck['mastered_count'] for deck in decks)
@@ -2988,9 +2989,11 @@ def _build_match_question_order(cards, strategy):
 
 def get_match_game_data(user_id, deck_id, strategy='standard_shuffle'):
     deck = get_deck_with_content(deck_id)
-    if not deck:
-        return None
+    return match_payload(user_id, deck, strategy) if deck else None
 
+
+def match_payload(user_id, deck, strategy):
+    # Reuse the permission-checked record already loaded by the practice page.
     serialized = _serialize_deck(deck, detailed_cards=True, shuffle_cards=False, shuffle_answers=False)
     cards = serialized['cards']
     answer_ids = [answer['answer_id'] for card in cards for answer in card.get('answer_objects', [])]
@@ -3384,11 +3387,14 @@ def _intelligent_queue(user_id, cards):
 
 
 def get_mastery_snapshot(user_id, deck_id, strategy='spaced'):
-    readable = current_readable_deck(deck_id, user_id)
-    deck = get_deck_with_content(deck_id) if readable else None
-    if not deck:
-        return None
+    deck = _deck_query_with_content().filter(
+        Deck.deck_id == deck_id, current_deck_read_filter(user_id),
+    ).first()
+    return mastery_payload(user_id, deck, strategy) if deck else None
 
+
+def mastery_payload(user_id, deck, strategy):
+    # The route and the ID-based service both check access before serialization.
     cards = list(deck.cards)
     cards.sort(key=lambda card: card.position)
     if not cards:

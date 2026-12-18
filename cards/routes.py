@@ -2495,34 +2495,43 @@ def view(deck_slug=None):
     )
 
 
+def _practice_selection(deck_slug, user_id):
+    """Authorize a permanent link while loading its cards. Keep legacy redirects."""
+    from services import study_deck_by_slug
+
+    if deck_slug:
+        if len(deck_slug) > 110:
+            abort(404)
+        deck = study_deck_by_slug(deck_slug, user_id)
+        if deck is None:
+            abort(404)
+        return deck
+    return _directly_accessible_deck(_int_value(request.args.get('deck_id')), user_id)
+
+
 # Matching game.
-# Render the matching game page.
 def match(deck_slug=None):
     user = _current_user()
     user_id = user.user_id if user else None
-    from services import get_match_game_data, get_match_strategy_catalog, get_user_decks_page, normalize_match_strategy
+    from services import match_payload, get_match_strategy_catalog, get_user_decks_page, normalize_match_strategy
 
     deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
-    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
     selected_question_id = _int_value(request.args.get('selected_question'))
     error_message = request.args.get('error')
-    selected_deck_record = _directly_accessible_deck(selected_deck_id, user_id)
-    if not selected_deck_record:
-        if deck_slug:
-            abort(404)
-        selected_deck_id = None
-    elif not deck_slug:
+    selected_deck_record = _practice_selection(deck_slug, user_id)
+    if selected_deck_record and not deck_slug:
         return _practice_redirect(selected_deck_record)
+    selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
     match_strategy_catalog = get_match_strategy_catalog(include_account_only=bool(user))
     selected_strategy = normalize_match_strategy(
         request.args.get('strategy') or (user.match_strategy_preference if user else None),
         include_account_only=bool(user),
     )
-    match_deck = get_match_game_data(user_id, selected_deck_id, strategy=selected_strategy) if selected_deck_id else None
+    match_deck = match_payload(user_id, selected_deck_record, selected_strategy) if selected_deck_id else None
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
     return render_template(
@@ -2579,7 +2588,7 @@ def reorder(deck_slug=None):
 # Mastery mode page (spaced repetition-style practice).
 @login_required
 def master(deck_slug=None):
-    from services import get_due_review_cards, get_mastery_snapshot, get_mastery_strategy_catalog, get_user_decks_page, normalize_mastery_strategy
+    from services import get_due_review_cards, mastery_payload, get_mastery_strategy_catalog, get_user_decks_page, normalize_mastery_strategy
 
     user = _current_user()
     user_id = user.user_id if user else None
@@ -2587,14 +2596,10 @@ def master(deck_slug=None):
     decks = deck_page['items']
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
-    selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
-    selected_deck_record = _directly_accessible_deck(selected_deck_id, user_id)
-    if not selected_deck_record:
-        if deck_slug:
-            abort(404)
-        selected_deck_id = None
-    elif not deck_slug:
+    selected_deck_record = _practice_selection(deck_slug, user_id)
+    if selected_deck_record and not deck_slug:
         return _practice_redirect(selected_deck_record)
+    selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
 
     selected_deck_meta = next((deck for deck in deck_data if deck['deck_id'] == selected_deck_id), None)
@@ -2606,7 +2611,7 @@ def master(deck_slug=None):
         deck_sortable=bool(selected_deck_meta and selected_deck_meta['sortable'])
     )
 
-    mastery_snapshot = get_mastery_snapshot(user_id, selected_deck_id, strategy=selected_strategy) if selected_deck_id else None
+    mastery_snapshot = mastery_payload(user_id, selected_deck_record, selected_strategy) if selected_deck_id else None
     from models import ExamPlan
     today = datetime.now(timezone.utc).date()
     plan = db.session.get(ExamPlan, (user_id, selected_deck_id)) if selected_deck_id else None
