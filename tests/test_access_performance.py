@@ -69,7 +69,7 @@ class AccessPerformanceTests(ProductionTestCase):
             owner_id, slug = owner.user_id, deck.slug
             engine = db.engine
 
-        # A direct guest visit needs the deck, its cards with answers and neighbors.
+        # The deck includes its neighbors. Cards and answers arrive together.
         statements = []
         def record(_conn, _cursor, sql, *_args):
             if sql.lstrip().upper().startswith('SELECT'):
@@ -79,7 +79,12 @@ class AccessPerformanceTests(ProductionTestCase):
         self.addCleanup(event.remove, engine, 'before_cursor_execute', record)
         response = self.client.get(f'/decks/{slug}/study')
         self.assertIn(b'Question', response.data)
-        self.assertLessEqual(len(statements), 3)
+        self.assertEqual(len(statements), 2)
+
+        statements.clear()
+        match = self.client.get(f'/decks/{slug}/match')
+        self.assertIn(b'Question', match.data)
+        self.assertEqual(len(statements), 2)
 
         # A guest should not need a separate creator lookup.
         statements.clear()

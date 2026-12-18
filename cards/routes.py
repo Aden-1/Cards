@@ -2378,35 +2378,16 @@ def _mark_stars(cards, user_id):
 
 
 def _study_neighbors(deck, user_id):
-    """Find the adjacent playable decks without loading the whole library."""
-    from .models import Card, Deck, DeckCollaborator, User
+    """Resolve personal or public navigation for a signed-in learner."""
+    from .models import DeckCollaborator
+    from services import study_neighbor_columns
 
     # Never carry an unlisted link into another deck.
-    if not deck or 'share_token' in request.args:
+    if not deck or not user_id or 'share_token' in request.args:
         return None, None
-    eligible = Deck.query.with_entities(Deck.slug).filter(
-        Deck.is_suspended.is_(False),
-        db.session.query(Card.card_id).filter(Card.deck_id == Deck.deck_id).exists(),
-    )
-    # Use the deck picker's order for owned and collaborative decks. Guests
-    # and public visitors browse the public library, newest first.
-    personal = user_id and (
-        deck.owned_by == user_id or db.session.get(DeckCollaborator, (deck.deck_id, user_id))
-    )
-    if personal:
-        shared_ids = db.select(DeckCollaborator.deck_id).where(DeckCollaborator.user_id == user_id)
-        eligible = eligible.filter((Deck.owned_by == user_id) | Deck.deck_id.in_(shared_ids))
-    else:
-        eligible = eligible.join(User, User.user_id == Deck.owned_by).filter(Deck.is_public, User.is_active)
-    older = eligible.filter(Deck.deck_id < deck.deck_id).order_by(Deck.deck_id.desc()).limit(1)
-    newer = eligible.filter(Deck.deck_id > deck.deck_id).order_by(Deck.deck_id).limit(1)
-    neighbors = db.select(older.scalar_subquery(), newer.scalar_subquery())
-    # Only the public list can use the guest reader.
-    if user_id is None:
-        before, after = public_rows(neighbors)[0]
-    else:
-        before, after = db.session.execute(neighbors).one()
-    return (before, after) if personal else (after, before)
+    personal = deck.owned_by == user_id or db.session.get(DeckCollaborator, (deck.deck_id, user_id))
+    columns = study_neighbor_columns(deck.deck_id, user_id if personal else None)
+    return db.session.execute(db.select(*columns)).one()
 
 
 def study_together():
@@ -2462,18 +2443,22 @@ def _guest_study_decks():
 
 def view(deck_slug=None):
     user_id = _current_user_id()
-    from services import get_deck_details, get_user_decks_page, study_deck_by_slug, study_payload
+    from services import get_deck_details, get_user_decks_page, guest_study_page, study_deck_by_slug, study_payload
 
     deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     # Unlisted links still require a token bound to the exact deck.
+    previous_deck = next_deck = None
     direct = deck_slug and 'share_token' not in request.args
     if direct:
         if len(deck_slug) > 110:
             abort(404)
-        selected_deck_record = study_deck_by_slug(deck_slug, user_id)
+        if user_id is None:
+            selected_deck_record, previous_deck, next_deck = guest_study_page(deck_slug)
+        else:
+            selected_deck_record = study_deck_by_slug(deck_slug, user_id)
         selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
     else:
         selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
@@ -2495,7 +2480,8 @@ def view(deck_slug=None):
     can_star = bool(user_id and study_deck and 'share_token' not in request.args)
     if can_star:
         _mark_stars(study_deck['cards'], user_id)
-    previous_deck, next_deck = _study_neighbors(selected_deck_record, user_id)
+    if user_id is not None:
+        previous_deck, next_deck = _study_neighbors(selected_deck_record, user_id)
     return render_template(
         'view.html', suggested_decks=_guest_study_decks() if not user_id and not study_deck else [],
         user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
