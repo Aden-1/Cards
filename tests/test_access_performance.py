@@ -7,6 +7,35 @@ from models import DeckFavorite, DeckRating, QuizFavorite
 
 
 class AccessPerformanceTests(ProductionTestCase):
+    def test_signed_in_query_counts_stay_bounded(self):
+        # A quiz picker with several decks should not refresh each row after commit.
+        with cards_app.app.app_context():
+            uid = cards_app.create_user('practice_owner', 'password12345').user_id
+            deck = cards_app.create_deck(uid, 'Cell division', sortable=True, is_public=True)
+            did = deck.deck_id
+            for i in range(8):
+                cards_app.add_card(did, f'Term {i}', [f'Definition {i}'])
+                cards_app.create_deck(uid, f'Other deck {i}')
+
+        self._login_session(uid)
+        timings = cards_app.app.extensions['performance']
+        for path, endpoint, limit in [
+            ('/dashboard', 'dashboard', 4),
+            ('/statistics', 'statistics', 2),
+            ('/decks/cell-division/master', 'master', 8),
+            ('/decks/cell-division/match', 'match', 5),
+            (f'/edit?deck_id={did}', 'edit', 6),
+        ]:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+                count = timings.samples[endpoint][-1].queries
+                # The first statement still checks the signed-in account.
+                self.assertGreater(count, 0)
+                self.assertLessEqual(count, limit)
+
+        self.assertEqual(self._start_quiz(f'deck:{did}').status_code, 200)
+        self.assertLessEqual(timings.samples['start_quiz'][-1].queries, 13)
+
     def test_study_and_public_pages_reuse_loaded_records(self):
         with cards_app.app.app_context():
             owner = cards_app.create_user('public_owner', 'password12345')
