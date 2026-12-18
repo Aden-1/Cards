@@ -162,7 +162,8 @@ class DeckFavorite(db.Model):
 
 class DeckRating(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)
-    deck_id = db.Column(db.Integer, db.ForeignKey('deck.deck_id', ondelete='CASCADE'), primary_key=True)
+    # Preview averages filter by content across all raters.
+    deck_id = db.Column(db.Integer, db.ForeignKey('deck.deck_id', ondelete='CASCADE'), primary_key=True, index=True)
     rating = db.Column(db.Integer, nullable=False)
     updated_at = db.Column(db.DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
@@ -362,7 +363,8 @@ class QuizFavorite(db.Model):
 
 class QuizRating(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)
-    quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.quiz_id', ondelete='CASCADE'), primary_key=True)
+    # Preview averages filter by content across all raters.
+    quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.quiz_id', ondelete='CASCADE'), primary_key=True, index=True)
     rating = db.Column(db.Integer, nullable=False)
     updated_at = db.Column(db.DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
