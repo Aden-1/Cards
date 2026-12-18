@@ -9,6 +9,12 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from limits.strategies import STRATEGIES
+
+from .rate_window import CardsFixedWindow
+
+# Leave the standard strategy available for other applications in this process.
+STRATEGIES['cards-fixed-window'] = CardsFixedWindow
 
 
 def _limiter_key():
