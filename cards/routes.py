@@ -3489,42 +3489,38 @@ def public_quiz_route():
 
 
 def public_quiz_detail_route(quiz_slug):
-    from services import get_quiz_with_content, public_quiz_by_slug
+    from services import get_quiz_with_content, public_quiz_preview
 
     # Legacy links still redirect to the canonical public URL.
     # Load the signed-in account before the preview's partial creator record.
-    _current_user()
+    user_id = _current_user_id()
     quiz_id = id_from_url_slug(quiz_slug)
-    quiz = get_quiz_with_content(quiz_id) if quiz_id else public_quiz_by_slug(quiz_slug)
+    community = None
+    if quiz_id:
+        quiz = get_quiz_with_content(quiz_id)
+    else:
+        quiz, community = public_quiz_preview(quiz_slug, user_id)
     if not quiz or not quiz.is_public or quiz.is_suspended:
         abort(404)
     canonical_slug = quiz_url_slug(quiz)
     if quiz_slug != canonical_slug:
         return redirect(url_for('public_quiz_detail', quiz_slug=canonical_slug), code=301)
-    return _render_public_quiz(quiz, can_copy=True)
+    return _render_public_quiz(quiz, can_copy=True, community=community)
 
 
 def _community_summary(ratings, favorites, key, item_id, user_id):
-    """Read the public totals and this visitor's own choices in one round trip."""
-    mine = db.literal(None)
-    saved = db.literal(False)
-    if user_id is not None:
-        mine = db.func.max(db.case((ratings.user_id == user_id, ratings.rating)))
-        saved = db.select(favorites.user_id).where(
-            getattr(favorites, key) == item_id, favorites.user_id == user_id,
-        ).exists()
-    # Signed-in readers keep their current session. Guests need only the totals.
-    totals = db.select(
-        db.func.count(ratings.user_id), db.func.avg(ratings.rating), mine, saved,
-    ).where(getattr(ratings, key) == item_id)
-    return public_rows(totals)[0]
+    # Legacy and unlisted links resolve permissions separately from public previews.
+    from services import community_columns
+
+    columns = community_columns(ratings, favorites, key, item_id, user_id)
+    return db.session.execute(db.select(*columns)).one()
 
 
-def _render_public_quiz(quiz, *, can_copy, **extra):
+def _render_public_quiz(quiz, *, can_copy, community=None, **extra):
     from models import QuizFavorite, QuizRating
 
     user_id = _current_user_id()
-    rating_count, average_rating, my_rating, saved = _community_summary(
+    rating_count, average_rating, my_rating, saved = community or _community_summary(
         QuizRating, QuizFavorite, 'quiz_id', quiz.quiz_id, user_id,
     )
     return render_template(
@@ -3709,25 +3705,29 @@ def public_deck_route():
 
 
 def public_deck_detail_route(deck_slug):
-    from services import get_deck_with_content, public_deck_by_slug
+    from services import get_deck_with_content, public_deck_preview
 
     # Legacy links still redirect to the canonical public URL.
     # Load the signed-in account before the preview's partial creator record.
-    _current_user()
+    user_id = _current_user_id()
     deck_id = id_from_url_slug(deck_slug)
-    deck = get_deck_with_content(deck_id) if deck_id else public_deck_by_slug(deck_slug)
+    community = None
+    if deck_id:
+        deck = get_deck_with_content(deck_id)
+    else:
+        deck, community = public_deck_preview(deck_slug, user_id)
     if not deck or not deck.is_public or deck.is_suspended:
         abort(404)
     canonical_slug = deck_url_slug(deck)
     if deck_slug != canonical_slug:
         return redirect(url_for('public_deck_detail', deck_slug=canonical_slug), code=301)
-    return _render_public_deck(deck, can_copy=True)
+    return _render_public_deck(deck, can_copy=True, community=community)
 
 
-def _render_public_deck(deck, *, can_copy, **extra):
+def _render_public_deck(deck, *, can_copy, community=None, **extra):
     from models import DeckFavorite, DeckRating
     user_id = _current_user_id()
-    rating_count, average_rating, my_rating, saved = _community_summary(
+    rating_count, average_rating, my_rating, saved = community or _community_summary(
         DeckRating, DeckFavorite, 'deck_id', deck.deck_id, user_id,
     )
     return render_template(

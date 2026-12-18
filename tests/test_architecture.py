@@ -2,6 +2,8 @@
 
 import importlib
 import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -69,6 +71,30 @@ class ApplicationArchitectureTests(unittest.TestCase):
         self.assertIsNotNone(application.extensions['migrate'])
         with application.app_context():
             db.engine.dispose()
+
+    def test_guest_pages_work_before_any_other_orm_query(self):
+        # Ordinary fixture setup initializes SQLAlchemy backrefs. Start with an
+        # empty schema in a fresh process so each query can be the first one.
+        script = """
+import sys
+from app import app, db
+
+app.config['TESTING'] = True
+with app.app_context():
+    assert str(db.engine.url) == 'sqlite://'
+    db.create_all()
+response = app.test_client().get(sys.argv[1])
+assert response.status_code == 404, response.status_code
+"""
+        environment = dict(os.environ, APP_ENV='testing', DATABASE_URL='sqlite://',
+                           SECRET_KEY='cold-start-test', RATELIMIT_STORAGE_URI='memory://')
+        for path in ('/decks/unknown/study', '/quizzes/unknown'):
+            with self.subTest(path=path):
+                result = subprocess.run(
+                    [sys.executable, '-c', script, path], env=environment,
+                    cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_import_has_no_compatibility_ddl(self):
         root = Path(__file__).resolve().parents[1]

@@ -49,6 +49,8 @@ from ..models import (
     Quiz,
     QuizAttempt,
     QuizCollaborator,
+    QuizFavorite,
+    QuizRating,
     QuizOption,
     QuizQuestion,
     QuizResult,
@@ -615,14 +617,45 @@ def _quiz_query_with_content():
     )
 
 
-def public_quiz_by_slug(slug):
+def community_columns(ratings, favorites, key, item_id, user_id):
+    """Build rating totals and the current learner's choices for one preview."""
+    # Scalar lookups keep ratings independent of the number of answers.
+    rating_id = getattr(ratings, key)
+    count = db.select(func.count()).where(rating_id == item_id).scalar_subquery()
+    average = db.select(func.avg(ratings.rating)).where(rating_id == item_id).scalar_subquery()
+    mine = db.literal(None)
+    saved = db.literal(False)
+    if user_id is not None:
+        # The composite primary keys allow one rating and bookmark per learner.
+        mine = db.select(ratings.rating).where(
+            rating_id == item_id, ratings.user_id == user_id,
+        ).scalar_subquery()
+        saved = db.select(favorites.user_id).where(
+            getattr(favorites, key) == item_id, favorites.user_id == user_id,
+        ).exists()
+    return count, average, mine, saved
+
+
+def _preview_row(query, columns, user_id):
+    # Keep personalized lookups on the caller's authenticated session.
+    statement = query.add_columns(*columns)
+    rows = public_rows(statement) if user_id is None else db.session.execute(statement).all()
+    return (rows[0][0], rows[0][1:]) if rows else (None, None)
+
+
+def public_quiz_preview(slug, user_id):
     """Check publication before loading content, without a separate ID lookup."""
-    # The preview and SEO metadata need only the public creator fields.
-    query = _quiz_query_with_content().options(
+    # Recheck publication when fetching questions. The public preview uses
+    # only the displayed text and type, never the grading keys or explanations.
+    visible = Quiz.is_public.is_(True) & Quiz.is_suspended.is_(False)
+    questions = Quiz.questions.and_(QuizQuestion.quiz_id.in_(db.select(Quiz.quiz_id).where(visible)))
+    query = db.select(Quiz).options(
+        selectinload(questions).load_only(QuizQuestion.question, QuizQuestion.type)
+        .joinedload(QuizQuestion.options).load_only(QuizOption.text),
         joinedload(Quiz.owner).load_only(User.username, User.is_active),
-    ).filter_by(slug=slug, is_public=True, is_suspended=False)
-    rows = public_rows(query.statement)
-    return rows[0][0] if rows else None
+    ).where(Quiz.slug == slug, visible)
+    columns = community_columns(QuizRating, QuizFavorite, 'quiz_id', Quiz.quiz_id, user_id)
+    return _preview_row(query, columns, user_id)
 
 
 def get_quiz_with_content(quiz_id):
@@ -1712,14 +1745,14 @@ def _deck_query_with_content():
     )
 
 
-def public_deck_by_slug(slug):
+def public_deck_preview(slug, user_id):
     """Check publication before loading content, without a separate ID lookup."""
     # The preview and SEO metadata need only the public creator fields.
-    query = _deck_query_with_content().options(
+    query = _public_deck_query(slug).options(
         joinedload(Deck.owner).load_only(User.username, User.is_active),
-    ).filter_by(slug=slug, is_public=True, is_suspended=False)
-    rows = public_rows(query.statement)
-    return rows[0][0] if rows else None
+    )
+    columns = community_columns(DeckRating, DeckFavorite, 'deck_id', Deck.deck_id, user_id)
+    return _preview_row(query, columns, user_id)
 
 
 def get_deck_with_content(deck_id):
@@ -3218,18 +3251,19 @@ def study_neighbor_columns(deck_id, personal_user_id):
     return newer.scalar_subquery(), older.scalar_subquery()
 
 
-def _guest_practice_query(slug):
-    # The public reader runs each SELECT independently. Check publication
-    # again when fetching cards in case the owner just made the deck private.
-    public_cards = Deck.cards.and_(Card.deck.has(current_deck_read_filter(None)))
-    return db.select(Deck).where(
-        Deck.slug == slug, current_deck_read_filter(None),
-    ).options(selectinload(public_cards).joinedload(Card.answers))
+def _public_deck_query(slug):
+    # Check publication again when fetching cards in case the owner just
+    # made the deck private between the two SELECTs.
+    visible = current_deck_read_filter(None)
+    public_cards = Deck.cards.and_(Card.deck_id.in_(db.select(Deck.deck_id).where(visible)))
+    return db.select(Deck).where(Deck.slug == slug, visible).options(
+        selectinload(public_cards).joinedload(Card.answers),
+    )
 
 
 def guest_study_page(slug):
     # Retrieve navigation with the deck. Match skips these columns entirely.
-    statement = _guest_practice_query(slug).add_columns(*study_neighbor_columns(Deck.deck_id, None))
+    statement = _public_deck_query(slug).add_columns(*study_neighbor_columns(Deck.deck_id, None))
     rows = public_rows(statement)
     return rows[0] if rows else (None, None, None)
 
@@ -3237,7 +3271,7 @@ def guest_study_page(slug):
 def study_deck_by_slug(slug, user_id):
     """Load a directly readable deck with its cards in two queries."""
     if user_id is None:
-        rows = public_rows(_guest_practice_query(slug))
+        rows = public_rows(_public_deck_query(slug))
         return rows[0][0] if rows else None
 
     # Personal access and progress remain on the signed-in session.

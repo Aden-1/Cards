@@ -3,7 +3,7 @@
 # The shared fixture intentionally exports the production test dependency surface.
 # ruff: noqa: F403, F405
 from tests.production_support import *
-from models import DeckFavorite, DeckRating, QuizFavorite
+from models import DeckFavorite, DeckRating, QuizFavorite, QuizRating
 
 
 class AccessPerformanceTests(ProductionTestCase):
@@ -90,15 +90,60 @@ class AccessPerformanceTests(ProductionTestCase):
         statements.clear()
         guest = self.client.get(f'/decks/{slug}')
         self.assertIn(b'public_owner', guest.data)
-        self.assertLessEqual(len(statements), 3, statements)
+        self.assertEqual(len(statements), 2, statements)
 
         self._login_session(owner_id)
         statements.clear()
         response = self.client.get(f'/decks/{slug}')
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'4.0', response.data)
-        # User, deck, cards with answers, and the combined rating/bookmark query.
-        self.assertLessEqual(len(statements), 4, statements)
+        # The account check remains separate from the public deck and cards.
+        self.assertEqual(len(statements), 3, statements)
+
+    def test_quiz_preview_keeps_personal_choices_separate(self):
+        with cards_app.app.app_context():
+            owner = cards_app.create_user('quiz_publisher', 'password12345')
+            reader = cards_app.create_user('quiz_visitor', 'password12345')
+            quiz = Quiz(owned_by=owner.user_id, title='Geography practice', is_public=True)
+            quiz.questions.append(QuizQuestion(
+                question='Capital of France?', explanation='Hidden solution',
+                options=[QuizOption(text='Paris', is_correct=True)],
+            ))
+            db.session.add(quiz)
+            db.session.flush()
+            db.session.add_all([
+                QuizRating(user_id=owner.user_id, quiz_id=quiz.quiz_id, rating=2),
+                QuizRating(user_id=reader.user_id, quiz_id=quiz.quiz_id, rating=4),
+                QuizFavorite(user_id=reader.user_id, quiz_id=quiz.quiz_id),
+            ])
+            db.session.commit()
+            owner_id, reader_id = owner.user_id, reader.user_id
+            path = f'/quizzes/{quiz.slug}'
+            engine = db.engine
+
+        # Guests see an average and the options, without fetching answer keys.
+        statements = []
+        def capture(_conn, _cursor, sql, *_args):
+            statements.append(sql)
+
+        event.listen(engine, 'before_cursor_execute', capture)
+        try:
+            guest = self.client.get(path)
+        finally:
+            event.remove(engine, 'before_cursor_execute', capture)
+        self.assertEqual(len(statements), 2)
+        self.assertNotIn('is_correct', ' '.join(statements))
+        self.assertNotIn('explanation', ' '.join(statements))
+        self.assertIn(b'Paris', guest.data)
+        self.assertIn(b'3.0 / 5', guest.data)
+        self.assertNotIn(b'aria-pressed="true"', guest.data)
+
+        for uid, saved, score in [(reader_id, 'true', 4), (owner_id, 'false', 2)]:
+            self._login_session(uid)
+            response = self.client.get(path)
+            self.assertIn(f'data-saved="{saved}"'.encode(), response.data)
+            self.assertRegex(response.data, rb'value="%d"[^>]+aria-pressed="true"' % score)
+            self.assertIn(b'3.0 / 5', response.data)
 
     def test_public_deck_preview_state_uses_constant_query_budget(self):
         with cards_app.app.app_context():
