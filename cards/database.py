@@ -2,6 +2,7 @@
 
 from flask import current_app
 from sqlalchemy import create_engine, event, text
+from sqlalchemy.exc import DBAPIError
 
 from .extensions import db
 
@@ -18,7 +19,8 @@ def configure_public_reads(app, engine):
     app.extensions['public_reads'] = create_engine(
         url, isolation_level='AUTOCOMMIT', pool_size=2, max_overflow=0,
         pool_timeout=app.config['SQLALCHEMY_ENGINE_OPTIONS']['pool_timeout'],
-        pool_use_lifo=True, pool_pre_ping=True,
+        # The SELECT itself verifies this connection. The ORM still pre-pings.
+        pool_use_lifo=True, pool_pre_ping=False,
     )
 
 
@@ -30,9 +32,15 @@ def public_rows(statement):
     if reader is None or db.session().in_transaction():
         return db.session.execute(statement).all()
 
-    # Consume the result before returning the connection to the pool.
-    with reader.connect() as connection:
-        return connection.execute(statement).all()
+    # A stale socket can be replaced once because this pool is read-only and
+    # no results have been returned. Never replay writes or ordinary SQL errors.
+    for attempt in range(2):
+        try:
+            with reader.connect() as connection:
+                return connection.execute(statement).all()
+        except DBAPIError as error:
+            if attempt or not error.connection_invalidated:
+                raise
 
 
 def configure_engine(engine):

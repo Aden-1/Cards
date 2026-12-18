@@ -74,6 +74,24 @@ class PublicReadTests(unittest.TestCase):
         self.addCleanup(db.engine.dispose)
         self.addCleanup(db.session.remove)
 
+    def test_stale_connection_recovers_and_invalid_sql_is_not_replayed(self):
+        from cards.database import public_rows
+        from sqlalchemy import event
+        from sqlalchemy.exc import DBAPIError
+
+        # Close only the disposable test reader's idle socket.
+        with self.reader.connect() as connection:
+            driver = connection.connection.driver_connection
+        driver.close()
+        self.assertEqual(public_rows(db.select(42))[0][0], 42)
+
+        statements = []
+        event.listen(self.reader, 'before_cursor_execute', lambda *args: statements.append(args[2]))
+        with self.assertRaises(DBAPIError):
+            public_rows(db.select(db.func.cards_missing_function()))
+        self.assertEqual(len(statements), 1)
+        self.assertEqual(public_rows(db.select(1))[0][0], 1)
+
     def test_autocommit_is_read_only_and_does_not_escape_into_an_orm_transaction(self):
         from cards.database import public_rows
         from sqlalchemy import text
