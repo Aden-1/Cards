@@ -4,13 +4,34 @@
 {% block title %}Cards | Quiz{% endblock %}
 
 {% block content %}
+{# Keep the selected quiz above the alternate launchers, including on phones. #}
+{% set ready = selected_source and not quiz_data and not quiz_error %}
+{% if ready %}
+<section class="page-intro">
+    <span class="page-kicker">Practice quiz</span>
+    <h1 class="page-title">{{ selected_source_title }}</h1>
+</section>
+<section class="surface p-4 fade-in mb-3">
+
+    <h2 class="h3 mb-2">{% if selected_question_count %}{{ selected_question_count }} question{{ '' if selected_question_count == 1 else 's' }}{% else %}Ready to start?{% endif %}</h2>
+    <p class="muted-copy">Choose a timer or work at your own pace.</p>
+    <form method="post" action="{{ url_for('start_quiz') }}" class="section-stack">
+        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+        <input type="hidden" name="quiz_source" value="{{ selected_source }}">
+        {% if quiz_share_token %}<input type="hidden" name="quiz_share_token" value="{{ quiz_share_token }}">{% endif %}
+        <label class="form-label" for="ready_time_limit">Timer</label><select class="form-select" id="ready_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select>
+        <button class="btn-primary-surface" type="submit">Start Quiz</button>
+    </form>
+</section>
+{% else %}
 <section class="{{ 'visually-hidden' if quiz_data else 'page-intro' }}">
     <span class="page-kicker">Quiz Launcher</span>
     <h1 class="page-title">Turn decks and custom quizzes into scored practice.</h1>
     <p class="page-description">Generate a quiz from a deck or open one of your saved custom quizzes without leaving the current interface.</p>
 </section>
+{% endif %}
 {# Keep launch options accessible without pushing a live attempt below the fold. #}
-{% if quiz_data %}<details class="quiz-picker surface focus-hide"><summary class="study-switch">Choose another quiz</summary>{% endif %}
+{% if quiz_data or ready %}<details class="quiz-picker surface focus-hide"><summary class="study-switch">Choose another quiz</summary>{% endif %}
 <section class="editor-grid fade-in">
     <article class="editor-card">
         <span class="page-kicker">Deck Source</span>
@@ -26,7 +47,7 @@
                 </select>
                 {{ controls(deck_page, pagination_endpoint, pagination_args) }}
             </div>
-            <div class="toolbar-row"><div><label class="form-label" for="deck_question_count">Questions</label><input class="form-control" id="deck_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="deck_time_limit">Timer</label><select class="form-select" id="deck_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
+            <div class="quiz-limits"><div><label class="form-label" for="deck_question_count">Questions</label><input class="form-control" id="deck_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="deck_time_limit">Timer</label><select class="form-select" id="deck_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
             <div class="form-actions"><button class="btn-primary-surface" type="submit">Start Deck Quiz</button></div>
         </form>
         {% else %}
@@ -56,7 +77,7 @@
                 {{ controls(quiz_page, pagination_endpoint, pagination_args) }}
             </div>
             <div><label class="form-label" for="custom_question_pool">Question pool <span class="small-muted">(optional)</span></label><input class="form-control" id="custom_question_pool" name="question_pool" list="questionPools" placeholder="e.g., Chapter 3">{% if available_question_pools %}<datalist id="questionPools">{% for pool in available_question_pools %}<option value="{{ pool }}">{% endfor %}</datalist>{% endif %}</div>
-            <div class="toolbar-row"><div><label class="form-label" for="custom_question_count">Questions</label><input class="form-control" id="custom_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="custom_time_limit">Timer</label><select class="form-select" id="custom_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
+            <div class="quiz-limits"><div><label class="form-label" for="custom_question_count">Questions</label><input class="form-control" id="custom_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="custom_time_limit">Timer</label><select class="form-select" id="custom_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
             <div class="form-actions"><button class="btn-surface" type="submit">Take Custom Quiz</button></div>
         </form>
         <p class="small-muted mb-0">Want to build a specific test? <a href="{{ url_for('edit_quiz_route') if current_user else url_for('login') }}">Manage quizzes</a>.</p>
@@ -71,23 +92,9 @@
         {% endif %}
     </article>
 </section>
-{% if quiz_data %}</details>{% endif %}
+{% if quiz_data or ready %}</details>{% endif %}
 {% if quiz_error %}
 <div class="alert alert-danger mt-4" role="alert">{{ quiz_error }}</div>
-{% endif %}
-{% if selected_source and not quiz_data and not quiz_error %}
-<section class="surface p-4 fade-in mt-4">
-    <span class="page-kicker">Ready</span>
-    <h2 class="h3 mb-2">Start this quiz when you are ready.</h2>
-    <p class="muted-copy">Opening a quiz link does not create an attempt until you press Start.</p>
-    <form method="post" action="{{ url_for('start_quiz') }}" class="form-actions">
-        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-        <input type="hidden" name="quiz_source" value="{{ selected_source }}">
-        {% if quiz_share_token %}<input type="hidden" name="quiz_share_token" value="{{ quiz_share_token }}">{% endif %}
-        <label class="form-label" for="ready_time_limit">Timer</label><select class="form-select" id="ready_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select>
-        <button class="btn-primary-surface" type="submit">Start Quiz</button>
-    </form>
-</section>
 {% endif %}
 {% if quiz_data %}
 <section class="surface practice-panel quiz-panel" data-practice id="quizGameSection">

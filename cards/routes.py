@@ -3974,6 +3974,8 @@ def _quiz_launcher_context(source_data):
         'selected_deck_id': selected_deck_id,
         'selected_custom_quiz_id': selected_custom_quiz_id,
         'selected_source': selected_source,
+        # The pool selector already loaded these questions.
+        'selected_question_count': len(selected_quiz_record.questions) if selected_quiz_record else None,
         'selected_source_title': (
             selected_deck_record.description if selected_deck_record
             else selected_quiz_record.title if selected_custom_quiz_id else None
