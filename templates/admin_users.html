@@ -18,7 +18,7 @@
     </div>
     {% if users %}
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="admin-records table align-middle">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -32,14 +32,14 @@
             <tbody>
             {% for user in users %}
                 <tr>
-                    <td>{{ user.user_id }}</td>
-                    <td>{{ user.username }}</td>
-                    <td>{{ user.email or 'No email' }}</td>
-                    <td>
+                    <td data-label="ID">{{ user.user_id }}</td>
+                    <td data-label="Username">{{ user.username }}</td>
+                    <td data-label="Email">{{ user.email or 'No email' }}</td>
+                    <td data-label="Role">
                         <span class="status-chip {{ 'public' if user.role == 'admin' else ('warning' if user.role == 'moderator' else 'info') }}">{{ user.role }}</span>
                     </td>
-                    <td>{{ 'Active' if user.is_active else 'Inactive' }}</td>
-                    <td>
+                    <td data-label="Status">{{ 'Active' if user.is_active else 'Inactive' }}</td>
+                    <td data-label="Actions">
                         <div class="toolbar-row">
                             {% if user.role == 'standard' %}
                             <form method="post" action="{{ url_for('admin_users') }}" data-ajax="page">

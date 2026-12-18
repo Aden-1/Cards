@@ -3055,3 +3055,43 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   gap: .75rem;
 }
 .quiz-limits input[type="number"] { width: 100%; max-width: none; }
+
+/* Keep the same actions and table headers, with visible field labels on phones. */
+@media (max-width: 767px) {
+  .admin-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-records, .admin-records tbody { display: block; }
+  .admin-records tr {
+    display: block;
+    margin-bottom: 1rem;
+    padding: .75rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .admin-records tbody tr td {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: .5rem;
+    padding: .45rem 0;
+    overflow-wrap: anywhere;
+    border: 0;
+  }
+  .admin-records td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .admin-records td[data-label^="Action"] {
+    grid-template-columns: 100%;
+    justify-items: stretch;
+  }
+  .admin-records :is(form, button, summary, details) { width: 100%; }
+}
