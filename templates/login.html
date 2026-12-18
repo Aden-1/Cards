@@ -3,8 +3,9 @@
 {% block title %}Cards | Log In{% endblock %}
 
 {% block content %}
+{# Keep the sign-in fields above the fold on smaller screens. #}
 <section class="auth-grid fade-in">
-    <article class="hero-panel">
+    <article class="hero-panel d-none d-lg-block">
         <span class="page-kicker">Welcome Back</span>
         <h1 class="page-title">Log in to Cards</h1>
         <p class="page-description">Access your decks, public copies, mastery progress, and quiz editor from the redesigned workspace.</p>
@@ -17,7 +18,8 @@
     <article class="auth-card">
         <div>
             <span class="page-kicker">Account Access</span>
-            <h2 class="h3 mb-2">Log In</h2>
+            <h1 class="h3 mb-2 d-lg-none">Log in to Cards</h1>
+            <h2 class="h3 mb-2 d-none d-lg-block">Log In</h2>
             <p class="muted-copy mb-0">Use your account credentials to continue.</p>
         </div>
         {% if error %}
