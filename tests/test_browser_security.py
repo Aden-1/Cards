@@ -1,6 +1,7 @@
 """Browser response, security-header, and asset-cache regression tests."""
 
 import gzip
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -137,6 +138,16 @@ class BrowserSecurityTests(unittest.TestCase):
         self.assertEqual(preferred.headers['Content-Encoding'], 'gzip')
         stale = client.get('/static/app.css?v=stale', headers={'Accept-Encoding': 'br'})
         self.assertEqual(stale.status_code, 302)
+
+        # Minified assets share a URL and decoded bytes across all encodings.
+        for filename in ('app.css', 'app.js', 'quiz.js', 'practice.js'):
+            with app.test_request_context():
+                url = asset_url(filename)
+            plain = client.get(url).data
+            self.assertLess(len(plain), (Path(app.static_folder) / filename).stat().st_size)
+            self.assertTrue(url.endswith(sha256(plain).hexdigest()[:16]))
+            compressed = client.get(url, headers={'Accept-Encoding': 'br'})
+            self.assertEqual(brotli.decompress(compressed.data), plain)
 
     def test_static_assets_use_content_hash_urls_and_immutable_cache_headers(self):
         response = self.client.get('/')

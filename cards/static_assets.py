@@ -8,6 +8,8 @@ from io import BytesIO
 from pathlib import Path
 
 import brotli
+import rcssmin
+import rjsmin
 from flask import current_app, request, send_file, url_for
 from werkzeug.utils import safe_join
 
@@ -36,7 +38,13 @@ def asset_version(filename: str) -> str:
     an asset always produces a new URL even if the release number is unchanged.
     """
     path = _asset_path(filename)
-    signature = (path.stat().st_size, path.stat().st_mtime_ns)
+    stat = path.stat()
+    signature = (stat.st_size, stat.st_mtime_ns)
+    # Version the bytes the browser receives, even when minification changes.
+    prepared = current_app.extensions.get('cards_precompressed', {}).get(filename)
+    if prepared and prepared['signature'] == signature:
+        return prepared['version']
+
     cache = current_app.extensions.setdefault("cards_static_asset_versions", {})
     cached = cache.get(filename)
     if cached and cached[0] == signature:
@@ -71,11 +79,20 @@ def prepare_static_assets(app):
             continue
         if path.is_symlink() or path.stat().st_size < app.config['COMPRESS_MIN_SIZE']:
             continue
+        filename = path.relative_to(root).as_posix()
+        stat = path.stat()
         source = path.read_bytes()
+        # Only transform our own styles and scripts. Leave vendor files intact.
+        if filename == 'app.css':
+            source = rcssmin.cssmin(source.decode('utf-8')).encode('utf-8')
+        elif filename in {'app.js', 'practice.js', 'quiz.js'}:
+            source = rjsmin.jsmin(source.decode('utf-8')).encode('utf-8')
         version = sha256(source).hexdigest()[:16]
         # Keep compressed bytes outside the public directory. No build tools
         # or extra requests are needed, even when a new script is added.
-        assets[path.relative_to(root).as_posix()] = {
+        assets[filename] = {
+            'signature': (stat.st_size, stat.st_mtime_ns),
+            'identity': _encoded_variant(source),
             'version': version,
             'br': _encoded_variant(brotli.compress(source, quality=11, mode=brotli.MODE_TEXT)),
             'gzip': _encoded_variant(gzip.compress(source, compresslevel=9, mtime=0)),
@@ -93,12 +110,14 @@ def precompressed_asset():
     if not asset or request.args.get('v') != asset['version']:
         return None
     encoding = request.accept_encodings.best_match(['br', 'gzip', 'identity'])
-    if encoding not in ('br', 'gzip'):
-        return None
+    if not encoding:
+        encoding = 'identity'
 
     # send_file handles HEAD, ranges and revalidation. Flask-Compress skips
     # responses that already carry Content-Encoding and adds Vary as usual.
     data, etag = asset[encoding]
     response = send_file(BytesIO(data), download_name=filename, etag=etag)
-    response.headers['Content-Encoding'] = encoding
+    if encoding != 'identity':
+        response.headers['Content-Encoding'] = encoding
+    response.vary.add('Accept-Encoding')
     return response
