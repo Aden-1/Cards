@@ -26,7 +26,17 @@
     <a class="btn-surface" href="{{ url_for('library', section='quizzes') }}">Browse quizzes</a>
     <a class="btn-surface" href="{{ url_for('library', section='collections') }}">Browse collections</a>
 </nav>
+{% if topics %}
+<article class="surface p-4">
+    <h2 class="h4 mb-3">Explore by topic</h2>
+    <div class="card-rail">
+        {% for topic in topics %}
+        <a class="tag-chip" href="{{ url_for('search', q=topic.tag) }}">{{ topic.tag }}</a>
+        {% endfor %}
+    </div>
+</article>
 {% endif %}
+{% else %}
 <section class="section-stack">
     <article class="surface p-4 fade-in">
         <div class="panel-header mb-3">
@@ -39,7 +49,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-card">{% if query %}No public decks matched <strong>{{ query }}</strong>.{% else %}Enter a search term above to find public decks.{% endif %}</div>
+        <div class="empty-card">No public decks matched <strong>{{ query }}</strong>.</div>
         {% endif %}
     </article>
     <article class="surface p-4 fade-in">
@@ -71,9 +81,10 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-card">{% if query %}No public quizzes matched <strong>{{ query }}</strong>.{% else %}Enter a search term above to find public quizzes.{% endif %}</div>
+        <div class="empty-card">No public quizzes matched <strong>{{ query }}</strong>.</div>
         {% endif %}
     </article>
 </section>
 {{ controls(pagination, pagination_endpoint, pagination_args) }}
+{% endif %}
 {% endblock %}

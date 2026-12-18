@@ -78,7 +78,12 @@ class PublicationTests(CardsTestCase):
         for path in ('/decks/the-water-cycle/study', '/decks/the-water-cycle/reorder',
                      '/decks/the-water-cycle/match', '/collections/earth-science-essentials'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
+        # Suggestions should point to real public topics before the first search.
+        landing = self.client.get('/search').data
+        self.assertIn(b'href="/search?q=water"', landing)
+        self.assertNotIn(b'0 results', landing)
         search = self.client.get('/search?q=water').data
+        self.assertNotIn(b'Explore by topic', search)
         # Both titles should open previews, leaving the game actions separate.
         self.assertIn(b'href="/decks/the-water-cycle">The water cycle</a>', search)
         self.assertIn(b'href="/quizzes/water-cycle-practice">Water cycle practice</a>', search)

@@ -3414,9 +3414,11 @@ def check_reorder_route():
 # Search results.
 # Render public search results.
 def search_route():
-    from services import search_public_content
+    from services import get_homepage_public_data, search_public_content
 
-    query = request.args.get('q', '')
+    query = request.args.get('q', '').strip()
+    # Reuse the homepage's public tag rankings only before a search.
+    topics = [] if query else get_homepage_public_data()['featured_tags']
     user_id = _current_user_id()
     results = search_public_content(query, page=_requested_page(), limit=_requested_page_size(), user_id=user_id) if query else {
         'decks': [],
@@ -3428,7 +3430,7 @@ def search_route():
     }
 
     return render_template(
-        'search.html',
+        'search.html', topics=topics,
         query=query,
         decks=results['decks'],
         quizzes=results['quizzes'],
