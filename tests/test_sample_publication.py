@@ -78,6 +78,8 @@ class PublicationTests(CardsTestCase):
         for path in ('/decks/the-water-cycle/study', '/decks/the-water-cycle/reorder',
                      '/decks/the-water-cycle/match', '/collections/earth-science-essentials'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
+        # A guest can start the curated deck directly from Study.
+        self.assertIn(b'href="/decks/the-water-cycle/study"', self.client.get('/view').data)
         # Suggestions should point to real public topics before the first search.
         landing = self.client.get('/search').data
         self.assertIn(b'href="/search?q=water"', landing)

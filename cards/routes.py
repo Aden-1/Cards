@@ -2424,6 +2424,17 @@ def study_together():
     )
 
 
+def _guest_study_decks():
+    # Recommend curated decks only. Check current visibility even for published samples.
+    from .models import Deck, SamplePublication, User
+
+    samples = db.select(SamplePublication.deck_id).where(SamplePublication.deck_id.is_not(None))
+    return db.session.query(Deck.slug, Deck.description).join(User, Deck.owned_by == User.user_id).filter(
+        User.is_active, Deck.is_public, ~Deck.is_suspended, Deck.cards.any(),
+        Deck.is_featured | Deck.deck_id.in_(samples),
+    ).order_by(Deck.is_featured.desc(), Deck.deck_id.desc()).limit(3).all()
+
+
 def view(deck_slug=None):
     user_id = _current_user_id()
     from services import get_deck_details, get_user_decks_page, study_deck_by_slug, study_payload
@@ -2461,7 +2472,8 @@ def view(deck_slug=None):
         _mark_stars(study_deck['cards'], user_id)
     previous_deck, next_deck = _study_neighbors(selected_deck_record, user_id)
     return render_template(
-        'view.html', user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
+        'view.html', suggested_decks=_guest_study_decks() if not user_id and not study_deck else [],
+        user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
         selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned,
         previous_deck=previous_deck, next_deck=next_deck, deck_page=deck_page,
         **_pagination_context('view'),

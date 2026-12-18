@@ -4,6 +4,27 @@
 {% block title %}Cards | Study{% endblock %}
 
 {% block content %}
+{# Guests without a direct link can start from a public sample. #}
+{% if not current_user and not study_deck %}
+<section class="page-intro">
+    <span class="page-kicker">Public library</span>
+    <h1 class="page-title">Study flashcards</h1>
+    <p class="page-description">Start studying without an account.</p>
+</section>
+<section class="surface p-3 section-stack">
+    <a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a>
+    {% if suggested_decks %}
+    <h2 class="h4 mb-0">Try a deck</h2>
+    {% for deck in suggested_decks %}
+    <div class="panel-header border-top pt-3">
+        <strong class="text-break">{{ deck.description }}</strong>
+        <a class="btn-surface" href="{{ url_for('view', deck_slug=deck.slug) }}" aria-label="Study {{ deck.description }}">Study</a>
+    </div>
+    {% endfor %}
+    {% endif %}
+</section>
+<p class="mt-4 text-center"><a class="btn-surface" href="{{ url_for('login', next=request.path) }}">Log in to see your decks</a></p>
+{% else %}
 <section class="{{ 'visually-hidden' if study_deck else 'page-intro' }}">
     <span class="page-kicker">Adaptive Session</span>
     <h1 class="page-title">Study flashcards</h1>
@@ -177,6 +198,7 @@
         {% endif %}
     </section>
 </section>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
