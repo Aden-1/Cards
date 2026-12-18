@@ -21,7 +21,9 @@ Set these for both staging and production:
 
 Recommended connection/runtime settings:
 
-- Set `WEB_CONCURRENCY` based on capacity after Redis-backed rate limiting is configured; it is no longer constrained to one worker
+- `WEB_CONCURRENCY=1` and `WEB_THREADS=4` allow overlapping requests while sharing one worker’s database pools. Set `WEB_THREADS=1` to return to synchronous handling.
+- `PUBLIC_READ_POOL=true` enables up to two extra PostgreSQL connections per web process for independent public reads. Set it to `false` to use the regular session for all requests. The regular pool still validates connections before reuse.
+- Budget up to `DB_POOL_SIZE + DB_MAX_OVERFLOW + 2` connections per web process, plus capacity for background jobs, releases and overlapping restarts. Pool sizes are ceilings. Connections open on demand.
 - `GUNICORN_TIMEOUT=25`
 - `GUNICORN_GRACEFUL_TIMEOUT=25`
 - `DB_POOL_SIZE=5`

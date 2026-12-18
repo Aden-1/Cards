@@ -125,7 +125,7 @@ heroku config:set TRUSTED_HOSTS=your-cards-staging.herokuapp.com -a your-cards-s
 heroku config:set PUBLIC_REGISTRATION_ENABLED=false -a your-cards-staging
 heroku config:set MAX_CONTENT_LENGTH=2097152 -a your-cards-staging
 heroku config:set SESSION_LIFETIME_DAYS=7 -a your-cards-staging
-heroku config:set WEB_CONCURRENCY=2 -a your-cards-staging
+heroku config:set WEB_CONCURRENCY=1 WEB_THREADS=4 -a your-cards-staging
 heroku config:set GUNICORN_TIMEOUT=25 -a your-cards-staging
 heroku config:set GUNICORN_GRACEFUL_TIMEOUT=25 -a your-cards-staging
 heroku config:set DB_POOL_SIZE=5 -a your-cards-staging
@@ -143,7 +143,7 @@ heroku config:set TRUSTED_HOSTS=your-cards-production.herokuapp.com -a your-card
 heroku config:set PUBLIC_REGISTRATION_ENABLED=false -a your-cards-production
 heroku config:set MAX_CONTENT_LENGTH=2097152 -a your-cards-production
 heroku config:set SESSION_LIFETIME_DAYS=7 -a your-cards-production
-heroku config:set WEB_CONCURRENCY=2 -a your-cards-production
+heroku config:set WEB_CONCURRENCY=1 WEB_THREADS=4 -a your-cards-production
 heroku config:set GUNICORN_TIMEOUT=25 -a your-cards-production
 heroku config:set GUNICORN_GRACEFUL_TIMEOUT=25 -a your-cards-production
 heroku config:set DB_POOL_SIZE=5 -a your-cards-production
@@ -382,6 +382,7 @@ heroku logs --tail -a your-cards-production
 ```
 
 4. Confirm `RATELIMIT_STORAGE_URI` is connected and rate-limit responses include `Retry-After` before increasing workers.
+5. Check the database connection limit before adding processes. Each web process has a regular pool and up to two extra read-only connections. See [connection budgeting and rollback settings](DEPLOYMENT.md).
 
 ## Current Alpha Constraints
 

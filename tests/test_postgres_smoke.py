@@ -69,10 +69,27 @@ class PublicReadTests(unittest.TestCase):
         app = cards_app.create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': url,
                                     'PUBLIC_READ_POOL': True})
         self.enterContext(app.app_context())
+        self.app = app
         self.reader = app.extensions['public_reads']
         self.addCleanup(self.reader.dispose)
         self.addCleanup(db.engine.dispose)
         self.addCleanup(db.session.remove)
+
+    def test_concurrent_guests_get_independent_responses(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        # Separate clients and CSP nonces catch accidental sharing of rendered HTML.
+        self.app.config['HOMEPAGE_CACHE_SECONDS'] = 300
+
+        def visit(_):
+            response = self.app.test_client().get('/')
+            self.assertEqual(response.status_code, 200)
+            return response.headers['Content-Security-Policy']
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            headers = list(pool.map(visit, range(4)))
+        self.assertEqual(len(set(headers)), 4)
+        self.assertEqual(self.reader.pool.checkedout(), 0)
 
     def test_stale_connection_recovers_and_invalid_sql_is_not_replayed(self):
         from cards.database import public_rows
