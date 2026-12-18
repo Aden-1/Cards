@@ -47,7 +47,6 @@
                             <li><a class="dropdown-item" href="{{ url_for('match') }}">Matching Game</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('reorder') }}">Reorder Game</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('quiz') }}">Take a Quiz</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('guides') }}">Guides</a></li>
                             {% if current_user %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">Mastery Dashboard</a></li>
@@ -66,6 +65,16 @@
                         </ul>
                     </div>
                     {% endif %}
+                    {# Help is available before sign-in as well as inside the app. #}
+                    <div class="dropdown">
+                        <button class="nav-chip dropdown-toggle {{ 'active' if request.endpoint == 'guides' else '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Guides
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('guides', _anchor='import') }}">Import</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('guides', _anchor='getting-started') }}">Getting Started</a></li>
+                        </ul>
+                    </div>
                 </nav>
                 <div class="nav-actions">
                     {% if current_user %}

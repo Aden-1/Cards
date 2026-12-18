@@ -2122,18 +2122,20 @@ summary::-webkit-details-marker {
     flex: none;
   }
 
+  /* Leave room for expanded guide topics and account names on narrow screens. */
   .nav-links,
   .nav-actions {
     width: auto;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-start;
+    align-items: flex-start;
     gap: 0.4rem;
   }
 
   .nav-menu-row {
     order: 0;
     width: 100%;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .nav-cluster:not(.is-open) .nav-menu-row,

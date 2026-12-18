@@ -21,6 +21,17 @@ class GuideTests(CardsTestCase):
         self.assertEqual(parsed['invalid_lines'], 0)
         self.assertEqual(len(parsed['cards']), 2)
 
+    def test_guide_menu_links_to_both_topic_lists(self):
+        # Guests and members should reach the same public topics.
+        for signed_in in (False, True):
+            if signed_in:
+                self.user_session()
+            page = self.client.get('/guides').text
+            for topic in ('import', 'getting-started'):
+                self.assertIn(f'href="/guides#{topic}"', page)
+                self.assertIn(f'id="{topic}"', page)
+            self.assertIn('<summary class="fw-semibold mb-2">Create a collection', page)
+
     def test_member_shortcuts(self):
         self.user_session()
         page = self.client.get('/guides')
