@@ -52,7 +52,10 @@ class PostgresSmokeTests(unittest.TestCase):
         self.assertTrue(cards_app.get_homepage_public_data()['deck_preview_state'])
 
         cards_app._rebuild_content_fts_index()
-        results = cards_app.search_public_content(suffix)
+        # A fallback would mask PostgreSQL-specific query errors.
+        from unittest.mock import patch
+        with patch('cards.services.core._fallback_search_public_content', side_effect=AssertionError):
+            results = cards_app.search_public_content(suffix, user_id=user.user_id)
 
         self.assertEqual([item['deck_id'] for item in results['decks']], [deck.deck_id])
 

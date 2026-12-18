@@ -378,6 +378,44 @@ class AccessPerformanceTests(ProductionTestCase):
             )
             self.assertLessEqual(len(statements), 9)
 
+    def test_mixed_search_loads_only_visible_previews_in_one_statement(self):
+        with cards_app.app.app_context():
+            owner = cards_app.create_user('index_owner', 'password12345')
+            uid = owner.user_id
+            deck = cards_app.create_deck(uid, 'Orchid deck', is_public=True)
+            did = deck.deck_id
+            cards_app.add_card(did, 'Plant?', ['Orchid'])
+            db.session.add_all([
+                DeckFavorite(user_id=uid, deck_id=did),
+                DeckRating(user_id=uid, deck_id=did, rating=4),
+                Quiz(owned_by=uid, title='Orchid quiz', is_public=True),
+                Quiz(owned_by=uid, title='Orchid removed', is_public=True, is_suspended=True),
+                Deck(owned_by=uid, description='Orchid private'),
+            ])
+            db.session.commit()
+            statements = []
+
+            def record(_conn, _cursor, sql, *_args):
+                statements.append(sql)
+
+            event.listen(db.engine, 'before_cursor_execute', record)
+            try:
+                results = cards_app.search_public_content('Orchid', user_id=uid)
+            finally:
+                event.remove(db.engine, 'before_cursor_execute', record)
+            self.assertEqual(len(statements), 1, statements)
+            self.assertEqual([q['title'] for q in results['quizzes']], ['Orchid quiz'])
+            self.assertEqual(len(results['decks']), 1)
+            preview = results['decks'][0]
+            self.assertTrue(preview['is_favorite'])
+            self.assertEqual((preview['average_rating'], preview['card_count']), (4, 1))
+            # Paging uses one shared ranking and never mixes in a viewer's bookmark.
+            first = cards_app.search_public_content('Orchid', limit=1)
+            second = cards_app.search_public_content('Orchid', limit=1, page=2)
+            self.assertTrue(first['pagination']['has_next'])
+            self.assertFalse(second['pagination']['has_next'])
+            self.assertFalse((first['decks'] + second['decks'])[0]['is_favorite'])
+
     def test_zero_result_search_does_not_rebuild_or_write(self):
         with cards_app.app.app_context():
             owner = cards_app.create_user("search_miss_owner", "password12345")

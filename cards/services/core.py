@@ -2379,11 +2379,11 @@ def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=
         rating_count.label('rating_count'),
         average_rating.label('average_rating'),
     ).filter(
-        Deck.is_public == True,
+        Deck.is_public, ~Deck.is_suspended, Deck.owned_by.in_(db.select(User.user_id).where(User.is_active)),
         db.or_(Deck.description.ilike(search_term), Deck.detailed_description.ilike(search_term), Deck.tags.ilike(search_term)),
     ).order_by(Deck.deck_id.asc())
     quiz_query = _quiz_query_with_question_counts().filter(
-        Quiz.is_public == True,
+        Quiz.is_public, ~Quiz.is_suspended, Quiz.owned_by.in_(db.select(User.user_id).where(User.is_active)),
         db.or_(Quiz.title.ilike(search_term), Quiz.description.ilike(search_term), Quiz.tags.ilike(search_term)),
     ).order_by(Quiz.quiz_id.asc())
     deck_count = deck_query.count()
@@ -2481,6 +2481,60 @@ def _enrich_public_deck_community_state(deck_results, user_id=None):
         }))
 
 
+def _search_page(query_text, fts_query, user_id, limit, offset):
+    """Rank, authorize and hydrate both types of preview in one database call."""
+    # Only the ranking syntax differs. Higher scores sort first on both backends.
+    if _is_sqlite_backend():
+        ranking = text("""
+            SELECT item_type, CAST(item_id AS INTEGER) AS item_id,
+                   -bm25(public_content_fts, 1.0, 0.7, 0.9) AS score
+            FROM public_content_fts WHERE public_content_fts MATCH :term
+        """).bindparams(term=fts_query)
+    else:
+        ranking = text("""
+            SELECT item_type, item_id,
+                   ts_rank_cd(search_vector, websearch_to_tsquery('english', :term)) AS score
+            FROM public_content_search
+            WHERE search_vector @@ websearch_to_tsquery('english', :term)
+        """).bindparams(term=query_text)
+
+    # Filter against live records before pagination, even if the index is stale.
+    hits = ranking.columns(item_type=db.String, item_id=db.Integer, score=db.Float).cte('hits')
+    owner = func.coalesce(Deck.owned_by, Quiz.owned_by)
+    page = db.select(
+        hits.c.item_type, hits.c.item_id, hits.c.score, Deck.deck_id, Quiz.quiz_id, owner.label('owner_id'),
+        func.coalesce(Deck.slug, Quiz.slug).label('slug'),
+        func.coalesce(Deck.description, Quiz.title).label('title'),
+        func.coalesce(Deck.detailed_description, Quiz.description).label('description'),
+        func.coalesce(Deck.tags, Quiz.tags).label('tags'), Deck.sortable,
+    ).select_from(hits).outerjoin(Deck, and_(
+        hits.c.item_type == 'deck', Deck.deck_id == hits.c.item_id,
+        Deck.is_public, ~Deck.is_suspended,
+    )).outerjoin(Quiz, and_(
+        hits.c.item_type == 'quiz', Quiz.quiz_id == hits.c.item_id,
+        Quiz.is_public, ~Quiz.is_suspended,
+    )).join(User, User.user_id == owner).where(User.is_active).order_by(
+        hits.c.score.desc(), hits.c.item_type, hits.c.item_id,
+    ).limit(limit + 1).offset(offset).cte('page')
+
+    # Count only this page. Keep deck and quiz IDs separate even when numbers coincide.
+    deck_id, quiz_id = page.c.deck_id, page.c.quiz_id
+    saved = db.literal(False)
+    if user_id is not None:
+        saved = db.select(DeckFavorite.deck_id).where(
+            DeckFavorite.deck_id == deck_id, DeckFavorite.user_id == user_id,
+        ).exists()
+
+    statement = db.select(
+        page, saved.label('saved'),
+        db.select(func.count()).where(Card.deck_id == deck_id).scalar_subquery().label('cards'),
+        db.select(func.count()).where(QuizQuestion.quiz_id == quiz_id).scalar_subquery().label('questions'),
+        db.select(func.count()).where(DeckRating.deck_id == deck_id).scalar_subquery().label('ratings'),
+        db.select(func.avg(DeckRating.rating)).where(DeckRating.deck_id == deck_id).scalar_subquery().label('average'),
+    ).order_by(page.c.score.desc(), page.c.item_type, page.c.item_id)
+    return db.session.execute(statement).all()
+
+
 def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=None):
     query_text = (query_text or '').strip()
     page, limit = _bounded_page(page, limit)
@@ -2497,161 +2551,32 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
     has_exact_match = False
 
     try:
-        if _is_sqlite_backend():
-            # SQLite FTS5 path with bm25 ranking and snippets.
-            results = db.session.execute(
-                text("""
-                    SELECT
-                        item_type,
-                        item_id,
-                        bm25(public_content_fts, 1.0, 0.7, 0.9) AS rank,
-                        snippet(public_content_fts, 0, '[', ']', '...', 10) AS title_snippet,
-                        snippet(public_content_fts, 1, '[', ']', '...', 12) AS description_snippet,
-                        snippet(public_content_fts, 2, '[', ']', '...', 10) AS tags_snippet
-                    FROM public_content_fts
-                    WHERE public_content_fts MATCH :match_query
-                    ORDER BY rank ASC, item_type ASC, item_id ASC
-                    LIMIT :limit
-                    OFFSET :offset
-                """),
-                {'match_query': fts_query, 'limit': limit + 1, 'offset': offset}
-            ).fetchall()
-        else:
-            # Postgres full-text path with weighted ranking and highlighted snippets.
-            results = db.session.execute(
-                text("""
-                    SELECT
-                        item_type,
-                        item_id,
-                        ts_rank_cd(
-                            search_vector,
-                            websearch_to_tsquery('english', :query_text)
-                        ) AS rank,
-                        ts_headline('english', title, websearch_to_tsquery('english', :query_text), 'StartSel=[,StopSel=],MaxWords=10,MinWords=2') AS title_snippet,
-                        ts_headline('english', description, websearch_to_tsquery('english', :query_text), 'StartSel=[,StopSel=],MaxWords=12,MinWords=3') AS description_snippet,
-                        ts_headline('english', tags, websearch_to_tsquery('english', :query_text), 'StartSel=[,StopSel=],MaxWords=10,MinWords=2') AS tags_snippet
-                    FROM public_content_search
-                    WHERE search_vector @@ websearch_to_tsquery('english', :query_text)
-                    ORDER BY rank DESC, item_type ASC, item_id ASC
-                    LIMIT :limit
-                    OFFSET :offset
-                """),
-                {'query_text': query_text, 'limit': limit + 1, 'offset': offset}
-            ).fetchall()
-
-        has_next = len(results) > limit
-        results = results[:limit]
-
-        deck_ids = [int(row[1]) for row in results if row[0] == 'deck']
-        quiz_ids = [int(row[1]) for row in results if row[0] == 'quiz']
-
-        deck_rows = {}
-        if deck_ids:
-            deck_rows = {
-                row.deck_id: row
-                for row in db.session.query(
-                    Deck.deck_id, Deck.slug,
-                    Deck.owned_by,
-                    Deck.description,
-                    Deck.detailed_description,
-                    Deck.tags,
-                    Deck.sortable,
-                    Deck.is_public,
-                    # Return preview statistics with the indexed results.
-                    db.select(func.count(Card.card_id)).where(
-                        Card.deck_id == Deck.deck_id,
-                    ).scalar_subquery().label('card_count'),
-                    func.count(DeckRating.user_id).label('rating_count'),
-                    func.avg(DeckRating.rating).label('average_rating'),
-                )
-                .outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id)
-                .filter(Deck.deck_id.in_(deck_ids))
-                .group_by(Deck.deck_id)
-                .all()
+        rows = _search_page(query_text, fts_query, user_id, limit, offset)
+        has_next = len(rows) > limit
+        normalized = _normalize_search_text(query_text)
+        for row in rows[:limit]:
+            if normalized in _normalize_search_text(row.title or ''):
+                has_exact_match = True
+            item = {
+                'slug': row.slug, 'owned_by': row.owner_id,
+                'is_owned': user_id is not None and user_id == row.owner_id,
+                'tags': row.tags, 'is_public': True,
+                'score': round(float(row.score or 0), 4),
+                'match_reasons': [],
             }
-
-        quiz_rows = {}
-        if quiz_ids:
-            quiz_rows = {
-                row.quiz_id: row
-                for row in db.session.query(
-                    Quiz.quiz_id, Quiz.slug,
-                    Quiz.owned_by,
-                    Quiz.title,
-                    Quiz.description,
-                    Quiz.tags,
-                    Quiz.is_public,
-                    db.func.count(QuizQuestion.question_id).label('question_count'),
-                )
-                .outerjoin(QuizQuestion, QuizQuestion.quiz_id == Quiz.quiz_id)
-                .filter(Quiz.quiz_id.in_(quiz_ids))
-                .group_by(
-                    Quiz.quiz_id, Quiz.slug,
-                    Quiz.owned_by,
-                    Quiz.title,
-                    Quiz.description,
-                    Quiz.tags,
-                    Quiz.is_public,
-                )
-                .all()
-            }
-
-        for row in results:
-            item_type = row[0]
-            item_id = int(row[1])
-            rank_value = float(row[2]) if row[2] is not None else 0.0
-            score = round((-rank_value if _is_sqlite_backend() else rank_value), 4)
-            reasons = []
-            if row[3]:
-                reasons.append(f"title: {row[3]}")
-            if row[4]:
-                reasons.append(f"description: {row[4]}")
-            if row[5]:
-                reasons.append(f"tags: {row[5]}")
-
-            if item_type == 'deck':
-                deck = deck_rows.get(item_id)
-                if not deck or not deck.is_public:
-                    continue
-                if _normalize_search_text(query_text) in _normalize_search_text(deck.description or ''):
-                    has_exact_match = True
-                deck_results.append({
-                    'deck_id': deck.deck_id, 'slug': deck.slug,
-                    'owned_by': deck.owned_by,
-                    'is_owned': bool(user_id is not None and deck.owned_by == user_id),
-                    'description': deck.description,
-                    'detailed_description': deck.detailed_description,
-                    'tags': deck.tags,
-                    'sortable': deck.sortable,
-                    'is_public': deck.is_public,
-                    'card_count': int(deck.card_count or 0),
-                    'rating_count': int(deck.rating_count),
-                    'average_rating': round(float(deck.average_rating or 0), 1),
-                    'score': score,
-                    'match_reasons': reasons,
-                })
-            elif item_type == 'quiz':
-                quiz = quiz_rows.get(item_id)
-                if not quiz or not quiz.is_public:
-                    continue
-                if _normalize_search_text(query_text) in _normalize_search_text(quiz.title or ''):
-                    has_exact_match = True
-                quiz_results.append({
-                    'quiz_id': quiz.quiz_id, 'slug': quiz.slug,
-                    'owned_by': quiz.owned_by,
-                    'is_owned': bool(user_id is not None and quiz.owned_by == user_id),
-                    'title': quiz.title,
-                    'description': quiz.description,
-                    'tags': quiz.tags,
-                    'is_public': quiz.is_public,
-                    'question_count': int(quiz.question_count or 0),
-                    'score': score,
-                    'match_reasons': reasons,
-                })
+            if row.item_type == 'deck':
+                item.update(deck_id=row.item_id, description=row.title,
+                            detailed_description=row.description, sortable=row.sortable)
+                item.update(_preview_values(row.cards, row.ratings, row.average, row.saved))
+                deck_results.append(item)
+            else:
+                item.update(quiz_id=row.item_id, title=row.title, description=row.description,
+                            question_count=row.questions)
+                quiz_results.append(item)
 
     except Exception as exc:
         db.session.rollback()
-        current_app.logger.exception('public_search_query_failed query=%s', query_text, exc_info=exc)
+        current_app.logger.warning('public_search_query_failed: %s', type(exc).__name__)
         # Fall back to simple LIKE search if FTS fails.
         decks, quizzes, has_next = _fallback_search_public_content(query_text, limit=limit, offset=offset)
         deck_results = [{
@@ -2683,7 +2608,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
         } for quiz in quizzes]
         has_exact_match = True if (deck_results or quiz_results) else False
 
-    _enrich_public_deck_community_state(deck_results, user_id)
+        _enrich_public_deck_community_state(deck_results, user_id)
 
     return {
         'decks': deck_results,
