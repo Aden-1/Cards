@@ -58,15 +58,7 @@
                 </div>
                 <div><label class="form-label" for="importDeckDetailedDescription">Description</label><textarea class="form-control" id="importDeckDetailedDescription" name="detailed_description" rows="2" placeholder="What will this imported deck help someone study?"></textarea></div>
                 <div>
-                    {# Accept user-provided text exports without connecting to outside accounts. #}
-                    <details class="mb-3">
-                        <summary>How to import from another app</summary>
-                        <ul class="mt-2">
-                            <li>Quizlet: export your own set with a tab between term and definition and a new line between cards.</li>
-                            <li>Anki: export notes as plain text without HTML. Upload the text file, not an .apkg package.</li>
-                            <li>Excel or Google Sheets: copy the question and answer columns, then paste below.</li>
-                        </ul>
-                    </details>
+                    <p><a href="{{ url_for('guides', _anchor='import') }}">How to import from Quizlet, Knowt and other apps</a></p>
                     <label class="form-label" for="importPaste">Paste rows</label>
                     <textarea class="form-control mb-3" name="import_text" id="importPaste" rows="4" placeholder="Planet nearest the Sun,Mercury"></textarea>
                     <label class="form-label" for="importDeckFile">Or upload a UTF-8 CSV or TXT file</label>

@@ -26,6 +26,10 @@ SITEMAP_SIZE = 10000
 # Use the same list for search previews and sitemap links. These endpoints
 # also serve personalized forms and activities, so only list their base URLs.
 LANDING_PAGES = {
+    'guides': (
+        'How to import flashcards and create collections | Cards',
+        'Move decks from Quizlet, Knowt, Anki, Brainscape or RemNote into Cards and organize them into collections.',
+    ),
     'search': ('Search Flashcards and Quizzes | Cards',
                'Search public flashcard decks and practice quizzes by subject, class, keyword or tag.'),
     'view': ('Study Flashcards | Cards',

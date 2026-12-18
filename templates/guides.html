@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro">
+    <span class="page-kicker">Help</span>
+    <h1 class="page-title">Guides</h1>
+    <nav class="toolbar-row" aria-label="Guide topics">
+        <a class="btn-surface" href="#import">Import flashcards</a>
+        <a class="btn-surface" href="#create">Create a deck</a>
+        <a class="btn-surface" href="#collections">Create a collection</a>
+    </nav>
+</section>
+
+<div class="section-stack">
+    <section class="surface p-4" id="import">
+        <h2 class="h3">Import flashcards</h2>
+        <p>Choose the app your cards are in. You only need the questions and answers. Import material you own or have permission to use.</p>
+
+        {# Native disclosures keep the instructions usable without JavaScript. #}
+        <details class="border-bottom py-2">
+            <summary class="fw-semibold">Quizlet</summary>
+            <p class="mt-2">On the Quizlet website, open a set you created. Choose <strong>More</strong> then <strong>Export</strong>. Use a tab between each term and definition and a new line between cards. Copy the text to paste into Cards. Copied sets cannot be exported.</p>
+            <a href="https://help.quizlet.com/hc/en-us/articles/360034345672-Exporting-your-sets">Quizlet export instructions</a>
+        </details>
+        <details class="border-bottom py-2">
+            <summary class="fw-semibold">Knowt</summary>
+            <p class="mt-2">In <strong>Materials</strong>, open the three-dot menu for your flashcards. Choose <strong>Export as PDF</strong> and save the PDF. Cards cannot read PDFs directly. Copy or type each question into column A of a spreadsheet and its answer into column B. Save as UTF-8 CSV.</p>
+            <a href="https://help.knowt.com/en/articles/10714472-how-can-i-export-my-flashcards">Knowt export instructions</a>
+        </details>
+        <details class="border-bottom py-2">
+            <summary class="fw-semibold">Anki</summary>
+            <p class="mt-2">In Anki on desktop, open <strong>File</strong> then <strong>Export</strong>. Choose <strong>Notes in Plain Text</strong> and select your deck. Turn off HTML and tags if offered. Remove any export settings at the top starting with #. Keep the front and back fields separated by a tab. Upload the TXT file. Anki packages (.apkg) cannot be imported.</p>
+            <a href="https://docs.ankiweb.net/exporting.html">Anki export instructions</a>
+        </details>
+        <details class="border-bottom py-2">
+            <summary class="fw-semibold">Brainscape</summary>
+            <p class="mt-2">With Brainscape Pro, open the deck options and export a backup. Open it in a spreadsheet. Copy the question and answer columns into a new sheet, leaving out media and other fields. Save as UTF-8 CSV.</p>
+            <a href="https://brainscape.zendesk.com/hc/en-us/articles/115002383872-How-can-I-export-a-backup-of-my-flashcards">Brainscape backup instructions</a>
+        </details>
+        <details class="border-bottom py-2">
+            <summary class="fw-semibold">RemNote</summary>
+            <p class="mt-2">Export the document as text or Markdown. Remove headings, bullets and notes you do not want to study. Split each flashcard into two spreadsheet cells, with the prompt in column A and its answer in column B. Save as UTF-8 CSV.</p>
+            <a href="https://help.remnote.com/en/articles/7898019-exporting-and-printing-notes">RemNote export instructions</a>
+        </details>
+
+        <h3 class="h5 mt-4">Check your rows</h3>
+        <p>Use one row per card. You can also copy two columns directly from a spreadsheet. Here is a CSV example without headings.</p>
+        <pre class="rounded border p-3"><code>Capital of Peru,Lima
+Capital of Japan,Tokyo</code></pre>
+        <h3 class="h5">Finish in Cards</h3>
+        <ol>
+            <li>Sign in, open <strong>Manage Decks</strong> and choose <strong>Import</strong>. Give the deck a name.</li>
+            <li>Paste the rows or upload a UTF-8 CSV or TXT file. If there are headings, check <strong>Skip first row of column headings</strong>.</li>
+            <li>Select <strong>Preview Import</strong>. Check the first few questions and answers. Repeated questions combine their answers. If the columns look wrong, check the separator and column numbers. The first column is 0 and the second is 1.</li>
+            <li>Make any corrections and choose <strong>Confirm Import</strong>.</li>
+        </ol>
+        <a class="btn-primary-surface" href="{{ url_for('edit', _anchor='deck-import') if current_user else url_for('login', next=url_for('edit', _anchor='deck-import')) }}">{{ 'Import a deck' if current_user else 'Sign in to import' }}</a>
+    </section>
+
+    <section class="surface p-4" id="create">
+        <h2 class="h3">Create a deck from scratch</h2>
+        <ol>
+            <li>Open <strong>Manage Decks</strong>. Enter a deck name and optionally add a description and tags.</li>
+            <li>Leave <strong>Public</strong> unchecked for a private deck. Choose <strong>Create Deck</strong>.</li>
+            <li>Open the deck in the editor. Enter a question and answer under <strong>Add Card</strong>, save the card and repeat for each new question.</li>
+        </ol>
+        <a class="btn-surface" href="{{ url_for('edit') if current_user else url_for('login', next=url_for('edit')) }}">{{ 'Manage Decks' if current_user else 'Sign in to create a deck' }}</a>
+    </section>
+
+    <section class="surface p-4" id="collections">
+        <h2 class="h3">Create a collection</h2>
+        <p>A collection groups decks in the order you want to study them. For example, put a vocabulary deck and a grammar deck together for your Spanish exam.</p>
+        <ol>
+            <li>Open <strong>Collections</strong>. Enter a title and an optional description. Leave the public option unchecked to keep the collection private.</li>
+            <li>Choose <strong>Create Collection</strong> and select the collection you just made.</li>
+            <li>Pick a deck you own or have saved, then choose <strong>Add Deck</strong>. If the list is empty, create a deck or save one from <a href="{{ url_for('search') }}">Search</a> first.</li>
+            <li>Use the up and down arrows to change the order. Use <strong>Remove</strong> to take a deck out of the collection without deleting the deck.</li>
+        </ol>
+        <a class="btn-surface" href="{{ url_for('collections') if current_user else url_for('login', next=url_for('collections')) }}">{{ 'Open Collections' if current_user else 'Sign in to create a collection' }}</a>
+    </section>
+    <p>Still stuck? Email <a href="mailto:help@email.cardslearning.app">help@email.cardslearning.app</a>.</p>
+</div>
+{% endblock %}

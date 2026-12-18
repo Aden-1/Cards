@@ -47,6 +47,7 @@
                             <li><a class="dropdown-item" href="{{ url_for('match') }}">Matching Game</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('reorder') }}">Reorder Game</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('quiz') }}">Take a Quiz</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('guides') }}">Guides</a></li>
                             {% if current_user %}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">Mastery Dashboard</a></li>
@@ -143,6 +144,7 @@
         {# Keep policies accessible without signing in or opening the mobile menu. #}
         <nav class="policy-links" aria-label="Policies and support">
             <a href="{{ url_for('library', section='decks') }}">Public library</a>
+            <a href="{{ url_for('guides') }}">Guides</a>
             <a href="{{ url_for('policy_privacy') }}">Privacy</a>
             <a href="{{ url_for('policy_terms') }}">Terms</a>
             <a href="{{ url_for('policy_acceptable-use') }}">Acceptable use</a>

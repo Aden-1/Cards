@@ -1937,6 +1937,11 @@ def _practice_redirect(item, kind='deck'):
 
 
 # Page routes.
+def guides():
+    # Visitors can check their export format before creating an account.
+    return render_template('guides.html')
+
+
 # Render the home page.
 def index():
     from services import get_homepage_public_data
@@ -4849,6 +4854,7 @@ def register_routes(app, app_limiter=None):
     for page in POLICIES:
         app.add_url_rule(f'/{page}', endpoint=f'policy_{page}', defaults={'page': page}, view_func=policy_page)
     app.add_url_rule('/', endpoint='index', view_func=index)
+    app.add_url_rule('/guides', view_func=guides)
     app.add_url_rule('/dashboard', endpoint='dashboard', view_func=dashboard, methods=['GET'])
     app.add_url_rule('/saved', endpoint='saved_decks', view_func=saved_decks_route, methods=['GET'])
     app.add_url_rule('/saved-quizzes', endpoint='saved_quizzes', view_func=saved_quizzes_route, methods=['GET'])
