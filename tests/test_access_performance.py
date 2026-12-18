@@ -3,7 +3,7 @@
 # The shared fixture intentionally exports the production test dependency surface.
 # ruff: noqa: F403, F405
 from tests.production_support import *
-from models import DeckFavorite, DeckRating, QuizFavorite, QuizRating
+from models import CuratedCollection, CuratedCollectionDeck, DeckFavorite, DeckRating, QuizFavorite, QuizRating
 
 
 class AccessPerformanceTests(ProductionTestCase):
@@ -350,7 +350,7 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertIn('aria-label="Collection pages"', response_text)
             self.assertIn("Previous page", response_text)
 
-    def test_daily_homepage_rotation_wraps_and_skips_inactive_creators(self):
+    def test_quarter_hour_homepage_rotation_wraps_and_skips_inactive_creators(self):
         from cards.services.core import _load_homepage_selection
 
         with cards_app.app.app_context():
@@ -360,11 +360,74 @@ class AccessPerformanceTests(ProductionTestCase):
             db.session.add_all(decks)
             db.session.commit()
             # Start at the last featured deck and wrap back to the first two.
-            selection = _load_homepage_selection(3, 0, 3)
-            self.assertEqual(selection['ids'], [decks[i].deck_id for i in (3, 0, 1)])
+            selection = _load_homepage_selection(3, 0, 1)
+            self.assertEqual(selection['decks'], [decks[i].deck_id for i in (3, 0, 1)])
             owner.is_active = False
             db.session.commit()
-            self.assertEqual(_load_homepage_selection(3, 0, 3)['ids'], [])
+            self.assertEqual(_load_homepage_selection(3, 0, 1)['decks'], [])
+
+    def test_all_featured_rows_rotate_together_without_more_round_trips(self):
+        app = cards_app.app
+        self.addCleanup(app.extensions.pop, 'cards_homepage', None)
+        with app.app_context(), mock.patch.dict(app.config, HOMEPAGE_CACHE_SECONDS=1800):
+            uid = cards_app.create_user('homepage_rotation', 'password12345').user_id
+            for i in range(6):
+                deck = Deck(owned_by=uid, description=f'Deck {i}', is_public=True, is_featured=True)
+                quiz = Quiz(owned_by=uid, title=f'Quiz {i}', is_public=True,
+                            questions=[QuizQuestion(question='Question')])
+                collection = CuratedCollection(owned_by=uid, title=f'Collection {i}', is_public=True,
+                                               entries=[CuratedCollectionDeck(deck=deck)])
+                db.session.add_all([deck, quiz, collection])
+            db.session.commit()
+
+            # A quarter-hour boundary invalidates even an unexpired selection.
+            with mock.patch('cards.services.core.time.time', return_value=1799):
+                first = cards_app.get_homepage_public_data()
+                self.assertEqual(first['featured_until'], 1800)
+            with mock.patch('cards.services.core.time.time', return_value=1800):
+                second = cards_app.get_homepage_public_data()
+                for key in ('featured_decks', 'featured_quizzes', 'featured_collections'):
+                    before = {item['slug'] for item in first[key]}
+                    after = {item['slug'] for item in second[key]}
+                    self.assertEqual(len(before), 3)
+                    self.assertEqual(len(after), 3)
+                    self.assertTrue(before.isdisjoint(after))
+                page = self.client.get('/')
+                self.assertEqual(page.data.count(b'public-deck-preview-card'), 9)
+                self.assertLess(page.data.index(b'featuredDecks'), page.data.index(b'featuredQuizzes'))
+                self.assertLess(page.data.index(b'featuredQuizzes'), page.data.index(b'featuredCollections'))
+                self.assertEqual(app.extensions['performance'].samples['index'][-1].queries, 1)
+
+    def test_cached_quizzes_and_collections_recheck_publication_and_bookmarks(self):
+        app = cards_app.app
+        self.addCleanup(app.extensions.pop, 'cards_homepage', None)
+        with app.app_context(), mock.patch.dict(app.config, HOMEPAGE_CACHE_SECONDS=300):
+            uid = cards_app.create_user('homepage_publisher', 'password12345').user_id
+            deck = Deck(owned_by=uid, description='Shared deck', is_public=True)
+            hidden = Deck(owned_by=uid, description='Hidden deck', is_public=False)
+            collection = CuratedCollection(owned_by=uid, title='Mixed collection', is_public=True,
+                entries=[CuratedCollectionDeck(deck=deck), CuratedCollectionDeck(deck=hidden)])
+            quiz = Quiz(owned_by=uid, title='Shared quiz', is_public=True,
+                        questions=[QuizQuestion(question='Visible question')])
+            db.session.add_all([collection, quiz])
+            db.session.flush()
+            db.session.add_all([QuizFavorite(user_id=uid, quiz_id=quiz.quiz_id),
+                                QuizRating(user_id=uid, quiz_id=quiz.quiz_id, rating=4)])
+            db.session.commit()
+            personal = cards_app.get_homepage_public_data(user_id=uid)
+            self.assertTrue(personal['featured_quizzes'][0]['is_favorite'])
+            guest = cards_app.get_homepage_public_data()
+            self.assertFalse(guest['featured_quizzes'][0]['is_favorite'])
+            self.assertEqual(guest['featured_quizzes'][0]['average_rating'], 4)
+            self.assertEqual(guest['featured_collections'][0]['count'], 1)
+
+            # Cached IDs must not reveal a new private title or a hidden member.
+            quiz.is_suspended = True
+            deck.is_public = False
+            db.session.commit()
+            after = cards_app.get_homepage_public_data()
+            self.assertEqual(after['featured_quizzes'], [])
+            self.assertEqual(after['featured_collections'], [])
 
     def test_homepage_cache_keeps_visibility_and_bookmarks_live(self):
         app = cards_app.app

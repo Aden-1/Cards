@@ -301,7 +301,8 @@
       form.dataset.saved = String(result.saved);
       if (form.classList.contains('bookmark-form')) {
         button.classList.toggle('is-bookmarked', result.saved);
-        button.title = result.saved ? 'Remove this deck from your bookmarks' : 'Bookmark this deck';
+        const kind = form.dataset.kind || 'deck';
+        button.title = result.saved ? 'Remove this ' + kind + ' from your bookmarks' : 'Bookmark this ' + kind;
         button.setAttribute('aria-label', button.title);
       } else {
         button.textContent = result.saved ? 'Remove Save' : 'Save Quiz';
@@ -699,6 +700,44 @@
     });
   }
 
+  // A tab left open across a quarter hour needs only the new featured rows.
+  // Never interrupt a focused control, change a draft or mix different sessions.
+  function scheduleFeatured(main) {
+    const section = main.querySelector('#homepageFeatured');
+    if (!section) return;
+    const deadline = Number(section.dataset.until) * 1000;
+    const idle = () => !document.hidden && !section.contains(document.activeElement)
+      && !section.querySelector('[aria-busy]');
+
+    async function refresh() {
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', refresh, { once: true });
+        return;
+      }
+      if (!idle()) {
+        setTimeout(refresh, 10000);
+        return;
+      }
+      try {
+        const response = await fetch('/', { mode: 'same-origin', cache: 'no-store', redirect: 'error' });
+        if (response.ok) {
+          const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+          const next = doc.querySelector('#homepageFeatured');
+          if (next && doc.querySelector('main')?.dataset.token === main.dataset.token
+              && next.dataset.until !== section.dataset.until && idle()) {
+            section.replaceWith(next);
+            scheduleFeatured(main);
+            return;
+          }
+        }
+      } catch {
+        // Keep working links in place during a network interruption.
+      }
+      setTimeout(refresh, 60000);
+    }
+    setTimeout(refresh, Math.max(1000, Math.min(900000, deadline - Date.now() + 500)));
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     setupFeedback();
     // Quiz and deck editors both need a warning on reload or external navigation.
@@ -712,6 +751,7 @@
     }
     // Keep search filters, pagination and browser history in sync.
     const main = document.querySelector('main');
+    if (main.dataset.page === 'index') scheduleFeatured(main);
     if (main.dataset.page === 'search') document.querySelector('.nav-search').dataset.ajax = 'page';
     const listPages = ['admin_feedback', 'library', 'creator_profile', 'saved_decks', 'saved_quizzes'];
     if (main.querySelector('form[data-ajax="page"]') || listPages.includes(main.dataset.page)) {

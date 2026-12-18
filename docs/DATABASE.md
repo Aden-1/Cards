@@ -271,7 +271,7 @@ rather than foreign keys so history survives source deletion.
 - Removing the last `CardAnswer` deletes the parent `Card`.
 - Editing a card replaces its full answer set.
 - Public decks and quizzes are mirrored into the backend-specific full-text index for search by database-native triggers. Application services do not issue a second index commit, and a rolled-back content mutation rolls back its index mutation.
-- User-facing collections use stable `*_id` ordering and capped, look-ahead pagination (20 by default, 50 maximum). Featured decks are selected from a daily rotating, bounded public-featured query.
+- User-facing collections use stable `*_id` ordering and capped, look-ahead pagination (20 by default, 50 maximum). The homepage rotates up to three featured public decks, playable public quizzes and nonempty public collections every 15 minutes. Only IDs and tag rankings are cached. Each request rechecks visibility and loads personal bookmarks separately from the shared cache.
 - Bulk card mutations accept at most 100 source-validated IDs, run in one transaction, and restore dense 1-based positions after moves or deletes.
 - Search requests never create or rebuild indexes. Use `flask rebuild-public-search-index`
   explicitly after a restore or when `flask check-public-search-index --limit 100`

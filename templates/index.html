@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "_public_deck_preview.html" import public_deck_preview with context %}
 
 {% block title %}Cards | Discover{% endblock %}
 
@@ -45,22 +44,5 @@
         </section>
     </div>
 </section>
-<section class="surface p-4 p-lg-5 fade-in">
-    <div class="panel-header">
-        <div>
-            <span class="page-kicker">Featured Decks</span>
-            <h2 class="page-title home-section-title">Explore decks from the community.</h2>
-            {# Keep the empty state in the heading instead of reserving a row of cards. #}
-            <p class="muted-copy mb-0">{{ 'Find something interesting and start studying.' if featured_decks else 'No featured decks yet. Browse the public library to find a deck.' }}</p>
-        </div>
-        <a class="btn-surface" href="{{ url_for('library', section='decks') }}">Browse All Decks</a>
-    </div>
-    {% if featured_decks %}
-    <div class="deck-grid stagger mt-4" id="featuredDecks">
-        {% for deck in featured_decks %}
-        {{ public_deck_preview(deck, deck_preview_state.get(deck.deck_id, {})) }}
-        {% endfor %}
-    </div>
-    {% endif %}
-</section>
+{% include "_homepage_featured.html" %}
 {% endblock %}

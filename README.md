@@ -109,7 +109,7 @@ GPL-3.0 license policy are documented in
 - `/saved-quizzes` lists the signed-in user's bookmarked public quizzes
 - `/collections` organizes owned and saved decks into ordered private or public collections
 - `/admin/users` provides admin-only user management
-- `/admin/featured` lets admins curate public decks for rotating homepage placement
+- `/admin/featured` lets admins curate public decks for rotating homepage placement. Every 15 minutes the homepage also rotates playable public quizzes and public collections with visible decks. Each section shows up to three items.
 - `/edit` manages decks and cards
 - `/view` shows study mode
 - `/match` runs the matching game

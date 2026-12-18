@@ -579,7 +579,7 @@ class SharingAndUrlTests(CardsTestCase):
             self.assertIn(text, page)
 
         self.assertEqual(page.count('home-hero-title'), 1)
-        self.assertEqual(page.count('home-section-title'), 3)
+        self.assertEqual(page.count('home-section-title'), 5)
         self.assertEqual(page.count('home-topics-panel'), 1)
         self.assertEqual(page.count('home-modes-panel'), 1)
         self.assertLess(page.index('home-topics-panel'), page.index('home-modes-panel'))

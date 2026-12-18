@@ -1,0 +1,60 @@
+{% from "_public_deck_preview.html" import public_deck_preview, preview_bookmark with context %}
+{# Use the existing grid and cards for every row, including the mobile layout. #}
+<div id="homepageFeatured" data-until="{{ featured_until }}" class="d-grid gap-4">
+{% for section, items in [('decks', featured_decks), ('quizzes', featured_quizzes), ('collections', featured_collections)] %}
+    <section class="surface p-4 p-lg-5 fade-in">
+        <div class="panel-header">
+            <div>
+                <span class="page-kicker">Featured {{ section|title }}</span>
+                <h2 class="page-title home-section-title">Explore {{ section }} from the community.</h2>
+                <p class="muted-copy mb-0">{{ 'Find something interesting and start studying.' if items else 'No featured ' ~ section ~ ' yet.' }}</p>
+            </div>
+            <a class="btn-surface" href="{{ url_for('library', section=section) }}">Browse All {{ section|title }}</a>
+        </div>
+        {% if items %}
+        <div class="deck-grid stagger mt-4" id="featured{{ section|title }}">
+            {% for item in items %}
+                {% if section == 'decks' %}
+                    {{ public_deck_preview(item, deck_preview_state.get(item.deck_id, {})) }}
+                {% else %}
+                    {% set quiz = section == 'quizzes' %}
+                    {% set path = url_for('public_quiz_detail', quiz_slug=item.slug) if quiz else url_for('public_collection', collection_slug=item.slug) %}
+                    <article class="public-card public-deck-preview-card">
+                        <div class="public-deck-preview-row public-deck-preview-heading">
+                            <div class="public-deck-preview-title-group">
+                                {% if quiz %}{{ preview_bookmark('quiz', item.id, item.is_favorite) }}{% endif %}
+                                <h3 class="public-deck-preview-title"><a href="{{ path }}">{{ item.title }}</a></h3>
+                            </div>
+                            <span class="status-chip public">Public</span>
+                        </div>
+                        <div class="public-deck-preview-row public-deck-preview-facts">
+                            {% if quiz %}
+                            <span class="public-deck-preview-rating" aria-label="Quiz rating">
+                                <span class="preview-rating-star" aria-hidden="true">&#9733;</span>
+                                {% if item.rating_count %}
+                                    <strong>{{ item.average_rating }} / 5</strong>
+                                    <span class="small-muted">({{ item.rating_count }})</span>
+                                {% else %}<strong>Not rated</strong>{% endif %}
+                            </span>
+                            {% endif %}
+                            <span class="public-deck-preview-count"><strong>{{ item.count }}</strong> {{ 'question' if quiz else 'deck' }}{{ '' if item.count == 1 else 's' }}</span>
+                        </div>
+                        <div class="public-deck-preview-row public-deck-preview-description">
+                            <p class="muted-copy mb-0">{{ item.description or 'No description has been added yet.' }}</p>
+                        </div>
+                        <div class="public-deck-preview-row public-deck-preview-actions">
+                            {% if quiz %}
+                                <a class="btn-primary-surface" href="{{ url_for('quiz', quiz_slug=item.slug) }}">Take Quiz</a>
+                                <a class="btn-surface" href="{{ path }}">Preview</a>
+                            {% else %}
+                                <a class="btn-primary-surface" href="{{ path }}">View Collection</a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+{% endfor %}
+</div>

@@ -1974,12 +1974,12 @@ def _replace_deck_tags(deck, tags):
         db.session.add(DeckTag(deck_id=deck.deck_id, tag_normalized=normalized, tag_display=display))
 
 
-def _homepage_selection(featured_limit, tag_limit, day):
-    """Cache only the daily rotation and tag rankings, never rendered content."""
+def _homepage_selection(featured_limit, tag_limit, slot):
+    """Cache only the quarter-hour rotation and tag rankings, never rendered content."""
     ttl = current_app.config['HOMEPAGE_CACHE_SECONDS']
-    key = (featured_limit, tag_limit, day)
+    key = (featured_limit, tag_limit, slot)
     if ttl <= 0:
-        return _load_homepage_selection(featured_limit, tag_limit, day)
+        return _load_homepage_selection(featured_limit, tag_limit, slot)
 
     # A burst of visitors after expiry should only refresh the rankings once.
     # Only IDs and normalized tag keys are shared. Each request rechecks visibility.
@@ -1992,25 +1992,51 @@ def _homepage_selection(featured_limit, tag_limit, day):
             sample.cache_hit = hit
         if hit:
             return cached
-        selection = _load_homepage_selection(featured_limit, tag_limit, day)
+        selection = _load_homepage_selection(featured_limit, tag_limit, slot)
         selection.update(key=key, expires=time.monotonic() + ttl)
         current_app.extensions['cards_homepage'] = selection
         return selection
 
 
-def _load_homepage_selection(featured_limit, tag_limit, day):
-    """Refresh both bounded lists in one statement, including the daily wraparound."""
-    featured = db.select(
-        Deck.deck_id, func.row_number().over(order_by=Deck.deck_id).label('position'),
+def _rotating_ids(kind, key, eligible, limit, slot):
+    """Pick a bounded group of IDs, wrapping at the end of the public list."""
+    ranked = eligible.with_only_columns(
+        key.label('item_id'), func.row_number().over(order_by=key).label('position'),
         func.count().over().label('total'),
-    ).join(User, User.user_id == Deck.owned_by).where(
-        Deck.is_public, Deck.is_featured, ~Deck.is_suspended, User.is_active,
     ).subquery()
-    # Rotate by one each day, putting earlier decks at the end of the list.
-    position = (featured.c.position - 1 + featured.c.total - day % featured.c.total) % featured.c.total
-    rotation = db.select(
-        featured.c.deck_id, position.label('priority'),
-    ).order_by(position).limit(featured_limit).subquery()
+    # Replace the whole group where possible. With three or fewer items,
+    # change the order instead of showing the same item twice.
+    step = case((ranked.c.total <= limit, 1), else_=limit)
+    start = (slot * step) % ranked.c.total
+    priority = (ranked.c.position - 1 + ranked.c.total - start) % ranked.c.total
+    picks = db.select(ranked.c.item_id, priority.label('priority')).order_by(priority).limit(limit).subquery()
+    return db.select(
+        db.literal(kind).label('kind'), picks.c.item_id, db.cast(db.null(), db.String).label('tag'),
+        picks.c.priority,
+    )
+
+
+def _visible_collection_decks():
+    # Never count a private or suspended deck in a public collection preview.
+    return db.select(CuratedCollectionDeck.deck_id).join(
+        Deck, Deck.deck_id == CuratedCollectionDeck.deck_id,
+    ).join(User, User.user_id == Deck.owned_by).where(
+        CuratedCollectionDeck.collection_id == CuratedCollection.collection_id,
+        Deck.is_public, ~Deck.is_suspended, User.is_active,
+    ).correlate(CuratedCollection)
+
+
+def _load_homepage_selection(featured_limit, tag_limit, slot):
+    """Refresh all three rotations and tag rankings in one statement."""
+    decks = db.select(Deck.deck_id).join(User, User.user_id == Deck.owned_by).where(
+        Deck.is_public, Deck.is_featured, ~Deck.is_suspended, User.is_active,
+    )
+    quizzes = db.select(Quiz.quiz_id).join(User, User.user_id == Quiz.owned_by).where(
+        Quiz.is_public, ~Quiz.is_suspended, User.is_active, Quiz.questions.any(),
+    )
+    collections = db.select(CuratedCollection.collection_id).join(
+        User, User.user_id == CuratedCollection.owned_by,
+    ).where(CuratedCollection.is_public, User.is_active, _visible_collection_decks().exists())
 
     count = func.count(DeckTag.deck_id)
     tags = db.select(
@@ -2019,14 +2045,65 @@ def _load_homepage_selection(featured_limit, tag_limit, day):
         Deck.is_public, ~Deck.is_suspended, User.is_active,
     ).group_by(DeckTag.tag_normalized).order_by(count.desc(), DeckTag.tag_normalized).limit(tag_limit).subquery()
 
-    # Negative tag counts sort the most popular topics first.
-    decks_query = db.select(rotation.c.deck_id, db.null().label('tag'), rotation.c.priority)
-    tags_query = db.select(db.null(), tags.c.tag_normalized, -tags.c.total)
-    rows = public_rows(decks_query.union_all(tags_query).order_by('priority', 'tag'))
-    return {
-        'ids': [row.deck_id for row in rows if row.deck_id is not None],
-        'tags': {row.tag: -row.priority for row in rows if row.tag is not None},
-    }
+    rows = public_rows(_rotating_ids('decks', Deck.deck_id, decks, featured_limit, slot).union_all(
+        _rotating_ids('quizzes', Quiz.quiz_id, quizzes, featured_limit, slot),
+        _rotating_ids('collections', CuratedCollection.collection_id, collections, featured_limit, slot),
+        db.select(db.literal('tags'), db.null(), tags.c.tag_normalized, -tags.c.total),
+    ).order_by('priority', 'tag'))
+    selection = {'decks': [], 'quizzes': [], 'collections': [], 'tags': {}}
+    for row in rows:
+        if row.kind == 'tags':
+            selection['tags'][row.tag] = -row.priority
+        else:
+            selection[row.kind].append(row.item_id)
+    return selection
+
+
+def _homepage_previews(selection, user_id):
+    """Return current public metadata and this visitor's bookmark state in one trip."""
+    active = db.select(User.user_id).where(User.is_active)
+    # All branches use the same columns so UNION ALL can return one small result.
+    card_count, ratings, average, favorite = _preview_columns(user_id)
+    decks = db.select(
+        db.literal('deck').label('kind'), Deck.deck_id.label('item_id'), Deck.slug,
+        Deck.description.label('title'), Deck.detailed_description.label('summary'),
+        card_count.label('size'), ratings.label('ratings'), average.label('average'), favorite.label('saved'),
+    ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).where(
+        Deck.deck_id.in_(selection['decks']), Deck.is_public, Deck.is_featured, ~Deck.is_suspended,
+        Deck.owned_by.in_(active),
+    ).group_by(Deck.deck_id)
+
+    saved = db.literal(False)
+    if user_id is not None:
+        saved = db.select(QuizFavorite.quiz_id).where(
+            QuizFavorite.user_id == user_id, QuizFavorite.quiz_id == Quiz.quiz_id,
+        ).exists()
+    questions = db.select(func.count()).where(QuizQuestion.quiz_id == Quiz.quiz_id).scalar_subquery()
+    quizzes = db.select(
+        db.literal('quiz'), Quiz.quiz_id, Quiz.slug, Quiz.title, func.substr(Quiz.description, 1, 180),
+        questions, func.count(QuizRating.user_id), func.avg(QuizRating.rating), saved,
+    ).outerjoin(QuizRating, QuizRating.quiz_id == Quiz.quiz_id).where(
+        Quiz.quiz_id.in_(selection['quizzes']), Quiz.is_public, ~Quiz.is_suspended, Quiz.owned_by.in_(active),
+    ).group_by(Quiz.quiz_id)
+
+    deck_count = _visible_collection_decks().with_only_columns(func.count()).scalar_subquery()
+    collections = db.select(
+        db.literal('collection'), CuratedCollection.collection_id, CuratedCollection.slug,
+        CuratedCollection.title, func.substr(CuratedCollection.description, 1, 180),
+        deck_count, db.null(), db.null(), db.null(),
+    ).where(
+        CuratedCollection.collection_id.in_(selection['collections']),
+        CuratedCollection.is_public, CuratedCollection.owned_by.in_(active),
+    )
+    # Resolve tag spelling through a currently visible deck, even for a cached tag.
+    tags = db.select(
+        db.literal('tag'), db.null(), DeckTag.tag_normalized, func.min(DeckTag.tag_display),
+        db.null(), db.null(), db.null(), db.null(), db.null(),
+    ).join_from(DeckTag, Deck).where(
+        DeckTag.tag_normalized.in_(selection['tags'].keys()), Deck.is_public, ~Deck.is_suspended,
+        Deck.owned_by.in_(active),
+    ).group_by(DeckTag.tag_normalized)
+    return public_rows(decks.union_all(quizzes, collections, tags))
 
 
 def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
@@ -2038,48 +2115,47 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
         tag_limit = max(0, min(int(tag_limit), MAX_PAGE_SIZE))
     except (TypeError, ValueError):
         tag_limit = 5
-    day = datetime.now(timezone.utc).date().toordinal()
-    selection = _homepage_selection(featured_limit, tag_limit, day)
-    ids, tags = selection['ids'], selection['tags']
-    if not ids and not tags:
-        return {'featured_decks': [], 'featured_tags': [], 'deck_preview_state': {}}
+    # All web processes switch together, even if the cache has time left.
+    slot = int(time.time()) // 900
+    selection = _homepage_selection(featured_limit, tag_limit, slot)
+    decks, previews, quizzes, collections, labels = {}, {}, {}, {}, {}
+    # Skip even the live read if the public library is entirely empty.
+    has_content = any(selection[key] for key in ('decks', 'quizzes', 'collections', 'tags'))
+    rows = _homepage_previews(selection, user_id) if has_content else []
+    for row in rows:
+        if row.kind == 'tag':
+            labels[row.slug] = row.title
+        elif row.kind == 'deck':
+            previews[row.item_id] = _preview_values(row.size, row.ratings, row.average, row.saved)
+            decks[row.item_id] = {
+                'deck_id': row.item_id, 'slug': row.slug, 'description': row.title,
+                'detailed_description': row.summary, 'card_count': previews[row.item_id]['card_count'],
+                'is_featured': True,
+            }
+        elif row.size:
+            # An empty quiz or collection can disappear between cache refreshes.
+            item = dict(id=row.item_id, slug=row.slug, title=row.title, description=row.summary, count=row.size)
+            if row.kind == 'quiz':
+                item.update(rating_count=row.ratings, average_rating=round(float(row.average or 0), 1),
+                            is_favorite=bool(row.saved))
+                quizzes[row.item_id] = item
+            else:
+                collections[row.item_id] = item
 
-    # Resolve both lists in one database round trip. A cached ID or tag cannot
-    # reveal text from a deck that has since been deleted, hidden or suspended.
-    decks = db.select(
-        Deck.deck_id, Deck.slug, Deck.description, Deck.detailed_description,
-        *_preview_columns(user_id),
-    ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).where(
-        Deck.deck_id.in_(ids), Deck.is_public, Deck.is_featured, ~Deck.is_suspended,
-        Deck.owned_by.in_(db.select(User.user_id).where(User.is_active)),
-    ).group_by(Deck.deck_id)
-    # Tag rows have no deck ID. Only a currently public spelling can be shown.
-    live_tags = db.select(
-        db.null(), DeckTag.tag_normalized, func.min(DeckTag.tag_display), db.null(),
-        db.null(), db.null(), db.null(), db.null(),
-    ).join_from(DeckTag, Deck).where(
-        DeckTag.tag_normalized.in_(tags.keys()), Deck.is_public, ~Deck.is_suspended,
-        Deck.owned_by.in_(db.select(User.user_id).where(User.is_active)),
-    ).group_by(DeckTag.tag_normalized)
-    by_id, previews, labels = {}, {}, {}
-    for row in public_rows(decks.union_all(live_tags)):
-        if row.deck_id is None:
-            labels[row.slug] = row.description
-            continue
-        previews[row.deck_id] = _preview_values(*row[4:])
-        by_id[row.deck_id] = {
-            'deck_id': row.deck_id, 'slug': row.slug, 'description': row.description,
-            'detailed_description': row.detailed_description,
-            'card_count': previews[row.deck_id]['card_count'], 'is_featured': True,
-        }
+    # Keep rotation order. Replace missing selections on the next visit.
+    def ordered(key, items):
+        if len(items) != len(selection[key]):
+            current_app.extensions.pop('cards_homepage', None)
+        return [items[i] for i in selection[key] if i in items]
 
-    # Replace missing selections on the next visit, even across web processes.
-    if len(by_id) != len(ids) or len(labels) != len(tags):
-        current_app.extensions.pop('cards_homepage', None)
+    tags = {key: {'tag': value, 'count': selection['tags'][key]} for key, value in labels.items()}
     return {
-        'featured_decks': [by_id[key] for key in ids if key in by_id],
-        'featured_tags': [{'tag': labels[key], 'count': tags[key]} for key in tags if key in labels],
+        'featured_decks': ordered('decks', decks),
+        'featured_quizzes': ordered('quizzes', quizzes),
+        'featured_collections': ordered('collections', collections),
+        'featured_tags': ordered('tags', tags),
         'deck_preview_state': previews,
+        'featured_until': (slot + 1) * 900,
     }
 
 
