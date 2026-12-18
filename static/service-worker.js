@@ -31,6 +31,23 @@ self.addEventListener('fetch', (event) => {
       .then(cached => cached || fetch(request)));
     return;
   }
+  // Cache only the exact public script versions supplied by Flask. A failed
+  // cache write must never prevent someone from starting their next quiz.
+  if (OPTIONAL_ASSETS.includes(path)) {
+    const result = caches.match(path, { cacheName: CACHE_NAME }).catch(() => undefined)
+      .then(async cached => {
+        if (cached) { return { response: cached }; }
+        const response = await fetch(request);
+        const safe = response.ok && !response.redirected &&
+          response.headers.get('Content-Type')?.includes('javascript');
+        return { response, copy: safe ? response.clone() : null };
+      });
+    event.respondWith(result.then(({ response }) => response));
+    event.waitUntil(result.then(async ({ copy }) => {
+      if (copy) { await (await caches.open(CACHE_NAME)).put(path, copy); }
+    }).catch(() => {}));
+    return;
+  }
   if (request.mode !== 'navigate') { return; }
 
   const network = fetch(request);

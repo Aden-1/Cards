@@ -807,14 +807,19 @@ def api_v1_quiz_detail_route(quiz_id):
 
 def service_worker_route():
     worker_path = Path(current_app.static_folder) / 'service-worker.js'
-    # Changing any core file changes the worker and its cache together.
+    # Optional scripts change the cache version but download only when used.
     assets = [asset_url(name) for name in (
         'offline.html', 'app.css', 'app.js', 'manifest.webmanifest',
         'vendor/bootstrap/bootstrap.min.css', 'vendor/bootstrap/bootstrap.bundle.min.js',
     )]
     manifest = json.dumps(assets)
-    version = hashlib.sha256(manifest.encode()).hexdigest()[:16]
-    header = f'const CORE_ASSETS = {manifest};\nconst VERSION = "{version}";\n'
+    optional = json.dumps([asset_url('quiz.js'), asset_url('practice.js')])
+    version = hashlib.sha256((manifest + optional).encode()).hexdigest()[:16]
+    header = (
+        f'const CORE_ASSETS = {manifest};\n'
+        f'const OPTIONAL_ASSETS = {optional};\n'
+        f'const VERSION = "{version}";\n'
+    )
     response = Response(header + worker_path.read_text(encoding='utf-8'), mimetype='application/javascript')
     response.headers['Cache-Control'] = 'no-cache, must-revalidate'
     response.headers['Service-Worker-Allowed'] = '/'

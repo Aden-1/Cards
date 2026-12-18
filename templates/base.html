@@ -8,8 +8,8 @@
     {% include "_seo.html" %}
     <meta name="theme-color" content="#111827">
     <link rel="manifest" href="{{ asset_url('manifest.webmanifest') }}">
-    <link href="{{ asset_url('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
-    <link href="{{ asset_url('app.css') }}" rel="stylesheet">
+    <link href="{{ asset_url('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet" fetchpriority="high">
+    <link href="{{ asset_url('app.css') }}" rel="stylesheet" fetchpriority="high">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -155,7 +155,7 @@
 {% if current_user %}
     {% include "_feedback.html" %}
 {% endif %}
-<script nonce="{{ csp_nonce }}" src="{{ asset_url('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('vendor/bootstrap/bootstrap.bundle.min.js') }}" fetchpriority="low" defer></script>
 <script nonce="{{ csp_nonce }}">
 window.cardsCsrfToken = {{ (ensure_csrf_token() if csrf_token_required else '') | tojson }};
 window.cardsConfig = {
@@ -164,10 +164,10 @@ window.cardsConfig = {
     studyReminder: {{ study_reminder | tojson }}
 };
 </script>
-<script nonce="{{ csp_nonce }}" src="{{ asset_url('app.js') }}" defer></script>
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('app.js') }}" fetchpriority="low" defer></script>
 {% if study_deck or match_deck or reorder_deck or mastery_snapshot or quiz_data or current_review %}
 <button type="button" class="btn-surface focus-exit" hidden>Exit focus</button>
-<script nonce="{{ csp_nonce }}" src="{{ asset_url('practice.js') }}" defer></script>
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('practice.js') }}" fetchpriority="low" defer></script>
 {% endif %}
 {% block scripts %}{% endblock %}
 </body>

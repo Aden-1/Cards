@@ -931,9 +931,12 @@
     }
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
-      navigator.serviceWorker.register('/service-worker.js').catch(function () {
-        // Offline support is optional; a failed registration must not affect study flows.
-      });
+      // Let this page finish loading before the worker fetches offline assets.
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/service-worker.js').catch(function () {
+          // Study flows also work without offline support.
+        });
+      }, { once: true });
     }
 
     // Delegation keeps newly created export buttons working.
