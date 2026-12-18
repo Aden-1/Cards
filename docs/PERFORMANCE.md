@@ -47,6 +47,33 @@ Run `python -m unittest tests.test_access_performance tests.test_performance_mon
 for the repeatable local query and access checks. Actual production times depend
 on network round trips, connection reuse, data volume and concurrent requests.
 
+## Public practice and preview requests
+
+These local measurements compare revision `af490b6` with `2ac5af8`. Both ran
+against the same disposable PostgreSQL 18 database and the water cycle sample
+deck and quiz. A loopback relay delayed each client write to PostgreSQL by
+67 ms to approximate the extra time observed for one database round trip.
+This accounts for connection checks and transaction commands as well as SQL.
+Each median covers four requests after warming up each page. The times
+exclude the browser and public internet.
+
+| Guest page | Before (ms) | After (ms) | SELECTs before | SELECTs after |
+| --- | ---: | ---: | ---: | ---: |
+| Flashcards | 411 | 142 | 3 | 2 |
+| Match | 343 | 140 | 2 | 2 |
+| Deck preview | 208.5 | 140 | 3 | 2 |
+| Quiz preview | 208.5 | 140.5 | 3 | 2 |
+
+Guest practice uses the existing read-only pool. Match saves time because
+it avoids the ordinary connection check and transaction setup and teardown.
+Flashcards also fetch navigation with the deck. Preview pages fetch ratings
+with the content metadata. The second query checks publication again before
+returning the cards or questions.
+
+The short loopback test without injected delay showed no consistent
+improvement. To verify the effect after a release, compare the same guest
+URLs in Heroku router logs. Compare signed-in measurements separately.
+
 ## Burst test
 
 Each level ran three bursts after warmup, with one request per visitor per
