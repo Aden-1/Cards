@@ -2400,7 +2400,12 @@ def _study_neighbors(deck, user_id):
         eligible = eligible.join(User, User.user_id == Deck.owned_by).filter(Deck.is_public, User.is_active)
     older = eligible.filter(Deck.deck_id < deck.deck_id).order_by(Deck.deck_id.desc()).limit(1)
     newer = eligible.filter(Deck.deck_id > deck.deck_id).order_by(Deck.deck_id).limit(1)
-    before, after = db.session.query(older.scalar_subquery(), newer.scalar_subquery()).one()
+    neighbors = db.select(older.scalar_subquery(), newer.scalar_subquery())
+    # Only the public list can use the guest reader.
+    if user_id is None:
+        before, after = public_rows(neighbors)[0]
+    else:
+        before, after = db.session.execute(neighbors).one()
     return (before, after) if personal else (after, before)
 
 

@@ -36,6 +36,28 @@ class AccessPerformanceTests(ProductionTestCase):
         self.assertEqual(self._start_quiz(f'deck:{did}').status_code, 200)
         self.assertLessEqual(timings.samples['start_quiz'][-1].queries, 13)
 
+    def test_guest_practice_rechecks_access_on_each_visit(self):
+        with cards_app.app.app_context():
+            uid = cards_app.create_user('practice_access', 'password12345').user_id
+            deck = cards_app.create_deck(uid, 'Public practice', is_public=True)
+            did = deck.deck_id
+            cards_app.add_card(did, 'Visible prompt', ['Answer'])
+
+        for mode in ('study', 'match'):
+            page = self.client.get(f'/decks/public-practice/{mode}')
+            self.assertIn(b'Visible prompt', page.data)
+
+        # A previous successful visit cannot grant access to a hidden deck.
+        for public, suspended in [(False, False), (True, True)]:
+            with cards_app.app.app_context():
+                deck = db.session.get(Deck, did)
+                deck.is_public, deck.is_suspended = public, suspended
+                db.session.commit()
+            for mode in ('study', 'match'):
+                denied = self.client.get(f'/decks/public-practice/{mode}')
+                self.assertEqual(denied.status_code, 404)
+                self.assertNotIn(b'Visible prompt', denied.data)
+
     def test_study_and_public_pages_reuse_loaded_records(self):
         with cards_app.app.app_context():
             owner = cards_app.create_user('public_owner', 'password12345')

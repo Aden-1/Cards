@@ -3198,6 +3198,17 @@ def list_cards_from_deck(deck_id, detailed=False, shuffle=False):
 
 def study_deck_by_slug(slug, user_id):
     """Load a directly readable deck with its cards in two queries."""
+    if user_id is None:
+        # The public reader runs each SELECT independently. Check publication
+        # again when fetching cards in case the owner just made the deck private.
+        public_cards = Deck.cards.and_(Card.deck.has(current_deck_read_filter(None)))
+        statement = db.select(Deck).where(
+            Deck.slug == slug, current_deck_read_filter(None),
+        ).options(selectinload(public_cards).joinedload(Card.answers))
+        rows = public_rows(statement)
+        return rows[0][0] if rows else None
+
+    # Personal access and progress remain on the signed-in session.
     return _deck_query_with_content().filter(
         Deck.slug == slug, current_deck_read_filter(user_id),
     ).first()
