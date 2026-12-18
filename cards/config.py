@@ -135,16 +135,20 @@ def normalize_database_url(url, require_ssl=False):
 def build_engine_options(database_url):
     if database_url.startswith('sqlite'):
         return {}
+    # psycopg gives connect_args precedence over URL parameters. Keep any
+    # explicit operator settings and supply defaults only for missing options.
+    supplied = parse_qs(urlsplit(database_url).query, keep_blank_values=True)
+    defaults = {
+        'keepalives': 1, 'keepalives_idle': 60,
+        'keepalives_interval': 15, 'keepalives_count': 4,
+        'connect_timeout': 5,
+    }
     return {
         'pool_pre_ping': True,
         # Reuse the most recently healthy socket. Leave TLS options in the URL.
         'pool_use_lifo': True,
         'pool_recycle': _env_int('DB_POOL_RECYCLE', 1800),
-        'connect_args': {
-            'keepalives': 1, 'keepalives_idle': 60,
-            'keepalives_interval': 15, 'keepalives_count': 4,
-            'connect_timeout': 5,
-        },
+        'connect_args': {key: value for key, value in defaults.items() if key not in supplied},
         'pool_size': _env_int('DB_POOL_SIZE', 5),
         'max_overflow': _env_int('DB_MAX_OVERFLOW', 2),
         'pool_timeout': _env_int('DB_POOL_TIMEOUT', 10),

@@ -11,7 +11,7 @@ from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from app import create_app
-from cards.config import normalize_database_url
+from cards.config import build_engine_options, normalize_database_url
 from models import Card, CardAnswer, CardMasteryProgress, Deck, Quiz, QuizAttempt, QuizOption, QuizQuestion, User, db
 from services import (
     add_card,
@@ -29,6 +29,15 @@ from tests.support import CardsTestCase
 
 
 class DatabaseTlsTests(unittest.TestCase):
+    def test_connection_defaults_do_not_override_explicit_settings(self):
+        url = 'postgresql+psycopg://db.example.test/cards?sslmode=verify-full&connect_timeout=9'
+        options = build_engine_options(url)
+        self.assertTrue(options['pool_pre_ping'])
+        self.assertEqual(options['connect_args']['keepalives'], 1)
+        self.assertNotIn('connect_timeout', options['connect_args'])
+        self.assertNotIn('sslmode', options['connect_args'])
+        self.assertEqual(build_engine_options('sqlite://'), {})
+
     def test_production_rejects_plaintext_fallback_and_preserves_verification(self):
         base = 'postgresql+psycopg://db.example.test/cards?'
         for mode in ('disable', 'allow', 'prefer', '', 'require&sslmode=disable'):
