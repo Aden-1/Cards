@@ -10,6 +10,7 @@ import secrets
 import smtplib
 import ssl
 import sys
+from threading import Lock
 import time
 import unicodedata
 from urllib.parse import quote
@@ -1932,37 +1933,51 @@ def _homepage_selection(featured_limit, tag_limit, day):
     """Cache only the daily rotation and tag rankings, never rendered content."""
     ttl = current_app.config['HOMEPAGE_CACHE_SECONDS']
     key = (featured_limit, tag_limit, day)
-    cached = current_app.extensions.get('cards_homepage')
-    if ttl > 0 and cached and cached['key'] == key and time.monotonic() < cached['expires']:
-        return cached
+    if ttl <= 0:
+        return _load_homepage_selection(featured_limit, tag_limit, day)
 
-    # Fetch just the IDs in daily order, wrapping around at the end.
-    featured = db.session.query(Deck.deck_id).filter_by(
-        is_public=True, is_featured=True, is_suspended=False,
-    ).order_by(Deck.deck_id)
-    total = featured.count() if featured_limit else 0
-    limit = min(total, featured_limit)
-    rows = featured.offset(day % total).limit(limit).all() if limit else []
-    if len(rows) < limit:
-        rows += featured.limit(limit - len(rows)).all()
-
-    tags = db.session.query(
-        DeckTag.tag_normalized, func.count(DeckTag.deck_id).label('total'),
-    ).join(Deck).filter(
-        Deck.is_public, ~Deck.is_suspended,
-    ).group_by(DeckTag.tag_normalized).order_by(
-        func.count(DeckTag.deck_id).desc(), DeckTag.tag_normalized,
-    ).limit(tag_limit).all()
-
-    selection = {
-        'key': key, 'expires': time.monotonic() + ttl,
-        'ids': [row.deck_id for row in rows],
-        'tags': {row.tag_normalized: row.total for row in tags},
-    }
-    # One bounded entry per web process avoids a network request to Valkey.
-    if ttl > 0:
+    # A burst of visitors after expiry should only refresh the rankings once.
+    # Only IDs and normalized tag keys are shared. Each request rechecks visibility.
+    lock = current_app.extensions.setdefault('homepage_refresh_lock', Lock())
+    with lock:
+        cached = current_app.extensions.get('cards_homepage')
+        if cached and cached['key'] == key and time.monotonic() < cached['expires']:
+            return cached
+        selection = _load_homepage_selection(featured_limit, tag_limit, day)
+        selection.update(key=key, expires=time.monotonic() + ttl)
         current_app.extensions['cards_homepage'] = selection
-    return selection
+        return selection
+
+
+def _load_homepage_selection(featured_limit, tag_limit, day):
+    """Refresh both bounded lists in one statement, including the daily wraparound."""
+    featured = db.select(
+        Deck.deck_id, func.row_number().over(order_by=Deck.deck_id).label('position'),
+        func.count().over().label('total'),
+    ).join(User, User.user_id == Deck.owned_by).where(
+        Deck.is_public, Deck.is_featured, ~Deck.is_suspended, User.is_active,
+    ).subquery()
+    # Rotate by one each day, putting earlier decks at the end of the list.
+    position = (featured.c.position - 1 + featured.c.total - day % featured.c.total) % featured.c.total
+    rotation = db.select(
+        featured.c.deck_id, position.label('priority'),
+    ).order_by(position).limit(featured_limit).subquery()
+
+    count = func.count(DeckTag.deck_id)
+    tags = db.select(
+        DeckTag.tag_normalized, count.label('total'),
+    ).join_from(DeckTag, Deck).join(User, User.user_id == Deck.owned_by).where(
+        Deck.is_public, ~Deck.is_suspended, User.is_active,
+    ).group_by(DeckTag.tag_normalized).order_by(count.desc(), DeckTag.tag_normalized).limit(tag_limit).subquery()
+
+    # Negative tag counts sort the most popular topics first.
+    decks_query = db.select(rotation.c.deck_id, db.null().label('tag'), rotation.c.priority)
+    tags_query = db.select(db.null(), tags.c.tag_normalized, -tags.c.total)
+    rows = public_rows(decks_query.union_all(tags_query).order_by('priority', 'tag'))
+    return {
+        'ids': [row.deck_id for row in rows if row.deck_id is not None],
+        'tags': {row.tag: -row.priority for row in rows if row.tag is not None},
+    }
 
 
 def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
@@ -1987,6 +2002,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
         *_preview_columns(user_id),
     ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).where(
         Deck.deck_id.in_(ids), Deck.is_public, Deck.is_featured, ~Deck.is_suspended,
+        Deck.owned_by.in_(db.select(User.user_id).where(User.is_active)),
     ).group_by(Deck.deck_id)
     # Tag rows have no deck ID. Only a currently public spelling can be shown.
     live_tags = db.select(
@@ -1994,6 +2010,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
         db.null(), db.null(), db.null(), db.null(),
     ).join_from(DeckTag, Deck).where(
         DeckTag.tag_normalized.in_(tags.keys()), Deck.is_public, ~Deck.is_suspended,
+        Deck.owned_by.in_(db.select(User.user_id).where(User.is_active)),
     ).group_by(DeckTag.tag_normalized)
     by_id, previews, labels = {}, {}, {}
     for row in public_rows(decks.union_all(live_tags)):

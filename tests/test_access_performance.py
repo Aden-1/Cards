@@ -243,6 +243,22 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertIn('aria-label="Collection pages"', response_text)
             self.assertIn("Previous page", response_text)
 
+    def test_daily_homepage_rotation_wraps_and_skips_inactive_creators(self):
+        from cards.services.core import _load_homepage_selection
+
+        with cards_app.app.app_context():
+            owner = cards_app.create_user('rotation_owner', 'password12345')
+            decks = [Deck(owned_by=owner.user_id, description=str(i), is_public=True, is_featured=True)
+                     for i in range(4)]
+            db.session.add_all(decks)
+            db.session.commit()
+            # Start at the last featured deck and wrap back to the first two.
+            selection = _load_homepage_selection(3, 0, 3)
+            self.assertEqual(selection['ids'], [decks[i].deck_id for i in (3, 0, 1)])
+            owner.is_active = False
+            db.session.commit()
+            self.assertEqual(_load_homepage_selection(3, 0, 3)['ids'], [])
+
     def test_homepage_cache_keeps_visibility_and_bookmarks_live(self):
         app = cards_app.app
         self.addCleanup(app.extensions.pop, 'cards_homepage', None)
@@ -325,7 +341,8 @@ class AccessPerformanceTests(ProductionTestCase):
 
             self.assertEqual(len(homepage["featured_decks"]), 3)
             self.assertEqual(homepage["featured_tags"][0], {"tag": "Science", "count": 80})
-            self.assertLessEqual(len(statements), 5)
+            # One cache refresh and one live visibility/preview read.
+            self.assertEqual(len(statements), 2)
             self.assertTrue(
                 any("DECK_TAG" in statement and "GROUP BY" in statement for statement in statements)
             )
