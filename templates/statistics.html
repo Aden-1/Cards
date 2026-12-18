@@ -4,12 +4,16 @@
 <section class="page-intro">
     <span class="page-kicker">Your dashboard</span>
     <h1 class="page-title">Game statistics</h1>
-    <p class="page-description">Flashcards count your first try each time a card appears. Reveals are ungraded. Mastery counts “Understood” ratings and includes due reviews and exam practice. Mock exams count as deck quizzes.</p>
+    {# Keep scoring rules accessible without pushing the table down. #}
+    <details class="mt-2">
+        <summary class="btn-surface">How scores work</summary>
+        <p class="page-description">Flashcards count your first try each time a card appears. Reveals are ungraded. Mastery counts “Understood” ratings and includes due reviews and exam practice. Mock exams count as deck quizzes.</p>
+    </details>
 </section>
 <section class="surface p-3">
-    <table class="w-100">
+    <table class="w-100 game-totals">
         <caption>Private totals for signed-in practice. Existing Mastery, Match and quiz history is included. Other counters start when tracking is enabled.</caption>
-        <thead><tr><th scope="col">Mode</th><th scope="col" class="text-end">Attempts</th><th scope="col" class="text-end">Correct or understood</th></tr></thead>
+        <thead><tr><th scope="col">Mode</th><th scope="col" class="text-end">Tries</th><th scope="col" class="text-end">Correct</th></tr></thead>
         <tbody>
         {% for label, attempts, correct in rows %}
         <tr class="border-bottom">

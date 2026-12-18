@@ -3095,3 +3095,10 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   }
   .admin-records :is(form, button, summary, details) { width: 100%; }
 }
+
+/* Reserve space for counts and percentages while mode names wrap. */
+@media (max-width: 640px) {
+  .game-totals { font-size: .875rem; }
+  .game-totals :is(td, thead th) { white-space: nowrap; padding-left: .5rem; }
+  .game-totals thead th { padding-bottom: .6rem; }
+}
