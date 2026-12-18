@@ -3737,6 +3737,8 @@ def create_quiz_attempt(
         source_id=source_id,
         source_title=source_title,
     )
+    # Keep only the locally generated token across commit, never an expired ORM row.
+    token_value = attempt.attempt_token
     db.session.add(attempt)
     db.session.commit()
 
@@ -3746,8 +3748,8 @@ def create_quiz_attempt(
         .order_by(QuizAttempt.finalized_at.desc(), QuizAttempt.attempt_token.desc())
         .limit(10).all()
     ]
-    active_tokens = list(reversed(recent_final_tokens)) + list(reversed(kept_tokens)) + [attempt.attempt_token]
-    return attempt.attempt_token, display_questions, active_tokens
+    active_tokens = list(reversed(recent_final_tokens)) + list(reversed(kept_tokens)) + [token_value]
+    return token_value, display_questions, active_tokens
 
 
 def get_quiz_attempt_state(attempt_token, user_id, session_id):

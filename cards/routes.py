@@ -1835,11 +1835,17 @@ def moderate_unpublish_route():
     return jsonify({'success': True, 'content_type': content_type, 'content_id': content_id})
 
 
-def _owned_deck(deck_id, user_id):
+def _owned_deck(deck_id, user_id, *, with_cards=False):
     from models import Deck, DeckCollaborator
     if not deck_id or not user_id:
         return None
-    return Deck.query.outerjoin(
+    query = Deck.query
+    if with_cards:
+        # Fetch the cards only for the authorized editor, in one follow-up.
+        from sqlalchemy.orm import selectinload
+        from models import Card
+        query = query.options(selectinload(Deck.cards).joinedload(Card.answers))
+    return query.outerjoin(
         DeckCollaborator, DeckCollaborator.deck_id == Deck.deck_id
     ).filter(
         Deck.deck_id == deck_id,
@@ -2241,40 +2247,35 @@ def edit():
     if not _current_user():
         return _login_required_response()
     user_id = _current_user_id()
-    from services import get_user_decks_page, get_deck_details
+    from services import get_user_decks_page, study_payload, export_deck_as_text
 
     deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size())
     decks = deck_page['items']
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     selected_deck_id = _int_value(request.args.get('deck_id'))
-    selected_deck = None
-    selected_deck_export_text = ''
-    selected_cards = []
-    if selected_deck_id and _owned_deck(selected_deck_id, user_id):
-        from services import export_deck_as_text
-        selected_deck = get_deck_details(selected_deck_id, shuffle_cards=False, shuffle_answers=False)
-        if selected_deck and selected_deck['deck_id']:
-            selected_cards = selected_deck['cards']
-            selected_deck_record = _owned_deck(selected_deck_id, user_id)
-            selected_deck_export_text = export_deck_as_text(selected_deck_record) if selected_deck_record else ''
-        else:
-            selected_deck = None
-    selected_deck_record = _owned_deck(selected_deck_id, user_id) if selected_deck_id else None
+    # Reuse one permission-checked record for the form, export and sharing controls.
+    selected_deck_record = _owned_deck(selected_deck_id, user_id, with_cards=True)
+    selected_deck = study_payload(selected_deck_record) if selected_deck_record else None
+    selected_cards = selected_deck['cards'] if selected_deck else []
+    selected_deck_export_text = export_deck_as_text(selected_deck_record) if selected_deck_record else ''
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
     collaborators = []
     share_links = []
     bulk_target_decks = []
     if selected_deck:
+        targets = decks
+        if deck_page['has_prev'] or deck_page['has_next']:
+            targets = get_user_decks_page(user_id, 1, 50)['items']
         bulk_target_decks = [
-            deck for deck in get_user_decks_page(user_id, 1, 50)['items']
+            deck for deck in targets
             if deck.deck_id != selected_deck_id
         ]
     selected_deck_is_suspended = bool(
         selected_deck_record and selected_deck_record.is_suspended
     )
     can_change_visibility = bool(
-        _is_deck_owner(selected_deck_id, user_id)
+        selected_deck_record and selected_deck_record.owned_by == user_id
         and not selected_deck_is_suspended
     )
     can_manage_sharing = can_change_visibility
@@ -2332,17 +2333,24 @@ def flash_attempt(card_id):
 
 @login_required
 def set_card_star(card_id):
-    from .models import Card, CardStar
+    from .models import Card, CardStar, Deck
+    from .services.authorization import current_deck_read_filter
 
     user_id = _current_user_id()
-    card = db.get_or_404(Card, card_id)
-    if not current_readable_deck(card.deck_id, user_id):
+    # The outside join is scoped to this learner. A missing star is distinct
+    # from a missing card or revoked deck permission.
+    row = db.session.query(Card.card_id, CardStar).join(
+        Deck, Deck.deck_id == Card.deck_id,
+    ).outerjoin(CardStar, (CardStar.card_id == Card.card_id) & (CardStar.user_id == user_id)).filter(
+        Card.card_id == card_id, current_deck_read_filter(user_id),
+    ).first()
+    if row is None:
         abort(404)
     starred = _request_data().get('starred')
     if not isinstance(starred, bool):
         return api_error('Choose whether to star the card.', 400)
     # Absolute state makes a retried request safe.
-    existing = db.session.get(CardStar, (user_id, card_id))
+    existing = row[1]
     if starred and not existing:
         db.session.add(CardStar(user_id=user_id, card_id=card_id))
     elif existing and not starred:
@@ -3788,19 +3796,24 @@ def toggle_deck_favorite_route():
     from models import Deck, DeckFavorite
     data = _request_data()
     deck_id = _int_value(data.get('deck_id'))
-    deck = db.session.get(Deck, deck_id)
-    if not deck or not deck.is_public: return jsonify({'error': 'Public deck not found.'}), 404
-    favorite = db.session.get(DeckFavorite, (_current_user_id(), deck_id))
+    # Load only this visitor's bookmark with the current publication status.
+    uid = _current_user_id()
+    row = db.session.query(Deck.slug, DeckFavorite).outerjoin(
+        DeckFavorite, (DeckFavorite.deck_id == Deck.deck_id) & (DeckFavorite.user_id == uid),
+    ).filter(Deck.deck_id == deck_id, Deck.is_public, ~Deck.is_suspended).first()
+    if row is None:
+        return jsonify({'error': 'Public deck not found.'}), 404
+    slug, favorite = row
     # Explicit state makes retries safe. Ordinary browser forms still toggle.
     saved = _as_bool(data['saved']) if 'saved' in data else favorite is None
     if favorite and not saved:
         db.session.delete(favorite)
     elif not favorite and saved:
-        db.session.add(DeckFavorite(user_id=_current_user_id(), deck_id=deck_id))
+        db.session.add(DeckFavorite(user_id=uid, deck_id=deck_id))
     db.session.commit()
     if _wants_json():
         return jsonify(saved=saved)
-    return redirect(request.referrer or url_for('public_deck_detail', deck_slug=deck_url_slug(deck)))
+    return redirect(request.referrer or url_for('public_deck_detail', deck_slug=slug))
 
 
 def rate_deck_route():
@@ -3997,7 +4010,13 @@ def _quiz_launcher_context(source_data):
     return {
         'user_id': user_id,
         'decks': deck_data,
-        'custom_quizzes': custom_quizzes,
+        # Saving an attempt expires ORM objects. Keep the already-authorized
+        # picker labels so rendering does not reload every quiz on the page.
+        'custom_quizzes': [
+            {'quiz_id': quiz.quiz_id, 'title': quiz.title,
+             'question_count': quiz.question_count if hasattr(quiz, 'question_count') else len(quiz.questions)}
+            for quiz in custom_quizzes
+        ],
         'selected_deck_id': selected_deck_id,
         'selected_custom_quiz_id': selected_custom_quiz_id,
         'selected_source': selected_source,
