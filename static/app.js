@@ -264,6 +264,56 @@
     }
   }
 
+  // Delegation keeps suggestions working after an AJAX editor refresh.
+  let suggestionTimer;
+  document.addEventListener('input', event => {
+    const input = event.target;
+    if (!input.matches('#collaboratorUsername, #quizCollaboratorUsername')) return;
+    clearTimeout(suggestionTimer);
+    const form = input.form;
+    let results = form.querySelector('[data-author-results]');
+    if (!results) {
+      results = document.createElement('div');
+      results.dataset.authorResults = '';
+      results.className = 'toolbar-row w-100';
+      results.setAttribute('aria-live', 'polite');
+      form.append(results);
+    }
+    results.replaceChildren();
+    const username = input.value.trim();
+    if (username.length < 3) return;
+    suggestionTimer = setTimeout(async () => {
+      const resource = form.querySelector('[name=deck_id], [name=quiz_id]');
+      if (!resource) return;
+      try {
+        const response = await fetch('/collaborators/suggest', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-CSRFToken': window.cardsCsrfToken},
+          body: JSON.stringify({username, [resource.name]: resource.value})
+        });
+        if (!response.ok) throw new Error();
+        const {names} = await response.json();
+        // Ignore delayed responses after the search changes.
+        if (input.value.trim() !== username || !input.isConnected) return;
+        results.textContent = names.length ? 'Matches ' : 'No matching usernames';
+        for (const name of names) {
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.className = 'btn-surface';
+          choice.textContent = name;
+          choice.onclick = () => {
+            input.value = name;
+            results.replaceChildren();
+            input.focus();
+          };
+          results.append(choice);
+        }
+      } catch {
+        if (input.value.trim() === username) results.textContent = 'Enter the full username to continue.';
+      }
+    }, 300);
+  });
+
   window.cardsApp = {
     enhanceRichText,
     renderRichText,

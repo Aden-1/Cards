@@ -4105,6 +4105,32 @@ def delete_deck_share_link_route():
     return _redirect_with_fragment('edit', deck_id=deck_id, fragment='sharing', notice='Share link revoked.', level='success')
 
 
+def collaborator_suggestions():
+    """Only owners can look up potential co-authors. Never expose email or IDs."""
+    from models import User
+
+    user_id = _current_user_id()
+    if not user_id:
+        return _login_required_response()
+    data = _request_data()
+    if not (_is_deck_owner(_int_value(data.get('deck_id')), user_id)
+            or _is_quiz_owner(_int_value(data.get('quiz_id')), user_id)):
+        return jsonify(error='Owner access required.'), 403
+    try:
+        prefix = canonical_username(data.get('username'))
+    except ValueError:
+        return jsonify(names=[])
+    if len(prefix) < 3:
+        return jsonify(names=[])
+
+    # Escape wildcard characters so a literal underscore only matches itself.
+    matches = User.query.with_entities(User.username).filter(
+        User.is_active.is_(True), User.user_id != user_id,
+        User.canonical_username.startswith(prefix, autoescape=True),
+    ).order_by(User.canonical_username).limit(5)
+    return jsonify(names=[row.username for row in matches])
+
+
 def add_deck_collaborator_route():
     if not _current_user():
         return _login_required_response()
@@ -4938,6 +4964,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/copy_public_deck', endpoint='copy_public_deck', view_func=_limit(copy_public_deck_route, 'public_copy', ['POST']), methods=['POST'])
     app.add_url_rule('/decks/share', endpoint='create_deck_share_link', view_func=_limit(create_deck_share_link_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/decks/share/revoke', endpoint='delete_deck_share_link', view_func=_limit(delete_deck_share_link_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/collaborators/suggest', view_func=_limit(collaborator_suggestions, 'api', ['POST']), methods=['POST'])
     app.add_url_rule('/decks/collaborators', endpoint='add_deck_collaborator', view_func=_limit(add_deck_collaborator_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/decks/collaborators/remove', endpoint='remove_deck_collaborator', view_func=_limit(remove_deck_collaborator_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/public_quiz', endpoint='public_quiz', view_func=public_quiz_route, methods=['GET'])
