@@ -86,6 +86,129 @@
             </ol>
             <a class="btn-surface" href="{{ url_for('collections') if current_user else url_for('login', next=url_for('collections')) }}">{{ 'Open Collections' if current_user else 'Sign in to create a collection' }}</a>
         </details>
+
+        {# Study mode, quiz, and exam steps use the labels shown in their templates. #}
+        <details class="border-bottom py-2" id="create-a-quiz">
+            <summary class="fw-semibold mb-2">Create a quiz</summary>
+            <ol>
+                <li>Go to <strong>Create &gt; Manage Quizzes</strong>.</li>
+                <li>Enter a <strong>Quiz Title</strong>. Check <strong>Public</strong> to share the quiz publicly, then select <strong>Create Quiz</strong>.</li>
+                <li>In the quiz editor, enter the <strong>Question Text</strong> and choose a <strong>Type</strong>.</li>
+                <li>For <strong>Static</strong>, enter 2-5 options and mark 1-2 correct. For <strong>Dynamic</strong>, enter 1-2 correct answers. Cards draws the other options from other dynamic questions.</li>
+                <li>Select <strong>Add Question</strong>.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="study-with-flashcards">
+            <summary class="fw-semibold mb-2">Study with flashcards</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
+                <li>Choose a <strong>Deck</strong> and select <strong>Start Studying</strong>.</li>
+                <li>Choose the <strong>Flashcards</strong> study mode.</li>
+                <li>Recall the answer, then select <strong>Show answer</strong> to check yourself.</li>
+                <li>Use <strong>Previous card</strong> and <strong>Next card</strong> to move between cards.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="type-answers">
+            <summary class="fw-semibold mb-2">Type answers</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
+                <li>Choose a <strong>Deck</strong> and select <strong>Start Studying</strong>.</li>
+                <li>Choose the <strong>Type answers</strong> study mode.</li>
+                <li>Type your answer, then select <strong>Check</strong>.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="multiple-choice">
+            <summary class="fw-semibold mb-2">Multiple choice</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
+                <li>Choose a <strong>Deck</strong> and select <strong>Start Studying</strong>.</li>
+                <li>Choose the <strong>Multiple choice</strong> study mode.</li>
+                <li>Select the correct answer. If the deck has no distinct wrong answers to offer, Cards asks you to type an answer instead.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="true-or-false">
+            <summary class="fw-semibold mb-2">True or false</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
+                <li>Choose a <strong>Deck</strong> and select <strong>Start Studying</strong>.</li>
+                <li>Choose the <strong>True or false</strong> study mode.</li>
+                <li>Decide whether the shown answer matches the question, then select <strong>True</strong> or <strong>False</strong>.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="speed-round">
+            <summary class="fw-semibold mb-2">Speed round</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
+                <li>Choose a <strong>Deck</strong> and select <strong>Start Studying</strong>.</li>
+                <li>Choose the <strong>Speed round</strong> study mode.</li>
+                <li>Select <strong>Start 60 seconds</strong>. Answer as many questions as you can before time runs out. Revealing an answer counts as a miss.</li>
+                <li>Select <strong>Retry missed</strong> to try missed questions again.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="master-deck-mastery">
+            <summary class="fw-semibold mb-2">Master a deck</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Master Deck</strong>.</li>
+                <li>Choose a <strong>Deck</strong> and a <strong>Strategy</strong>, then select <strong>Start Mastery</strong>.</li>
+                <li>Select the card to reveal the answer, then rate it with <strong>Don't Know</strong>, <strong>Still Learning</strong>, or <strong>Understood</strong>.</li>
+                <li>Your ratings schedule later reviews, which appear in <strong>Learn &gt; Review Queue</strong> when due.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="matching-game">
+            <summary class="fw-semibold mb-2">Matching Game</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Matching Game</strong>.</li>
+                <li>Select a <strong>Deck</strong> and choose a <strong>Strategy</strong>.</li>
+                <li>Select <strong>Start Match</strong>.</li>
+                <li>Choose a question, then select its matching answer.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="reorder-game">
+            <summary class="fw-semibold mb-2">Reorder Game</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Reorder Game</strong>. Only sorted decks (with <strong>Keep in order</strong> enabled) are available.</li>
+                <li>Select a <strong>Deck</strong> and choose <strong>Memorize Order</strong>.</li>
+                <li>Drag each card by its number or use the arrows to restore the saved order.</li>
+                <li>Select <strong>Check order</strong>.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="take-a-quiz">
+            <summary class="fw-semibold mb-2">Take a quiz</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Take a Quiz</strong>.</li>
+                <li>For a deck quiz, choose a <strong>Deck</strong>, optionally set the number of <strong>Questions</strong>, choose a <strong>Timer</strong>, then select <strong>Start Deck Quiz</strong>.</li>
+                <li>For a custom quiz, choose a <strong>Custom Quiz</strong> and narrow it to a <strong>Question pool</strong> if you like. Choose the question count and timer, then select <strong>Take Custom Quiz</strong>.</li>
+                <li>Answer the questions and select <strong>Submit Quiz</strong>. If you missed any questions, select <strong>Retry Missed Questions</strong>.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="review-queue">
+            <summary class="fw-semibold mb-2">Review Queue</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Review Queue</strong> to see due cards from across your decks.</li>
+                <li>Select the card to reveal the answer, then rate it with <strong>Don't Know</strong>, <strong>Still Learning</strong>, or <strong>Understood</strong>.</li>
+                <li>Cards rated <strong>Don't Know</strong> remain due and can be reviewed again in a new pass.</li>
+            </ol>
+        </details>
+
+        <details class="border-bottom py-2" id="exam-plan-and-mock-exam">
+            <summary class="fw-semibold mb-2">Plan for an exam and start a mock exam</summary>
+            <ol>
+                <li>Go to <strong>Learn &gt; Master Deck</strong>, choose a <strong>Deck</strong>, and select <strong>Start Mastery</strong>.</li>
+                <li>Open <strong>Exam preparation</strong>, enter your exam date (UTC), and select <strong>Save plan</strong>.</li>
+                <li>Cards calculates your daily goal. The <strong>Exam preparation</strong> panel shows how many cards to review by the end of today (UTC). Cards you rate count toward that goal.</li>
+                <li>Under <strong>Mock exam (up to 50 questions)</strong>, choose 5, 10, 20, or 30 minutes, then select <strong>Start mock exam</strong>.</li>
+            </ol>
+        </details>
     </section>
     <p>Still stuck? Email <a href="mailto:help@email.cardslearning.app">help@email.cardslearning.app</a>.</p>
 </div>

@@ -32,6 +32,18 @@ class GuideTests(CardsTestCase):
                 self.assertIn(f'id="{topic}"', page)
             self.assertIn('<summary class="fw-semibold mb-2">Create a collection', page)
 
+    def test_getting_started_covers_quizzes_and_study_modes(self):
+        # Each topic should open independently, even before sign-in.
+        section = self.client.get('/guides').text.split('id="getting-started">', 1)[1].split('</section>', 1)[0]
+        topics = re.findall(r'<details[^>]* id="([^"]+)"', section)
+        self.assertEqual(len(topics), len(set(topics)))
+        for topic in (
+            'create-a-quiz', 'study-with-flashcards', 'type-answers', 'multiple-choice',
+            'true-or-false', 'speed-round', 'master-deck-mastery', 'matching-game',
+            'reorder-game', 'take-a-quiz', 'review-queue', 'exam-plan-and-mock-exam',
+        ):
+            self.assertIn(topic, topics)
+
     def test_member_shortcuts(self):
         self.user_session()
         page = self.client.get('/guides')
