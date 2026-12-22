@@ -3207,3 +3207,22 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   main[data-page="view"] #studySection .flash-pane { min-height: clamp(15rem, 35vh, 24rem); }
   .practice-focus #studySection .flash-pane { min-height: clamp(16rem, 42vh, 30rem); }
 }
+
+/* Preview cards side by side without stretching a neighbor when an editor opens. */
+#editableCardsList {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  #editableCardsList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+#editableCardsList .card-editor-item { min-width: 0; overflow-wrap: anywhere; }
+#editableCardsList .card-editor-head { justify-content: flex-start; gap: .65rem; }
+#editableCardsList .drag-grip { margin-left: auto; }
+#editableCardsList .answer-row { padding: .35rem .5rem; flex-wrap: wrap; }
+#editableCardsList .answer-row-text { flex: 1 1 8rem; }
+#editableCardsList .card-actions { gap: .45rem; }
+#editableCardsList :is(summary, .card-actions button) { padding: .4rem .65rem; font-size: .9rem; }
+#editableCardsList details[open] { flex-basis: 100%; min-width: 0; }
