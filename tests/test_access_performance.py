@@ -350,7 +350,7 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertIn('aria-label="Collection pages"', response_text)
             self.assertIn("Previous page", response_text)
 
-    def test_quarter_hour_homepage_rotation_wraps_and_skips_inactive_creators(self):
+    def test_five_minute_homepage_rotation_wraps_and_skips_inactive_creators(self):
         from cards.services.core import _load_homepage_selection
 
         with cards_app.app.app_context():
@@ -380,11 +380,11 @@ class AccessPerformanceTests(ProductionTestCase):
                 db.session.add_all([deck, quiz, collection])
             db.session.commit()
 
-            # A quarter-hour boundary invalidates even an unexpired selection.
-            with mock.patch('cards.services.core.time.time', return_value=1799):
+            # A five-minute boundary invalidates even an unexpired selection.
+            with mock.patch('cards.services.core.time.time', return_value=1499):
                 first = cards_app.get_homepage_public_data()
-                self.assertEqual(first['featured_until'], 1800)
-            with mock.patch('cards.services.core.time.time', return_value=1800):
+                self.assertEqual(first['featured_until'], 1500)
+            with mock.patch('cards.services.core.time.time', return_value=1500):
                 second = cards_app.get_homepage_public_data()
                 for key in ('featured_decks', 'featured_quizzes', 'featured_collections'):
                     before = {item['slug'] for item in first[key]}

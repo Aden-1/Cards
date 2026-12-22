@@ -1974,8 +1974,12 @@ def _replace_deck_tags(deck, tags):
         db.session.add(DeckTag(deck_id=deck.deck_id, tag_normalized=normalized, tag_display=display))
 
 
+# Use the same UTC time slot for all workers and all three featured sections.
+FEATURED_INTERVAL = 300
+
+
 def _homepage_selection(featured_limit, tag_limit, slot):
-    """Cache only the quarter-hour rotation and tag rankings, never rendered content."""
+    """Cache only the five-minute rotation and tag rankings, never rendered content."""
     ttl = current_app.config['HOMEPAGE_CACHE_SECONDS']
     key = (featured_limit, tag_limit, slot)
     if ttl <= 0:
@@ -2116,7 +2120,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
     except (TypeError, ValueError):
         tag_limit = 5
     # All web processes switch together, even if the cache has time left.
-    slot = int(time.time()) // 900
+    slot = int(time.time()) // FEATURED_INTERVAL
     selection = _homepage_selection(featured_limit, tag_limit, slot)
     decks, previews, quizzes, collections, labels = {}, {}, {}, {}, {}
     # Skip even the live read if the public library is entirely empty.
@@ -2155,7 +2159,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
         'featured_collections': ordered('collections', collections),
         'featured_tags': ordered('tags', tags),
         'deck_preview_state': previews,
-        'featured_until': (slot + 1) * 900,
+        'featured_until': (slot + 1) * FEATURED_INTERVAL,
     }
 
 

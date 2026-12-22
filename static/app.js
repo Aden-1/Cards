@@ -750,14 +750,14 @@
     });
   }
 
-  // A tab left open across a quarter hour needs only the new featured rows.
+  // A tab left open across a five-minute boundary needs only the new featured rows.
   // Never interrupt a focused control, change a draft or mix different sessions.
   function scheduleFeatured(main) {
     const section = main.querySelector('#homepageFeatured');
     if (!section) return;
     const deadline = Number(section.dataset.until) * 1000;
     const idle = () => !document.hidden && !section.contains(document.activeElement)
-      && !section.querySelector('[aria-busy]');
+      && !section.querySelector('[aria-busy=true]');
 
     async function refresh() {
       if (document.hidden) {
@@ -785,7 +785,7 @@
       }
       setTimeout(refresh, 60000);
     }
-    setTimeout(refresh, Math.max(1000, Math.min(900000, deadline - Date.now() + 500)));
+    setTimeout(refresh, Math.max(1000, Math.min(300000, deadline - Date.now() + 500)));
   }
 
   document.addEventListener('DOMContentLoaded', function () {
