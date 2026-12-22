@@ -54,12 +54,12 @@
     Capital of Japan,Tokyo</code></pre>
             <h3 class="h5">Finish in Cards</h3>
             <ol>
-                <li>Sign in, open <strong>Manage Decks</strong> and choose <strong>Import</strong>. Give the deck a name.</li>
+                <li>Sign in, go to <strong>Manage &gt; Decks</strong>, and choose <strong>Import</strong>. Give the deck a name.</li>
                 <li>Paste the rows or upload a UTF-8 CSV or TXT file. If there are headings, check <strong>Skip first row of column headings</strong>.</li>
                 <li>Select <strong>Preview Import</strong>. Check the first few questions and answers. Repeated questions combine their answers. If the columns look wrong, check the separator and column numbers. The first column is 0 and the second is 1.</li>
                 <li>Make any corrections and choose <strong>Confirm Import</strong>.</li>
             </ol>
-            <a class="btn-primary-surface" href="{{ url_for('edit', _anchor='deck-import') if current_user else url_for('login', next=url_for('edit', _anchor='deck-import')) }}">{{ 'Import a deck' if current_user else 'Sign in to import' }}</a>
+            <a class="btn-primary-surface" href="{{ url_for('edit', action='import') if current_user else url_for('login', next=url_for('edit', action='import')) }}">{{ 'Import a deck' if current_user else 'Sign in to import' }}</a>
         </details>
     </section>
 
@@ -68,18 +68,18 @@
         <details class="border-bottom py-2" id="create">
             <summary class="fw-semibold mb-2">Create a deck from scratch</summary>
             <ol>
-                <li>Open <strong>Manage Decks</strong>. Enter a deck name and optionally add a description and tags.</li>
+                <li>Open <strong>Manage &gt; Decks</strong> and start a new deck. Enter a deck name and optionally add a description and tags.</li>
                 <li>Leave <strong>Public</strong> unchecked for a private deck. Choose <strong>Create Deck</strong>.</li>
                 <li>Open the deck in the editor. Enter a question and answer under <strong>Add Card</strong>, save the card and repeat for each new question.</li>
             </ol>
-            <a class="btn-surface" href="{{ url_for('edit') if current_user else url_for('login', next=url_for('edit')) }}">{{ 'Manage Decks' if current_user else 'Sign in to create a deck' }}</a>
+            <a class="btn-surface" href="{{ url_for('edit', action='new') if current_user else url_for('login', next=url_for('edit', action='new')) }}">{{ 'Create a deck' if current_user else 'Sign in to create a deck' }}</a>
         </details>
 
         <details class="border-bottom py-2" id="collections">
             <summary class="fw-semibold mb-2">Create a collection</summary>
             <p>A collection groups decks in the order you want to study them. For example, put a vocabulary deck and a grammar deck together for your Spanish exam.</p>
             <ol>
-                <li>Open <strong>Collections</strong>. Enter a title and an optional description. Leave the public option unchecked to keep the collection private.</li>
+                <li>Open <strong>Manage &gt; Collections</strong> and start a new collection. Enter a title and an optional description. Leave the public option unchecked to keep the collection private.</li>
                 <li>Choose <strong>Create Collection</strong> and select the collection you just made.</li>
                 <li>Pick a deck you own or have saved, then choose <strong>Add Deck</strong>. If the list is empty, create a deck or save one from <a href="{{ url_for('search') }}">Search</a> first.</li>
                 <li>Use the up and down arrows to change the order. Use <strong>Remove</strong> to take a deck out of the collection without deleting the deck.</li>
@@ -91,12 +91,13 @@
         <details class="border-bottom py-2" id="create-a-quiz">
             <summary class="fw-semibold mb-2">Create a quiz</summary>
             <ol>
-                <li>Go to <strong>Create &gt; Manage Quizzes</strong>.</li>
+                <li>Go to <strong>Manage &gt; Quizzes</strong> and start a new quiz.</li>
                 <li>Enter a <strong>Quiz Title</strong>. Check <strong>Public</strong> to share the quiz publicly, then select <strong>Create Quiz</strong>.</li>
                 <li>In the quiz editor, enter the <strong>Question Text</strong> and choose a <strong>Type</strong>.</li>
                 <li>For <strong>Static</strong>, enter 2-5 options and mark 1-2 correct. For <strong>Dynamic</strong>, enter 1-2 correct answers. Cards draws the other options from other dynamic questions.</li>
                 <li>Select <strong>Add Question</strong>.</li>
             </ol>
+            <a class="btn-surface" href="{{ url_for('edit_quiz_route', action='new') if current_user else url_for('login', next=url_for('edit_quiz_route', action='new')) }}">{{ 'Create a quiz' if current_user else 'Sign in to create a quiz' }}</a>
         </details>
 
         <details class="border-bottom py-2" id="study-with-flashcards">

@@ -47,6 +47,6 @@ class GuideTests(CardsTestCase):
     def test_member_shortcuts(self):
         self.user_session()
         page = self.client.get('/guides')
-        self.assertIn('href="/edit#deck-import"', page.text)
+        self.assertIn('href="/edit?action=import"', page.text)
         self.assertIn('href="/collections">Open Collections', page.text)
         self.assertIn('/guides#import', self.client.get('/edit').text)

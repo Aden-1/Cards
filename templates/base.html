@@ -41,7 +41,7 @@
                         <button class="nav-chip dropdown-toggle {{ 'active' if request.endpoint in ['view', 'master', 'match', 'reorder', 'quiz', 'dashboard'] else '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Learn
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
+                        <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('view') }}">Study Cards</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('master') if current_user else url_for('login', next=url_for('master')) }}">Master Deck</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('match') }}">Matching Game</a></li>
@@ -56,12 +56,13 @@
                     </div>
                     {% if current_user %}
                     <div class="dropdown">
-                        <button class="nav-chip dropdown-toggle {{ 'active' if request.endpoint in ['edit', 'edit_quiz_route'] else '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Create
+                        <button class="nav-chip dropdown-toggle {{ 'active' if request.endpoint in ['edit', 'edit_quiz_route', 'collections'] else '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Manage
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="{{ url_for('edit') }}">Manage Decks</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('edit_quiz_route') }}">Manage Quizzes</a></li>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('edit') }}">Decks</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('edit_quiz_route') }}">Quizzes</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('collections') }}">Collections</a></li>
                         </ul>
                     </div>
                     {% endif %}
@@ -70,7 +71,7 @@
                         <button class="nav-chip dropdown-toggle {{ 'active' if request.endpoint == 'guides' else '' }}" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Guides
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
+                        <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('guides', _anchor='import') }}">Import</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('guides', _anchor='getting-started') }}">Getting Started</a></li>
                         </ul>
@@ -82,11 +83,10 @@
                         <button class="nav-chip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <span data-current-name>{{ current_user.username }}</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
+                        <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('account') }}">Account Settings</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('saved_decks') }}">Saved Decks</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('saved_quizzes') }}">Saved Quizzes</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('collections') }}">Collections</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('quiz_history') }}">Quiz History</a></li>
                             {% if current_user.role in ('moderator', 'admin') %}
                             <li><hr class="dropdown-divider account-admin-divider"></li>
@@ -117,7 +117,7 @@
                         <button class="nav-chip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Account
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
+                        <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('login') }}">Log In</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('register') }}">Create Account</a></li>
                             <li><hr class="dropdown-divider"></li>
