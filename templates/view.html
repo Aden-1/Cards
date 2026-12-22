@@ -77,7 +77,7 @@
             </div>
         </div>
         {% else %}
-        <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit') }}">Create one</a>.</div>
+        <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
         {% endif %}
     </section>
     <section class="flash-stage" data-practice>
@@ -91,12 +91,6 @@
                     </div>
                     {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
                 </header>
-                {% if previous_deck or next_deck %}
-                <nav aria-label="Switch decks" class="study-deck-links">
-                    {% if previous_deck %}<a class="btn-surface" id="previousDeck" href="{{ url_for('view', deck_slug=previous_deck) }}"><span aria-hidden="true">←</span> Previous deck</a>{% endif %}
-                    {% if next_deck %}<a class="btn-surface" id="nextDeck" href="{{ url_for('view', deck_slug=next_deck) }}">Next deck <span aria-hidden="true">→</span></a>{% endif %}
-                </nav>
-                {% endif %}
             </div>
             {% if study_deck.card_count == 0 %}
             <div class="empty-card">This deck is empty. Add some cards to study.</div>
@@ -121,7 +115,7 @@
                         <label><input type="checkbox" id="letterShortcuts" checked> Use A and D to change cards</label>
                     </div>
                     <p class="small-muted study-keys mb-0">Use the arrow keys to move between cards and Space to show or hide the answer.</p>
-                    <p class="small-muted study-gestures mb-0">Swipe a card to change cards.{% if previous_deck or next_deck %} Swipe the deck title to change decks.{% endif %}</p>
+                    <p class="small-muted study-gestures mb-0">Swipe a card to change cards.</p>
                     <button class="btn-surface mt-2" type="button" id="studyRestart" hidden>Return to first card</button>
                 </details>
             </div>

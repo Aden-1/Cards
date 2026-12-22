@@ -28,12 +28,14 @@
                 </select>
             </div>
             <div>
-                <label class="form-label" for="masteryStrategy">Strategy <span id="masteryStrategyHelp" class="status-chip info" title="" aria-label="">?</span></label>
-                <select class="form-select" id="masteryStrategy" name="strategy">
+                <label class="form-label" for="masteryStrategy">Strategy</label>
+                <select class="form-select" id="masteryStrategy" name="strategy" aria-describedby="masteryStrategyHelp">
                     {% for strategy in mastery_strategy_catalog %}
                     <option value="{{ strategy.value }}" data-requires-sortable="{{ 'true' if strategy.requires_sortable else 'false' }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>
                     {% endfor %}
                 </select>
+                {# Keep the active strategy explanation visible and announce changes. #}
+                <p id="masteryStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p>
             </div>
             <div class="deck-actions">
                 <button class="btn-primary-surface" type="submit">Start Mastery</button>
@@ -58,7 +60,22 @@
         </div>
         {% endif %}
         {% if due_reviews %}
-        <article class="surface p-3 mt-3"><span class="page-kicker">Due now</span><h3 class="h5 mb-2">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3><div class="section-stack">{% for progress in due_reviews %}<a class="small-muted" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">{{ progress.card.deck.description }} · {{ progress.card.question }}</a>{% endfor %}</div><a class="btn-primary-surface mt-3" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a></article>
+        <article class="surface p-3 mt-3 due-reviews">
+            <span class="page-kicker">Due now</span>
+            <h3 class="h5 mb-2 due-reviews-heading">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3>
+            <div class="section-stack due-review-list">
+                {% for progress in due_reviews %}
+                <a class="small-muted due-review-link" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">
+                    <span class="due-review-deck">{{ progress.card.deck.description }}</span>
+                    <span class="due-review-question">{{ progress.card.question }}</span>
+                </a>
+                {% endfor %}
+            </div>
+            {# Keep the bulk action outside the title list so long titles never clip behind it. #}
+            <div class="due-review-action">
+                <a class="btn-primary-surface" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a>
+            </div>
+        </article>
         {% endif %}
     </section>
     <section class="section-stack" data-practice id="mastery-practice">
@@ -143,9 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const activeOption = strategySelect.options[strategySelect.selectedIndex];
         if (strategyHelp && activeOption) {
-            const description = activeOption.dataset.description || '';
-            strategyHelp.title = description;
-            strategyHelp.setAttribute('aria-label', description);
+            strategyHelp.textContent = activeOption.dataset.description || '';
         }
     }
 

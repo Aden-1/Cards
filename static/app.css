@@ -3138,3 +3138,72 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
   .game-totals :is(td, thead th) { white-space: nowrap; padding-left: .5rem; }
   .game-totals thead th { padding-bottom: .6rem; }
 }
+
+/* Visible live strategy explanations replace hover-only help chips. */
+.strategy-help {
+  display: block;
+  min-height: 1.35em;
+  margin-top: .4rem;
+  line-height: 1.35;
+}
+
+/* Due now list: keep long titles fully visible and separate from the bulk action. */
+.due-reviews {
+  min-width: 0;
+  overflow: visible;
+}
+
+.due-reviews-heading {
+  overflow-wrap: anywhere;
+}
+
+.due-review-list {
+  min-width: 0;
+  gap: .65rem;
+  margin-top: .25rem;
+}
+
+.due-review-link {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.due-review-deck {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.due-review-question {
+  display: block;
+}
+
+.due-review-action {
+  display: flex;
+  margin-top: .85rem;
+}
+
+.due-review-action .btn-primary-surface {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+/* Leave the mobile card layout intact and keep focus mode single-column. */
+@media (min-width: 961px) {
+  body:not(.practice-focus) .selection-grid:has(.study-reader) {
+    grid-template-columns: minmax(15rem, 22%) minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  main[data-page="view"] .flash-stage { padding: 1rem; gap: .75rem; }
+  main[data-page="view"] .study-reader { gap: .65rem; }
+  main[data-page="view"] #studySection .flash-pane { min-height: clamp(15rem, 35vh, 24rem); }
+  .practice-focus #studySection .flash-pane { min-height: clamp(16rem, 42vh, 30rem); }
+}

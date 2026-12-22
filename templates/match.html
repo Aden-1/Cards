@@ -15,7 +15,7 @@
         {% if current_user and decks %}
         <form method="get" action="{{ url_for('match') }}" class="section-stack">
             <div><label class="form-label" for="deck_id">Deck</label><select class="form-select" id="deck_id" name="deck_id" required><option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>{% for deck in decks %}<option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}</select></div>
-            <div><label class="form-label" for="matchStrategy">Strategy <span id="matchStrategyHelp" class="status-chip info" title="" aria-label="">?</span></label><select class="form-select" id="matchStrategy" name="strategy">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select></div>
+            <div><label class="form-label" for="matchStrategy">Strategy</label><select class="form-select" id="matchStrategy" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
             <div class="deck-actions"><button class="btn-primary-surface" type="submit">Start Match</button></div>
         </form>
         {{ controls(deck_page, pagination_endpoint, pagination_args) }}
@@ -25,13 +25,13 @@
             {% if selected_deck_id %}
             <form method="get" action="{{ url_for('match') }}" class="section-stack">
                 <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
-                <div><label class="form-label" for="matchStrategyGuest">Strategy <span id="matchStrategyHelp" class="status-chip info" title="" aria-label="">?</span></label><select class="form-select" id="matchStrategyGuest" name="strategy">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select></div>
+                <div><label class="form-label" for="matchStrategyGuest">Strategy</label><select class="form-select" id="matchStrategyGuest" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
             </form>
             {% endif %}
             <div class="deck-actions"><a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a><a class="btn-surface" href="{{ url_for('login', next=url_for('match')) }}">Log In</a></div>
         </div>
         {% else %}
-        <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit') }}">Create one</a>.</div>
+        <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
         {% endif %}
     </section>
     <section class="flash-stage{% if match_deck and match_deck.card_count %} practice-panel matching-panel{% endif %}" data-practice id="matchGameSection">
@@ -95,9 +95,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!select || !help) {
             return;
         }
-        const description = select.options[select.selectedIndex]?.dataset.description || '';
-        help.title = description;
-        help.setAttribute('aria-label', description);
+        help.textContent = select.options[select.selectedIndex]?.dataset.description || '';
     }
 
     // The picker still explains each strategy before a game starts.

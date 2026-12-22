@@ -144,7 +144,6 @@
     }, {passive: false});
   }
   bindSwipe(document.getElementById('studySection'), 'prevBtn', 'nextBtn');
-  bindSwipe(document.getElementById('studyDeckTitle'), 'previousDeck', 'nextDeck');
   document.querySelectorAll('.study-deck-title a').forEach(link => {
     link.addEventListener('click', () => { link.hash = active() ? 'focus' : ''; });
   });
