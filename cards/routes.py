@@ -2266,11 +2266,19 @@ def edit():
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     selected_deck_id = _int_value(request.args.get('deck_id'))
+    action = (request.args.get('action') or '').strip().lower()
     # Reuse one permission-checked record for the form, export and sharing controls.
     selected_deck_record = _owned_deck(selected_deck_id, user_id, with_cards=True)
     selected_deck = study_payload(selected_deck_record) if selected_deck_record else None
     selected_cards = selected_deck['cards'] if selected_deck else []
     selected_deck_export_text = export_deck_as_text(selected_deck_record) if selected_deck_record else ''
+    # A selected deck opens its editor; otherwise only one panel renders at a time.
+    page_mode = (
+        'edit' if selected_deck
+        else 'import' if action == 'import'
+        else 'new' if action == 'new'
+        else 'list'
+    )
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
     collaborators = []
     share_links = []
@@ -2311,6 +2319,7 @@ def edit():
         share_links=share_links,
         bulk_target_decks=bulk_target_decks,
         deck_page=deck_page,
+        page_mode=page_mode,
         **_pagination_context('edit'),
     )
 
@@ -2860,6 +2869,9 @@ def create_deck_route():
     try:
         deck = create_deck(user_id, description, sortable, is_public, False, detailed_description, tags)
     except ValueError as exc:
+        # Keep form errors on the creation page and preserve JSON API responses.
+        if not request.is_json and 'text/html' in request.headers.get('Accept', ''):
+            return redirect(url_for('edit', action='new', notice=str(exc), level='error'))
         return jsonify({'error': str(exc)}), 400
     if _wants_json():
         return jsonify({'success': True, 'deck_id': deck.deck_id, 'description': deck.description})
@@ -3158,10 +3170,10 @@ def import_deck_route():
                 skip_header=bool(data.get('skip_header')), separator=data.get('separator', 'auto'),
             )
         except ValueError as exc:
-            return _redirect_with_fragment('edit', fragment='deck-import', notice=str(exc), level='error')
+            return _redirect_with_fragment('edit', action='import', fragment='deck-import', notice=str(exc), level='error')
 
     if not description:
-        return _redirect_with_fragment('edit', fragment='deck-import', notice='Deck name is required.', level='error')
+        return _redirect_with_fragment('edit', action='import', fragment='deck-import', notice='Deck name is required.', level='error')
 
     try:
         result = import_deck(
@@ -3175,7 +3187,7 @@ def import_deck_route():
             tags=tags,
         )
     except ValueError as exc:
-        return _redirect_with_fragment('edit', fragment='deck-import', notice=str(exc), level='error')
+        return _redirect_with_fragment('edit', action='import', fragment='deck-import', notice=str(exc), level='error')
 
     message = f"Deck imported with {result['card_count']} card{'s' if result['card_count'] != 1 else ''}."
     if result['invalid_lines'] > 0:
@@ -3733,7 +3745,7 @@ def import_deck_preview_route():
     pasted = request.form.get('import_text', '')
     has_file = bool(upload and upload.filename)
     if has_file == bool(pasted.strip()):
-        return _redirect_with_fragment('edit', fragment='deck-import',
+        return _redirect_with_fragment('edit', action='import', fragment='deck-import',
                                        notice='Paste rows or choose one file, using one source at a time.', level='error')
     try:
         # Both input methods use the same size limits, validation and preview.
@@ -3743,7 +3755,7 @@ def import_deck_preview_route():
             skip_header=bool(request.form.get('skip_header')), separator=request.form.get('separator', 'auto'),
         )
     except ValueError as exc:
-        return _redirect_with_fragment('edit', fragment='deck-import', notice=str(exc), level='error')
+        return _redirect_with_fragment('edit', action='import', fragment='deck-import', notice=str(exc), level='error')
     return render_template('import_preview.html', parsed=parsed, import_text=import_text, form=request.form)
 
 

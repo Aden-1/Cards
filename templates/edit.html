@@ -4,18 +4,73 @@
 {% block title %}Cards | Manage Decks{% endblock %}
 
 {% block content %}
+{# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
-    <span class="page-kicker">Creator Studio</span>
-    <h1 class="page-title">Manage decks and cards</h1>
-    {# Use native anchors so jumping between tools preserves unsaved fields. #}
-    <nav class="toolbar-row mt-3" aria-label="Deck tools">
-        <a class="btn-primary-surface" href="#deck-create">Create</a>
-        <a class="btn-surface" href="#deck-import">Import</a>
-        <a class="btn-surface" href="#decks-section">My decks</a>
+    <span class="page-kicker">Manage</span>
+    <h1 class="page-title">{{ {'new': 'Create a deck', 'edit': 'Edit deck', 'import': 'Import a deck'}.get(page_mode, 'My decks') }}</h1>
+    <nav class="toolbar-row" aria-label="Manage decks">
+        {% if page_mode == 'list' %}
+        <a class="btn-primary-surface" href="{{ url_for('edit', action='new') }}">Create a deck</a>
+        <a class="btn-surface" href="{{ url_for('edit', action='import') }}">Import a deck</a>
+        {% else %}
+        <a class="btn-surface" href="{{ url_for('edit') }}">Back to my decks</a>
+        {% endif %}
     </nav>
 </section>
 <section class="section-stack fade-in">
-    <div class="editor-grid">
+    {% if page_mode == 'list' %}
+    <article class="surface p-4" id="decks-section">
+        <div class="panel-header mb-3">
+            <div>
+                <span class="page-kicker">Library</span>
+                <h2 class="h3 mb-1">Your decks</h2>
+                <p class="muted-copy mb-0">{{ decks|length }} deck{{ '' if decks|length == 1 else 's' }} on this page</p>
+            </div>
+        </div>
+        {% if decks %}
+        <div class="deck-grid stagger">
+            {% for deck in decks %}
+            <article class="deck-card {{ 'is-active' if selected_deck_id == deck.deck_id else '' }}">
+                <div class="panel-header">
+                    <h3 class="h5 mb-0">{{ deck.description }}</h3>
+                    <div class="card-rail">
+                        <span class="status-chip {{ 'warning' if deck.sortable else 'info' }}">{{ 'Sorted' if deck.sortable else 'Shuffled' }}</span>
+                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
+                        {% if deck.is_featured %}<span class="status-chip success">Featured</span>{% endif %}
+                    </div>
+                </div>
+                {% if deck.tags %}<div class="card-rail">{% for tag in deck.tags.split(',') %}{% if tag.strip() %}<span class="tag-chip">{{ tag.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}
+                <div class="score-chip">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</div>
+                <div class="deck-actions mt-auto">
+                    <a class="btn-primary-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}#deck-editor">Edit</a>
+                    <form method="post" action="{{ url_for('duplicate_deck') }}" data-ajax="page">
+                        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                        <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
+                        <button class="btn-surface" type="submit">Duplicate</button>
+                    </form>
+                    <details class="delete-confirm">
+                        <summary class="btn-danger-surface">Delete</summary>
+                        <div class="delete-confirm-panel">
+                            <p class="mb-3">Delete this entire deck and all cards?</p>
+                            <div class="deck-actions">
+                                <form method="post" action="{{ url_for('delete_deck') }}" data-ajax="page">
+                                    <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
+                                    <button class="btn-danger-surface" type="submit">Yes, delete deck</button>
+                                </form>
+                                <button type="button" class="btn-surface close-delete-panel">Cancel</button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {{ controls(deck_page, pagination_endpoint, pagination_args) }}
+        {% else %}
+        <div class="empty-card">No decks yet. Create one to get started.</div>
+        {% endif %}
+    </article>
+    {% elif page_mode == 'new' %}
         <article class="editor-card" id="deck-create">
             <div class="panel-header mb-3">
                 <div>
@@ -23,7 +78,7 @@
                     <h2 class="h3 mb-1">Create from scratch</h2>
                 </div>
             </div>
-            <form method="post" action="{{ url_for('create_deck') }}" data-switch-editor class="section-stack track-unsaved-form" data-ajax="page">
+            <form method="post" action="{{ url_for('create_deck') }}" class="section-stack track-unsaved-form">
                 <input type="hidden" name="user_id" value="{{ user_id }}">
                 <div>
                     <label class="form-label" for="deckDescription">Deck Name</label>
@@ -44,6 +99,7 @@
                 <div class="form-actions"><button class="btn-primary-surface" type="submit">Create Deck</button></div>
             </form>
         </article>
+    {% elif page_mode == 'import' %}
         <article class="editor-card" id="deck-import">
             <div class="panel-header mb-3">
                 <div>
@@ -82,60 +138,7 @@
                 </div>
             </form>
         </article>
-    </div>
-
-    <article class="surface p-4" id="decks-section">
-        <div class="panel-header mb-3">
-            <div>
-                <span class="page-kicker">Library</span>
-                <h2 class="h3 mb-1">Your decks</h2>
-                <p class="muted-copy mb-0">{{ decks|length }} deck{{ '' if decks|length == 1 else 's' }} on this page</p>
-            </div>
-        </div>
-        {% if decks %}
-        <div class="deck-grid stagger">
-            {% for deck in decks %}
-            <article class="deck-card {{ 'is-active' if selected_deck_id == deck.deck_id else '' }}">
-                <div class="panel-header">
-                    <h3 class="h5 mb-0">{{ deck.description }}</h3>
-                    <div class="card-rail">
-                        <span class="status-chip {{ 'warning' if deck.sortable else 'info' }}">{{ 'Sorted' if deck.sortable else 'Shuffled' }}</span>
-                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
-                        {% if deck.is_featured %}<span class="status-chip success">Featured</span>{% endif %}
-                    </div>
-                </div>
-                {% if deck.tags %}<div class="card-rail">{% for tag in deck.tags.split(',') %}{% if tag.strip() %}<span class="tag-chip">{{ tag.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}
-                <div class="score-chip">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</div>
-                <div class="deck-actions mt-auto">
-                    <a class="btn-primary-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}#deck-editor">Edit</a>
-                    <form method="post" action="{{ url_for('duplicate_deck') }}" data-switch-editor data-ajax="page">
-                        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-                        <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
-                        <button class="btn-surface" type="submit">Duplicate</button>
-                    </form>
-                    <details class="delete-confirm">
-                        <summary class="btn-danger-surface">Delete</summary>
-                        <div class="delete-confirm-panel">
-                            <p class="mb-3">Delete this entire deck and all cards?</p>
-                            <div class="deck-actions">
-                                <form method="post" action="{{ url_for('delete_deck') }}" data-switch-editor data-ajax="page">
-                                    <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
-                                    <button class="btn-danger-surface" type="submit">Yes, delete deck</button>
-                                </form>
-                                <button type="button" class="btn-surface close-delete-panel">Cancel</button>
-                            </div>
-                        </div>
-                    </details>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-        {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-        {% else %}
-        <div class="empty-card">No decks yet. Create one to get started.</div>
-        {% endif %}
-    </article>
-
+    {% endif %}
     {% if selected_deck %}
     <article class="surface p-4" id="deck-editor">
         <div class="panel-header mb-3">

@@ -31,7 +31,7 @@
         <div class="toolbar-row">
             <button class="btn-primary-surface" type="submit">Confirm Import</button>
             <button class="btn-surface" type="submit" formaction="{{ url_for('import_deck_preview') }}">Refresh preview</button>
-            <a class="btn-ghost-surface" href="{{ url_for('edit') }}#deck-import">Cancel</a>
+            <a class="btn-ghost-surface" href="{{ url_for('edit', action='import') }}">Cancel</a>
         </div>
     </form>
 </article>
