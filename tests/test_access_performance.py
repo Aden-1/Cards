@@ -69,7 +69,7 @@ class AccessPerformanceTests(ProductionTestCase):
             owner_id, slug = owner.user_id, deck.slug
             engine = db.engine
 
-        # The deck includes its neighbors. Cards and answers arrive together.
+        # Only the requested deck is needed. Cards and answers arrive together.
         statements = []
         def record(_conn, _cursor, sql, *_args):
             if sql.lstrip().upper().startswith('SELECT'):

@@ -2382,19 +2382,6 @@ def _mark_stars(cards, user_id):
         card['starred'] = card['card_id'] in starred
 
 
-def _study_neighbors(deck, user_id):
-    """Resolve personal or public navigation for a signed-in learner."""
-    from .models import DeckCollaborator
-    from services import study_neighbor_columns
-
-    # Never carry an unlisted link into another deck.
-    if not deck or not user_id or 'share_token' in request.args:
-        return None, None
-    personal = deck.owned_by == user_id or db.session.get(DeckCollaborator, (deck.deck_id, user_id))
-    columns = study_neighbor_columns(deck.deck_id, user_id if personal else None)
-    return db.session.execute(db.select(*columns)).one()
-
-
 def study_together():
     from .models import Card, Deck
     from .services.authorization import current_deck_read_filter
@@ -2448,22 +2435,19 @@ def _guest_study_decks():
 
 def view(deck_slug=None):
     user_id = _current_user_id()
-    from services import get_deck_details, get_user_decks_page, guest_study_page, study_deck_by_slug, study_payload
+    from services import get_deck_details, get_user_decks_page, study_deck_by_slug, study_payload
 
     deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     # Unlisted links still require a token bound to the exact deck.
-    previous_deck = next_deck = None
     direct = deck_slug and 'share_token' not in request.args
     if direct:
         if len(deck_slug) > 110:
             abort(404)
-        if user_id is None:
-            selected_deck_record, previous_deck, next_deck = guest_study_page(deck_slug)
-        else:
-            selected_deck_record = study_deck_by_slug(deck_slug, user_id)
+        # Single-deck practice needs only the requested deck, even for guests.
+        selected_deck_record = study_deck_by_slug(deck_slug, user_id)
         selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
     else:
         selected_deck_id = _slug_id('deck', deck_slug) if deck_slug else _int_value(request.args.get('deck_id'))
@@ -2485,13 +2469,11 @@ def view(deck_slug=None):
     can_star = bool(user_id and study_deck and 'share_token' not in request.args)
     if can_star:
         _mark_stars(study_deck['cards'], user_id)
-    if user_id is not None:
-        previous_deck, next_deck = _study_neighbors(selected_deck_record, user_id)
     return render_template(
         'view.html', suggested_decks=_guest_study_decks() if not user_id and not study_deck else [],
         user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
         selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned,
-        previous_deck=previous_deck, next_deck=next_deck, deck_page=deck_page,
+        deck_page=deck_page,
         **_pagination_context('view'),
     )
 

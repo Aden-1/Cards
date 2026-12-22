@@ -60,22 +60,13 @@ class StudyPageTests(CardsTestCase):
             self.assertIn(b'focus-exit', page.data)
             self.assertIn(b'/static/practice.js?v=', page.data)
 
-    def test_swiping_decks_uses_personal_or_public_order_and_skips_empty_decks(self):
-        # The personal picker lists oldest first. The public library lists newest first.
-        path = '/decks/single-study-deck/study'
-        owner_page = self.client.get(path).data
-        # Deck links must be understandable without interpreting an arrow icon.
-        self.assertIn(b'Next deck', owner_page)
-        self.assertIn(b'Study options', owner_page)
-        self.assertIn(b'<option value="typed">Type answers</option>', owner_page)
-        self.assertIn(b'class="btn-surface" id="nextDeck"', owner_page)
-        self.assertNotIn(b'id="previousDeck"', owner_page)
-        self.assertIn(b'href="/decks/two-study-cards/study"', owner_page)
-        guest_page = self.app.test_client().get(path).data
-        self.assertIn(b'Previous deck', guest_page)
-        self.assertIn(b'class="btn-surface" id="previousDeck"', guest_page)
-        self.assertNotIn(b'id="nextDeck"', guest_page)
-        self.assertNotIn(b'href="/decks/empty-study-deck/study"', guest_page)
+    def test_single_deck_practice_does_not_navigate_to_unrelated_decks(self):
+        for client in (self.client, self.app.test_client()):
+            page = client.get('/decks/single-study-deck/study').data
+            self.assertNotIn(b'id="nextDeck"', page)
+            self.assertNotIn(b'id="previousDeck"', page)
+            self.assertIn(b'Study options', page)
+            self.assertIn(b'<option value="typed">Type answers</option>', page)
 
     def test_matching_board_keeps_both_sides_in_one_activity(self):
         # The two stacks need their own headings even when hints change mid-game.

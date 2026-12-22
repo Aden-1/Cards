@@ -23,7 +23,7 @@ from flask.cli import with_appcontext
 from itsdangerous import BadSignature, BadTimeSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy import and_, case, func, insert, or_, text, update
 from sqlalchemy.exc import IntegrityError, OperationalError
-from sqlalchemy.orm import aliased, joinedload, selectinload
+from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -3305,28 +3305,6 @@ def list_cards_from_deck(deck_id, detailed=False, shuffle=False):
     return _serialize_deck(deck, detailed_cards=detailed, shuffle_cards=shuffle, shuffle_answers=False)['cards']
 
 
-def study_neighbor_columns(deck_id, personal_user_id):
-    """Return the previous and next playable slugs in picker order."""
-    # Use a separate table name so the guest query can reference the current
-    # deck ID directly, without first fetching that ID from the database.
-    neighbor = aliased(Deck)
-    eligible = db.select(neighbor.slug).where(
-        neighbor.is_suspended.is_(False), neighbor.cards.any(),
-    )
-    if personal_user_id is not None:
-        shared = db.select(DeckCollaborator.deck_id).where(DeckCollaborator.user_id == personal_user_id)
-        eligible = eligible.where((neighbor.owned_by == personal_user_id) | neighbor.deck_id.in_(shared))
-    else:
-        eligible = eligible.join(User, User.user_id == neighbor.owned_by).where(neighbor.is_public, User.is_active)
-
-    older = eligible.where(neighbor.deck_id < deck_id).order_by(neighbor.deck_id.desc()).limit(1)
-    newer = eligible.where(neighbor.deck_id > deck_id).order_by(neighbor.deck_id).limit(1)
-    # Personal decks are oldest first. The public library is newest first.
-    if personal_user_id is not None:
-        return older.scalar_subquery(), newer.scalar_subquery()
-    return newer.scalar_subquery(), older.scalar_subquery()
-
-
 def _public_deck_query(slug):
     # Check publication again when fetching cards in case the owner just
     # made the deck private between the two SELECTs.
@@ -3335,13 +3313,6 @@ def _public_deck_query(slug):
     return db.select(Deck).where(Deck.slug == slug, visible).options(
         selectinload(public_cards).joinedload(Card.answers),
     )
-
-
-def guest_study_page(slug):
-    # Retrieve navigation with the deck. Match skips these columns entirely.
-    statement = _public_deck_query(slug).add_columns(*study_neighbor_columns(Deck.deck_id, None))
-    rows = public_rows(statement)
-    return rows[0] if rows else (None, None, None)
 
 
 def study_deck_by_slug(slug, user_id):
