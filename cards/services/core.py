@@ -672,22 +672,13 @@ def get_user_custom_quizzes(user_id):
 
 
 def get_accessible_custom_quizzes_page(user_id=None, page=1, per_page=DEFAULT_PAGE_SIZE):
-    # Suspended quizzes remain in the editor for corrections, outside practice.
-    query = _quiz_query_with_question_counts().filter(Quiz.is_suspended.is_(False))
-    if user_id is None:
-        query = query.filter(Quiz.is_public == True)
-    else:
-        query = query.outerjoin(
-            QuizCollaborator,
-            and_(
-                QuizCollaborator.quiz_id == Quiz.quiz_id,
-                QuizCollaborator.user_id == user_id,
-            ),
-        ).filter(
-            (Quiz.owned_by == user_id)
-            | (QuizCollaborator.user_id == user_id)
-            | (Quiz.is_public == True)
-        ).distinct()
+    # The personal picker is narrower than direct-link access. A stale
+    # bookmark must not expose a quiz after its owner makes it private.
+    saved = db.select(QuizFavorite.quiz_id).where(QuizFavorite.user_id == user_id)
+    query = _quiz_query_with_question_counts().filter(
+        Quiz.is_suspended.is_(False),
+        (Quiz.owned_by == user_id) | (Quiz.is_public.is_(True) & Quiz.quiz_id.in_(saved)),
+    )
     return _page_rows(query.order_by(Quiz.quiz_id.asc()), _attach_quiz_question_counts, page, per_page)
 
 
