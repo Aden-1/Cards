@@ -205,21 +205,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return activeQuestionPayloads().flatMap((card) => card.answer_objects.map((answer) => answer.answer_id).filter((answerId) => !matchedAnswerIds.has(answerId)));
     }
 
-    function rebuildActiveAnswerOrder(shuffle = false) {
-        const nextIds = activeQuestionAnswerIds();
-        if (shuffle || !activeAnswerIds.length) {
-            activeAnswerIds = shuffleArray(nextIds);
-            return;
-        }
-        const existing = activeAnswerIds.filter((answerId) => nextIds.includes(answerId));
-        const missing = nextIds.filter((answerId) => !existing.includes(answerId));
-        // Insert replacements at random instead of giving the new pair away.
-        for (const id of missing) {
-            existing.splice(Math.floor(Math.random() * (existing.length + 1)), 0, id);
-        }
-        activeAnswerIds = existing;
-    }
-
     function getQuestionWeight(questionId) {
         const question = questionMap.get(questionId);
         return normalizeScore(question?.match_weight) + normalizeScore(sessionWeakness.get(questionId));
@@ -261,31 +246,53 @@ document.addEventListener('DOMContentLoaded', function() {
         sortPendingQuestions();
     }
 
-    function refillActiveBatch() {
-        if (selectedStrategy === 'progressive_build' && hasLoadedFirstBatch && activeQuestionIds.length === 0 && pendingQuestionIds.length > 0 && unresolvedQuestionIds().length > 0) {
+    function dealRound() {
+        // Only start a new board when the previous one is completely solved.
+        if (activeQuestionIds.length > 0) {
+            return false;
+        }
+        if (selectedStrategy === 'progressive_build' && hasLoadedFirstBatch && pendingQuestionIds.length > 0 && unresolvedQuestionIds().length > 0) {
             progressiveBatchSize = Math.min(MAX_BATCH_SIZE, progressiveBatchSize + (progressiveBatchSize < MAX_BATCH_SIZE ? 2 : 0));
         }
 
         sortPendingQuestions();
-        while (activeQuestionIds.length < currentBatchSizeTarget() && pendingQuestionIds.length > 0) {
+        const roundQuestionIds = [];
+        // Avoid giving away a lone pair at the end of a longer deck.
+        const target = currentBatchSizeTarget();
+        const size = target > 2 && pendingQuestionIds.length === target + 1 ? target - 1 : target;
+        while (roundQuestionIds.length < size && pendingQuestionIds.length > 0) {
             const nextQuestionId = pendingQuestionIds.shift();
-            if (!completedQuestionIds.has(nextQuestionId) && !activeQuestionIds.includes(nextQuestionId)) {
-                activeQuestionIds.push(nextQuestionId);
+            if (!completedQuestionIds.has(nextQuestionId)) {
+                roundQuestionIds.push(nextQuestionId);
             }
         }
+        if (!roundQuestionIds.length) {
+            return false;
+        }
+        // Each round is an independent shuffle, and answers are shuffled separately.
+        activeQuestionIds.push(...shuffleArray(roundQuestionIds));
+        hasLoadedFirstBatch = true;
+        activeAnswerIds = shuffleArray(activeQuestionAnswerIds());
+        return true;
+    }
+
+    function refillActiveBatch() {
+        // Never slot a single replacement pair into a half-solved board.
         if (activeQuestionIds.length > 0) {
-            hasLoadedFirstBatch = true;
+            return;
         }
-
-        if (activeQuestionIds.length === 0 && pendingQuestionIds.length === 0) {
-            if ((selectedStrategy === 'retry_misses' || selectedStrategy === 'mastery_mix') && retryQuestionIds.size > 0) {
-                restoreQuestionSet(shuffleArray(Array.from(retryQuestionIds)));
-                retryQuestionIds.clear();
-                refillActiveBatch();
+        if (dealRound()) {
+            return;
+        }
+        if ((selectedStrategy === 'retry_misses' || selectedStrategy === 'mastery_mix') && retryQuestionIds.size > 0) {
+            restoreQuestionSet(shuffleArray(Array.from(retryQuestionIds)));
+            retryQuestionIds.clear();
+            if (dealRound()) {
+                return;
             }
         }
-
-        rebuildActiveAnswerOrder(activeAnswerIds.length === 0);
+        // Keep answer tracking empty when no questions remain for this round.
+        activeAnswerIds = [];
     }
 
     // Give every active question a playable answer before filling spare slots
