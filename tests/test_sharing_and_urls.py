@@ -694,8 +694,10 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertEqual(shared.headers['Cache-Control'], 'no-store, private')
         self.assertIn(b'Co-authored Quiz', shared.data)
         launcher = self.client.get(f'/quiz?custom_quiz_id={quiz_id}&quiz_share_token={share_token}', follow_redirects=True)
-        # Both launch forms should preserve the private link for this viewer.
-        self.assertEqual(launcher.data.count(f'name="quiz_share_token" value="{share_token}"'.encode()), 2)
+        # Only the ready form needs the token. The return link must drop it.
+        self.assertNotIn(b'id="custom_quiz_source"', launcher.data)
+        self.assertIn(b'href="/quiz">Choose another quiz', launcher.data)
+        self.assertEqual(launcher.data.count(f'name="quiz_share_token" value="{share_token}"'.encode()), 1)
         copied = self.client.post(
             '/copy_public_quiz',
             data={'quiz_id': quiz_id, 'share_token': share_token},

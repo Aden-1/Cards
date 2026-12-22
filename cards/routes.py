@@ -3954,12 +3954,39 @@ def _quiz_launcher_context(source_data):
     from services import get_accessible_custom_quizzes_page, get_user_decks_page
 
     user_id = _current_user_id()
-    deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
+    # Keep deck and custom-quiz picker pages independent; older ?page= links
+    # still apply to both lists.
+    legacy_page = (
+        _int_value(source_data.get('page'))
+        or _int_value(request.args.get('page'))
+        or 1
+    )
+    deck_page_number = (
+        _int_value(source_data.get('deck_page'))
+        or _int_value(request.args.get('deck_page'))
+        or legacy_page
+    )
+    quiz_page_number = (
+        _int_value(source_data.get('quiz_page'))
+        or _int_value(request.args.get('quiz_page'))
+        or legacy_page
+    )
+    page_size = min(50, max(1, (
+        _int_value(source_data.get('page_size'))
+        or _int_value(request.args.get('page_size'))
+        or 20
+    )))
+    deck_page = (
+        get_user_decks_page(user_id, deck_page_number, page_size)
+        if user_id is not None else None
+    )
     decks = deck_page['items'] if deck_page else []
     deck_data = [_quiz_launcher_deck_payload(deck, user_id) for deck in decks]
 
-    quiz_page = get_accessible_custom_quizzes_page(user_id, _requested_page(), _requested_page_size())
-    custom_quizzes = quiz_page['items']
+    quiz_page = get_accessible_custom_quizzes_page(
+        user_id, quiz_page_number, page_size,
+    ) if user_id is not None else None
+    custom_quizzes = quiz_page['items'] if quiz_page else []
 
     selected_deck_id = None
     selected_custom_quiz_id = None
@@ -4009,6 +4036,14 @@ def _quiz_launcher_context(source_data):
         question.pool for question in (selected_quiz_record.questions if selected_quiz_record else [])
         if question.pool
     }, key=str.casefold)
+    # Only carry list positions back to the picker, never a private link token.
+    picker_args = {}
+    if deck_page_number > 1:
+        picker_args['deck_page'] = deck_page_number
+    if quiz_page_number > 1:
+        picker_args['quiz_page'] = quiz_page_number
+    if page_size != 20:
+        picker_args['page_size'] = page_size
     return {
         'user_id': user_id,
         'decks': deck_data,
@@ -4030,9 +4065,10 @@ def _quiz_launcher_context(source_data):
         ),
         'deck_page': deck_page,
         'quiz_page': quiz_page,
+        'picker_args': picker_args,
+        'picker_page_size': page_size,
         'available_question_pools': available_question_pools,
         'quiz_share_token': quiz_share_token if selected_custom_quiz_id else '',
-        **_pagination_context('quiz'),
     }
 
 
