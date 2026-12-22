@@ -4,13 +4,20 @@
 {% block title %}Cards | Collections{% endblock %}
 
 {% block content %}
+{# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
-    <span class="page-kicker">Personal Library</span>
-    <h1 class="page-title">Curated collections</h1>
-    <p class="page-description">Organize owned and saved text-based decks into ordered private or public lists.</p>
+    <span class="page-kicker">Manage</span>
+    <h1 class="page-title">{{ {'new': 'Create a collection', 'edit': 'Edit collection'}.get(page_mode, 'My collections') }}</h1>
+    <nav class="toolbar-row" aria-label="Manage collections">
+        {% if page_mode == 'list' %}
+        <a class="btn-primary-surface" href="{{ url_for('collections', action='new') }}">Create a collection</a>
+        {% else %}
+        <a class="btn-surface" href="{{ url_for('collections') }}">Back to my collections</a>
+        {% endif %}
+    </nav>
 </section>
-
 <section class="section-stack fade-in">
+    {% if page_mode == 'list' %}
     <article class="surface p-4">
         <div class="panel-header mb-3">
             <div><h2 class="h3 mb-1">Your collections</h2><p class="muted-copy mb-0">Choose one to manage its decks.</p></div>
@@ -23,13 +30,13 @@
         </div>
         {{ controls(pagination, pagination_endpoint, pagination_args) }}
         {% else %}
-        <div class="empty-card">Create your first collection below.</div>
+        <div class="empty-card">Choose Create a collection to get started.</div>
         {% endif %}
     </article>
-
+    {% elif page_mode == 'new' %}
     <article class="surface p-4">
         <div class="panel-header mb-3"><div><span class="page-kicker">New</span><h2 class="h3 mb-1">Create a collection</h2></div></div>
-        <form method="post" action="{{ url_for('create_collection') }}" class="section-stack" data-ajax="page">
+        <form method="post" action="{{ url_for('create_collection') }}" class="section-stack">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <div><label class="form-label" for="newCollectionTitle">Title</label><input class="form-control" id="newCollectionTitle" name="title" maxlength="120" required></div>
             <div><label class="form-label" for="newCollectionDescription">Description</label><textarea class="form-control" id="newCollectionDescription" name="description" rows="2" maxlength="500"></textarea></div>
@@ -37,7 +44,7 @@
             <button class="btn-primary-surface" type="submit">Create Collection</button>
         </form>
     </article>
-
+    {% endif %}
     {% if selected_collection %}
     <article class="surface p-4" id="collection-editor">
         <div class="panel-header mb-3">

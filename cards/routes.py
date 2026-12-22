@@ -2056,6 +2056,7 @@ def collections_route():
     has_next = len(rows) > per_page
     collections = rows[:per_page]
     selected_id = _int_value(request.args.get('collection_id'))
+    action = (request.args.get('action') or '').strip().lower()
     selected_collection = next(
         (collection for collection in collections if collection.collection_id == selected_id),
         None,
@@ -2064,8 +2065,8 @@ def collections_route():
         selected_collection = CuratedCollection.query.options(
             selectinload(CuratedCollection.entries).joinedload(CuratedCollectionDeck.deck),
         ).filter_by(collection_id=selected_id, owned_by=user_id).first()
-    if not selected_collection and collections:
-        selected_collection = collections[0]
+    # List only by default; explicit IDs or ?action=new open one focused panel.
+    page_mode = 'edit' if selected_collection else ('new' if action == 'new' else 'list')
 
     available_decks = []
     selected_entries = []
@@ -2107,6 +2108,7 @@ def collections_route():
         'collections.html', collections=collections,
         selected_collection=selected_collection, available_decks=available_decks,
         selected_entries=selected_entries, hidden_entries=hidden_entries,
+        page_mode=page_mode,
         pagination=pagination, **_pagination_context('collections'),
     )
 
@@ -2122,7 +2124,7 @@ def create_collection_route():
             _as_bool(data.get('is_public')),
         )
     except ValueError as exc:
-        return redirect(url_for('collections', notice=str(exc), level='error'))
+        return redirect(url_for('collections', action='new', notice=str(exc), level='error'))
     return redirect(url_for(
         'collections', collection_id=collection.collection_id,
         notice='Collection created.', level='success',
