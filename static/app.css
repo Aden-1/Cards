@@ -316,6 +316,17 @@ summary.btn-summary.primary {
   padding: 0.45rem;
 }
 
+/* Center desktop navbar menus over their trigger; mobile keeps static panels. */
+@media (min-width: 821px) {
+  .nav-cluster .dropdown-menu {
+    top: 100% !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+}
+
 .dropdown-item {
   border-radius: 12px;
   color: var(--ink);
