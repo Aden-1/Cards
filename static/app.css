@@ -1424,6 +1424,29 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+/* Give every Guide disclosure an obvious arrow that turns when opened. */
+main[data-page="guides"] details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+main[data-page="guides"] details > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+main[data-page="guides"] details[open] > summary::after {
+  transform: rotate(225deg);
+}
+
 .delete-confirm-panel,
 .detail-panel {
   margin-top: 0.75rem;
