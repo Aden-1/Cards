@@ -4,22 +4,20 @@
 {% block title %}Cards | Manage Quizzes{% endblock %}
 
 {% block content %}
+{# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
-    <span class="page-kicker">Quiz Studio</span>
-    <h1 class="page-title">Manage custom quizzes</h1>
-    <p class="page-description">Build and refine targeted tests using the same design language as the rest of the app.</p>
+    <span class="page-kicker">Manage</span>
+    <h1 class="page-title">{{ {'new': 'Create a quiz', 'edit': 'Edit quiz'}.get(page_mode, 'My quizzes') }}</h1>
+    <nav class="toolbar-row" aria-label="Manage quizzes">
+        {% if page_mode == 'list' %}
+        <a class="btn-primary-surface" href="{{ url_for('edit_quiz_route', action='new') }}">Create a quiz</a>
+        {% else %}
+        <a class="btn-surface" href="{{ url_for('edit_quiz_route') }}">Back to my quizzes</a>
+        {% endif %}
+    </nav>
 </section>
 <section class="section-stack fade-in">
-    <article class="editor-card">
-        <div class="panel-header mb-3"><div><span class="page-kicker">New Quiz</span><h2 class="h3 mb-1">Create a custom quiz</h2></div></div>
-        <form method="post" action="{{ url_for('create_custom_quiz') }}" data-switch-editor class="section-stack track-unsaved-form" data-ajax="page">
-            <div><label class="form-label" for="title">Quiz Title</label><input class="form-control" type="text" id="title" name="title" required placeholder="e.g., SAT Grammar Lightning Check"></div>
-            <div><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="2" placeholder="Describe the topic, difficulty, or goal of this quiz."></textarea></div>
-            <div><label class="form-label" for="tags">Tags</label><input class="form-control" type="text" id="tags" name="tags" placeholder="e.g., SAT, grammar, punctuation"></div>
-            <div class="toolbar-row"><div class="form-check"><input class="form-check-input" type="checkbox" id="is_public" name="is_public"><label class="form-check-label" for="is_public">Public</label></div><button class="btn-primary-surface" type="submit">Create Quiz</button></div>
-        </form>
-    </article>
-
+    {% if page_mode == 'list' %}
     <article class="surface p-4" id="quizzes-section">
         <div class="panel-header mb-3"><div><span class="page-kicker">Library</span><h2 class="h3 mb-1">Your custom quizzes</h2><p class="muted-copy mb-0">{{ quizzes|length }} quiz{% if quizzes|length != 1 %}zes{% endif %} on this page</p></div></div>
         {% if quizzes %}
@@ -38,7 +36,7 @@
                         <div class="delete-confirm-panel">
                             <p class="mb-3">Delete this entire quiz?</p>
                             <div class="deck-actions">
-                                <form method="post" action="{{ url_for('delete_custom_quiz') }}" data-switch-editor data-ajax="page">
+                                <form method="post" action="{{ url_for('delete_custom_quiz') }}" data-ajax="page">
                                     <input type="hidden" name="quiz_id" value="{{ q.quiz_id }}">
                                     <button class="btn-danger-surface" type="submit">Yes, delete quiz</button>
                                 </form>
@@ -56,7 +54,17 @@
         <div class="empty-card">No custom quizzes yet. Create one to get started.</div>
         {% endif %}
     </article>
-
+    {% elif page_mode == 'new' %}
+    <article class="editor-card">
+        <div class="panel-header mb-3"><div><span class="page-kicker">New Quiz</span><h2 class="h3 mb-1">Create a custom quiz</h2></div></div>
+        <form method="post" action="{{ url_for('create_custom_quiz') }}" class="section-stack track-unsaved-form">
+            <div><label class="form-label" for="title">Quiz Title</label><input class="form-control" type="text" id="title" name="title" required placeholder="e.g., SAT Grammar Lightning Check"></div>
+            <div><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="2" placeholder="Describe the topic, difficulty, or goal of this quiz."></textarea></div>
+            <div><label class="form-label" for="tags">Tags</label><input class="form-control" type="text" id="tags" name="tags" placeholder="e.g., SAT, grammar, punctuation"></div>
+            <div class="toolbar-row"><div class="form-check"><input class="form-check-input" type="checkbox" id="is_public" name="is_public"><label class="form-check-label" for="is_public">Public</label></div><button class="btn-primary-surface" type="submit">Create Quiz</button></div>
+        </form>
+    </article>
+    {% endif %}
     {% if selected_quiz %}
     <article class="surface p-4" id="quiz-editor">
         <div class="panel-header mb-3"><div><span class="page-kicker">Editing</span><h2 class="h3 mb-1">{{ selected_quiz.title }}</h2><p class="muted-copy mb-0">{{ selected_quiz.questions|length }} questions</p></div><a class="btn-surface" href="{{ url_for('edit_quiz_route') }}#quizzes-section">Done</a></div>

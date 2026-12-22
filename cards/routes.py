@@ -4508,6 +4508,7 @@ def edit_quiz_route():
     quizzes = quiz_page['items']
     
     selected_quiz_id = _int_value(request.args.get('quiz_id'))
+    action = (request.args.get('action') or '').strip().lower()
     selected_quiz = None
     if selected_quiz_id:
         selected_quiz = (
@@ -4515,6 +4516,8 @@ def edit_quiz_route():
             if _owned_quiz(selected_quiz_id, user_id) else None
         )
     quizzes = _include_selected_quiz(quizzes, selected_quiz)
+    # List only by default; selected IDs open the editor and ?action=new opens creation.
+    page_mode = 'edit' if selected_quiz else ('new' if action == 'new' else 'list')
             
     quiz_analytics = None
     quiz_collaborators = []
@@ -4556,6 +4559,7 @@ def edit_quiz_route():
         selected_quiz_is_suspended=selected_quiz_is_suspended,
         can_change_quiz_visibility=can_change_quiz_visibility,
         can_manage_quiz_sharing=can_manage_quiz_sharing,
+        page_mode=page_mode,
         **_pagination_context('edit_quiz_route'),
     )
 
@@ -4574,6 +4578,9 @@ def create_custom_quiz_route():
     try:
         quiz = create_custom_quiz(_current_user_id(), title, is_public, description, tags)
     except ValueError as exc:
+        # Keep form errors on the creation page and preserve JSON API responses.
+        if not request.is_json and 'text/html' in request.headers.get('Accept', ''):
+            return redirect(url_for('edit_quiz_route', action='new', notice=str(exc), level='error'))
         return jsonify({'error': str(exc)}), 400
     return redirect(url_for('edit_quiz_route', quiz_id=quiz.quiz_id))
 
