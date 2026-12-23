@@ -21,12 +21,14 @@
     {% endif %}
 </section>
 {# Independent columns let shorter panels end directly after their controls. #}
-<section class="account-layout fade-in">
+<section class="account-layout fade-in" aria-label="Account settings">
     <div class="section-stack">
-        <article class="auth-card">
+        {# One shared section for the single email used by password recovery and email 2FA. #}
+        <article class="auth-card" aria-labelledby="accountDetailsTitle">
             <div>
-                <span class="page-kicker">Profile</span>
-                <h2 class="h3 mb-0">Login details</h2>
+                <span class="page-kicker">Account</span>
+                <h2 class="h3 mb-2" id="accountDetailsTitle">Login details and recovery email</h2>
+                <p class="muted-copy mb-0">Save one email address for both password recovery and email two-factor authentication (2FA). Changing it requires verification before email 2FA can be enabled.</p>
             </div>
             <form method="post" action="{{ url_for('account') }}" class="section-stack" data-ajax="page">
                 <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
@@ -36,7 +38,8 @@
                 </div>
                 <div>
                     <label class="form-label" for="email">Recovery email (optional)</label>
-                    <input class="form-control" type="email" id="email" name="email" value="{{ user.email or '' }}" autocomplete="email">
+                    <input class="form-control" type="email" id="email" name="email" value="{{ user.email or '' }}" autocomplete="email" aria-describedby="emailHelp">
+                    <div class="form-text" id="emailHelp">Used for password recovery and email 2FA. You can save one address.</div>
                 </div>
                 <div>
                     <label class="form-label" for="current_password">Current Password</label>
@@ -55,6 +58,28 @@
                     <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
                 </div>
             </form>
+            {# Verification sits beside the email field it controls, in the same panel. #}
+            <div id="email-verification" class="detail-panel section-stack" role="region" aria-labelledby="emailVerificationTitle">
+                <div>
+                    <span class="page-kicker">Recovery</span>
+                    <h3 class="h5 mb-2" id="emailVerificationTitle">Email verification</h3>
+                    {% if user.email_verified_at %}
+                    <p class="muted-copy mb-0">{{ user.email }} is verified.</p>
+                    {% elif not user.email %}
+                    <a class="auth-help-link" href="#email">Add a recovery email</a>
+                    {% elif config.PASSWORD_RESET_EMAILS_ENABLED %}
+                    <p class="muted-copy mb-2">Verify {{ user.email }} to enable email 2FA.</p>
+                    <form method="post" action="{{ url_for('resend_email_verification') }}" data-ajax="page">
+                        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+                        <button class="btn-surface" type="submit">Send verification link</button>
+                    </form>
+                    {# Remind people waiting on the verification email where to look. #}
+                    <p class="muted-copy mb-0 mt-2">If the email doesn’t arrive, check your spam or junk folder.</p>
+                    {% else %}
+                    <p class="muted-copy mb-0">Email verification is unavailable right now.</p>
+                    {% endif %}
+                </div>
+            </div>
         </article>
         <article class="auth-card">
             <div>
@@ -78,27 +103,6 @@
         </article>
     </div>
     <div class="section-stack">
-        <article class="auth-card">
-            <div id="email-verification">
-                <span class="page-kicker">Recovery</span>
-                <h2 class="h3 mb-2">Email verification</h2>
-                {% if user.email_verified_at %}
-                <p class="muted-copy mb-0">{{ user.email }} is verified.</p>
-                {% elif not user.email %}
-                <a class="auth-help-link" href="#email">Add a recovery email</a>
-                {% elif config.PASSWORD_RESET_EMAILS_ENABLED %}
-                <p class="muted-copy mb-2">Verify {{ user.email }} to enable email 2FA.</p>
-                <form method="post" action="{{ url_for('resend_email_verification') }}" data-ajax="page">
-                    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-                    <button class="btn-surface" type="submit">Send verification link</button>
-                </form>
-                {# Remind people waiting on the verification email where to look. #}
-                <p class="muted-copy mb-0 mt-2">If the email doesn’t arrive, check your spam or junk folder.</p>
-                {% else %}
-                <p class="muted-copy mb-0">Email verification is unavailable right now.</p>
-                {% endif %}
-            </div>
-        </article>
         <article class="auth-card">
             <div>
                 <span class="page-kicker">Security</span>
