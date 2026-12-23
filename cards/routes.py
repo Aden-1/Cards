@@ -952,14 +952,16 @@ def register():
         db.session.rollback()
         return render_template('register.html', error='That username or email is already in use.'), 400
     _complete_login(user)
-    if user.email:
-        _queue_account_email(user.user_id, 'verification')
+    # Do not tell people to look for a message that was never queued.
+    notice = 'Account created'
+    if user.email and _queue_account_email(user.user_id, 'verification'):
+        notice = 'Account created. Check your inbox or spam folder for the verification email.'
     # Record the user's statement, without implying independent verification.
     audit_event(
         'account_registered', user, 'success', target_type='user', target_id=user.user_id,
         terms_accepted=POLICY_DATE.isoformat(), guardian_permission_attested=(age_group == 'minor'),
     )
-    return redirect(url_for('edit', notice='Account created', level='success'))
+    return redirect(url_for('edit', notice=notice, level='success'))
 
 
 def login():

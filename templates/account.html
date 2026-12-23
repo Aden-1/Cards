@@ -91,6 +91,8 @@
                     <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                     <button class="btn-surface" type="submit">Send verification link</button>
                 </form>
+                {# Remind people waiting on the verification email where to look. #}
+                <p class="muted-copy mb-0 mt-2">If the email doesn’t arrive, check your spam or junk folder.</p>
                 {% else %}
                 <p class="muted-copy mb-0">Email verification is unavailable right now.</p>
                 {% endif %}
