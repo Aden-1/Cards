@@ -1,33 +1,24 @@
 {% extends "base.html" %}
+{% from "_pagination.html" import controls %}
 {% from "_public_deck_preview.html" import public_deck_preview with context %}
 {% block title %}Cards | {{ creator.username }}{% endblock %}
 {% block content %}
-{% macro profile_pages(pagination, parameter, other_page, label) %}
-{% if pagination.has_prev or pagination.has_next %}
-<nav class="mt-4" aria-label="{{ label }} pages">
-    <div class="toolbar-row">
-        {% if pagination.has_prev %}<a class="btn-surface" href="{{ url_for('creator_profile', username=creator.username, **{parameter: pagination.prev_page, other_page.name: other_page.page, 'page_size': pagination.per_page}) }}" rel="prev">Previous {{ label|lower }} page</a>{% endif %}
-        <span class="small-muted">{{ label }} page {{ pagination.page }}</span>
-        {% if pagination.has_next %}<a class="btn-surface" href="{{ url_for('creator_profile', username=creator.username, **{parameter: pagination.next_page, other_page.name: other_page.page, 'page_size': pagination.per_page}) }}" rel="next">Next {{ label|lower }} page</a>{% endif %}
-    </div>
-</nav>
-{% endif %}
-{% endmacro %}
 <section class="page-intro"><span class="page-kicker">Creator Profile</span><h1 class="page-title">{{ creator.username }}</h1><p class="page-description">Public study sets created by {{ creator.username }}.</p></section>
 <section class="section-stack">
     <article class="surface p-4">
         <h2 class="h3">Public Decks</h2>
         <div class="public-grid mt-3">{% for deck in decks %}{{ public_deck_preview(deck, deck_preview_state.get(deck.deck_id, {})) }}{% else %}<p class="muted-copy">No public decks yet.</p>{% endfor %}</div>
-        {{ profile_pages(deck_page, 'deck_page', {'name': 'quiz_page', 'page': quiz_page.page}, 'Decks') }}
+        {{ controls(deck_page, 'creator_profile', {'username': creator.username, 'quiz_page': quiz_page.page, 'collection_page': collection_page.page}, 'Public deck pages', 'deck_page') }}
     </article>
     <article class="surface p-4">
         <h2 class="h3">Public Quizzes</h2>
         <div class="public-grid mt-3">{% for quiz in quizzes %}<article class="public-card"><h3 class="h5">{{ quiz.title }}</h3><a class="btn-surface" href="{{ url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) }}">View quiz</a></article>{% else %}<p class="muted-copy">No public quizzes yet.</p>{% endfor %}</div>
-        {{ profile_pages(quiz_page, 'quiz_page', {'name': 'deck_page', 'page': deck_page.page}, 'Quizzes') }}
+        {{ controls(quiz_page, 'creator_profile', {'username': creator.username, 'deck_page': deck_page.page, 'collection_page': collection_page.page}, 'Public quiz pages', 'quiz_page') }}
     </article>
     <article class="surface p-4">
         <h2 class="h3">Public Collections</h2>
         <div class="public-grid mt-3">{% for collection in collections %}<article class="public-card"><h3 class="h5">{{ collection.title }}</h3><p class="small-muted">{{ collection.description or 'Curated deck collection' }}</p><a class="btn-surface" href="{{ url_for('public_collection', collection_slug=collection.slug) }}">View collection</a></article>{% else %}<p class="muted-copy">No public collections yet.</p>{% endfor %}</div>
+        {{ controls(collection_page, 'creator_profile', {'username': creator.username, 'deck_page': deck_page.page, 'quiz_page': quiz_page.page}, 'Public collection pages', 'collection_page') }}
     </article>
 </section>
 {% endblock %}

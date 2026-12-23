@@ -151,9 +151,9 @@
             {% endif %}
             {% if selected_quiz.questions %}
             <div class="cards-list-stack">
-                {% for q in selected_quiz.questions %}
+                {% for q in selected_questions %}
                 <article class="card-editor-item">
-                    <div class="card-editor-head"><div class="card-item-question"><strong>{{ loop.index }}.</strong> <span data-rich-text>{{ q.question }}</span></div><span class="status-chip info">{{ q.answer_mode }}</span></div>
+                    <div class="card-editor-head"><div class="card-item-question"><strong>{{ (question_page.page - 1) * question_page.per_page + loop.index }}.</strong> <span data-rich-text>{{ q.question }}</span></div><span class="status-chip info">{{ q.answer_mode }}</span></div>
                     {% if q.pool %}<p class="small-muted mb-0">Pool: {{ q.pool }}</p>{% endif %}
                     {% if q.explanation %}<p class="small-muted mb-0">Explanation: <span data-rich-text>{{ q.explanation }}</span></p>{% endif %}
                     <div class="answer-list mt-3">{% for opt in q.options %}<div class="answer-row"><span class="answer-row-text">{% if opt.is_correct %}<span class="status-chip public me-2">Correct</span>{% else %}<span class="status-chip info me-2">Wrong</span>{% endif %}{{ opt.text }}</span></div>{% endfor %}</div>
@@ -164,6 +164,7 @@
                 </article>
                 {% endfor %}
             </div>
+            {{ controls(question_page, 'edit_quiz_route', {'quiz_id': selected_quiz.quiz_id}, 'Quiz question pages') }}
             {% else %}
             <div class="empty-card">No questions yet.</div>
             {% endif %}

@@ -115,10 +115,10 @@ class DiscoveryTests(CardsTestCase):
             db.session.add_all([Deck(owned_by=self.owner, description=f'Science {i}', is_public=True)
                                 for i in range(24)])
             db.session.commit()
-        page = self.guest.get('/library/decks?page=2')
+        page = self.guest.get('/library/decks?page=3')
         self.assertIn(b'href="/decks/earth-science"', page.data)
-        self.assertIn(b'rel="canonical" href="https://cardslearning.app/library/decks?page=2"', page.data)
-        self.assertEqual(self.guest.get('/library/decks?page=3').status_code, 404)
+        self.assertIn(b'rel="canonical" href="https://cardslearning.app/library/decks?page=3"', page.data)
+        self.assertEqual(self.guest.get('/library/decks?page=4').status_code, 404)
         with patch('cards.seo.SITEMAP_SIZE', 10):
             files = self.locations('/sitemap.xml')
             self.assertIn('https://cardslearning.app/sitemap-decks-3.xml', files)

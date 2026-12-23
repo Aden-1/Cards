@@ -61,7 +61,7 @@ def _requested_page():
 
 
 def _requested_page_size():
-    return min(50, max(1, _int_value(request.args.get('page_size')) or 20))
+    return min(50, max(1, _int_value(request.args.get('page_size')) or 10))
 
 
 def _pagination_context(endpoint):
@@ -89,6 +89,24 @@ def _query_page(query, page, per_page):
         'has_next': has_next,
         'prev_page': page - 1 if page > 1 else None,
         'next_page': page + 1 if has_next else None,
+    }
+
+
+def _page_items(items, page, per_page):
+    """Paginate an in-memory visual list with the same shape as SQL paging."""
+    page, per_page = max(1, page), max(1, per_page)
+    total = len(items)
+    start = (page - 1) * per_page
+    has_next = start + per_page < total
+    return {
+        'items': list(items[start:start + per_page]),
+        'page': page,
+        'per_page': per_page,
+        'has_prev': page > 1,
+        'has_next': has_next,
+        'prev_page': page - 1 if page > 1 else None,
+        'next_page': page + 1 if has_next else None,
+        'total': total,
     }
 
 
@@ -2074,14 +2092,28 @@ def collections_route():
     available_decks = []
     selected_entries = []
     hidden_entries = []
+    entry_page = None
+    hidden_entry_count = 0
     if selected_collection:
-        selected_entries = [
+        all_visible_entries = [
             entry for entry in selected_collection.entries
             if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
         ]
-        hidden_entries = [
+        all_hidden_entries = [
             entry for entry in selected_collection.entries
             if not entry.deck.is_public and entry.deck.owned_by != user_id
+        ]
+        hidden_entry_count = len(all_hidden_entries)
+        # Show ten ordered decks per page while keeping all hidden entries removable.
+        entry_page = _page_items(
+            [*all_visible_entries, *all_hidden_entries], page, per_page,
+        )
+        visible_ids = {entry.deck_id for entry in all_visible_entries}
+        selected_entries = [
+            entry for entry in entry_page['items'] if entry.deck_id in visible_ids
+        ]
+        hidden_entries = [
+            entry for entry in entry_page['items'] if entry.deck_id not in visible_ids
         ]
         selected_deck_ids = {entry.deck_id for entry in selected_collection.entries}
         owned_decks = Deck.query.filter_by(owned_by=user_id).order_by(
@@ -2111,6 +2143,7 @@ def collections_route():
         'collections.html', collections=collections,
         selected_collection=selected_collection, available_decks=available_decks,
         selected_entries=selected_entries, hidden_entries=hidden_entries,
+        hidden_entry_count=hidden_entry_count, entry_page=entry_page,
         page_mode=page_mode,
         pagination=pagination, **_pagination_context('collections'),
     )
@@ -2246,11 +2279,14 @@ def public_collection_route(collection_id=None, collection_slug=None):
         entry for entry in collection.entries
         if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
     ]
+    entry_page = _page_items(visible_entries, _requested_page(), _requested_page_size())
     return render_template(
         'public_collection.html', collection=collection,
-        entries=visible_entries, is_owner=is_owner,
+        entries=entry_page['items'], study_entries=visible_entries,
+        entry_page=entry_page, entry_count=len(visible_entries),
+        is_owner=is_owner,
         deck_preview_state=get_public_deck_preview_state(
-            (entry.deck_id for entry in visible_entries if entry.deck.is_public),
+            (entry.deck_id for entry in entry_page['items'] if entry.deck.is_public),
             user_id,
         ),
     )
@@ -2274,6 +2310,9 @@ def edit():
     selected_deck_record = _owned_deck(selected_deck_id, user_id, with_cards=True)
     selected_deck = study_payload(selected_deck_record) if selected_deck_record else None
     selected_cards = selected_deck['cards'] if selected_deck else []
+    # Keep sorting and bulk selection usable while showing ten cards at a time.
+    card_page = _page_items(selected_cards, _requested_page(), _requested_page_size()) if selected_deck else None
+    selected_cards = card_page['items'] if card_page else []
     selected_deck_export_text = export_deck_as_text(selected_deck_record) if selected_deck_record else ''
     # A selected deck opens its editor; otherwise only one panel renders at a time.
     page_mode = (
@@ -2322,6 +2361,7 @@ def edit():
         share_links=share_links,
         bulk_target_decks=bulk_target_decks,
         deck_page=deck_page,
+        card_page=card_page,
         page_mode=page_mode,
         **_pagination_context('edit'),
     )
@@ -2898,7 +2938,8 @@ def get_deck_list_route():
     if not user_id:
         return jsonify({'error': 'User ID is required'}), 400
     
-    deck_page = get_user_decks_page(user_id, _int_value(request.values.get('page')) or 1, _int_value(request.values.get('page_size')) or 20)
+    # Listing the user's own deck pages keeps all card targets available in bulk tools.
+    deck_page = get_user_decks_page(user_id, _int_value(request.values.get('page')) or 1, _int_value(request.values.get('page_size')) or 10)
     decks_data = [{
             'deck_id': d.deck_id,
             'description': d.description,
@@ -3691,6 +3732,26 @@ def report_quiz_route():
 
 
 # Public deck detail (read-only).
+def _public_deck_card_context(deck):
+    """Paginate displayed public cards while keeping the deck summary intact."""
+    ordered_cards = sorted(
+        deck.cards, key=lambda card: (card.position or 0, card.card_id),
+    )
+    card_page = _page_items(
+        ordered_cards, _requested_page(), _requested_page_size(),
+    )
+    if request.endpoint == 'shared_deck':
+        endpoint, params = 'shared_deck', {'token': request.view_args.get('token')}
+    elif request.endpoint == 'public_deck':
+        endpoint, params = 'public_deck', {'deck_id': deck.deck_id}
+    else:
+        endpoint, params = 'public_deck_detail', {'deck_slug': deck_url_slug(deck)}
+    return {
+        'cards': card_page['items'], 'card_page': card_page,
+        'card_pagination_endpoint': endpoint, 'card_pagination_args': params,
+    }
+
+
 def public_deck_route():
     from services import get_deck_with_content
 
@@ -3705,7 +3766,10 @@ def public_deck_route():
         return redirect(url_for('search'))
     if deck.is_public:
         return redirect(url_for('public_deck_detail', deck_slug=deck_url_slug(deck)), code=301)
-    return render_template('public_deck.html', deck=deck, user_id=user_id, can_copy=False)
+    return render_template(
+        'public_deck.html', deck=deck, user_id=user_id, can_copy=False,
+        **_public_deck_card_context(deck),
+    )
 
 
 def public_deck_detail_route(deck_slug):
@@ -3737,7 +3801,8 @@ def _render_public_deck(deck, *, can_copy, community=None, **extra):
     return render_template(
         'public_deck.html', deck=deck, user_id=user_id, can_copy=can_copy,
         is_favorite=saved,
-        my_rating=my_rating, rating_count=int(rating_count or 0), average_rating=round(float(average_rating or 0), 1), **extra,
+        my_rating=my_rating, rating_count=int(rating_count or 0), average_rating=round(float(average_rating or 0), 1),
+        **_public_deck_card_context(deck), **extra,
     )
 
 
@@ -3891,15 +3956,20 @@ def creator_profile_route(username):
         max(1, _int_value(request.args.get('quiz_page')) or 1),
         per_page,
     )
-    collections = CuratedCollection.query.filter_by(
-        owned_by=creator.user_id, is_public=True,
-    ).order_by(
-        CuratedCollection.created_at.desc(), CuratedCollection.collection_id.desc(),
-    ).limit(20).all()
+    collection_page = _query_page(
+        CuratedCollection.query.filter_by(
+            owned_by=creator.user_id, is_public=True,
+        ).order_by(
+            CuratedCollection.created_at.desc(), CuratedCollection.collection_id.desc(),
+        ),
+        max(1, _int_value(request.args.get('collection_page')) or 1),
+        per_page,
+    )
     return render_template(
         'creator_profile.html', creator=creator,
         decks=deck_page['items'], quizzes=quiz_page['items'],
-        collections=collections, deck_page=deck_page, quiz_page=quiz_page,
+        collections=collection_page['items'], deck_page=deck_page,
+        quiz_page=quiz_page, collection_page=collection_page,
         deck_preview_state=get_public_deck_preview_state(
             (deck.deck_id for deck in deck_page['items']), _current_user_id(),
         ),
@@ -3918,6 +3988,7 @@ def shared_deck_route(token):
     return render_template(
         'public_deck.html', deck=deck, user_id=_current_user_id(), share_token=share_link.token,
         can_copy=share_link.permission == 'copy', is_unlisted=True,
+        **_public_deck_card_context(deck),
     )
 
 
@@ -4555,6 +4626,11 @@ def edit_quiz_route():
             if _owned_quiz(selected_quiz_id, user_id) else None
         )
     quizzes = _include_selected_quiz(quizzes, selected_quiz)
+    # Show ten questions per editor page without changing the full question count.
+    question_page = _page_items(
+        selected_quiz.questions, _requested_page(), _requested_page_size(),
+    ) if selected_quiz else None
+    selected_questions = question_page['items'] if question_page else []
     # List only by default; selected IDs open the editor and ?action=new opens creation.
     page_mode = 'edit' if selected_quiz else ('new' if action == 'new' else 'list')
             
@@ -4592,6 +4668,7 @@ def edit_quiz_route():
         }
     return render_template(
         'edit_quiz.html', quizzes=quizzes, selected_quiz=selected_quiz,
+        selected_questions=selected_questions, question_page=question_page,
         quiz_analytics=quiz_analytics, quiz_page=quiz_page,
         quiz_collaborators=quiz_collaborators,
         quiz_share_links=quiz_share_links,
@@ -4822,9 +4899,10 @@ def admin_feedback():
 
     # Moving the last item off a page should return the admin to a populated page.
     page = _requested_page()
-    rows = _query_page(query.order_by(Feedback.feedback_id.desc()), page, 20)
+    per_page = _requested_page_size()
+    rows = _query_page(query.order_by(Feedback.feedback_id.desc()), page, per_page)
     if page > 1 and not rows['items']:
-        last_page = max(1, (query.count() + 19) // 20)
+        last_page = max(1, (query.count() + per_page - 1) // per_page)
         return redirect(url_for('admin_feedback', view=view, page=last_page))
     return render_template(
         'admin_feedback.html', messages=rows['items'], pagination=rows,

@@ -468,7 +468,7 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertNotIn('Other User Bookmark', first_html)
         self.assertIn('page=2', first_html)
 
-        second_page = self.client.get('/saved?page=2')
+        second_page = self.client.get('/saved?page=3')
         self.assertEqual(second_page.status_code, 200)
         self.assertIn(b'Bookmark 00', second_page.data)
 
@@ -559,7 +559,7 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertIn('deck_page=2', first_html)
         self.assertIn('quiz_page=2', first_html)
 
-        second_deck_page = self.client.get('/creators/paged-creator?deck_page=2')
+        second_deck_page = self.client.get('/creators/paged-creator?deck_page=3')
         second_html = second_deck_page.get_data(as_text=True)
         self.assertIn('Profile Deck 0', second_html)
         self.assertIn('Profile Quiz 20', second_html)

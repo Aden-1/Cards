@@ -20,7 +20,7 @@ LIBRARY = {
     'collections': (CuratedCollection, CuratedCollection.collection_id, CuratedCollection.title,
                     CuratedCollection.description, 'Deck collections', 'public_collection', 'collection_slug'),
 }
-PAGE_SIZE = 24
+PAGE_SIZE = 10
 SITEMAP_SIZE = 10000
 
 # Use the same list for search previews and sitemap links. These endpoints
@@ -83,10 +83,17 @@ def library(section):
     rows = public_rows(query.statement)
     if page > 1 and not rows:
         abort(404)
+    has_next = len(rows) > PAGE_SIZE
+    pagination = {
+        'page': page, 'per_page': PAGE_SIZE, 'has_prev': page > 1,
+        'has_next': has_next,
+        'prev_page': page - 1 if page > 1 else None,
+        'next_page': page + 1 if has_next else None,
+    }
     return render_template(
         'library.html', section=section, heading=LIBRARY[section][4], page=page,
         entries=[(row, _detail_path(section, row.slug)) for row in rows[:PAGE_SIZE]],
-        has_next=len(rows) > PAGE_SIZE,
+        has_next=has_next, pagination=pagination,
     )
 
 

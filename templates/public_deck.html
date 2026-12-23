@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pagination.html" import controls %}
 {% from "_public_report.html" import report_dialog %}
 {% from "_public_rating.html" import public_rating with context %}
 
@@ -102,15 +103,16 @@
         <div class="panel-header mb-3"><h2 class="h3 mb-0">Cards</h2></div>
         {% if deck.cards %}
         <div class="public-preview-list stagger">
-            {% for card in deck.cards|sort(attribute='position') %}
+            {% for card in cards %}
             <article class="card-editor-item">
-                <div class="card-item-question"><strong>{{ loop.index }}.</strong> <span data-rich-text>{{ card.question }}</span></div>
+                <div class="card-item-question"><strong>{{ (card_page.page - 1) * card_page.per_page + loop.index }}.</strong> <span data-rich-text>{{ card.question }}</span></div>
                 <div class="answer-list mt-3">
                     {% for answer in card.answers %}<div class="answer-row"><span class="answer-row-text" data-rich-text>{{ answer.answer }}</span></div>{% endfor %}
                 </div>
             </article>
             {% endfor %}
         </div>
+        {{ controls(card_page, card_pagination_endpoint, card_pagination_args, 'Deck card pages') }}
         {% else %}
         <div class="empty-card">This deck has no cards yet.</div>
         {% endif %}

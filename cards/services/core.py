@@ -63,7 +63,7 @@ from ..search_index import install_search_schema
 # Service modules contain request-independent domain operations. They use
 # current_app only for configuration and logging, so multiple factories can
 # coexist in one process without sharing mutable application state.
-DEFAULT_PAGE_SIZE = 20
+DEFAULT_PAGE_SIZE = 10
 MAX_PAGE_SIZE = 50
 
 

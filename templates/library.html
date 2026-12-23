@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pagination.html" import controls %}
 {% block title %}{{ heading }} | Cards{% endblock %}
 {% block content %}
 <section class="page-intro">
@@ -22,11 +23,5 @@
     <p>No public {{ heading | lower }} yet.</p>
     {% endfor %}
 </div>
-{% if page > 1 or has_next %}
-<nav class="toolbar-row mt-4" aria-label="Library pages">
-    {% if page > 1 %}<a class="btn-surface" rel="prev" href="{{ url_for('library', section=section, page=page-1 if page > 2 else None) }}">Previous page</a>{% endif %}
-    <span>Page {{ page }}</span>
-    {% if has_next %}<a class="btn-surface" rel="next" href="{{ url_for('library', section=section, page=page+1) }}">Next page</a>{% endif %}
-</nav>
-{% endif %}
+{{ controls(pagination, 'library', {'section': section}, 'Library pages') }}
 {% endblock %}

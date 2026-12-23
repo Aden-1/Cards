@@ -97,7 +97,7 @@ class FeedbackTests(CardsTestCase):
         self.assertIn('no-store', page.headers['Cache-Control'])
         self.assertIn(b'&lt;b&gt;Newest&lt;/b&gt;', page.data)
         self.assertNotIn(b'Message #0.', page.data)
-        self.assertIn(b'Message #0.', self.client.get('/admin/feedback?page=2').data)
+        self.assertIn(b'Message #0.', self.client.get('/admin/feedback?page=3').data)
 
     def _admin_message(self):
         user_id = self.user_session()
@@ -140,7 +140,7 @@ class FeedbackTests(CardsTestCase):
         url = self._admin_message()
         with self.app.app_context():
             Feedback.query.one().category = 'bug'
-            db.session.add_all([Feedback(message='Remaining', category='bug') for _ in range(20)])
+            db.session.add_all([Feedback(message='Remaining', category='bug') for _ in range(10)])
             db.session.commit()
         page = self.client.get('/admin/feedback?view=bug')
         self.assertIn(b'view=bug', page.data)

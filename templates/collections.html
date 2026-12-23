@@ -69,7 +69,7 @@
 
         <div class="mt-4">
             <h3 class="h5">Ordered decks</h3>
-            {% if hidden_entries %}<div class="alert alert-warning">{{ hidden_entries|length }} deck{{ '' if hidden_entries|length == 1 else 's' }} became private and are hidden because you do not own them.</div>{% endif %}
+            {% if hidden_entry_count %}<div class="alert alert-warning">{{ hidden_entry_count }} deck{{ '' if hidden_entry_count == 1 else 's' }} became private and are hidden because you do not own them.</div>{% endif %}
             <div class="section-stack">
                 {% for entry in selected_entries %}
                 <div class="answer-row">
@@ -87,6 +87,7 @@
                 <div class="answer-row"><span class="answer-row-text">Unavailable private deck</span><form method="post" action="{{ url_for('remove_collection_deck') }}" data-ajax="page"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><input type="hidden" name="collection_id" value="{{ selected_collection.collection_id }}"><input type="hidden" name="deck_id" value="{{ entry.deck_id }}"><button class="btn-ghost-surface" type="submit">Remove unavailable deck</button></form></div>
                 {% endfor %}
             </div>
+            {{ controls(entry_page, 'collections', {'collection_id': selected_collection.collection_id}, 'Collection entry pages') }}
         </div>
 
         <form method="post" action="{{ url_for('add_collection_deck') }}" class="toolbar-row mt-4" data-ajax="page">

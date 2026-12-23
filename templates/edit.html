@@ -232,7 +232,7 @@
                     <button class="btn-primary-surface" type="submit">Apply to selected</button>
                 </div>
             </form>
-            <div class="cards-list-stack" id="editableCardsList">
+            <div class="cards-list-stack" id="editableCardsList" data-start-position="{{ (card_page.page - 1) * card_page.per_page if card_page else 0 }}">
                 {% for card in selected_cards %}
                 <article class="card-editor-item {% if selected_deck.sortable %}sortable-card{% endif %}" data-card-id="{{ card.card_id }}">
                     <div class="card-editor-head">
@@ -267,16 +267,12 @@
                     {% endif %}
                     <div class="card-actions mt-2">
                         {# Give keyboard and touch users the same ordering controls as dragging. #}
-                        {% if selected_deck.sortable and selected_cards|length > 1 %}
+                        {% if selected_deck.sortable and selected_deck.card_count > 1 %}
                         <form class="toolbar-row" method="post" action="{{ url_for('move_card') }}" data-ajax="page">
                             <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                             <input type="hidden" name="card_id" value="{{ card.card_id }}">
                             {% for direction in ['up', 'down'] %}
-                            <button type="submit" class="btn-surface" name="direction" value="{{ direction }}"
-                                    aria-label="Move {{ direction }}: {{ card.question | truncate(60) }}"
-                                    {% if (direction == 'up' and card.position == 1) or (direction == 'down' and card.position == selected_cards|length) %}disabled{% endif %}>
-                                Move {{ direction }}
-                            </button>
+                            <button type="submit" class="btn-surface" name="direction" value="{{ direction }}" aria-label="Move {{ direction }}: {{ card.question | truncate(60) }}"{% if (direction == 'up' and card.position == 1) or (direction == 'down' and card.position == selected_deck.card_count) %} disabled{% endif %}>Move {{ direction }}</button>
                             {% endfor %}
                         </form>
                         {% endif %}
@@ -311,6 +307,7 @@
                 </article>
                 {% endfor %}
             </div>
+            {{ controls(card_page, 'edit', {'deck_id': selected_deck.deck_id}, 'Deck card pages') }}
             {% else %}
             <div class="empty-card">No cards yet. Add one to get started.</div>
             {% endif %}
@@ -405,9 +402,10 @@ function bindDeckEditor() {
     let activeDrag = null;
     let saving = false;
     function updatePositionLabels() {
+        const startPosition = Number(cardsList.dataset.startPosition) || 0;
         cardsList.querySelectorAll('.card-editor-item').forEach((item, index) => {
             const label = item.querySelector('[data-role="card-position"]');
-            if (label) { label.textContent = `Position ${index + 1}`; }
+            if (label) { label.textContent = `Position ${startPosition + index + 1}`; }
         });
     }
     function clearDragOver() {

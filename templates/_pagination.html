@@ -1,17 +1,24 @@
-{% macro controls(pagination, endpoint, params) %}
+{% macro controls(pagination, endpoint, params, label='Collection pages', page_param='page') %}
 {% if pagination and (pagination.has_prev or pagination.has_next) %}
-<nav class="mt-4" aria-label="Collection pages">
+{# Use arrow controls at the bottom of lists; labels keep them accessible. #}
+<nav class="mt-4" aria-label="{{ label }}">
     <div class="toolbar-row">
         {% if pagination.has_prev %}
-        <a class="btn-surface" href="{{ url_for(endpoint, page=pagination.prev_page, page_size=pagination.per_page, **params) }}" rel="prev">Previous page</a>
+        {% set prev_args = {} %}
+        {% if params %}{% for key, value in params.items() %}{% set _ = prev_args.update({key: value}) %}{% endfor %}{% endif %}
+        {% set _ = prev_args.update({page_param: pagination.prev_page, 'page_size': pagination.per_page}) %}
+        <a class="btn-surface" href="{{ url_for(endpoint, **prev_args) }}" rel="prev" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></a>
         {% else %}
-        <span class="small-muted" aria-disabled="true">Previous page</span>
+        <span class="btn-surface" role="link" aria-disabled="true" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></span>
         {% endif %}
         <span class="small-muted" aria-live="polite">Page {{ pagination.page }}</span>
         {% if pagination.has_next %}
-        <a class="btn-surface" href="{{ url_for(endpoint, page=pagination.next_page, page_size=pagination.per_page, **params) }}" rel="next">Next page</a>
+        {% set next_args = {} %}
+        {% if params %}{% for key, value in params.items() %}{% set _ = next_args.update({key: value}) %}{% endfor %}{% endif %}
+        {% set _ = next_args.update({page_param: pagination.next_page, 'page_size': pagination.per_page}) %}
+        <a class="btn-surface" href="{{ url_for(endpoint, **next_args) }}" rel="next" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></a>
         {% else %}
-        <span class="small-muted" aria-disabled="true">Next page</span>
+        <span class="btn-surface" role="link" aria-disabled="true" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></span>
         {% endif %}
     </div>
 </nav>

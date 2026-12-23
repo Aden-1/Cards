@@ -248,7 +248,7 @@ class AccessPerformanceTests(ProductionTestCase):
                 event.remove(db.engine, 'before_cursor_execute', record_statement)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data.count(b'1 questions'), 20)
+        self.assertEqual(response.data.count(b'1 questions'), 10)
         self.assertLessEqual(len(statements), 6, statements)
         self.assertEqual(
             sum('from quiz_favorite' in statement.lower() for statement in statements),
