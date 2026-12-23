@@ -331,6 +331,56 @@ body.mobile-flashcards.practice-focus .study-reader {
     max-width: 100%;
     line-height: 1.25;
   }
+
+  /* Fit the active quiz pager on one phone row with 44px arrow targets. */
+  #quizPager {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: .4rem;
+    width: 100%;
+  }
+
+  /* A paged-out single-page quiz stays hidden once JavaScript hides the pager. */
+  #quizPager[hidden] {
+    display: none;
+  }
+
+  #quizPager > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    line-height: 1;
+  }
+
+  /* Show only arrows on phones; aria-label still names each page control. */
+  #quizPager .quiz-pager-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #quizPager .quiz-pager-status {
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    font-size: .85rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    /* Let very long page counts shrink within the row instead of clipping. */
+    overflow-wrap: anywhere;
+  }
+
+  #quizPager > button:disabled {
+    opacity: .45;
+  }
 }
 
 /* Quiz launch controls: compact fields, optional pool filter and one action row. */
