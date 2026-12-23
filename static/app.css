@@ -3197,11 +3197,6 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
 
 /* Leave the mobile card layout intact and keep focus mode single-column. */
 @media (min-width: 961px) {
-  body:not(.practice-focus) .selection-grid:has(.study-reader) {
-    grid-template-columns: minmax(15rem, 22%) minmax(0, 1fr);
-    gap: 1rem;
-  }
-
   main[data-page="view"] .flash-stage { padding: 1rem; gap: .75rem; }
   main[data-page="view"] .study-reader { gap: .65rem; }
   main[data-page="view"] #studySection .flash-pane { min-height: clamp(15rem, 35vh, 24rem); }

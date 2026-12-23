@@ -3,6 +3,8 @@
 
 {% block title %}Cards | Study{% endblock %}
 
+{% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
+
 {% block content %}
 {# Guests without a direct link can start from a public sample. #}
 {% if not current_user and not study_deck %}
@@ -27,71 +29,31 @@
 {% else %}
 <section class="{{ 'visually-hidden' if study_deck else 'page-intro' }}">
     <span class="page-kicker">Adaptive Session</span>
-    <h1 class="page-title">Study flashcards</h1>
+    <h1 class="page-title">Study Cards</h1>
     <p class="page-description">Pick a deck, reveal answers on demand, and move through the session with keyboard-friendly controls.</p>
 </section>
-<section class="selection-grid fade-in">
-    <section aria-label="Deck selection" class="selection-panel">
-        <div class="panel-header">
-            <div>
-                <h2 class="h4 mb-1">Choose Deck</h2>
-                <p class="muted-copy mb-0">{% if current_user %}Your decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p>
-            </div>
-            {% if selected_deck_id and selected_deck_is_owned %}
-            <a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit deck</a>
-            {% endif %}
-        </div>
-        {% if study_deck %}
-        <a class="small-muted d-inline-block mb-3" href="{{ url_for('view') }}">Close current deck</a>
+{% if study_deck %}
+{# Playing shows only the active session, centered with a link back to the picker. #}
+<section class="flash-stage active-game fade-in" data-practice>
+    {% if current_user and request.args.get('share_token') %}
+    <input type="hidden" id="studyShareToken" name="share_token" value="{{ request.args.get('share_token') }}">
+    {% endif %}
+    <div class="study-deck-links focus-hide">
+        <a class="btn-surface" href="{{ url_for('view') }}">&larr; Back to Study Cards</a>
+        {% if selected_deck_id and selected_deck_is_owned %}
+        <a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit deck</a>
         {% endif %}
-        {% if mixed_decks %}
-        {% with choices=mixed_decks %}{% include "_study_together.html" %}{% endwith %}
-        {% elif current_user and decks %}
-        <form method="get" action="{{ url_for('view') }}" class="section-stack">
-            {% if request.args.get('share_token') and selected_deck_id %}
-            <input type="hidden" id="studyShareToken" name="share_token" value="{{ request.args.get('share_token') }}">
-            {% endif %}
+    </div>
+    {# Deck links stay separate from the controls that move one card at a time. #}
+    <div class="study-deck-title">
+        <header class="practice-heading">
             <div>
-                <label class="form-label" for="deck_id">Deck</label>
-                <select class="form-select" id="deck_id" name="deck_id" required>
-                    <option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>
-                    {% for deck in decks %}
-                    <option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>
-                    {% endfor %}
-                </select>
+                <span class="small-muted">Study cards</span>
+                <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }} ({{ study_deck.card_count }} card{{ '' if study_deck.card_count == 1 else 's' }})</h2>
             </div>
-            <div class="deck-actions">
-                <button class="btn-primary-surface" type="submit">{{ 'Open deck' if study_deck else 'Start Studying' }}</button>
-            </div>
-            </form>
-            {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-            {% if decks|length > 1 and not request.args.get('share_token') %}
-            {% with choices=decks %}{% include "_study_together.html" %}{% endwith %}
-            {% endif %}
-        {% elif not current_user %}
-        <div class="section-stack">
-            <div class="small-muted">Guests can still study a public deck when they open it from the library.</div>
-            <div class="deck-actions">
-                <a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a>
-                <a class="btn-surface" href="{{ url_for('login', next=url_for('view')) }}">Log In</a>
-            </div>
-        </div>
-        {% else %}
-        <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
-        {% endif %}
-    </section>
-    <section class="flash-stage" data-practice>
-        {% if study_deck %}
-            {# Deck links stay separate from the controls that move one card at a time. #}
-            <div class="study-deck-title">
-                <header class="practice-heading">
-                    <div>
-                        <span class="small-muted">Study cards</span>
-                        <h2 class="h3 mb-0" id="studyDeckTitle">{{ study_deck.description }}</h2>
-                    </div>
-                    {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
-                </header>
-            </div>
+            {% if study_deck.card_count %}{% include "_focus.html" %}{% endif %}
+        </header>
+    </div>
             {% if study_deck.card_count == 0 %}
             <div class="empty-card">This deck is empty. Add some cards to study.</div>
             {% else %}
@@ -187,11 +149,91 @@
                 {% endif %}
             </details>
             {% endif %}
-        {% else %}
-        <div class="empty-card">Choose a deck to open the redesigned study session.</div>
-        {% endif %}
-    </section>
 </section>
+{% else %}
+{# Before playing: an open disclosure above the expandable deck preview grid. #}
+<section class="surface p-3 p-lg-4 section-stack fade-in" aria-labelledby="studyPickerHeading">
+    <div class="panel-header">
+        <div>
+            <span class="page-kicker">Deck selection</span>
+            <h2 class="h4 mt-2 mb-1" id="studyPickerHeading">Choose decks to study</h2>
+            <p class="muted-copy mb-0">Start with one deck or mix several into the same session.</p>
+        </div>
+        {% if current_user %}
+        <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
+        {% endif %}
+    </div>
+    {% if current_user and decks %}
+    {# Single-deck study also works without JavaScript. #}
+    <details class="visual-picker" open>
+        <summary class="btn-surface visual-picker-toggle">Choose a deck</summary>
+        <form method="get" action="{{ url_for('view') }}" class="section-stack mt-3">
+            <label class="form-label mb-0" for="deck_id">Deck</label>
+            <select class="form-select" id="deck_id" name="deck_id" required>
+                <option value="">Choose a deck...</option>
+                {% for deck in decks %}
+                <option value="{{ deck.deck_id }}">{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>
+                {% endfor %}
+            </select>
+            <div><button class="btn-primary-surface" type="submit">Start Studying</button></div>
+        </form>
+    </details>
+    <form id="studyPickerForm" method="get" action="{{ url_for('study_together') }}" class="section-stack">
+        <details class="visual-picker">
+            <summary class="btn-surface visual-picker-toggle">Browse your decks &middot; Study multiple decks</summary>
+            <p class="small-muted mt-3">Choose up to 20 decks and 1,000 cards.</p>
+            <div class="deck-actions">
+                <button class="btn-primary-surface" type="submit" id="studyPickerStart">Start learning</button>
+                <span class="small-muted" id="studyPickerStatus" role="status"></span>
+            </div>
+            <div class="deck-grid stagger mt-3">
+                {% for deck in decks %}
+                <article class="deck-card study-picker-card" data-study-card>
+                    <div class="panel-header">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}"
+                                   id="studyDeck{{ deck.deck_id }}"
+                                   aria-label="Select {{ deck.description }}">
+                            <label class="form-check-label" for="studyDeck{{ deck.deck_id }}">Select</label>
+                        </div>
+                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-1 text-break">{{ deck.description }}</h3>
+                        <p class="small-muted mb-0">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</p>
+                    </div>
+                    {% if deck.detailed_description %}
+                    <p class="muted-copy mb-0">{{ deck.detailed_description }}</p>
+                    {% endif %}
+                    {% if deck.tags %}
+                    <div class="card-rail">
+                        {% for tag in deck.tags.split(',') %}
+                        {% if tag.strip() %}<span class="tag-chip">{{ tag.strip() }}</span>{% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="deck-actions mt-auto">
+                        <a class="btn-surface" href="{{ url_for('view', deck_slug=deck.slug) }}">Study this deck</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </details>
+    </form>
+    {{ controls(deck_page, pagination_endpoint, pagination_args) }}
+    {% elif current_user %}
+    <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
+    {% else %}
+    <div class="section-stack">
+        <div class="small-muted">Guests can still study a public deck when they open it from the library.</div>
+        <div class="deck-actions">
+            <a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a>
+            <a class="btn-surface" href="{{ url_for('login', next=url_for('view')) }}">Log In</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}
 
@@ -753,5 +795,8 @@ function initializeStudy() {
 // Deferred app.js has defined cardsApp by the time DOMContentLoaded fires.
 document.addEventListener('DOMContentLoaded', initializeStudy, { once: true });
 </script>
+{% endif %}
+{% if not study_deck and current_user and decks %}
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('study-picker.js') }}" fetchpriority="low" defer></script>
 {% endif %}
 {% endblock %}

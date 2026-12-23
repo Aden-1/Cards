@@ -41,7 +41,7 @@ class StudyPageTests(CardsTestCase):
             empty = create_deck(owner_id, 'Empty study deck', is_public=True)
             one = create_deck(owner_id, 'Single study deck', is_public=True)
             add_card(one.deck_id, 'Only question', ['Only answer'])
-            two = create_deck(owner_id, 'Two study cards', is_public=True)
+            two = create_deck(owner_id, 'Two study cards', is_public=True, sortable=True)
             add_card(two.deck_id, 'Question A', ['Answer A'])
             add_card(two.deck_id, 'Question B', ['Answer B'])
             self.empty_id, self.one_id, self.two_id = empty.deck_id, one.deck_id, two.deck_id
@@ -59,6 +59,18 @@ class StudyPageTests(CardsTestCase):
             self.assertIn(b'focus-start', page.data)
             self.assertIn(b'focus-exit', page.data)
             self.assertIn(b'/static/practice.js?v=', page.data)
+
+    def test_visual_pickers_stay_on_the_selection_page(self):
+        # Learners should not have to scroll past their library during play.
+        for mode in ('master', 'match', 'reorder', 'quiz', 'view'):
+            page = self.client.get('/' + mode)
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(b'visual-picker', page.data, mode)
+        for mode in ('master', 'match', 'study', 'quiz', 'reorder'):
+            page = self.client.get('/decks/two-study-cards/' + mode)
+            self.assertEqual(page.status_code, 200)
+            self.assertNotIn(b'class="visual-picker', page.data)
+            self.assertNotIn(b'class="selection-panel', page.data)
 
     def test_single_deck_practice_does_not_navigate_to_unrelated_decks(self):
         for client in (self.client, self.app.test_client()):
