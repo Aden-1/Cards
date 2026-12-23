@@ -81,26 +81,6 @@
                 </div>
             </div>
         </article>
-        <article class="auth-card">
-            <div>
-                <span class="page-kicker">Study Routine</span>
-                <h2 class="h3 mb-2">Daily reminder</h2>
-                <p class="muted-copy mb-0">Show a reminder in Cards once a day on this device.</p>
-            </div>
-            <form method="post" action="{{ url_for('update_study_reminder') }}" class="section-stack" data-ajax="page">
-                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="studyReminderEnabled" name="enabled" value="yes" {% if user.study_reminder_enabled %}checked{% endif %}>
-                    <label class="form-check-label" for="studyReminderEnabled">Enable daily reminder</label>
-                </div>
-                <div>
-                    <label class="form-label" for="studyReminderTime">Reminder time</label>
-                    <input class="form-control" type="time" id="studyReminderTime" name="reminder_time" value="{{ study_reminder.time }}" required>
-                    <div class="form-text">Uses the local time on your current device.</div>
-                </div>
-                <button class="btn-primary-surface" type="submit">Save Reminder</button>
-            </form>
-        </article>
     </div>
     <div class="section-stack">
         <article class="auth-card">
@@ -193,5 +173,28 @@
             </form>
         </article>
     </div>
+</section>
+{# Study preferences live in their own panel, clearly separate from account details. #}
+<section class="section-stack mt-4 fade-in" aria-labelledby="studyPreferencesTitle">
+    <article class="auth-card">
+        <div>
+            <span class="page-kicker">Study preferences</span>
+            <h2 class="h3 mb-2" id="studyPreferencesTitle">Daily reminder</h2>
+            <p class="muted-copy mb-0">Show a reminder in Cards once a day in this browser on this device. Reminders are in-app only and appear when you open Cards; no email, push, or background notification is sent.</p>
+        </div>
+        <form method="post" action="{{ url_for('update_study_reminder') }}" class="section-stack" data-ajax="page">
+            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="studyReminderEnabled" name="enabled" value="yes" {% if user.study_reminder_enabled %}checked{% endif %}>
+                <label class="form-check-label" for="studyReminderEnabled">Enable daily reminder</label>
+            </div>
+            <div>
+                <label class="form-label" for="studyReminderTime">Reminder time</label>
+                <input class="form-control" type="time" id="studyReminderTime" name="reminder_time" value="{{ study_reminder.time }}" required>
+                <div class="form-text">Uses the local time on your current device.</div>
+            </div>
+            <button class="btn-primary-surface" type="submit">Save Reminder</button>
+        </form>
+    </article>
 </section>
 {% endblock %}

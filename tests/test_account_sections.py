@@ -194,3 +194,52 @@ class AccountSectionsTests(CardsTestCase):
                 if node.attrs.get("value")
             ]
             self.assertEqual(len(tokens), 1, form.attrs.get("action"))
+
+    def test_daily_reminder_is_a_separate_study_preferences_panel(self):
+        user_id = self.user_session("study_preferences_user")
+        with self.app.app_context():
+            user = db.session.get(User, user_id)
+            user.study_reminder_enabled = True
+            user.study_reminder_minutes = 465
+            db.session.commit()
+        root = _parse(self.client.get("/account").get_data(as_text=True))
+
+        preferences = [
+            section for section in _find_all(root, lambda node: node.tag == "section")
+            if _find(section, _is_form("/account/reminder"))
+        ]
+        self.assertEqual(len(preferences), 1)
+        panel = preferences[0]
+        account_layout = _find(
+            root,
+            lambda node: node.tag == "section" and "account-layout" in node.classes(),
+        )
+        self.assertIsNotNone(account_layout)
+        self.assertIsNone(_find(account_layout, _is_form("/account/reminder")))
+        self.assertIsNone(_find(panel, _is_form("/account")))
+        self.assertIsNone(_find(panel, lambda node: node.attrs.get("id") == "email"))
+
+        copy = panel.text().lower()
+        for phrase in ("study preferences", "daily reminder", "in-app", "browser", "no email", "push"):
+            self.assertIn(phrase, copy)
+
+        reminder_form = _find(panel, _is_form("/account/reminder"))
+        self.assertEqual(reminder_form.attrs.get("data-ajax"), "page")
+        enabled = _find(
+            reminder_form,
+            lambda node: node.attrs.get("id") == "studyReminderEnabled",
+        )
+        self.assertEqual(enabled.attrs.get("name"), "enabled")
+        self.assertEqual(enabled.attrs.get("value"), "yes")
+        self.assertIn("checked", enabled.attrs)
+        time_input = _find(
+            reminder_form,
+            lambda node: node.attrs.get("id") == "studyReminderTime",
+        )
+        self.assertEqual(time_input.attrs.get("name"), "reminder_time")
+        self.assertEqual(time_input.attrs.get("type"), "time")
+        self.assertEqual(time_input.attrs.get("value"), "07:45")
+        self.assertIn("required", time_input.attrs)
+        self.assertIsNotNone(
+            _find(reminder_form, lambda node: node.attrs.get("name") == "csrf_token")
+        )
