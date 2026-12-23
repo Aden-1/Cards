@@ -2,7 +2,7 @@
 {# Use the existing grid and cards for every row, including the mobile layout. #}
 <div id="homepageFeatured" data-until="{{ featured_until }}" class="d-grid gap-4">
 {% for section, items in [('decks', featured_decks), ('quizzes', featured_quizzes), ('collections', featured_collections)] %}
-    <section class="surface p-4 p-lg-5 fade-in">
+    <section class="homepage-featured-section surface p-4 p-lg-5 fade-in">
         <div class="panel-header">
             <div>
                 <span class="page-kicker">Featured {{ section|title }}</span>

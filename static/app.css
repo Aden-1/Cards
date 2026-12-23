@@ -3221,3 +3221,84 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
 #editableCardsList .card-actions { gap: .45rem; }
 #editableCardsList :is(summary, .card-actions button) { padding: .4rem .65rem; font-size: .9rem; }
 #editableCardsList details[open] { flex-basis: 100%; min-width: 0; }
+
+/* Mobile layout fixes for the homepage featured sections (320-430px). */
+@media (max-width: 430px) {
+  /* Bootstrap p-4 leaves too little width for cards on 320px phones. */
+  #homepageFeatured > .homepage-featured-section {
+    padding: 1rem !important;
+  }
+
+  /* Let the section heading use the full width and keep Browse All tappable. */
+  #homepageFeatured .panel-header > div {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  #homepageFeatured .panel-header > .btn-surface {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding-inline: .75rem;
+    text-align: center;
+  }
+
+  /* Tighten preview rows so content fits comfortably at 320px. */
+  #homepageFeatured .public-deck-preview-row {
+    padding: .75rem;
+  }
+
+  /* Stack the title above the Public chip so long titles are not squeezed
+     between the bookmark and the chip. */
+  #homepageFeatured .public-deck-preview-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+  }
+
+  #homepageFeatured .public-deck-preview-title-group {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  /* Give the title link a comfortable 44px touch target. */
+  #homepageFeatured .public-deck-preview-title a {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Long descriptions and URLs wrap instead of widening the card. */
+  #homepageFeatured .public-deck-preview-description > p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Two even columns keep up to six deck actions compact and tappable. */
+  #homepageFeatured .public-deck-preview-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: .5rem;
+  }
+
+  #homepageFeatured .public-deck-preview-actions > a,
+  #homepageFeatured .public-deck-preview-actions > form,
+  #homepageFeatured .public-deck-preview-actions > form > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: .5rem;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* A single action (such as View Collection) spans the full row. */
+  #homepageFeatured .public-deck-preview-actions > :only-child {
+    grid-column: 1 / -1;
+  }
+}
