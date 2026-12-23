@@ -110,7 +110,10 @@ assert response.status_code == 404, response.status_code
         self.assertTrue(callable(worker.main))
         commands = wsgi_app.cli.list_commands(None)
         self.assertIn('provision-admin', commands)
-        self.assertIn('repair-legacy-schema', commands)
+        # Standard Alembic upgrades stay registered; the old repair command is gone.
+        self.assertIn('db', commands)
+        self.assertIn('upgrade', wsgi_app.cli.commands['db'].commands)
+        self.assertNotIn('repair-legacy-schema', commands)
 
 
 if __name__ == '__main__':

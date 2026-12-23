@@ -289,7 +289,6 @@ rather than foreign keys so history survives source deletion.
 - `CardMasteryProgress` is unique per `(user_id, card_id)`.
 - `MatchPairProgress` is unique per `(user_id, answer_id)`.
 - User records persist theme, match strategy, and mastery strategy preferences.
-- The explicit `repair-legacy-schema` CLI command delegates to Alembic for older databases; it is never run automatically.
 - Imported decks and user-authored search content are bounded to keep oversized rows and batches out of the production database.
 - Quiz correctness is held in a one-time server-side `QuizAttempt` record instead of trusting submitted browser data. Attempts are created only by the explicit start action, are capped per user or guest session, and expire after the configured lifetime.
 

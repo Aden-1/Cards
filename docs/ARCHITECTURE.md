@@ -37,8 +37,7 @@ For a first pass through the source, use this order:
   `RUN_STARTUP_CHECKS=False`.
 - `cards/database.py` installs per-engine SQLite foreign-key checkout verification;
   it is part of factory construction and does not mutate application data.
-- `cards/operations/legacy_repair.py` contains the explicit legacy repair CLI
-  command, while `cards/content/sample_decks.py` contains reviewed seed data.
+- `cards/content/sample_decks.py` contains reviewed seed data.
 
 Root-level modules such as `models.py` and the `services/` compatibility package
 are intentionally thin re-exports for existing callers. New application code
@@ -49,13 +48,7 @@ as the documented `python -m password_reset_worker` deployment entrypoint.
 
 Application import and factory construction never mutate the database schema.
 Alembic migrations own schema changes and the release phase runs `flask db
-upgrade`. For a deliberately explicit legacy repair, run:
-
-```powershell
-python -m flask repair-legacy-schema
-```
-
-This command delegates to Alembic; it is never invoked automatically.
+upgrade`. No legacy schema repair command is registered.
 
 Identity and authorization are centralized at the service boundary. The
 canonical identity policy lives in `cards/identity.py` and is used by ORM hooks,

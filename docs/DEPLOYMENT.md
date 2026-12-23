@@ -113,12 +113,11 @@ These steps still need to be performed in your hosting platform:
 2. Set config vars in the platform dashboard or CLI. Never put production values in `.env.example`, GitHub Actions, or committed files.
 3. Enable HTTPS for custom domains and verify all user traffic is encrypted.
 4. Confirm the release phase successfully runs `python -m flask db upgrade`, including the PostgreSQL search indexes and `quiz_attempt` table.
-5. If an old database needs a one-shot repair, run `python -m flask repair-legacy-schema`; no schema repair runs during import or web startup.
-6. Schedule database backups, choose retention, and complete a restore drill into staging before accepting user data.
-7. Attach a log drain and exception/alert monitoring, then point uptime checks at `/healthz` and `/readyz`.
-8. Run `python -m flask provision-admin --username <name> --email <email>` in the production environment while registration is disabled.
-9. Perform the production smoke checklist and explicitly decide when to set `PUBLIC_REGISTRATION_ENABLED=true`.
-10. Rehearse launch and rollback procedures from [docs/OPERATIONS.md](C:/Users/adent/PycharmProjects/Cards/docs/OPERATIONS.md:1).
+5. Schedule database backups, choose retention, and complete a restore drill into staging before accepting user data.
+6. Attach a log drain and exception/alert monitoring, then point uptime checks at `/healthz` and `/readyz`.
+7. Run `python -m flask provision-admin --username <name> --email <email>` in the production environment while registration is disabled.
+8. Perform the production smoke checklist and explicitly decide when to set `PUBLIC_REGISTRATION_ENABLED=true`.
+9. Rehearse launch and rollback procedures from [docs/OPERATIONS.md](C:/Users/adent/PycharmProjects/Cards/docs/OPERATIONS.md:1).
 
 ## Shared Abuse Protection
 

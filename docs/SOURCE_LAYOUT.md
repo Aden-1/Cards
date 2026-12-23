@@ -16,7 +16,7 @@ cards/                         Application implementation
   api_contract.py              JSON/form request and error contract
   services/                    Domain operations grouped by capability
   workers/                     Queue jobs and password-reset worker logic
-  operations/                  Explicit repair/admin commands
+  operations/                  Explicit operational/admin commands
   content/                     Reviewed seed content
 migrations/                    Alembic schema history; the only schema owner
 templates/                     Jinja page templates

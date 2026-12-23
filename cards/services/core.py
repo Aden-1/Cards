@@ -2281,7 +2281,7 @@ def _is_postgres_backend():
 
 def _ensure_content_fts_index():
     # Schema changes are migration-owned.  This is called only by the
-    # explicit rebuild/repair command, never by a search request or mutation.
+    # explicit rebuild command, never by a search request or mutation.
     install_search_schema(db.session.connection())
 
 
@@ -4185,8 +4185,6 @@ def check_samples_command(folder):
 
 def register_cli_commands(flask_app):
     """Attach application CLI commands exactly once to one app instance."""
-    from ..operations.legacy_repair import repair_legacy_schema_command
-
     for command in (
         check_samples_command,
         provision_admin,
@@ -4194,7 +4192,6 @@ def register_cli_commands(flask_app):
         rebuild_public_search_index_command,
         check_public_search_index_command,
         cleanup_quiz_attempts_command,
-        repair_legacy_schema_command,
     ):
         if command.name not in flask_app.cli.commands:
             flask_app.cli.add_command(command)

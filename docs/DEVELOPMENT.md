@@ -31,7 +31,6 @@ It also requires `TRUSTED_HOSTS`, for example `localhost` when exercising produc
 
 ```powershell
 python -m flask db upgrade
-python -m flask repair-legacy-schema  # explicit legacy repair only
 python -m flask rebuild-public-search-index
 ```
 
