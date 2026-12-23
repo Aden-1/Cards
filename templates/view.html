@@ -4,7 +4,10 @@
 
 {% block title %}Cards | Study{% endblock %}
 
-{% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
+{% block head %}
+<link href="{{ asset_url('learning.css') }}" rel="stylesheet">
+{% if not study_deck and current_user and decks and not browse_mode %}<link href="{{ asset_url('study-dropdown.css') }}" rel="stylesheet">{% endif %}
+{% endblock %}
 
 {% block content %}
 {# Guests without a direct link can start from a public sample. #}
@@ -165,9 +168,9 @@
         </div>
         <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
     </div>
-    {# Keep the standard dropdown visible without an extra disclosure. #}
-    <form method="get" action="{{ url_for('view') }}" class="section-stack">
-        <div>
+    {# Native select stays usable without JavaScript; the script upgrades it to multi-select. #}
+    <form method="get" action="{{ url_for('view') }}" class="section-stack" data-study-dropdown-form data-study-together-url="{{ url_for('study_together') }}" data-max-decks="20">
+        <div data-study-fallback>
             <label class="form-label" for="deck_id">Deck</label>
             <select class="form-select" id="deck_id" name="deck_id" required>
                 <option value="">Choose a deck...</option>
@@ -176,12 +179,32 @@
                 {% endfor %}
             </select>
         </div>
+        <div class="study-dropdown" data-study-dropdown hidden>
+            <span class="form-label d-block" id="studyDeckLabel">Decks</span>
+            <div class="study-dropdown-control">
+                <button type="button" class="form-select study-dropdown-toggle" id="studyDeckTrigger" aria-expanded="false" aria-controls="studyDeckMenu" aria-labelledby="studyDeckLabel studyDeckSummary" data-study-dropdown-toggle>
+                    <span id="studyDeckSummary" data-study-dropdown-summary>Choose decks...</span>
+                </button>
+                {# Keep this menu free of Bootstrap's .dropdown-menu class so its keyboard handler cannot intercept checkbox keys. #}
+                <div class="study-dropdown-menu" id="studyDeckMenu" role="group" aria-labelledby="studyDeckLabel" hidden data-study-dropdown-menu>
+                    <p class="small-muted study-dropdown-note mb-1">Select up to 20 decks to study together.</p>
+                    {% for deck in decks %}
+                    <label class="form-check study-dropdown-option" for="studyDeckOption{{ deck.deck_id }}">
+                        <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeckOption{{ deck.deck_id }}" data-study-url="{{ url_for('view', deck_slug=deck.slug) }}" {% if selected_deck_id == deck.deck_id %}checked{% endif %}>
+                        <span class="form-check-label text-break">{{ deck.description }} <span class="small-muted">({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</span></span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {# Keep one live status; the trigger already shows the visible selection count. #}
+            <p class="visually-hidden study-dropdown-status" id="studyPickerStatus" role="status" data-study-dropdown-status>No decks selected</p>
+        </div>
         <div class="deck-actions">
             <button class="btn-primary-surface" type="submit">Start Studying</button>
             <a class="btn-surface visual-picker-link" href="{{ url_for('view', browse='decks') }}">View all decks</a>
         </div>
     </form>
-    <p class="small-muted mb-0">Study multiple decks in the visual library for multi-deck sessions.</p>
+    <p class="small-muted mb-0">Study multiple decks here or in the visual library for multi-deck sessions.</p>
     {{ controls(deck_page, pagination_endpoint, pagination_args) }}
 </section>
 {% elif current_user %}
@@ -764,5 +787,8 @@ document.addEventListener('DOMContentLoaded', initializeStudy, { once: true });
 {% endif %}
 {% if not study_deck and current_user and decks %}
 <script nonce="{{ csp_nonce }}" src="{{ asset_url('study-picker.js') }}" fetchpriority="low" defer></script>
+{% endif %}
+{% if not study_deck and current_user and decks and not browse_mode %}
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('study-dropdown.js') }}" fetchpriority="low" defer></script>
 {% endif %}
 {% endblock %}

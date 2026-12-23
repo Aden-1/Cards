@@ -133,6 +133,22 @@ def _include_selected_quiz(items, selected_quiz):
     return [selected_quiz] + items[:-1]
 
 
+def _picker_decks(user_id):
+    """List every deck the learner can pick without loading card content."""
+    from .models import Deck, DeckCollaborator
+    from .services.core import _attach_deck_card_counts, _deck_query_with_card_counts
+
+    # Match collaborators with EXISTS so their rows never duplicate card counts.
+    collaborator_deck = db.select(DeckCollaborator.deck_id).where(
+        DeckCollaborator.deck_id == Deck.deck_id,
+        DeckCollaborator.user_id == user_id,
+    ).exists()
+    rows = _deck_query_with_card_counts().filter(
+        db.or_(Deck.owned_by == user_id, collaborator_deck),
+    ).order_by(Deck.deck_id.asc()).all()
+    return _attach_deck_card_counts(rows)
+
+
 def _master_round_state(deck_id, card_ids):
     """Load a compact seen-card bitset bound to the current deck graph."""
     fingerprint = hashlib.sha256(
@@ -2502,11 +2518,15 @@ def view(deck_slug=None):
     from services import get_deck_details, get_user_decks_page, study_deck_by_slug, study_payload
 
     browse_mode = _browse_mode() if not deck_slug else None
-    deck_page = get_user_decks_page(
-        user_id, _requested_page(),
-        LIBRARY_PAGE_SIZE if browse_mode else _requested_page_size(),
-    ) if user_id is not None else None
-    decks = deck_page['items'] if deck_page else []
+    deck_page = None
+    decks = []
+    if user_id is not None and not deck_slug:
+        if browse_mode:
+            deck_page = get_user_decks_page(user_id, _requested_page(), LIBRARY_PAGE_SIZE)
+            decks = deck_page['items']
+        else:
+            # The multi-select lists the complete permitted library without cards.
+            decks = _picker_decks(user_id)
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     # Unlisted links still require a token bound to the exact deck.
