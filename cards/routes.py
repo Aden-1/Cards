@@ -77,6 +77,16 @@ def _pagination_context(endpoint):
     return {'pagination_endpoint': endpoint, 'pagination_args': values}
 
 
+LIBRARY_PAGE_SIZE = 10
+
+
+def _browse_mode(allowed=('decks',), source=None):
+    """Return the requested visual-library mode for learning pickers."""
+    data = request.args if source is None else source
+    value = (data.get('browse') or '').strip().lower()
+    return value if value in allowed else None
+
+
 def _query_page(query, page, per_page):
     """Evaluate a bounded query page with one look-ahead row."""
     rows = query.limit(per_page + 1).offset((page - 1) * per_page).all()
@@ -2491,7 +2501,11 @@ def view(deck_slug=None):
     user_id = _current_user_id()
     from services import get_deck_details, get_user_decks_page, study_deck_by_slug, study_payload
 
-    deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
+    browse_mode = _browse_mode() if not deck_slug else None
+    deck_page = get_user_decks_page(
+        user_id, _requested_page(),
+        LIBRARY_PAGE_SIZE if browse_mode else _requested_page_size(),
+    ) if user_id is not None else None
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
@@ -2512,11 +2526,11 @@ def view(deck_slug=None):
         if deck_slug:
             abort(404)
         selected_deck_id = None
-    elif not deck_slug:
+    elif not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
     study_deck = None
-    if selected_deck_id:
+    if selected_deck_id and not browse_mode:
         study_deck = study_payload(selected_deck_record) if direct else get_deck_details(selected_deck_id)
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
@@ -2527,7 +2541,7 @@ def view(deck_slug=None):
         'view.html', suggested_decks=_guest_study_decks() if not user_id and not study_deck else [],
         user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
         selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned,
-        deck_page=deck_page,
+        deck_page=deck_page, browse_mode=browse_mode,
         **_pagination_context('view'),
     )
 
@@ -2552,14 +2566,18 @@ def match(deck_slug=None):
     user_id = user.user_id if user else None
     from services import match_payload, get_match_strategy_catalog, get_user_decks_page, normalize_match_strategy
 
-    deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size()) if user_id is not None else None
+    browse_mode = _browse_mode() if not deck_slug else None
+    deck_page = get_user_decks_page(
+        user_id, _requested_page(),
+        LIBRARY_PAGE_SIZE if browse_mode else _requested_page_size(),
+    ) if user_id is not None else None
     decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     selected_question_id = _int_value(request.args.get('selected_question'))
     error_message = request.args.get('error')
     selected_deck_record = _practice_selection(deck_slug, user_id)
-    if selected_deck_record and not deck_slug:
+    if selected_deck_record and not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
     selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
@@ -2568,7 +2586,7 @@ def match(deck_slug=None):
         request.args.get('strategy') or (user.match_strategy_preference if user else None),
         include_account_only=bool(user),
     )
-    match_deck = match_payload(user_id, selected_deck_record, selected_strategy) if selected_deck_id else None
+    match_deck = match_payload(user_id, selected_deck_record, selected_strategy) if selected_deck_id and not browse_mode else None
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
     return render_template(
@@ -2583,6 +2601,7 @@ def match(deck_slug=None):
         selected_strategy=selected_strategy,
         match_strategy_catalog=match_strategy_catalog,
         deck_page=deck_page,
+        browse_mode=browse_mode,
         **_pagination_context('match'),
     )
 
@@ -2592,7 +2611,12 @@ def reorder(deck_slug=None):
     user_id = _current_user_id()
     from services import get_deck_details, get_user_decks_page
 
-    deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size(), sortable_only=True) if user_id is not None else None
+    browse_mode = _browse_mode() if not deck_slug else None
+    deck_page = get_user_decks_page(
+        user_id, _requested_page(),
+        LIBRARY_PAGE_SIZE if browse_mode else _requested_page_size(),
+        sortable_only=True,
+    ) if user_id is not None else None
     sortable_decks = deck_page['items'] if deck_page else []
     deck_data = [_deck_summary_payload(deck, user_id) for deck in sortable_decks]
 
@@ -2602,12 +2626,12 @@ def reorder(deck_slug=None):
         if deck_slug:
             abort(404)
         selected_deck_id = None
-    elif not deck_slug:
+    elif not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
     deck_data = _include_selected_deck(deck_data, selected_deck_record if selected_deck_record and selected_deck_record.sortable else None, user_id)
 
     # Start each round with a shuffled card list.
-    reorder_deck = get_deck_details(selected_deck_id, shuffle_cards=True, shuffle_answers=False) if selected_deck_id else None
+    reorder_deck = get_deck_details(selected_deck_id, shuffle_cards=True, shuffle_answers=False) if selected_deck_id and not browse_mode else None
     selected_deck_is_owned = bool(selected_deck_record and selected_deck_record.owned_by == user_id)
 
     return render_template(
@@ -2618,6 +2642,7 @@ def reorder(deck_slug=None):
         selected_deck_id=selected_deck_id,
         selected_deck_is_owned=selected_deck_is_owned,
         deck_page=deck_page,
+        browse_mode=browse_mode,
         **_pagination_context('reorder'),
     )
 
@@ -2629,12 +2654,16 @@ def master(deck_slug=None):
 
     user = _current_user()
     user_id = user.user_id if user else None
-    deck_page = get_user_decks_page(user_id, _requested_page(), _requested_page_size())
+    browse_mode = _browse_mode() if not deck_slug else None
+    deck_page = get_user_decks_page(
+        user_id, _requested_page(),
+        LIBRARY_PAGE_SIZE if browse_mode else _requested_page_size(),
+    )
     decks = deck_page['items']
     deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     selected_deck_record = _practice_selection(deck_slug, user_id)
-    if selected_deck_record and not deck_slug:
+    if selected_deck_record and not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
     selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
     deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
@@ -2646,9 +2675,10 @@ def master(deck_slug=None):
     selected_strategy = normalize_mastery_strategy(
         requested_strategy or (user.mastery_strategy_preference if user else None),
         deck_sortable=bool(selected_deck_meta and selected_deck_meta['sortable'])
+        or (bool(browse_mode) and (requested_strategy or '').strip().lower() == 'linear')
     )
 
-    mastery_snapshot = mastery_payload(user_id, selected_deck_record, selected_strategy) if selected_deck_id else None
+    mastery_snapshot = mastery_payload(user_id, selected_deck_record, selected_strategy) if selected_deck_id and not browse_mode else None
     from models import ExamPlan
     today = datetime.now(timezone.utc).date()
     plan = db.session.get(ExamPlan, (user_id, selected_deck_id)) if selected_deck_id else None
@@ -2682,7 +2712,7 @@ def master(deck_slug=None):
             selected_master_card = next((card for card in mastery_snapshot['cards'] if card['card_id'] == unseen_ids[0]), None)
         else:
             selected_master_card = None
-    else:
+    elif not browse_mode:
         session.pop('master_seen_cards', None)
         session.pop('master_round_state', None)
 
@@ -2699,6 +2729,7 @@ def master(deck_slug=None):
         mastery_strategy_catalog=get_mastery_strategy_catalog(),
         due_reviews=get_due_review_cards(user_id, limit=5),
         deck_page=deck_page,
+        browse_mode=browse_mode,
         **_pagination_context('master'),
     )
 
@@ -4050,15 +4081,17 @@ def _quiz_launcher_context(source_data):
         or _int_value(request.args.get('page_size'))
         or 20
     )))
+    browse_mode = _browse_mode(('decks', 'quizzes'), source_data)
+    list_page_size = LIBRARY_PAGE_SIZE if browse_mode else page_size
     deck_page = (
-        get_user_decks_page(user_id, deck_page_number, page_size)
+        get_user_decks_page(user_id, deck_page_number, list_page_size)
         if user_id is not None else None
     )
     decks = deck_page['items'] if deck_page else []
     deck_data = [_quiz_launcher_deck_payload(deck, user_id) for deck in decks]
 
     quiz_page = get_accessible_custom_quizzes_page(
-        user_id, quiz_page_number, page_size,
+        user_id, quiz_page_number, list_page_size,
     ) if user_id is not None else None
     custom_quizzes = quiz_page['items'] if quiz_page else []
 
@@ -4112,10 +4145,11 @@ def _quiz_launcher_context(source_data):
     }, key=str.casefold)
     # Only carry list positions back to the picker, never a private link token.
     picker_args = {}
-    if deck_page_number > 1:
-        picker_args['deck_page'] = deck_page_number
-    if quiz_page_number > 1:
-        picker_args['quiz_page'] = quiz_page_number
+    if not browse_mode:
+        if deck_page_number > 1:
+            picker_args['deck_page'] = deck_page_number
+        if quiz_page_number > 1:
+            picker_args['quiz_page'] = quiz_page_number
     if page_size != 20:
         picker_args['page_size'] = page_size
     return {
@@ -4139,6 +4173,7 @@ def _quiz_launcher_context(source_data):
         ),
         'deck_page': deck_page,
         'quiz_page': quiz_page,
+        'browse_mode': browse_mode,
         'picker_args': picker_args,
         'picker_page_size': page_size,
         'available_question_pools': available_question_pools,
@@ -4162,9 +4197,9 @@ def quiz_route(deck_slug=None, quiz_slug=None):
     quiz_id = context['selected_custom_quiz_id']
     if (deck_slug and not deck_id) or (quiz_slug and not quiz_id):
         abort(404)
-    if not deck_slug and deck_id:
+    if not deck_slug and deck_id and not context['browse_mode']:
         return _practice_redirect(db.session.get(Deck, deck_id))
-    if not quiz_slug and quiz_id:
+    if not quiz_slug and quiz_id and not context['browse_mode']:
         return _practice_redirect(db.session.get(Quiz, quiz_id), 'quiz')
     return render_template(
         'quiz.html',

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
-{% from "_picker_visuals.html" import visual_deck_picker with context %}
+{% from "_picker_visuals.html" import deck_library with context %}
 
 {% block title %}Cards | Master{% endblock %}
 {% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
@@ -88,7 +88,10 @@
     </form>
 </details>
 {% else %}
-{# Before play: visible dropdown selection plus a collapsible visual deck picker. #}
+{# Before play: visible dropdown selection, or the separate visual deck library. #}
+{% if browse_mode %}
+{{ deck_library(decks, 'master', 'Start Mastery', selected_deck_id, selected_strategy, 'All decks', 'Choose a study deck for spaced repetition style review.', 'No decks available yet.', url_for('master', strategy=selected_strategy), pager=deck_page, pager_params={'browse': 'decks', 'strategy': selected_strategy, 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks', 'strategy': selected_strategy}, label='decks') }}
+{% else %}
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
     <div class="panel-header">
         <div>
@@ -118,11 +121,12 @@
         </div>
         <div class="deck-actions">
             <button class="btn-primary-surface" type="submit">Start Mastery</button>
+            <a class="btn-surface visual-picker-link" href="{{ url_for('master', browse='decks', strategy=selected_strategy) }}">View all decks</a>
         </div>
     </form>
     {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-    {{ visual_deck_picker(decks, 'master', selected_deck_id, selected_strategy) }}
 </section>
+{% endif %}
 {% endif %}
 {% if due_reviews %}
 {# Keep scheduled reviews in their own section, separate from the picker or game. #}

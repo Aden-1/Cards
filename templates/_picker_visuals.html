@@ -1,69 +1,163 @@
-{# Shared collapsible visual pickers used before a game or quiz starts. #}
-{% macro visual_deck_picker(decks, endpoint, selected_id=None, strategy=None) %}
-<details class="visual-picker mt-3">
-    <summary class="btn-surface visual-picker-toggle">Browse decks visually</summary>
+{# Shared visual picker libraries and pagination. Default pickers stay ordinary forms. #}
+
+{% macro preview_card(title, meta, start_url, action_label, selected=False, description=None) %}
+<article class="deck-card picker-preview{{ ' is-active' if selected else '' }}" data-picker-preview>
+    <div class="panel-header">
+        <div>
+            <h3 class="h4 mb-1 text-break">{{ title }}</h3>
+            <p class="small-muted mb-0">{{ meta }}</p>
+        </div>
+        {% if selected %}<span class="status-chip public">Selected</span>{% endif %}
+    </div>
+    {% if description %}<p class="muted-copy mb-0">{{ description }}</p>{% endif %}
+    <div class="deck-actions mt-auto">
+        <a class="btn-primary-surface" href="{{ start_url }}">{{ action_label }}</a>
+    </div>
+</article>
+{% endmacro %}
+
+{% macro library_pager(page, endpoint, params, label='Decks') %}
+{% if page and (page.has_prev or page.has_next) %}
+<nav class="toolbar-row mt-3" aria-label="{{ label }} pages">
+    {% if page.has_prev %}
+    <a class="btn-surface" href="{{ url_for(endpoint, page=page.prev_page, **params) }}" rel="prev" aria-label="Previous page of {{ label }}">&larr; Previous</a>
+    {% else %}
+    <span class="small-muted" aria-disabled="true">&larr; Previous</span>
+    {% endif %}
+    <span class="small-muted" aria-live="polite">Page {{ page.page }}</span>
+    {% if page.has_next %}
+    <a class="btn-surface" href="{{ url_for(endpoint, page=page.next_page, **params) }}" rel="next" aria-label="Next page of {{ label }}">Next &rarr;</a>
+    {% else %}
+    <span class="small-muted" aria-disabled="true">Next &rarr;</span>
+    {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# Shared visual deck library for Master, Match and Reorder. #}
+{% macro deck_library(decks, endpoint, action_label='Start', selected_id=None, strategy=None, title='All decks', subtitle='Choose a deck to start.', empty_message='No decks available yet.', back_url=None, other_url=None, other_label=None, pager=None, pager_params=None, label='Decks') %}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="pickerLibraryTitle">
+    <div class="panel-header">
+        <div>
+            <span class="page-kicker">Visual library</span>
+            <h2 class="h4 mt-1 mb-1" id="pickerLibraryTitle">{{ title }}</h2>
+            <p class="muted-copy mb-0">{{ subtitle }}</p>
+        </div>
+        {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
+    </div>
     {% if decks %}
-    <div class="picker-choices mt-2">
+    <div class="deck-grid stagger mt-3">
         {% for deck in decks %}
-        <a class="picker-choice{% if selected_id == deck.deck_id %} is-active{% endif %}"
-           href="{% if strategy %}{{ url_for(endpoint, deck_slug=deck.slug, strategy=strategy) }}{% else %}{{ url_for(endpoint, deck_slug=deck.slug) }}{% endif %}">
-            <span class="picker-choice-title">{{ deck.description }}</span>
-            <span class="picker-choice-meta">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</span>
-        </a>
+        {% set is_selected = selected_id == deck.deck_id %}
+        {% set linear_unsupported = endpoint == 'master' and strategy == 'linear' and not deck.sortable %}
+        {% set start_url = url_for(endpoint, deck_slug=deck.slug, strategy=strategy) if strategy and not linear_unsupported else url_for(endpoint, deck_slug=deck.slug) %}
+        {{ preview_card(deck.description, deck.card_count ~ ' card' ~ ('' if deck.card_count == 1 else 's'), start_url, action_label, is_selected, deck.detailed_description) }}
         {% endfor %}
     </div>
     {% else %}
-    <p class="small-muted mt-2 mb-0">No decks available on this page.</p>
+    <div class="empty-card mt-3">{{ empty_message }}</div>
     {% endif %}
-</details>
-    {% if strategy %}
-    {# Visual shortcuts should use the strategy selected above them. #}
-    <script nonce="{{ csp_nonce }}">
-    document.querySelector('select[name="strategy"]')?.addEventListener('change', event => {
-        for (const link of document.querySelectorAll('.picker-choice')) {
-            const url = new URL(link.href);
-            url.searchParams.set('strategy', event.target.value);
-            link.href = url.href;
-        }
-    });
-    </script>
-    {% endif %}
+    {% if other_url %}<p class="mt-3 mb-0"><a class="btn-surface" href="{{ other_url }}">{{ other_label }}</a></p>{% endif %}
+</section>
+{{ library_pager(pager, endpoint, pager_params or {}, label) }}
 {% endmacro %}
 
-{% macro quiz_visual_decks(decks, picker_args, selected_id=None) %}
-<details class="visual-picker mt-3">
-    <summary class="btn-surface visual-picker-toggle">Browse decks visually</summary>
+{# Study Cards visual library keeps multi-deck selection available across pages. #}
+{% macro study_deck_library(decks, selected_id=None, back_url=None, pager=None) %}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="studyLibraryTitle">
+    <div class="panel-header">
+        <div>
+            <span class="page-kicker">Visual library</span>
+            <h2 class="h4 mt-1 mb-1" id="studyLibraryTitle">All decks</h2>
+            <p class="muted-copy mb-0">Study multiple decks: select up to 20 decks for a multi-deck session (1,000 cards total).</p>
+        </div>
+        {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
+    </div>
     {% if decks %}
-    <div class="picker-choices mt-2">
+    <form id="studyPickerForm" method="get" action="{{ url_for('study_together') }}" class="section-stack mt-3" data-study-picker-key="{{ user_id or 'guest' }}">
+        <div class="study-picker-body">
+            <div class="deck-actions">
+                <button class="btn-primary-surface" type="submit" id="studyPickerStart">Start learning</button>
+                <span class="small-muted" id="studyPickerStatus" role="status">No decks selected</span>
+            </div>
+            <div class="deck-grid stagger mt-3">
+                {% for deck in decks %}
+                {% set is_selected = selected_id == deck.deck_id %}
+                <article class="deck-card study-picker-card picker-preview{{ ' is-active' if is_selected else '' }}" data-study-card data-picker-preview data-deck-slug="{{ deck.slug }}" data-study-url="{{ url_for('view', deck_slug=deck.slug) }}">
+                    <div class="panel-header">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeck{{ deck.deck_id }}" aria-label="Select {{ deck.description }}" {% if is_selected %}checked{% endif %}>
+                            <label class="form-check-label" for="studyDeck{{ deck.deck_id }}">Select</label>
+                        </div>
+                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
+                    </div>
+                    <div>
+                        <h3 class="h4 mb-1 text-break">{{ deck.description }}</h3>
+                        <p class="small-muted mb-0">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</p>
+                    </div>
+                    {% if deck.detailed_description %}<p class="muted-copy mb-0">{{ deck.detailed_description }}</p>{% endif %}
+                    <div class="deck-actions mt-auto">
+                        <a class="btn-surface" href="{{ url_for('view', deck_slug=deck.slug) }}">Study this deck</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <div data-study-selection-extras hidden></div>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-card mt-3">No decks available yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
+    {% endif %}
+</section>
+{{ library_pager(pager, 'view', {'browse': 'decks', 'deck_id': selected_id} if selected_id else {'browse': 'decks'}, 'Decks') }}
+{% endmacro %}
+
+{# Quiz deck source visual library. #}
+{% macro quiz_deck_library(decks, picker_args, selected_id=None, back_url=None, other_url=None, other_label=None, pager=None, pager_params=None) %}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="quizDeckLibraryTitle">
+    <div class="panel-header">
+        <div>
+            <span class="page-kicker">Visual library</span>
+            <h2 class="h4 mt-1 mb-1" id="quizDeckLibraryTitle">All decks</h2>
+            <p class="muted-copy mb-0">Choose a deck to generate a scored quiz.</p>
+        </div>
+        {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
+    </div>
+    {% if decks %}
+    <div class="deck-grid stagger mt-3">
         {% for deck in decks %}
-        <a class="picker-choice{% if selected_id == deck.deck_id %} is-active{% endif %}"
-           href="{{ url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args) }}">
-            <span class="picker-choice-title">{{ deck.description }}</span>
-            <span class="picker-choice-meta">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</span>
-        </a>
+        {{ preview_card(deck.description, deck.card_count ~ ' card' ~ ('' if deck.card_count == 1 else 's'), url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args), 'Start Deck Quiz', selected_id == deck.deck_id) }}
         {% endfor %}
     </div>
     {% else %}
-    <p class="small-muted mt-2 mb-0">No decks available on this page.</p>
+    <div class="empty-card mt-3">No decks available yet.</div>
     {% endif %}
-</details>
+    {% if other_url %}<p class="mt-3 mb-0"><a class="btn-surface" href="{{ other_url }}">{{ other_label }}</a></p>{% endif %}
+</section>
+{{ library_pager(pager, 'quiz', pager_params or {'browse': 'decks'}, 'decks') }}
 {% endmacro %}
 
-{% macro quiz_visual_quizzes(custom_quizzes, picker_args, selected_id=None) %}
-<details class="visual-picker mt-3">
-    <summary class="btn-surface visual-picker-toggle">Browse custom quizzes visually</summary>
+{# Custom quiz source visual library. #}
+{% macro quiz_quiz_library(custom_quizzes, picker_args, selected_id=None, back_url=None, other_url=None, other_label=None, pager=None, pager_params=None) %}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="quizSourceLibraryTitle">
+    <div class="panel-header">
+        <div>
+            <span class="page-kicker">Visual library</span>
+            <h2 class="h4 mt-1 mb-1" id="quizSourceLibraryTitle">All custom quizzes</h2>
+            <p class="muted-copy mb-0">Choose a saved custom quiz to start.</p>
+        </div>
+        {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
+    </div>
     {% if custom_quizzes %}
-    <div class="picker-choices mt-2">
+    <div class="deck-grid stagger mt-3">
         {% for cq in custom_quizzes %}
-        <a class="picker-choice{% if selected_id == cq.quiz_id %} is-active{% endif %}"
-           href="{{ url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args) }}">
-            <span class="picker-choice-title">{{ cq.title }}</span>
-            <span class="picker-choice-meta">{{ cq.question_count }} question{{ '' if cq.question_count == 1 else 's' }}</span>
-        </a>
+        {{ preview_card(cq.title, cq.question_count ~ ' question' ~ ('' if cq.question_count == 1 else 's'), url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args), 'Take Custom Quiz', selected_id == cq.quiz_id) }}
         {% endfor %}
     </div>
     {% else %}
-    <p class="small-muted mt-2 mb-0">No custom quizzes available on this page.</p>
+    <div class="empty-card mt-3">No custom quizzes available yet.</div>
     {% endif %}
-</details>
+    {% if other_url %}<p class="mt-3 mb-0"><a class="btn-surface" href="{{ other_url }}">{{ other_label }}</a></p>{% endif %}
+</section>
+{{ library_pager(pager, 'quiz', pager_params or {'browse': 'quizzes'}, 'custom quizzes') }}
 {% endmacro %}

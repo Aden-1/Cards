@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
-{% from "_picker_visuals.html" import visual_deck_picker with context %}
+{% from "_picker_visuals.html" import deck_library with context %}
 
 {% block title %}Cards | Match{% endblock %}
 {% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
@@ -84,17 +84,19 @@
 </details>
 {% endif %}
 {% else %}
-{# Before play: visible dropdown selection plus a collapsible visual deck picker. #}
+{# Before play: visible dropdown selection, or the separate visual deck library. #}
+{% if current_user and browse_mode %}
+{{ deck_library(decks, 'match', 'Start Match', selected_deck_id, selected_strategy, 'All decks', 'Choose a deck for the matching game.', 'No decks available yet.', url_for('match', strategy=selected_strategy), pager=deck_page, pager_params={'browse': 'decks', 'strategy': selected_strategy, 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks', 'strategy': selected_strategy}, label='decks') }}
+{% else %}
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
     <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div></div>
     {% if current_user and decks %}
     <form method="get" action="{{ url_for('match') }}" class="section-stack">
         <div><label class="form-label" for="deck_id">Deck</label><select class="form-select" id="deck_id" name="deck_id" required><option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>{% for deck in decks %}<option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}</select></div>
         <div><label class="form-label" for="matchStrategy">Strategy</label><select class="form-select" id="matchStrategy" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
-        <div class="deck-actions"><button class="btn-primary-surface" type="submit">Start Match</button></div>
+        <div class="deck-actions"><button class="btn-primary-surface" type="submit">Start Match</button><a class="btn-surface visual-picker-link" href="{{ url_for('match', browse='decks', strategy=selected_strategy) }}">View all decks</a></div>
     </form>
     {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-    {{ visual_deck_picker(decks, 'match', selected_deck_id, selected_strategy) }}
     {% elif not current_user %}
     <div class="section-stack">
         <div class="small-muted">Guests can still play with a public deck when they open it from the library.</div>
@@ -104,6 +106,7 @@
     <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
     {% endif %}
 </section>
+{% endif %}
 {% endif %}
 {% endblock %}
 
