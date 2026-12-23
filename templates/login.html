@@ -26,6 +26,7 @@
         <div class="alert alert-danger mb-0">{{ error }}</div>
         {% endif %}
         <form method="post" action="{{ url_for('login') }}" class="section-stack">
+            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <input type="hidden" name="next" value="{{ next or request.args.get('next', '') }}">
             <div>
                 <label class="form-label" for="username">Username</label>

@@ -4,7 +4,8 @@
 
 {% block content %}
 <section class="auth-grid fade-in">
-    <article class="hero-panel">
+    {# Keep the signup form first on phones; show the decorative hero on larger screens. #}
+    <article class="hero-panel d-none d-lg-block">
         <span class="page-kicker">Create Your Space</span>
         <h1 class="page-title">Create a Cards account</h1>
         <p class="page-description">Create an account to manage decks, publish public study sets, unlock mastery mode, and save custom quizzes.</p>

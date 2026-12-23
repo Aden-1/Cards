@@ -29,6 +29,7 @@
                 <h2 class="h3 mb-0">Login details</h2>
             </div>
             <form method="post" action="{{ url_for('account') }}" class="section-stack" data-ajax="page">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <div>
                     <label class="form-label" for="username">Username</label>
                     <input class="form-control" type="text" id="username" name="username" value="{{ user.username }}" minlength="3" maxlength="40" autocomplete="username" required>
@@ -173,6 +174,7 @@
                 <p class="muted-copy mb-0">This permanently deletes your account, decks, quizzes, and saved progress.</p>
             </div>
             <form method="post" action="{{ url_for('delete_account') }}" class="section-stack">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <div>
                     <label class="form-label" for="delete_current_password">Current Password</label>
                     <input class="form-control" type="password" id="delete_current_password" name="current_password" autocomplete="current-password" required>
