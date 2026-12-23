@@ -3524,3 +3524,50 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
     padding-bottom: 0.625rem;
   }
 }
+
+/* Homepage hero search: keep the icon submit inside the field, leaving room
+   for typed text and the browser's native clear control. */
+main[data-page="index"] .home-search {
+  position: relative;
+  display: block;
+}
+
+main[data-page="index"] .home-search .form-control {
+  width: 100%;
+  min-width: 0;
+  /* Reserve space so text and the native clear button stay clear of the icon. */
+  padding-right: 3.5rem;
+}
+
+main[data-page="index"] .home-search-submit {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 88%, white 12%);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--accent) 30%, var(--primary)));
+  color: var(--primary-ink);
+  cursor: pointer;
+  transform: translateY(-50%);
+  touch-action: manipulation;
+}
+
+main[data-page="index"] .home-search-submit:hover,
+main[data-page="index"] .home-search-submit:focus-visible {
+  background: color-mix(in srgb, var(--primary) 88%, var(--ink) 12%);
+}
+
+@media (max-width: 640px) {
+  main[data-page="index"] .home-search-submit {
+    right: 0.2rem;
+  }
+}
