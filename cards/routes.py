@@ -580,6 +580,7 @@ def _page_needs_csrf_token(user=None):
         'forgot_password',
         'reset_password',
         'verify_email',
+        'two_factor_challenge',
         'match',
         'reorder',
         'quiz',
