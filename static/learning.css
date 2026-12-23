@@ -87,3 +87,70 @@
 /* A selected preview stays visible in both color themes. */
 .study-picker-card { cursor: pointer; }
 .study-picker-card.is-active { border-color: var(--primary); }
+
+/* Mobile-only fixes for Study Cards picker and practice on narrow phones. */
+
+@media (max-width: 430px) {
+  /* Keep the multi-deck start controls reachable below the scrolling deck list. */
+  .study-picker-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .study-picker-body > .deck-grid {
+    margin-top: 0 !important;
+  }
+
+  .study-picker-body > .deck-actions {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 5;
+    gap: 0.35rem 0.6rem;
+    margin-top: 0.75rem;
+    /* Leave room for the fixed feedback launcher at the bottom right. */
+    padding: 0.55rem 4.25rem 0.55rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  .study-picker-body > .deck-actions > .small-muted {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  /* Keep long generated answer choices from forcing horizontal scroll. */
+  .study-response .btn-surface {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Stack picker pagination so the page links do not wrap unevenly. */
+  main[data-page="view"] nav[aria-label="Collection pages"] .toolbar-row {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  main[data-page="view"] nav[aria-label="Collection pages"] .toolbar-row > * {
+    width: 100%;
+    text-align: center;
+  }
+
+  main[data-page="view"] nav[aria-label="Collection pages"] .toolbar-row > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Keep Exit focus visible after the phone reader scrolls past the page top. */
+body.mobile-flashcards.practice-focus .focus-exit {
+  position: fixed;
+}
+
+/* Reserve the top of the reader for that fixed focus control. */
+body.mobile-flashcards.practice-focus .study-reader {
+  padding-top: max(3.5rem, calc(env(safe-area-inset-top) + 3.25rem));
+}

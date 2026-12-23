@@ -6,13 +6,26 @@
   const status = document.getElementById('studyPickerStatus');
   const maxDecks = 20;
   const boxes = Array.from(form.querySelectorAll('input[name="deck"]'));
+  const pickerBody = form.querySelector('.study-picker-body');
+  const pickerActions = pickerBody?.querySelector(':scope > .deck-actions');
+  const pickerGrid = pickerBody?.querySelector(':scope > .deck-grid');
+  const narrowPicker = window.matchMedia('(max-width: 430px)');
+
+  // Match DOM and visual order so the sticky mobile action follows the cards for keyboard users.
+  function syncPickerActionOrder() {
+    if (!pickerBody || !pickerActions || !pickerGrid) return;
+    if (narrowPicker.matches) pickerBody.appendChild(pickerActions);
+    else pickerBody.insertBefore(pickerActions, pickerGrid);
+  }
+  narrowPicker.addEventListener('change', syncPickerActionOrder);
+  syncPickerActionOrder();
 
   function selectedBoxes() {
     return boxes.filter(box => box.checked);
   }
 
   function setStatus(message) {
-    if (status) status.textContent = message;
+    if (status && status.textContent !== message) status.textContent = message;
   }
 
   function updateSelection() {
@@ -67,5 +80,7 @@
     }
   });
 
+  // Sync highlights and status if a phone browser restores form state on Back.
+  window.addEventListener('pageshow', updateSelection);
   updateSelection();
 })();

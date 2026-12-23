@@ -25,7 +25,7 @@
     {% endfor %}
     {% endif %}
 </section>
-<p class="mt-4 text-center"><a class="btn-surface" href="{{ url_for('login', next=request.path) }}">Log in to see your decks</a></p>
+<p class="mt-4 text-center"><a class="btn-surface d-inline-flex align-items-center" href="{{ url_for('login', next=request.path) }}">Log in to see your decks</a></p>
 {% else %}
 <section class="{{ 'visually-hidden' if study_deck else 'page-intro' }}">
     <span class="page-kicker">Adaptive Session</span>
@@ -181,42 +181,44 @@
     <form id="studyPickerForm" method="get" action="{{ url_for('study_together') }}" class="section-stack">
         <details class="visual-picker">
             <summary class="btn-surface visual-picker-toggle">Browse your decks &middot; Study multiple decks</summary>
-            <p class="small-muted mt-3">Choose up to 20 decks and 1,000 cards.</p>
-            <div class="deck-actions">
-                <button class="btn-primary-surface" type="submit" id="studyPickerStart">Start learning</button>
-                <span class="small-muted" id="studyPickerStatus" role="status"></span>
-            </div>
-            <div class="deck-grid stagger mt-3">
-                {% for deck in decks %}
-                <article class="deck-card study-picker-card" data-study-card>
-                    <div class="panel-header">
-                        <div class="form-check mb-0">
-                            <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}"
-                                   id="studyDeck{{ deck.deck_id }}"
-                                   aria-label="Select {{ deck.description }}">
-                            <label class="form-check-label" for="studyDeck{{ deck.deck_id }}">Select</label>
+            <div class="study-picker-body">
+                <p class="small-muted mt-3">Choose up to 20 decks and 1,000 cards.</p>
+                <div class="deck-actions">
+                    <button class="btn-primary-surface" type="submit" id="studyPickerStart">Start learning</button>
+                    <span class="small-muted" id="studyPickerStatus" role="status"></span>
+                </div>
+                <div class="deck-grid stagger mt-3">
+                    {% for deck in decks %}
+                    <article class="deck-card study-picker-card" data-study-card>
+                        <div class="panel-header">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}"
+                                       id="studyDeck{{ deck.deck_id }}"
+                                       aria-label="Select {{ deck.description }}">
+                                <label class="form-check-label" for="studyDeck{{ deck.deck_id }}">Select</label>
+                            </div>
+                            <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
                         </div>
-                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
-                    </div>
-                    <div>
-                        <h3 class="h4 mb-1 text-break">{{ deck.description }}</h3>
-                        <p class="small-muted mb-0">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</p>
-                    </div>
-                    {% if deck.detailed_description %}
-                    <p class="muted-copy mb-0">{{ deck.detailed_description }}</p>
-                    {% endif %}
-                    {% if deck.tags %}
-                    <div class="card-rail">
-                        {% for tag in deck.tags.split(',') %}
-                        {% if tag.strip() %}<span class="tag-chip">{{ tag.strip() }}</span>{% endif %}
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                    <div class="deck-actions mt-auto">
-                        <a class="btn-surface" href="{{ url_for('view', deck_slug=deck.slug) }}">Study this deck</a>
-                    </div>
-                </article>
-                {% endfor %}
+                        <div>
+                            <h3 class="h4 mb-1 text-break">{{ deck.description }}</h3>
+                            <p class="small-muted mb-0">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</p>
+                        </div>
+                        {% if deck.detailed_description %}
+                        <p class="muted-copy mb-0">{{ deck.detailed_description }}</p>
+                        {% endif %}
+                        {% if deck.tags %}
+                        <div class="card-rail">
+                            {% for tag in deck.tags.split(',') %}
+                            {% if tag.strip() %}<span class="tag-chip">{{ tag.strip() }}</span>{% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="deck-actions mt-auto">
+                            <a class="btn-surface" href="{{ url_for('view', deck_slug=deck.slug) }}">Study this deck</a>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
             </div>
         </details>
     </form>
