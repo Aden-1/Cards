@@ -3,6 +3,10 @@
 
 {% block title %}Cards | Collections{% endblock %}
 
+{% block head %}
+<link href="{{ asset_url('collection-picker.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 {# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
@@ -25,7 +29,8 @@
         {% if collections %}
         <div class="card-rail">
             {% for collection in collections %}
-            <a class="tag-chip {{ 'active' if selected_collection and selected_collection.collection_id == collection.collection_id else '' }}" href="{{ url_for('collections', collection_id=collection.collection_id) }}">{{ collection.title }} · {{ collection.entries|length }}</a>
+            {% set is_selected = selected_collection and selected_collection.collection_id == collection.collection_id %}
+            <a class="tag-chip{{ ' active' if is_selected else '' }}" href="{{ url_for('collections', collection_id=collection.collection_id) }}"{% if is_selected %} aria-current="true"{% endif %}>{{ collection.title }} · {{ collection.entries|length }}</a>
             {% endfor %}
         </div>
         {{ controls(pagination, pagination_endpoint, pagination_args) }}
