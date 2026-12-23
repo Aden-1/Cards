@@ -3,18 +3,8 @@
 {% block title %}Cards | Log In{% endblock %}
 
 {% block content %}
-{# Keep the sign-in fields above the fold on smaller screens. #}
+{# Render the form before the hero so the task stays above the fold when the grid stacks. #}
 <section class="auth-grid fade-in">
-    <article class="hero-panel d-none d-lg-block">
-        <span class="page-kicker">Welcome Back</span>
-        <h1 class="page-title">Log in to Cards</h1>
-        <p class="page-description">Access your decks, public copies, mastery progress, and quiz editor from the redesigned workspace.</p>
-        <ul class="auth-hero-list">
-            <li>Resume focused review from the study view.</li>
-            <li>Manage deck publishing, tags, and card edits.</li>
-            <li>Jump straight into mastery rounds and quiz practice.</li>
-        </ul>
-    </article>
     <article class="auth-card">
         <div>
             <span class="page-kicker">Account Access</span>
@@ -23,7 +13,7 @@
             <p class="muted-copy mb-0">Use your account credentials to continue.</p>
         </div>
         {% if error %}
-        <div class="alert alert-danger mb-0">{{ error }}</div>
+        <div class="alert alert-danger mb-0" role="alert">{{ error }}</div>
         {% endif %}
         <form method="post" action="{{ url_for('login') }}" class="section-stack">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
@@ -44,6 +34,16 @@
                 <a class="auth-help-link text-decoration-none" href="{{ url_for('forgot_password') }}">Forgot your password?</a>
             </div>
         </form>
+    </article>
+    <article class="hero-panel d-none d-lg-block">
+        <span class="page-kicker">Welcome Back</span>
+        <h1 class="page-title">Log in to Cards</h1>
+        <p class="page-description">Access your decks, public copies, mastery progress, and quiz editor from the redesigned workspace.</p>
+        <ul class="auth-hero-list">
+            <li>Resume focused review from the study view.</li>
+            <li>Manage deck publishing, tags, and card edits.</li>
+            <li>Jump straight into mastery rounds and quiz practice.</li>
+        </ul>
     </article>
 </section>
 {% endblock %}

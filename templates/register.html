@@ -4,29 +4,22 @@
 
 {% block content %}
 <section class="auth-grid fade-in">
-    {# Keep the signup form first on phones; show the decorative hero on larger screens. #}
-    <article class="hero-panel d-none d-lg-block">
-        <span class="page-kicker">Create Your Space</span>
-        <h1 class="page-title">Create a Cards account</h1>
-        <p class="page-description">Create an account to manage decks, publish public study sets, unlock mastery mode, and save custom quizzes.</p>
-        <ul class="auth-hero-list">
-            <li>Own private and public decks from one studio.</li>
-            <li>Turn strong public content into reusable copies.</li>
-            <li>Track mastery progress across repeated review rounds.</li>
-        </ul>
-    </article>
+    {# Keep the form first so it stays above the fold; show the decorative hero alongside on wide screens. #}
     <article class="auth-card">
         {# Render only the current step. Account inputs stay off the age screen. #}
         {% set age_group = session.get('signup_age_group') %}
         {% if registration_disabled %}
-        <h2 class="h3">Registration is temporarily closed</h2>
-        <p>{{ error }}</p>
+        <h1 class="h3 d-lg-none">Registration is temporarily closed</h1>
+        <h2 class="h3 d-none d-lg-block">Registration is temporarily closed</h2>
+        <p role="alert">{{ error }}</p>
         <a class="auth-help-link" href="{{ url_for('login') }}">Log in to an existing account</a>
         {% elif age_group == 'under13' %}
-        <h2 class="h3">Registration unavailable</h2>
+        <h1 class="h3 d-lg-none">Registration unavailable</h1>
+        <h2 class="h3 d-none d-lg-block">Registration unavailable</h2>
         <p role="alert">{{ error }}</p>
         <a class="auth-help-link" href="{{ url_for('policy_privacy') }}">Read our Privacy Policy</a>
         {% elif age_group not in ('minor', 'adult') %}
+        <h1 class="h3 mb-2 d-lg-none">Create a Cards account</h1>
         <form method="post" action="{{ url_for('register') }}" class="section-stack">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <fieldset class="section-stack">
@@ -51,11 +44,12 @@
         {% else %}
         <div>
             <span class="page-kicker">Join</span>
-            <h2 class="h3 mb-2">Create Account</h2>
+            <h1 class="h3 mb-2 d-lg-none">Create Account</h1>
+            <h2 class="h3 mb-2 d-none d-lg-block">Create Account</h2>
             <p class="muted-copy mb-0">Create an account now, and add a recovery email whenever you are ready.</p>
         </div>
         {% if error %}
-        <div class="alert alert-danger mb-0">{{ error }}</div>
+        <div class="alert alert-danger mb-0" role="alert">{{ error }}</div>
         {% endif %}
         <form method="post" action="{{ url_for('register') }}" class="section-stack">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
@@ -95,6 +89,16 @@
             </div>
         </form>
         {% endif %}
+    </article>
+    <article class="hero-panel d-none d-lg-block">
+        <span class="page-kicker">Create Your Space</span>
+        <h1 class="page-title">Create a Cards account</h1>
+        <p class="page-description">Create an account to manage decks, publish public study sets, unlock mastery mode, and save custom quizzes.</p>
+        <ul class="auth-hero-list">
+            <li>Own private and public decks from one studio.</li>
+            <li>Turn strong public content into reusable copies.</li>
+            <li>Track mastery progress across repeated review rounds.</li>
+        </ul>
     </article>
 </section>
 {% endblock %}
