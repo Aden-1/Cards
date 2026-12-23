@@ -3302,3 +3302,78 @@ details[open] .study-switch { list-style-type: disclosure-open; margin-bottom: .
     grid-column: 1 / -1;
   }
 }
+
+/* Mobile-only fixes for the auth screens (login, register, account,
+   email verification, password reset, and 2FA challenge). */
+@media (max-width: 640px) {
+  /* Put the form before the decorative hero so the task starts near the top. */
+  .auth-grid > .auth-card {
+    order: -1;
+  }
+
+  /* Stack primary/secondary actions full-width for easy thumb taps. */
+  .auth-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .auth-actions > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    text-align: center;
+  }
+
+  /* Center standalone action buttons and make resend/verify actions easier to hit. */
+  .auth-card > :is(.btn-surface, .btn-primary-surface, .btn-danger-surface),
+  .auth-card form.mt-3 > .btn-surface,
+  .auth-card div > form > .btn-surface {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .auth-card form.mt-3 > .btn-surface,
+  .auth-card div > form > .btn-surface {
+    width: 100%;
+  }
+
+  /* Keep long emails, errors, and recovery/TOTP codes inside narrow cards. */
+  .auth-card,
+  main[data-page="account"] .page-intro,
+  .account-layout {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .account-layout code,
+  [data-recovery-codes] code {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .auth-card .form-control {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Give standalone help links and checkbox/radio rows a comfortable tap area. */
+  .auth-help-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .auth-card .form-check {
+    min-height: 44px;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+}

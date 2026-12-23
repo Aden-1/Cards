@@ -20,11 +20,11 @@
         {% if registration_disabled %}
         <h2 class="h3">Registration is temporarily closed</h2>
         <p>{{ error }}</p>
-        <a href="{{ url_for('login') }}">Log in to an existing account</a>
+        <a class="auth-help-link" href="{{ url_for('login') }}">Log in to an existing account</a>
         {% elif age_group == 'under13' %}
         <h2 class="h3">Registration unavailable</h2>
         <p role="alert">{{ error }}</p>
-        <a href="{{ url_for('policy_privacy') }}">Read our Privacy Policy</a>
+        <a class="auth-help-link" href="{{ url_for('policy_privacy') }}">Read our Privacy Policy</a>
         {% elif age_group not in ('minor', 'adult') %}
         <form method="post" action="{{ url_for('register') }}" class="section-stack">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">

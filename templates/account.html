@@ -14,7 +14,7 @@
     {% if recovery_codes %}
     <div class="alert alert-warning mb-0" data-recovery-codes>
         <strong>Save these recovery codes now.</strong> Each works once and will only be shown here.
-        <div class="row row-cols-2 row-cols-md-4 g-2 mt-1">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-2 mt-1">
             {% for recovery_code in recovery_codes %}<code class="col">{{ recovery_code }}</code>{% endfor %}
         </div>
     </div>
@@ -84,7 +84,7 @@
                 {% if user.email_verified_at %}
                 <p class="muted-copy mb-0">{{ user.email }} is verified.</p>
                 {% elif not user.email %}
-                <a href="#email">Add a recovery email</a>
+                <a class="auth-help-link" href="#email">Add a recovery email</a>
                 {% elif config.PASSWORD_RESET_EMAILS_ENABLED %}
                 <p class="muted-copy mb-2">Verify {{ user.email }} to enable email 2FA.</p>
                 <form method="post" action="{{ url_for('resend_email_verification') }}" data-ajax="page">
