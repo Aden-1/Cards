@@ -1,0 +1,112 @@
+/* Collection description/tags and the synced preview/study picker. */
+.collection-meta {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.collection-meta-row {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.collection-meta dt {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.collection-preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.collection-preview-item > .public-card,
+.collection-preview-item > .deck-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.collection-preview-item.is-selected > .public-card,
+.collection-preview-item.is-selected > .deck-card {
+  border-color: color-mix(in srgb, var(--primary) 70%, white 10%);
+  box-shadow: 0 20px 46px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.collection-preview-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.collection-preview-select.form-check {
+  padding-left: 0.65rem;
+}
+
+.collection-preview-select .form-check-input {
+  margin: 0;
+}
+
+.collection-preview-item.is-selected .collection-preview-select {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--line));
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--ink);
+}
+
+.collection-study-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.collection-study-decks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.collection-study-decks .form-check {
+  margin: 0;
+  padding-left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.collection-study-decks .form-check-input {
+  flex: none;
+  float: none;
+  margin: 0.2rem 0 0;
+}
+
+.collection-study-actions {
+  justify-content: space-between;
+}
+
+.collection-study-actions [data-collection-start]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (max-width: 575.98px) {
+  .collection-study-actions {
+    align-items: stretch;
+  }
+
+  .collection-study-actions [data-collection-start] {
+    width: 100%;
+  }
+}

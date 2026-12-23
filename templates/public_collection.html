@@ -3,42 +3,109 @@
 
 {% block title %}Cards | {{ collection.title }}{% endblock %}
 
+{% block head %}
+<link href="{{ asset_url('collection-picker.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 <section class="page-intro">
     <span class="page-kicker">{{ 'Private Collection Preview' if not collection.is_public else 'Public Collection' }}</span>
     <h1 class="page-title">{{ collection.title }}</h1>
-    <p class="page-description">{{ collection.description or 'An ordered collection of study decks.' }}</p>
-    <p class="small-muted">Curated by <a href="{{ url_for('creator_profile', username=collection.owner.username) }}">{{ collection.owner.username }}</a></p>
+    <dl class="collection-meta mb-0">
+        <div class="collection-meta-row">
+            <dt class="small-muted fw-bold">Description</dt>
+            <dd class="page-description mb-0">{{ collection.description or 'An ordered collection of study decks.' }}</dd>
+        </div>
+        <div class="collection-meta-row">
+            <dt class="small-muted fw-bold">Tags</dt>
+            <dd class="mb-0">
+                {% if collection.tags %}
+                <div class="card-rail">
+                    {% for tag in collection.tags.split(',') %}
+                    {% if tag.strip() %}<a class="tag-chip" href="{{ url_for('search', q=tag.strip()) }}">{{ tag.strip() }}</a>{% endif %}
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="small-muted">No tags</span>
+                {% endif %}
+            </dd>
+        </div>
+    </dl>
+    <p class="small-muted mb-0">Curated by <a href="{{ url_for('creator_profile', username=collection.owner.username) }}">{{ collection.owner.username }}</a></p>
 </section>
 
-<section class="surface p-4 p-lg-5 fade-in">
-    <div class="panel-header mb-4">
-        <div><h2 class="h3 mb-1">Decks</h2><p class="muted-copy mb-0">{{ entries|length }} visible deck{{ '' if entries|length == 1 else 's' }}</p></div>
-        {% if is_owner %}<a class="btn-surface" href="{{ url_for('collections', collection_id=collection.collection_id) }}">Manage Collection</a>{% endif %}
-    </div>
-    {% if entries|length > 1 %}
-    {% with choices=entries|map(attribute='deck')|list %}{% include "_study_together.html" %}{% endwith %}
-    {% endif %}
+<div class="section-stack" data-collection-picker>
     {% if entries %}
-    <div class="deck-grid stagger">
-        {% for entry in entries %}
-        {% if entry.deck.is_public %}
-        {{ public_deck_preview(entry.deck, deck_preview_state.get(entry.deck_id, {})) }}
-        {% else %}
-        <article class="deck-card">
-            <div class="panel-header"><span class="score-chip">{{ entry.position }}</span><span class="status-chip {{ 'public' if entry.deck.is_public else 'private' }}">{{ 'Public' if entry.deck.is_public else 'Private' }}</span></div>
-            <h3 class="h4 mb-0">{{ entry.deck.description }}</h3>
-            <p class="muted-copy mb-0">{{ entry.deck.detailed_description or 'Study deck' }}</p>
-            <div class="deck-actions mt-auto">
-                {% if entry.deck.is_public %}<a class="btn-primary-surface" href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(entry.deck)) }}">View Deck</a>{% else %}<a class="btn-primary-surface" href="{{ url_for('view', deck_slug=entry.deck.slug) }}">Study</a>{% endif %}
-                <a class="btn-surface" href="{{ url_for('match', deck_slug=entry.deck.slug) }}">Match</a>
+    {# Keep the expandable chooser in its own study section, separate from deck previews. #}
+    <section class="surface p-4 p-lg-5 fade-in" aria-labelledby="collectionStudyTitle">
+        <div class="panel-header mb-3">
+            <div>
+                <h2 class="h3 mb-1" id="collectionStudyTitle">Study</h2>
+                <p class="muted-copy mb-0">Pick one or more decks and start learning.</p>
             </div>
-        </article>
-        {% endif %}
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-card">This collection has no visible decks.</div>
+        </div>
+        <form action="{{ url_for('study_together') }}" method="get" class="collection-study-form" data-collection-study-form>
+            <details class="detail-panel collection-study-chooser">
+                <summary class="btn-surface dropdown-toggle">Study multiple decks</summary>
+                <fieldset class="collection-study-decks section-stack mt-3">
+                    <legend class="form-label mb-0">Decks to study</legend>
+                    <p class="small-muted mb-0">Choose 1 to 20 decks, up to 1,000 cards. You can shuffle the cards in Study options.</p>
+                    {% for entry in entries %}
+                    <label class="form-check text-break" for="studyDeck{{ entry.deck_id }}">
+                        <input class="form-check-input" type="checkbox" id="studyDeck{{ entry.deck_id }}" name="deck" value="{{ entry.deck.slug }}" data-study-url="{{ url_for('view', deck_slug=entry.deck.slug) }}">
+                        <span class="form-check-label">{{ entry.deck.description }}</span>
+                    </label>
+                    {% endfor %}
+                </fieldset>
+            </details>
+            <div class="toolbar-row collection-study-actions mt-3">
+                <button class="btn-primary-surface" type="submit" data-collection-start aria-describedby="collectionStudyStatus">Start learning</button>
+                <p class="small-muted mb-0" id="collectionStudyStatus" aria-live="polite" data-collection-study-status>Select one or more decks to start learning.</p>
+            </div>
+        </form>
+    </section>
     {% endif %}
-</section>
+
+    <section class="surface p-4 p-lg-5 fade-in" aria-labelledby="collectionDecksTitle">
+        <div class="panel-header mb-4">
+            <div>
+                <h2 class="h3 mb-1" id="collectionDecksTitle">Decks</h2>
+                <p class="muted-copy mb-0">{{ entries|length }} visible deck{{ '' if entries|length == 1 else 's' }}</p>
+            </div>
+            {% if is_owner %}<a class="btn-surface" href="{{ url_for('collections', collection_id=collection.collection_id) }}">Manage Collection</a>{% endif %}
+        </div>
+        {% if entries %}
+        <div class="deck-grid stagger">
+            {% for entry in entries %}
+            <div class="collection-preview-item" data-collection-preview="{{ entry.deck.slug }}">
+                {% if entry.deck.is_public %}
+                {{ public_deck_preview(entry.deck, deck_preview_state.get(entry.deck_id, {})) }}
+                {% else %}
+                <article class="deck-card">
+                    <div class="panel-header"><span class="score-chip">{{ entry.position }}</span><span class="status-chip {{ 'public' if entry.deck.is_public else 'private' }}">{{ 'Public' if entry.deck.is_public else 'Private' }}</span></div>
+                    <h3 class="h4 mb-0">{{ entry.deck.description }}</h3>
+                    <p class="muted-copy mb-0">{{ entry.deck.detailed_description or 'Study deck' }}</p>
+                    <div class="deck-actions mt-auto">
+                        {% if entry.deck.is_public %}<a class="btn-primary-surface" href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(entry.deck)) }}">View Deck</a>{% else %}<a class="btn-primary-surface" href="{{ url_for('view', deck_slug=entry.deck.slug) }}">Study</a>{% endif %}
+                        <a class="btn-surface" href="{{ url_for('match', deck_slug=entry.deck.slug) }}">Match</a>
+                    </div>
+                </article>
+                {% endif %}
+                {# This checkbox mirrors the matching chooser checkbox for keyboard and touch users. #}
+                <label class="collection-preview-select form-check" for="previewDeck{{ entry.deck_id }}">
+                    <input class="form-check-input" type="checkbox" id="previewDeck{{ entry.deck_id }}" data-collection-preview-toggle value="{{ entry.deck.slug }}" aria-label="Select {{ entry.deck.description }} for study">
+                    <span class="form-check-label">Select for study</span>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-card">This collection has no visible decks.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('collection-picker.js') }}" fetchpriority="low" defer></script>
 {% endblock %}

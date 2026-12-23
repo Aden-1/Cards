@@ -299,6 +299,7 @@ class SharingAndUrlTests(CardsTestCase):
             data={
                 'title': 'Exam Preparation',
                 'description': 'An ordered review plan.',
+                'tags': 'History, Finals',
                 'is_public': 'yes',
             },
             headers=self.csrf(),
@@ -355,6 +356,7 @@ class SharingAndUrlTests(CardsTestCase):
 
         manager = self.client.get(f'/collections?collection_id={collection_id}')
         self.assertEqual(manager.status_code, 200)
+        self.assertIn(b'value="History, Finals"', manager.data)
         self.assertIn(b'Owned Private', manager.data)
         self.assertIn(b'External Public', manager.data)
 
@@ -369,6 +371,9 @@ class SharingAndUrlTests(CardsTestCase):
         self.assertIn(b'Owned Public', public_page.data)
         self.assertIn(b'External Public', public_page.data)
         self.assertNotIn(b'Owned Private', public_page.data)
+        self.assertIn(b'>Finals</a>', public_page.data)
+        self.assertIn(b'data-collection-start', public_page.data)
+        self.assertEqual(public_page.data.count(b'data-collection-preview-toggle'), 2)
         self.assertIn(b'Exam Preparation', self.client.get('/creators/collection-owner').data)
 
         self.user_session('collection-intruder')
