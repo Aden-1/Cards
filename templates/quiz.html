@@ -150,6 +150,12 @@
             <div class="feedback mt-3 small-muted" hidden></div>
         </article>
         {% endfor %}
+        {# Keep one page of ten questions visible; the pager stays at the bottom. #}
+        <nav id="quizPager" class="toolbar-row mt-3" aria-label="Quiz pages" hidden>
+            <button id="quizPrevPage" class="btn-surface" type="button" aria-label="Previous page"><span aria-hidden="true">←</span> Previous</button>
+            <p id="quizPageStatus" class="small-muted mb-0" role="status" aria-live="polite">Page 1 of 1</p>
+            <button id="quizNextPage" class="btn-surface" type="button" aria-label="Next page">Next <span aria-hidden="true">→</span></button>
+        </nav>
         <div id="quizScore" role="status"></div>
         <p id="quizSaveStatus" class="small-muted" role="status" aria-live="polite"></p>
         <p id="quizError" class="small-muted" role="alert" hidden></p>

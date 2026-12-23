@@ -2,8 +2,10 @@
   const config = window.quizConfig;
   if (!config) { return; }
 
+  const PAGE_SIZE = 10;
   const draftKey = `cards-quiz-draft:${config.attemptToken}`;
   const deadlineMs = config.deadlineAt ? Date.parse(config.deadlineAt) : null;
+  let currentPage = 0;
   let quizFinalized = false;
   let submissionPending = false;
   let expiryRequested = false;
@@ -33,6 +35,52 @@
       const typed = question.querySelector('.typed-answer');
       if (typed) { typed.value = selected[0] || ''; }
     });
+  }
+
+  function quizQuestions() {
+    return Array.from(document.querySelectorAll('.quiz-question'));
+  }
+
+  function renderPage() {
+    const questions = quizQuestions();
+    const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+    currentPage = Math.min(Math.max(currentPage, 0), totalPages - 1);
+    // Hide only other pages: every question and answer stays in the DOM.
+    questions.forEach((question, index) => {
+      question.hidden = Math.floor(index / PAGE_SIZE) !== currentPage;
+    });
+    const pager = document.getElementById('quizPager');
+    const previous = document.getElementById('quizPrevPage');
+    const next = document.getElementById('quizNextPage');
+    const status = document.getElementById('quizPageStatus');
+    if (!pager || !previous || !next || !status) { return; }
+    pager.hidden = totalPages <= 1;
+    previous.disabled = currentPage === 0;
+    next.disabled = currentPage === totalPages - 1;
+    status.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+  }
+
+  function changePage(delta) {
+    const questions = quizQuestions();
+    const totalPages = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+    const targetPage = currentPage + delta;
+    if (targetPage < 0 || targetPage >= totalPages) { return; }
+    currentPage = targetPage;
+    renderPage();
+    // Bring the first question on the new page into view without moving focus.
+    const firstQuestion = questions[currentPage * PAGE_SIZE];
+    if (firstQuestion && typeof firstQuestion.scrollIntoView === 'function') {
+      firstQuestion.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  // Wire the bottom pager once so active attempts and results both navigate.
+  function setupPager() {
+    const previous = document.getElementById('quizPrevPage');
+    const next = document.getElementById('quizNextPage');
+    if (previous) { previous.addEventListener('click', () => changePage(-1)); }
+    if (next) { next.addEventListener('click', () => changePage(1)); }
+    renderPage();
   }
 
   function saveLocalDraft() {
@@ -92,6 +140,7 @@
     clearLocalDraft();
     clearError();
     setSaveStatus('Quiz complete.');
+    // Keep the pager active so feedback on every page stays reachable.
     disableAnswers();
     const banner = document.createElement('div');
     banner.className = 'quiz-score-banner';
@@ -249,6 +298,8 @@
     try { draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null'); } catch (_error) { /* Use server snapshot. */ }
     restoreAnswers(draft && typeof draft === 'object' && !Array.isArray(draft)
       ? draft : config.initialAnswers);
+    // Set up paging before rendering a recovered result so its later pages stay reachable.
+    setupPager();
     if (config.initialResult) {
       renderResult(config.initialResult);
       return;
