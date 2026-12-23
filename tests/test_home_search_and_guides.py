@@ -61,3 +61,29 @@ class HomeHeroSearchAndGuidesTests(CardsTestCase):
 
         # Keep the browser's native search clear control available.
         self.assertNotIn('home-search .form-control::-webkit-search-cancel-button', APP_CSS)
+
+    def test_guides_use_roomier_scoped_spacing_and_full_width_targets(self):
+        page = self.client.get('/guides').get_data(as_text=True)
+        self.assertIn('<div class="section-stack guide-sections">', page)
+        details_tags = re.findall(r'<details[^>]*>', page)
+        self.assertTrue(details_tags)
+        for tag in details_tags:
+            self.assertIn('guide-item', tag)
+            self.assertNotIn('py-2', tag)
+
+        sections_rule = self.rule('main[data-page="guides"] .guide-sections {')
+        self.assertIn('gap: 1.5rem;', sections_rule)
+        item_rule = self.rule('main[data-page="guides"] .guide-item {')
+        self.assertIn('width: 100%;', item_rule)
+        self.assertIn('padding: 0.75rem 0.35rem;', item_rule)
+        summary_rule = self.rule('main[data-page="guides"] details > summary {')
+        self.assertIn('width: 100%;', summary_rule)
+        self.assertIn('min-height: 44px;', summary_rule)
+
+        mobile_css = (ROOT / 'static' / 'mobile-controls.css').read_text(encoding='utf-8')
+        self.assertIn('main details > summary', mobile_css)
+        self.assertIn('min-height: 44px;', self.rule_mobile(mobile_css))
+
+    def rule_mobile(self, css):
+        start = css.index('main details > summary')
+        return css[start:css.index('}', start)]

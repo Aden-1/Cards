@@ -1559,13 +1559,6 @@ summary::-webkit-details-marker {
 }
 
 /* Give every Guide disclosure an obvious arrow that turns when opened. */
-main[data-page="guides"] details > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 main[data-page="guides"] details > summary::after {
   content: "";
   flex: 0 0 auto;
@@ -3566,7 +3559,55 @@ main[data-page="index"] .home-search-submit:focus-visible {
   background: color-mix(in srgb, var(--primary) 88%, var(--ink) 12%);
 }
 
+/* Guides: separate sections and disclosure rows while keeping full-width,
+   rounded controls easy to tap on desktop and mobile. */
+main[data-page="guides"] .guide-sections {
+  gap: 1.5rem;
+}
+
+main[data-page="guides"] .guide-item {
+  width: 100%;
+  padding: 0.75rem 0.35rem;
+}
+
+main[data-page="guides"] .guide-item[open] {
+  padding-bottom: 1rem;
+}
+
+main[data-page="guides"] details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding-block: 0.45rem;
+}
+
+main[data-page="guides"] .guide-item > .btn-primary-surface,
+main[data-page="guides"] .guide-item > .btn-surface {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 @media (max-width: 640px) {
+  main[data-page="guides"] .guide-sections {
+    gap: 1.25rem;
+  }
+
+  main[data-page="guides"] .guide-item > :not(summary) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  main[data-page="guides"] .guide-item > .btn-primary-surface,
+  main[data-page="guides"] .guide-item > .btn-surface {
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+  }
+
   main[data-page="index"] .home-search-submit {
     right: 0.2rem;
   }

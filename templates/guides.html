@@ -10,43 +10,43 @@
     </nav>
 </section>
 
-<div class="section-stack">
+<div class="section-stack guide-sections">
     <section class="surface p-4" id="import">
         <h2 class="h3">Import flashcards</h2>
         <p>Choose where your deck is stored. You only need the questions and answers. Import material you own or have permission to use.</p>
 
         {# Native disclosures keep the instructions usable without JavaScript. #}
-        <details class="border-bottom py-2">
+        <details class="guide-item border-bottom">
             <summary class="fw-semibold">Quizlet &mdash; flashcard deck</summary>
             <p class="mt-2">On the Quizlet website, open a set you created. Choose <strong>More</strong> then <strong>Export</strong>. Use a tab between each term and definition and a new line between cards. Copy the text to paste into Cards. Copied sets cannot be exported.</p>
             <a href="https://help.quizlet.com/hc/en-us/articles/360034345672-Exporting-your-sets">Quizlet export instructions</a>
         </details>
-        <details class="border-bottom py-2">
+        <details class="guide-item border-bottom">
             <summary class="fw-semibold">Knowt &mdash; flashcard deck</summary>
             <p class="mt-2">In <strong>Materials</strong>, open the three-dot menu for your flashcards. Choose <strong>Export as PDF</strong> and save the PDF. Cards cannot read PDFs directly. Copy or type each question into column A of a spreadsheet and its answer into column B. Save as UTF-8 CSV.</p>
             <a href="https://help.knowt.com/en/articles/10714472-how-can-i-export-my-flashcards">Knowt export instructions</a>
         </details>
-        <details class="border-bottom py-2">
+        <details class="guide-item border-bottom">
             <summary class="fw-semibold">Anki &mdash; flashcard deck</summary>
             <p class="mt-2">In Anki on desktop, open <strong>File</strong> then <strong>Export</strong>. Choose <strong>Notes in Plain Text</strong> and select your deck. Turn off HTML and tags if offered. Remove any export settings at the top starting with #. Keep the front and back fields separated by a tab. Upload the TXT file. Anki packages (.apkg) cannot be imported.</p>
             <a href="https://docs.ankiweb.net/exporting.html">Anki export instructions</a>
         </details>
-        <details class="border-bottom py-2">
+        <details class="guide-item border-bottom">
             <summary class="fw-semibold">Brainscape &mdash; flashcard deck</summary>
             <p class="mt-2">With Brainscape Pro, open the deck options and export a backup. Open it in a spreadsheet. Copy the question and answer columns into a new sheet, leaving out media and other fields. Save as UTF-8 CSV.</p>
             <a href="https://brainscape.zendesk.com/hc/en-us/articles/115002383872-How-can-I-export-a-backup-of-my-flashcards">Brainscape backup instructions</a>
         </details>
-        <details class="border-bottom py-2">
+        <details class="guide-item border-bottom">
             <summary class="fw-semibold">RemNote &mdash; flashcard deck</summary>
             <p class="mt-2">Export the document as text or Markdown. Remove headings, bullets and notes you do not want to study. Split each flashcard into two spreadsheet cells, with the prompt in column A and its answer in column B. Save as UTF-8 CSV.</p>
             <a href="https://help.remnote.com/en/articles/7898019-exporting-and-printing-notes">RemNote export instructions</a>
         </details>
 
-        <details class="py-2">
+        <details class="guide-item">
             <summary class="fw-semibold">CSV, TXT or spreadsheet &mdash; flashcard deck</summary>
             <p class="mt-2">Put questions in column A and answers in column B. Copy both columns or save a UTF-8 CSV or tab-separated TXT file.</p>
         </details>
-        <details class="border-top py-2">
+        <details class="guide-item border-top">
             <summary class="fw-semibold">Preview and save your import in Cards</summary>
             <h3 class="h5 mt-4">Check your rows</h3>
             <p>Use one row per card. You can also copy two columns directly from a spreadsheet. Here is a CSV example without headings.</p>
@@ -65,7 +65,7 @@
 
     <section class="surface p-4" id="getting-started">
         <h2 class="h3">Getting Started</h2>
-        <details class="border-bottom py-2" id="create">
+        <details class="guide-item border-bottom" id="create">
             <summary class="fw-semibold mb-2">Create a deck from scratch</summary>
             <ol>
                 <li>Open <strong>Manage &gt; Decks</strong> and start a new deck. Enter a deck name and optionally add a description and tags.</li>
@@ -75,7 +75,7 @@
             <a class="btn-surface" href="{{ url_for('edit', action='new') if current_user else url_for('login', next=url_for('edit', action='new')) }}">{{ 'Create a deck' if current_user else 'Sign in to create a deck' }}</a>
         </details>
 
-        <details class="border-bottom py-2" id="collections">
+        <details class="guide-item border-bottom" id="collections">
             <summary class="fw-semibold mb-2">Create a collection</summary>
             <p>A collection groups decks in the order you want to study them. For example, put a vocabulary deck and a grammar deck together for your Spanish exam.</p>
             <ol>
@@ -88,7 +88,7 @@
         </details>
 
         {# Study mode, quiz, and exam steps use the labels shown in their templates. #}
-        <details class="border-bottom py-2" id="create-a-quiz">
+        <details class="guide-item border-bottom" id="create-a-quiz">
             <summary class="fw-semibold mb-2">Create a quiz</summary>
             <ol>
                 <li>Go to <strong>Manage &gt; Quizzes</strong> and start a new quiz.</li>
@@ -100,7 +100,7 @@
             <a class="btn-surface" href="{{ url_for('edit_quiz_route', action='new') if current_user else url_for('login', next=url_for('edit_quiz_route', action='new')) }}">{{ 'Create a quiz' if current_user else 'Sign in to create a quiz' }}</a>
         </details>
 
-        <details class="border-bottom py-2" id="study-with-flashcards">
+        <details class="guide-item border-bottom" id="study-with-flashcards">
             <summary class="fw-semibold mb-2">Study with flashcards</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
@@ -111,7 +111,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="type-answers">
+        <details class="guide-item border-bottom" id="type-answers">
             <summary class="fw-semibold mb-2">Type answers</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
@@ -121,7 +121,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="multiple-choice">
+        <details class="guide-item border-bottom" id="multiple-choice">
             <summary class="fw-semibold mb-2">Multiple choice</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
@@ -131,7 +131,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="true-or-false">
+        <details class="guide-item border-bottom" id="true-or-false">
             <summary class="fw-semibold mb-2">True or false</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
@@ -141,7 +141,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="speed-round">
+        <details class="guide-item border-bottom" id="speed-round">
             <summary class="fw-semibold mb-2">Speed round</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Study Cards</strong>.</li>
@@ -152,7 +152,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="master-deck-mastery">
+        <details class="guide-item border-bottom" id="master-deck-mastery">
             <summary class="fw-semibold mb-2">Master a deck</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Master Deck</strong>.</li>
@@ -162,7 +162,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="matching-game">
+        <details class="guide-item border-bottom" id="matching-game">
             <summary class="fw-semibold mb-2">Matching Game</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Matching Game</strong>.</li>
@@ -172,7 +172,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="reorder-game">
+        <details class="guide-item border-bottom" id="reorder-game">
             <summary class="fw-semibold mb-2">Reorder Game</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Reorder Game</strong>. Only sorted decks (with <strong>Keep in order</strong> enabled) are available.</li>
@@ -182,7 +182,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="take-a-quiz">
+        <details class="guide-item border-bottom" id="take-a-quiz">
             <summary class="fw-semibold mb-2">Take a quiz</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Take a Quiz</strong>.</li>
@@ -192,7 +192,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="review-queue">
+        <details class="guide-item border-bottom" id="review-queue">
             <summary class="fw-semibold mb-2">Review Queue</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Review Queue</strong> to see due cards from across your decks.</li>
@@ -201,7 +201,7 @@
             </ol>
         </details>
 
-        <details class="border-bottom py-2" id="exam-plan-and-mock-exam">
+        <details class="guide-item border-bottom" id="exam-plan-and-mock-exam">
             <summary class="fw-semibold mb-2">Plan for an exam and start a mock exam</summary>
             <ol>
                 <li>Go to <strong>Learn &gt; Master Deck</strong>, choose a <strong>Deck</strong>, and select <strong>Start Mastery</strong>.</li>
