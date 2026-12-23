@@ -11,7 +11,7 @@ COMMON = {'id', 'type', 'title', 'description'}
 FIELDS = {
     'deck': COMMON | {'tags', 'sortable', 'featured', 'cards'},
     'quiz': COMMON | {'tags', 'questions'},
-    'collection': COMMON | {'decks'},
+    'collection': COMMON | {'decks', 'tags'},
 }
 
 
@@ -100,17 +100,17 @@ def _parse(item):
     title = _text(item.get('title'))
     description = _text(item['description']) if item.get('description') is not None else None
     result = dict(id=key, type=kind, title=title, description=description)
+    tags = item.get('tags', [])
+    if not isinstance(tags, list) or any(',' in _text(tag) for tag in tags):
+        raise ValueError('Supply tags as a list of individual names.')
+    result['tags'] = ', '.join(tag.strip() for tag in tags) or None
     if kind == 'collection':
-        core._validate_collection_metadata(title, description)
+        core._validate_collection_metadata(title, description, result['tags'])
         decks = [_text(entry) for entry in _items(item, 'decks', core.MAX_COLLECTION_DECKS)]
         if len(set(decks)) != len(decks):
             raise ValueError('Repeated deck in collection.')
         return dict(result, decks=decks)
 
-    tags = item.get('tags', [])
-    if not isinstance(tags, list) or any(',' in _text(tag) for tag in tags):
-        raise ValueError('Supply tags as a list of individual names.')
-    result['tags'] = ', '.join(tag.strip() for tag in tags) or None
     if kind == 'deck':
         core._validate_deck_metadata(title, description, result['tags'])
         return dict(result, cards=_cards(item), sortable=_flag(item, 'sortable'), featured=_flag(item, 'featured'))

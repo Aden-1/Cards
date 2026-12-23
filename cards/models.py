@@ -204,6 +204,8 @@ class CuratedCollection(db.Model):
     owned_by = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), nullable=False, index=True)
     title = db.Column(db.String(120), nullable=False)
     description = db.Column(db.String(500), nullable=True)
+    # Match the optional comma-separated tags used by decks and quizzes.
+    tags = db.Column(db.String(255), nullable=True)
     is_public = db.Column(db.Boolean, nullable=False, default=False, server_default=db.text('false'))
     created_at = db.Column(db.DateTime, nullable=False, server_default=func.now())
     owner = db.relationship('User')

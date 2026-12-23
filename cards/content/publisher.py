@@ -41,7 +41,7 @@ def _collection(owner_id, item):
     if len(ids) != len(item['decks']):
         raise ValueError('One or more deck IDs are missing, private or suspended.')
     collection = CuratedCollection(
-        owned_by=owner_id, title=item['title'], description=item['description'], is_public=True
+        owned_by=owner_id, title=item['title'], description=item['description'], tags=item['tags'], is_public=True
     )
     collection.entries = [
         CuratedCollectionDeck(deck_id=ids[key], position=index)

@@ -2121,7 +2121,7 @@ def create_collection_route():
     try:
         collection = create_curated_collection(
             _current_user_id(), data.get('title'), data.get('description'),
-            _as_bool(data.get('is_public')),
+            _as_bool(data.get('is_public')), tags=data.get('tags'),
         )
     except ValueError as exc:
         return redirect(url_for('collections', action='new', notice=str(exc), level='error'))
@@ -2140,7 +2140,7 @@ def edit_collection_route():
     try:
         collection = edit_curated_collection(
             collection_id, _current_user_id(), data.get('title'), data.get('description'),
-            _as_bool(data.get('is_public')),
+            _as_bool(data.get('is_public')), tags=data.get('tags'),
         )
     except ValueError as exc:
         return redirect(url_for(

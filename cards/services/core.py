@@ -177,18 +177,19 @@ def _validate_quiz_metadata(title, description=None, tags=None):
     )
 
 
-def _validate_collection_metadata(title, description=None):
+def _validate_collection_metadata(title, description=None, tags=None):
     return (
         _validate_text_length('Collection title', title, 120, required=True),
         _validate_text_length('Collection description', description, 500),
+        _validate_text_length('Tags', tags, MAX_DECK_TAGS_LENGTH),
     )
 
 
-def create_curated_collection(user_id, title, description=None, is_public=False):
-    title, description = _validate_collection_metadata(title, description)
+def create_curated_collection(user_id, title, description=None, is_public=False, tags=None):
+    title, description, tags = _validate_collection_metadata(title, description, tags)
     collection = CuratedCollection(
         owned_by=user_id,
-        title=title,
+        title=title, tags=tags or None,
         description=description or None,
         is_public=bool(is_public),
     )
@@ -197,14 +198,15 @@ def create_curated_collection(user_id, title, description=None, is_public=False)
     return collection
 
 
-def edit_curated_collection(collection_id, user_id, title, description=None, is_public=False):
+def edit_curated_collection(collection_id, user_id, title, description=None, is_public=False, tags=None):
     collection = CuratedCollection.query.filter_by(
         collection_id=collection_id, owned_by=user_id,
     ).first()
     if not collection:
         return None
-    title, description = _validate_collection_metadata(title, description)
+    title, description, tags = _validate_collection_metadata(title, description, tags)
     collection.title = title
+    collection.tags = tags or None
     collection.description = description or None
     collection.is_public = bool(is_public)
     db.session.commit()
