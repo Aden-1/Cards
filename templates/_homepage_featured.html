@@ -15,7 +15,32 @@
         <div class="deck-grid stagger mt-4" id="featured{{ section|title }}">
             {% for item in items %}
                 {% if section == 'decks' %}
-                    {{ public_deck_preview(item, deck_preview_state.get(item.deck_id, {})) }}
+                    {# Share the standard preview, replacing only its action row. #}
+                    {% set deck_path = url_for('public_deck_detail', deck_slug=item.slug) %}
+                    {% set master_path = url_for('master', deck_slug=item.slug) %}
+                    {% call public_deck_preview(item, deck_preview_state.get(item.deck_id, {})) %}
+                        <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+                            <a class="btn-primary-surface" href="{{ deck_path }}">View</a>
+                            <a class="btn-surface" href="{{ url_for('view', deck_slug=item.slug) }}">Study</a>
+                            <a class="btn-surface" href="{{ url_for('match', deck_slug=item.slug) }}">Match</a>
+                            {% if item.sortable %}
+                            <a class="btn-surface" href="{{ url_for('reorder', deck_slug=item.slug) }}">Reorder</a>
+                            {% endif %}
+                            <a class="btn-surface" href="{{ url_for('quiz', deck_slug=item.slug) }}">Take Quiz</a>
+                            {% if current_user %}
+                            <a class="btn-surface" href="{{ master_path }}">Master</a>
+                            {% else %}
+                            {# Keep the guest action last and point sign-in back to this deck's mastery page. #}
+                            <a class="btn-surface" href="{{ url_for('login', next=master_path) }}" title="Log in to master this deck" aria-label="Master (log in required)">
+                                <svg class="me-1 align-middle" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <rect x="5" y="11" width="14" height="10" rx="2"/>
+                                    <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+                                </svg>
+                                Master
+                            </a>
+                            {% endif %}
+                        </div>
+                    {% endcall %}
                 {% else %}
                     {% set quiz = section == 'quizzes' %}
                     {% set path = url_for('public_quiz_detail', quiz_slug=item.slug) if quiz else url_for('public_collection', collection_slug=item.slug) %}
@@ -42,10 +67,10 @@
                         <div class="public-deck-preview-row public-deck-preview-description">
                             <p class="muted-copy mb-0">{{ item.description or 'No description has been added yet.' }}</p>
                         </div>
-                        <div class="public-deck-preview-row public-deck-preview-actions">
+                        <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
                             {% if quiz %}
-                                <a class="btn-primary-surface" href="{{ url_for('quiz', quiz_slug=item.slug) }}">Take Quiz</a>
-                                <a class="btn-surface" href="{{ path }}">Preview</a>
+                                <a class="btn-primary-surface" href="{{ path }}">View</a>
+                                <a class="btn-surface" href="{{ url_for('quiz', quiz_slug=item.slug) }}">Take Quiz</a>
                             {% else %}
                                 <a class="btn-primary-surface" href="{{ path }}">View Collection</a>
                             {% endif %}

@@ -62,6 +62,9 @@
         <p class="muted-copy mb-0">{{ deck.detailed_description or 'No description has been added for this deck.' }}</p>
     </div>
 
+    {% if caller is defined %}
+    {{ caller() }}
+    {% else %}
     <div class="public-deck-preview-row public-deck-preview-actions">
         <a class="btn-primary-surface" href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(deck)) }}">View</a>
         <a class="btn-surface" href="{{ url_for('match', deck_slug=deck_url_slug(deck)) }}">Match</a>
@@ -75,5 +78,6 @@
         <a class="btn-surface" href="{{ url_for('login', next=request.full_path) }}">Copy Deck</a>
         {% endif %}
     </div>
+    {% endif %}
 </article>
 {% endmacro %}

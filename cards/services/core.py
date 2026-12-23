@@ -2061,10 +2061,11 @@ def _homepage_previews(selection, user_id):
     active = db.select(User.user_id).where(User.is_active)
     # All branches use the same columns so UNION ALL can return one small result.
     card_count, ratings, average, favorite = _preview_columns(user_id)
+    # Include reorder eligibility in the existing query, without fetching each deck.
     decks = db.select(
         db.literal('deck').label('kind'), Deck.deck_id.label('item_id'), Deck.slug,
         Deck.description.label('title'), Deck.detailed_description.label('summary'),
-        card_count.label('size'), ratings.label('ratings'), average.label('average'), favorite.label('saved'),
+        card_count.label('size'), ratings.label('ratings'), average.label('average'), favorite.label('saved'), Deck.sortable.label('sortable'),
     ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).where(
         Deck.deck_id.in_(selection['decks']), Deck.is_public, Deck.is_featured, ~Deck.is_suspended,
         Deck.owned_by.in_(active),
@@ -2078,7 +2079,7 @@ def _homepage_previews(selection, user_id):
     questions = db.select(func.count()).where(QuizQuestion.quiz_id == Quiz.quiz_id).scalar_subquery()
     quizzes = db.select(
         db.literal('quiz'), Quiz.quiz_id, Quiz.slug, Quiz.title, func.substr(Quiz.description, 1, 180),
-        questions, func.count(QuizRating.user_id), func.avg(QuizRating.rating), saved,
+        questions, func.count(QuizRating.user_id), func.avg(QuizRating.rating), saved, db.literal(False),
     ).outerjoin(QuizRating, QuizRating.quiz_id == Quiz.quiz_id).where(
         Quiz.quiz_id.in_(selection['quizzes']), Quiz.is_public, ~Quiz.is_suspended, Quiz.owned_by.in_(active),
     ).group_by(Quiz.quiz_id)
@@ -2087,7 +2088,7 @@ def _homepage_previews(selection, user_id):
     collections = db.select(
         db.literal('collection'), CuratedCollection.collection_id, CuratedCollection.slug,
         CuratedCollection.title, func.substr(CuratedCollection.description, 1, 180),
-        deck_count, db.null(), db.null(), db.null(),
+        deck_count, db.null(), db.null(), db.null(), db.literal(False),
     ).where(
         CuratedCollection.collection_id.in_(selection['collections']),
         CuratedCollection.is_public, CuratedCollection.owned_by.in_(active),
@@ -2095,7 +2096,7 @@ def _homepage_previews(selection, user_id):
     # Resolve tag spelling through a currently visible deck, even for a cached tag.
     tags = db.select(
         db.literal('tag'), db.null(), DeckTag.tag_normalized, func.min(DeckTag.tag_display),
-        db.null(), db.null(), db.null(), db.null(), db.null(),
+        db.null(), db.null(), db.null(), db.null(), db.null(), db.literal(False),
     ).join_from(DeckTag, Deck).where(
         DeckTag.tag_normalized.in_(selection['tags'].keys()), Deck.is_public, ~Deck.is_suspended,
         Deck.owned_by.in_(active),
@@ -2127,7 +2128,7 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
             decks[row.item_id] = {
                 'deck_id': row.item_id, 'slug': row.slug, 'description': row.title,
                 'detailed_description': row.summary, 'card_count': previews[row.item_id]['card_count'],
-                'is_featured': True,
+                'is_featured': True, 'sortable': row.sortable,
             }
         elif row.size:
             # An empty quiz or collection can disappear between cache refreshes.
