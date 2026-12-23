@@ -126,7 +126,7 @@
     {% if decks %}
     <div class="deck-grid stagger mt-3">
         {% for deck in decks %}
-        {{ preview_card(deck.description, deck.card_count ~ ' card' ~ ('' if deck.card_count == 1 else 's'), url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args), 'Start Deck Quiz', selected_id == deck.deck_id) }}
+        {{ preview_card(deck.description, deck.card_count ~ ' card' ~ ('' if deck.card_count == 1 else 's'), url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args), 'Start deck quiz', selected_id == deck.deck_id) }}
         {% endfor %}
     </div>
     {% else %}
@@ -151,7 +151,7 @@
     {% if custom_quizzes %}
     <div class="deck-grid stagger mt-3">
         {% for cq in custom_quizzes %}
-        {{ preview_card(cq.title, cq.question_count ~ ' question' ~ ('' if cq.question_count == 1 else 's'), url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args), 'Take Custom Quiz', selected_id == cq.quiz_id) }}
+        {{ preview_card(cq.title, cq.question_count ~ ' question' ~ ('' if cq.question_count == 1 else 's'), url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args), 'Start quiz', selected_id == cq.quiz_id) }}
         {% endfor %}
     </div>
     {% else %}

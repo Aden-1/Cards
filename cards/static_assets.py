@@ -85,7 +85,7 @@ def prepare_static_assets(app):
         # Only transform our own styles and scripts. Leave vendor files intact.
         if filename == 'app.css':
             source = rcssmin.cssmin(source.decode('utf-8')).encode('utf-8')
-        elif filename in {'app.js', 'practice.js', 'quiz.js'}:
+        elif filename in {'app.js', 'practice.js', 'quiz.js', 'quiz-launcher.js'}:
             source = rjsmin.jsmin(source.decode('utf-8')).encode('utf-8')
         version = sha256(source).hexdigest()[:16]
         # Keep compressed bytes outside the public directory. No build tools

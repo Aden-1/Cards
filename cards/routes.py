@@ -4434,7 +4434,12 @@ def remove_quiz_collaborator_route():
 
 
 def start_quiz_route():
-    from services import create_quiz_attempt, generate_quiz_data, get_quiz_attempt_state
+    from services import (
+        create_quiz_attempt,
+        generate_quiz_data,
+        get_quiz_attempt_state,
+        is_valid_quiz_time_limit,
+    )
 
     context = _quiz_launcher_context(_request_data())
     if not context['selected_source']:
@@ -4457,14 +4462,16 @@ def start_quiz_route():
     if len(retry_question_ids) > current_app.config['MAX_QUIZ_QUESTIONS']:
         retry_question_ids = []
     question_count = _int_value(data.get('question_count'))
-    time_limit_seconds = _int_value(data.get('time_limit_seconds'))
-    if str(data.get('time_limit_seconds') or '').strip() in ('', '0'):
+    raw_time_limit = str(data.get('time_limit_seconds') or '').strip()
+    if raw_time_limit in ('', '0'):
         time_limit_seconds = None
-    if time_limit_seconds not in (None, 300, 600, 1200, 1800):
-        return render_template(
-            'quiz.html', **context, quiz_data=None, attempt_token=None,
-            quiz_error='Choose one of the available time limits.',
-        ), 400
+    else:
+        time_limit_seconds = _int_value(raw_time_limit)
+        if not is_valid_quiz_time_limit(time_limit_seconds):
+            return render_template(
+                'quiz.html', **context, quiz_data=None, attempt_token=None,
+                quiz_error='Choose a timer from 1 to 30 minutes in 1-minute steps.',
+            ), 400
 
     if context['selected_deck_id']:
         quiz_questions = generate_quiz_data(

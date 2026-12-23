@@ -86,10 +86,23 @@ MAX_IMPORT_ANSWERS_PER_CARD = 10
 MAX_QUIZ_OPTIONS_PER_QUESTION = 5
 MAX_QUIZ_POOL_LENGTH = 80
 MAX_QUIZ_EXPLANATION_LENGTH = 5000
+# Timed quizzes accept whole minutes between 1 and 30 minutes.
+QUIZ_TIME_LIMIT_MIN_SECONDS = 60
+QUIZ_TIME_LIMIT_MAX_SECONDS = 1800
+QUIZ_TIME_LIMIT_STEP_SECONDS = 60
 MAX_IMPORT_RAW_TEXT_BYTES = 2 * 1024 * 1024
 MAX_COLLECTION_DECKS = 100
 MAX_BULK_CARD_ACTION = 100
 ORDER_MUTATION_RETRIES = 3
+
+
+def is_valid_quiz_time_limit(seconds):
+    """Return whether a timed quiz length is an allowed whole-minute value."""
+    return (
+        isinstance(seconds, int)
+        and QUIZ_TIME_LIMIT_MIN_SECONDS <= seconds <= QUIZ_TIME_LIMIT_MAX_SECONDS
+        and seconds % QUIZ_TIME_LIMIT_STEP_SECONDS == 0
+    )
 
 
 def _commit_domain_error(message):
@@ -3785,11 +3798,15 @@ def create_quiz_attempt(
 
     if time_limit_seconds is not None:
         try:
+            if isinstance(time_limit_seconds, bool) or (
+                isinstance(time_limit_seconds, float) and not time_limit_seconds.is_integer()
+            ):
+                raise ValueError
             time_limit_seconds = int(time_limit_seconds)
         except (TypeError, ValueError) as exc:
             raise ValueError('Time limit must be a whole number of seconds.') from exc
-        if time_limit_seconds not in (300, 600, 1200, 1800):
-            raise ValueError('Choose a supported time limit.')
+        if not is_valid_quiz_time_limit(time_limit_seconds):
+            raise ValueError('Time limit must be 1 to 30 minutes in 1-minute steps.')
     if source_type is not None:
         if source_type not in ('deck', 'custom') or not source_id or not source_title:
             raise ValueError('Quiz source metadata is invalid.')

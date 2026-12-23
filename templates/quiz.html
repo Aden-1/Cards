@@ -13,6 +13,48 @@
     {% endif %}
 {% endmacro %}
 
+{# Keep the question count label explicit and explain that an empty field uses all questions. #}
+{% macro question_count_field(field_id) %}
+<div class="quiz-launch-field">
+    <label class="form-label" for="{{ field_id }}">Number of questions</label>
+    <input class="form-control" id="{{ field_id }}" name="question_count" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="All" aria-describedby="{{ field_id }}_help">
+    <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_help">Leave blank to use all available questions.</p>
+</div>
+{% endmacro %}
+
+{# Timer keeps the seconds contract; JS enhances it with minute steppers, native input is the fallback. #}
+{% macro timer_field(field_id) %}
+<fieldset class="quiz-launch-field quiz-timer" data-quiz-timer data-min-minutes="1" data-max-minutes="30">
+    <legend class="form-label">Timer</legend>
+    <div class="quiz-timer-native" data-timer-fallback>
+        <input class="form-control" id="{{ field_id }}" name="time_limit_seconds" type="number" min="0" max="1800" step="60" value="0" inputmode="numeric" aria-label="Timer in seconds (0 means untimed)" aria-describedby="{{ field_id }}_native_help">
+        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_native_help">Seconds in 1-minute steps; 0 means untimed (60–1800 seconds).</p>
+    </div>
+    <div class="quiz-timer-enhanced" data-timer-enhanced hidden>
+        <div class="quiz-timer-controls" role="group" aria-label="Timer length" aria-describedby="{{ field_id }}_help">
+            <button class="btn-surface quiz-timer-step" type="button" data-timer-step="-1" aria-label="Decrease timer by 1 minute">−</button>
+            <output class="quiz-timer-output" data-timer-display aria-live="polite">No timer</output>
+            <button class="btn-surface quiz-timer-step" type="button" data-timer-step="1" aria-label="Increase timer by 1 minute">+</button>
+        </div>
+        <input type="hidden" value="0" data-timer-seconds>
+        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_help">Use − or + to change by 1 minute. 0 means untimed; timed quizzes run 1–30 minutes.</p>
+    </div>
+</fieldset>
+{% endmacro %}
+
+{# Show the question pool only when this quiz actually has pools to filter by. #}
+{% macro question_pool_filter(field_id, pools) %}
+{% if pools %}
+<details class="quiz-optional-filter">
+    <summary>Filter by question pool (optional)</summary>
+    <p class="small-muted quiz-launch-help mt-2 mb-2">Narrow this quiz to one pool. Leave blank to use questions from every pool.</p>
+    <label class="form-label" for="{{ field_id }}">Question pool</label>
+    <input class="form-control" id="{{ field_id }}" name="question_pool" list="{{ field_id }}_pools" placeholder="e.g., Chapter 3">
+    <datalist id="{{ field_id }}_pools">{% for pool in pools %}<option value="{{ pool }}">{% endfor %}</datalist>
+</details>
+{% endif %}
+{% endmacro %}
+
 {% block title %}Cards | Quiz{% endblock %}
 {% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
 
@@ -31,19 +73,22 @@
     <h1 class="page-title">{{ selected_source_title }}</h1>
 </section>
 <section class="surface p-3 p-md-4 fade-in mb-3">
-
     <h2 class="h3 mb-2">{% if selected_question_count %}{{ selected_question_count }} question{{ '' if selected_question_count == 1 else 's' }}{% else %}Ready to start?{% endif %}</h2>
-    <p class="muted-copy">Choose a timer or work at your own pace.</p>
+    <p class="muted-copy">Set a timer or work at your own pace.</p>
     <form method="post" action="{{ url_for('start_quiz') }}" class="section-stack">
             {% for field, value in picker_args.items() %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endfor %}
         <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
         <input type="hidden" name="quiz_source" value="{{ selected_source }}">
         {% if quiz_share_token %}<input type="hidden" name="quiz_share_token" value="{{ quiz_share_token }}">{% endif %}
-        {% if selected_custom_quiz_id %}
-            <div><label class="form-label" for="custom_question_pool">Question pool <span class="small-muted">(optional)</span></label><input class="form-control" id="custom_question_pool" name="question_pool" list="questionPools" placeholder="e.g., Chapter 3">{% if available_question_pools %}<datalist id="questionPools">{% for pool in available_question_pools %}<option value="{{ pool }}">{% endfor %}</datalist>{% endif %}</div>
-        {% endif %}
-        <label class="form-label" for="ready_time_limit">Timer</label><select class="form-select" id="ready_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select>
-        <button class="btn-primary-surface" type="submit">Start Quiz</button>
+        <div class="quiz-limits">
+            {{ question_count_field('ready_question_count') }}
+            {{ timer_field('ready_time_limit') }}
+        </div>
+        {{ question_pool_filter('custom_question_pool', available_question_pools) }}
+        <div class="quiz-launch-actions">
+            <button class="btn-primary-surface" type="submit">Start quiz</button>
+            <a class="btn-surface visual-picker-link" href="{{ url_for('quiz', browse='decks' if selected_deck_id else 'quizzes', **picker_args) }}">{{ 'View all decks' if selected_deck_id else 'View all quizzes' }}</a>
+        </div>
     </form>
 </section>
 {% else %}
@@ -79,10 +124,15 @@
                 </select>
                 {{ picker_links(deck_page, 'decks', 'deck') }}
             </div>
-            <div class="quiz-limits"><div><label class="form-label" for="deck_question_count">Questions</label><input class="form-control" id="deck_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="deck_time_limit">Timer</label><select class="form-select" id="deck_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
-            <div class="form-actions"><button class="btn-primary-surface" type="submit">Start Deck Quiz</button></div>
+            <div class="quiz-limits">
+                {{ question_count_field('deck_question_count') }}
+                {{ timer_field('deck_time_limit') }}
+            </div>
+            <div class="quiz-launch-actions">
+                <button class="btn-primary-surface" type="submit">Start deck quiz</button>
+                <a class="btn-surface visual-picker-link" href="{{ url_for('quiz', browse='decks', **picker_args) }}">View all decks</a>
+            </div>
         </form>
-        <p class="mt-3 mb-0"><a class="btn-surface visual-picker-link" href="{{ url_for('quiz', browse='decks', **picker_args) }}">View all decks</a></p>
         {% else %}
         <div class="section-stack">
             <p class="muted-copy mb-0">Guests can still take a quiz when they open a public deck or public quiz from search.</p>
@@ -110,12 +160,16 @@
                 </select>
                 {{ picker_links(quiz_page, 'custom quizzes', 'quiz') }}
             </div>
-            <div><label class="form-label" for="custom_question_pool">Question pool <span class="small-muted">(optional)</span></label><input class="form-control" id="custom_question_pool" name="question_pool" list="questionPools" placeholder="e.g., Chapter 3">{% if available_question_pools %}<datalist id="questionPools">{% for pool in available_question_pools %}<option value="{{ pool }}">{% endfor %}</datalist>{% endif %}</div>
-            <div class="quiz-limits"><div><label class="form-label" for="custom_question_count">Questions</label><input class="form-control" id="custom_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="custom_time_limit">Timer</label><select class="form-select" id="custom_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
-            <div class="form-actions"><button class="btn-surface" type="submit">Take Custom Quiz</button></div>
+            <div class="quiz-limits">
+                {{ question_count_field('custom_question_count') }}
+                {{ timer_field('custom_time_limit') }}
+            </div>
+            {{ question_pool_filter('custom_question_pool', available_question_pools) }}
+            <div class="quiz-launch-actions">
+                <button class="btn-surface" type="submit">Start quiz</button>
+                <a class="btn-surface visual-picker-link" href="{{ url_for('quiz', browse='quizzes', **picker_args) }}">View all quizzes</a>
+            </div>
         </form>
-        <p class="mt-3 mb-0"><a class="btn-surface visual-picker-link" href="{{ url_for('quiz', browse='quizzes', **picker_args) }}">View all quizzes</a></p>
-        <p class="small-muted mb-0">Want to build a specific test? <a href="{{ url_for('edit_quiz_route') if current_user else url_for('login') }}">Manage quizzes</a>.</p>
         {% else %}
         <div class="section-stack">
             <p class="muted-copy mb-0">Log in to browse your saved quizzes, or search the public library to open one directly.</p>
@@ -207,5 +261,7 @@ window.quizConfig = {
 };
 </script>
 <script nonce="{{ csp_nonce }}" src="{{ asset_url('quiz.js') }}" defer></script>
+{% else %}
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('quiz-launcher.js') }}" defer></script>
 {% endif %}
 {% endblock %}
