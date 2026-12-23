@@ -3638,3 +3638,49 @@ main[data-page="guides"] .guide-item > .btn-surface {
     padding: 0.85rem 0.9rem;
   }
 }
+
+/* Phones: give public deck/quiz headers and shared preview titles a full
+   line, then stack their badges and bookmarks underneath. */
+@media (max-width: 640px) {
+  .public-deck-heading-row,
+  .public-deck-preview-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  /* Promote the wrapper's children into the column without changing markup. */
+  .public-deck-heading-main,
+  .public-deck-preview-title-group {
+    display: contents;
+  }
+
+  .public-deck-heading-row .public-deck-title,
+  .public-deck-preview-heading .public-deck-preview-title {
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Quiz search cards use panel-header instead of the preview heading. */
+  .public-card > .panel-header > .public-deck-preview-title {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .public-deck-heading-row > .status-chip,
+  .public-deck-preview-heading > .status-chip {
+    order: 2;
+    align-self: flex-start;
+  }
+
+  /* Include guest bookmark links nested in the display:contents wrapper. */
+  .public-deck-heading-row .bookmark-form,
+  .public-deck-heading-row .public-deck-heading-main > .bookmark-icon-button,
+  .public-deck-preview-heading .bookmark-form,
+  .public-deck-preview-heading .public-deck-preview-title-group > .bookmark-icon-button {
+    order: 3;
+    align-self: flex-start;
+  }
+}
