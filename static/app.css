@@ -704,26 +704,32 @@ summary.btn-summary.primary {
   font-size: 0.88rem;
 }
 
+/* Use theme tokens so the track and fill stay visible in light and dark modes. */
 .dashboard-progress {
+  display: block;
   width: 100%;
+  min-width: 0;
   height: 0.7rem;
+  -webkit-appearance: none;
   appearance: none;
   border: 0;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--surface-alt);
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-soft));
 }
 
 .dashboard-progress::-webkit-progress-bar {
-  background: var(--surface-alt);
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-soft));
 }
 
 .dashboard-progress::-webkit-progress-value {
-  background: linear-gradient(90deg, var(--brand), var(--brand-strong));
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
 }
 
 .dashboard-progress::-moz-progress-bar {
-  background: linear-gradient(90deg, var(--brand), var(--brand-strong));
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
 }
 
 @media (max-width: 1100px) {
