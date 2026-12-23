@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_picker_visuals.html" import visual_deck_picker %}
 
 {% block title %}Cards | Reorder{% endblock %}
+{% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
 {% set playing = reorder_deck and reorder_deck.card_count %}
@@ -10,69 +12,71 @@
     <h1 class="page-title">Rebuild the original sequence.</h1>
     <p class="page-description">Shuffle a sorted deck, then drag cards or use arrows to place them back in the saved order.</p>
 </section>
-<section class="selection-grid fade-in{% if playing %} sequence-layout{% endif %}">
-    <section aria-label="Deck selection" class="selection-panel">
-        {% if playing %}<details><summary class="study-switch">Choose another deck</summary>{% endif %}
-        <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your sorted decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div>{% if selected_deck_id and selected_deck_is_owned %}<a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>{% endif %}</div>
-        {% if current_user and decks %}
-        <form method="get" action="{{ url_for('reorder') }}" class="section-stack">
-            <div><label class="form-label" for="deck_id">Deck</label><select class="form-select" id="deck_id" name="deck_id" required><option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>{% for deck in decks %}<option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}</select></div>
-            <div class="deck-actions"><button class="btn-primary-surface" type="submit">Memorize Order</button></div>
-        </form>
-        {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-        {% elif not current_user %}
-        <div class="section-stack">
-            <div class="small-muted">Guests can still open a public deck directly from the library and practice its order.</div>
-            <div class="deck-actions"><a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a><a class="btn-surface" href="{{ url_for('login', next=url_for('reorder')) }}">Log In</a></div>
-        </div>
-        {% else %}
-        <div class="empty-card">You do not have any sorted decks yet.</div>
-        {% endif %}
-        {% if playing %}</details>{% endif %}
-    </section>
-    <section class="flash-stage{% if playing %} practice-panel sequence-panel{% endif %}" data-practice id="reorderSection">
-        {% if reorder_deck %}
-        <header class="practice-heading">
-            <div><span class="small-muted">Reorder</span><h2 class="h3 mb-0">{{ reorder_deck.description }}</h2></div>
-            {% if playing %}{% include "_focus.html" %}{% endif %}
-        </header>
-        {% if not playing %}
-        <div class="empty-card">This deck is empty. Add some cards to play.</div>
-        {% else %}
-        <div class="practice-info">
-            <label><input type="checkbox" id="showOrderAnswers"> Show answers</label>
-            <button class="btn-surface" type="button" id="reshuffleBtn">Reshuffle</button>
-        </div>
-        <div class="small-muted" id="reorderStatus" role="status">Drag a number or use the arrows to move a card.</div>
-        <div class="reorder-list" id="reorderList" role="list" aria-label="Card order"></div>
-        <button type="button" class="btn-primary-surface" id="checkOrderBtn">Check order</button>
-        {# Clone a single accessible row when shuffling or moving cards. #}
-        <template id="orderRow">
-            <div class="reorder-item" role="listitem">
-                <div class="reorder-index"></div>
-                <div class="reorder-content">
-                    <div class="reorder-question"></div>
-                    <div class="reorder-answers small-muted"></div>
-                </div>
-                <div class="reorder-controls">
-                    {# Rotate one centered icon so both directions have identical weight and spacing. #}
-                    {% for direction in ('up', 'down') %}
-                    <button type="button" class="btn-surface">
-                        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none"
-                             stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 20V4 M5 11L12 4L19 11" {% if direction == 'down' %}transform="rotate(180 12 12)"{% endif %}/>
-                        </svg>
-                    </button>
-                    {% endfor %}
-                </div>
+{% if reorder_deck %}
+{# Active game: no selection sidebar, centered sequence with a way back to the picker. #}
+<div class="toolbar-row picker-shell sequence-toolbar mb-3">
+    <a class="btn-surface focus-hide" href="{{ url_for('reorder') }}">Back to picker</a>
+    {% if selected_deck_id and selected_deck_is_owned %}<a class="btn-surface focus-hide" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>{% endif %}
+</div>
+<section class="flash-stage{% if playing %} practice-panel sequence-panel{% endif %} active-game sequence-stage" data-practice id="reorderSection">
+    <header class="practice-heading">
+        <div><span class="small-muted">Reorder</span><h2 class="h3 mb-0">{{ reorder_deck.description }}</h2></div>
+        {% if playing %}{% include "_focus.html" %}{% endif %}
+    </header>
+    {% if not playing %}
+    <div class="empty-card">This deck is empty. Add some cards to play.</div>
+    {% else %}
+    <div class="practice-info">
+        <label><input type="checkbox" id="showOrderAnswers"> Show answers</label>
+        <button class="btn-surface" type="button" id="reshuffleBtn">Reshuffle</button>
+    </div>
+    <div class="small-muted" id="reorderStatus" role="status">Drag a number or use the arrows to move a card.</div>
+    <div class="reorder-list" id="reorderList" role="list" aria-label="Card order"></div>
+    <button type="button" class="btn-primary-surface" id="checkOrderBtn">Check order</button>
+    {# Clone a single accessible row when shuffling or moving cards. #}
+    <template id="orderRow">
+        <div class="reorder-item" role="listitem">
+            <div class="reorder-index"></div>
+            <div class="reorder-content">
+                <div class="reorder-question"></div>
+                <div class="reorder-answers small-muted"></div>
             </div>
-        </template>
-        {% endif %}
-        {% else %}
-        <div class="empty-card">Choose a sorted deck to open the reorder game.</div>
-        {% endif %}
-    </section>
+            <div class="reorder-controls">
+                {# Rotate one centered icon so both directions have identical weight and spacing. #}
+                {% for direction in ('up', 'down') %}
+                <button type="button" class="btn-surface">
+                    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+                         stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20V4 M5 11L12 4L19 11" {% if direction == 'down' %}transform="rotate(180 12 12)"{% endif %}/>
+                    </svg>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </template>
+    {% endif %}
 </section>
+{% else %}
+{# Before play: visible dropdown selection plus a collapsible visual deck picker. #}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
+    <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your sorted decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div></div>
+    {% if current_user and decks %}
+    <form method="get" action="{{ url_for('reorder') }}" class="section-stack">
+        <div><label class="form-label" for="deck_id">Deck</label><select class="form-select" id="deck_id" name="deck_id" required><option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>{% for deck in decks %}<option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}</select></div>
+        <div class="deck-actions"><button class="btn-primary-surface" type="submit">Memorize Order</button></div>
+    </form>
+    {{ controls(deck_page, pagination_endpoint, pagination_args) }}
+    {{ visual_deck_picker(decks, 'reorder', selected_deck_id) }}
+    {% elif not current_user %}
+    <div class="section-stack">
+        <div class="small-muted">Guests can still open a public deck directly from the library and practice its order.</div>
+        <div class="deck-actions"><a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a><a class="btn-surface" href="{{ url_for('login', next=url_for('reorder')) }}">Log In</a></div>
+    </div>
+    {% else %}
+    <div class="empty-card">You do not have any sorted decks yet.</div>
+    {% endif %}
+</section>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

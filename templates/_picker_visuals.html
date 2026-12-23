@@ -1,0 +1,69 @@
+{# Shared collapsible visual pickers used before a game or quiz starts. #}
+{% macro visual_deck_picker(decks, endpoint, selected_id=None, strategy=None) %}
+<details class="visual-picker mt-3">
+    <summary class="btn-surface visual-picker-toggle">Browse decks visually</summary>
+    {% if decks %}
+    <div class="picker-choices mt-2">
+        {% for deck in decks %}
+        <a class="picker-choice{% if selected_id == deck.deck_id %} is-active{% endif %}"
+           href="{% if strategy %}{{ url_for(endpoint, deck_slug=deck.slug, strategy=strategy) }}{% else %}{{ url_for(endpoint, deck_slug=deck.slug) }}{% endif %}">
+            <span class="picker-choice-title">{{ deck.description }}</span>
+            <span class="picker-choice-meta">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="small-muted mt-2 mb-0">No decks available on this page.</p>
+    {% endif %}
+</details>
+    {% if strategy %}
+    {# Visual shortcuts should use the strategy selected above them. #}
+    <script nonce="{{ csp_nonce }}">
+    document.querySelector('select[name="strategy"]')?.addEventListener('change', event => {
+        for (const link of document.querySelectorAll('.picker-choice')) {
+            const url = new URL(link.href);
+            url.searchParams.set('strategy', event.target.value);
+            link.href = url.href;
+        }
+    });
+    </script>
+    {% endif %}
+{% endmacro %}
+
+{% macro quiz_visual_decks(decks, picker_args, selected_id=None) %}
+<details class="visual-picker mt-3">
+    <summary class="btn-surface visual-picker-toggle">Browse decks visually</summary>
+    {% if decks %}
+    <div class="picker-choices mt-2">
+        {% for deck in decks %}
+        <a class="picker-choice{% if selected_id == deck.deck_id %} is-active{% endif %}"
+           href="{{ url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args) }}">
+            <span class="picker-choice-title">{{ deck.description }}</span>
+            <span class="picker-choice-meta">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="small-muted mt-2 mb-0">No decks available on this page.</p>
+    {% endif %}
+</details>
+{% endmacro %}
+
+{% macro quiz_visual_quizzes(custom_quizzes, picker_args, selected_id=None) %}
+<details class="visual-picker mt-3">
+    <summary class="btn-surface visual-picker-toggle">Browse custom quizzes visually</summary>
+    {% if custom_quizzes %}
+    <div class="picker-choices mt-2">
+        {% for cq in custom_quizzes %}
+        <a class="picker-choice{% if selected_id == cq.quiz_id %} is-active{% endif %}"
+           href="{{ url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args) }}">
+            <span class="picker-choice-title">{{ cq.title }}</span>
+            <span class="picker-choice-meta">{{ cq.question_count }} question{{ '' if cq.question_count == 1 else 's' }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="small-muted mt-2 mb-0">No custom quizzes available on this page.</p>
+    {% endif %}
+</details>
+{% endmacro %}

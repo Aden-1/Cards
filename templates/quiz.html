@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_picker_visuals.html" import quiz_visual_decks, quiz_visual_quizzes %}
 {# Advance one list without moving the other or propagating a share token. #}
 {% macro picker_links(page, label, key) %}
     {% if page.has_prev or page.has_next %}
@@ -13,6 +14,7 @@
 {% endmacro %}
 
 {% block title %}Cards | Quiz{% endblock %}
+{% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
 {# Keep the selected quiz above the alternate launchers, including on phones. #}
@@ -47,9 +49,9 @@
 {% endif %}
 {# Keep launch options accessible without pushing a live attempt below the fold. #}
 {% if quiz_data or ready %}
-    <a class="btn-surface focus-hide mb-3" href="{{ url_for('quiz', **picker_args) }}">Choose another quiz</a>
+    <a class="btn-surface focus-hide mb-3" href="{{ url_for('quiz', **picker_args) }}">Choose another quiz<span class="visually-hidden"> (Back to picker)</span></a>
 {% else %}
-<section class="editor-grid fade-in">
+<section class="editor-grid quiz-picker-grid fade-in">
     <article class="editor-card">
         <span class="page-kicker">Deck Source</span>
         <h2 class="h3 mb-3">Generate from a deck</h2>
@@ -68,6 +70,7 @@
             <div class="quiz-limits"><div><label class="form-label" for="deck_question_count">Questions</label><input class="form-control" id="deck_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="deck_time_limit">Timer</label><select class="form-select" id="deck_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
             <div class="form-actions"><button class="btn-primary-surface" type="submit">Start Deck Quiz</button></div>
         </form>
+        {{ quiz_visual_decks(decks, picker_args, selected_deck_id) }}
         {% else %}
         <div class="section-stack">
             <p class="muted-copy mb-0">Guests can still take a quiz when they open a public deck or public quiz from search.</p>
@@ -99,6 +102,7 @@
             <div class="quiz-limits"><div><label class="form-label" for="custom_question_count">Questions</label><input class="form-control" id="custom_question_count" name="question_count" type="number" min="1" max="50" placeholder="All available"></div><div><label class="form-label" for="custom_time_limit">Timer</label><select class="form-select" id="custom_time_limit" name="time_limit_seconds"><option value="0">No timer</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800">30 minutes</option></select></div></div>
             <div class="form-actions"><button class="btn-surface" type="submit">Take Custom Quiz</button></div>
         </form>
+        {{ quiz_visual_quizzes(custom_quizzes, picker_args, selected_custom_quiz_id) }}
         <p class="small-muted mb-0">Want to build a specific test? <a href="{{ url_for('edit_quiz_route') if current_user else url_for('login') }}">Manage quizzes</a>.</p>
         {% else %}
         <div class="section-stack">

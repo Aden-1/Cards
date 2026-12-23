@@ -1,0 +1,89 @@
+/* Shared picker and centered game layout additions. */
+.picker-shell,
+.active-game {
+  max-width: 64rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.sequence-stage,
+.sequence-toolbar {
+  max-width: 56rem;
+}
+
+/* Keep the collapsible visual picker compact and easy to scan. */
+.visual-picker > summary.btn-surface {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.visual-picker-toggle::after {
+  content: "\25BE";
+}
+
+.visual-picker[open] .visual-picker-toggle::after {
+  content: "\25B4";
+}
+
+.picker-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.picker-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 90%, white 10%);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.picker-choice:hover,
+.picker-choice:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--line));
+  box-shadow: var(--shadow-card);
+}
+
+.picker-choice.is-active {
+  border-color: color-mix(in srgb, var(--primary) 58%, var(--line));
+}
+
+.picker-choice-title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.picker-choice-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Center quiz picker cards while keeping the existing two-column styling. */
+.quiz-picker-grid {
+  max-width: 64rem;
+  margin-inline: auto;
+  align-items: start;
+}
+
+/* Active mastery options stay outside the centered game without a sidebar. */
+.master-options > summary {
+  cursor: pointer;
+}
+
+.master-options .deck-actions {
+  margin-top: 0.75rem;
+}
+
+/* A selected preview stays visible in both color themes. */
+.study-picker-card { cursor: pointer; }
+.study-picker-card.is-active { border-color: var(--primary); }

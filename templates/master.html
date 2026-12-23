@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_picker_visuals.html" import visual_deck_picker with context %}
 
 {% block title %}Cards | Master{% endblock %}
+{% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
 <section class="{{ 'visually-hidden' if selected_master_card else 'page-intro' }}">
@@ -9,121 +11,138 @@
     <h1 class="page-title">Loop the cards you still need.</h1>
     <p class="page-description">Intelligent review brings mastered cards back when due and uses your Match mistakes to prioritize practice.</p>
 </section>
-<section class="master-grid fade-in">
-    <section aria-label="Deck selection" class="selection-panel" id="mastery-sidebar">
-        <div class="panel-header">
-            <div>
-                <h2 class="h4 mb-1">Select Deck</h2>
-                <p class="muted-copy mb-0">Choose a study deck for spaced repetition style review.</p>
-            </div>
-        </div>
-        <form method="get" action="{{ url_for('master') }}" class="section-stack" {% if mastery_snapshot %}data-ajax="page"{% endif %}>
-            <div>
-                <label class="form-label" for="deck_id">Deck</label>
-                <select class="form-select" id="deck_id" name="deck_id" required>
-                    <option value="">Choose a deck...</option>
-                    {% for deck in decks %}
-                    <option value="{{ deck.deck_id }}" data-sortable="{{ 'true' if deck.sortable else 'false' }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div>
-                <label class="form-label" for="masteryStrategy">Strategy</label>
-                <select class="form-select" id="masteryStrategy" name="strategy" aria-describedby="masteryStrategyHelp">
-                    {% for strategy in mastery_strategy_catalog %}
-                    <option value="{{ strategy.value }}" data-requires-sortable="{{ 'true' if strategy.requires_sortable else 'false' }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>
-                    {% endfor %}
-                </select>
-                {# Keep the active strategy explanation visible and announce changes. #}
-                <p id="masteryStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p>
-            </div>
-            <div class="deck-actions">
-                <button class="btn-primary-surface" type="submit">Start Mastery</button>
-                {% if selected_deck_id %}
-                <button class="btn-danger-surface" type="submit" form="masterResetForm">Reset Progress</button>
-                {% endif %}
-            </div>
-            </form>
-            {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-        {% if selected_deck_id %}
-        {% include '_exam.html' %}
-        <form method="post" action="{{ url_for('master_reset') }}" data-ajax="page" id="masterResetForm">
-            <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
-            <input type="hidden" name="strategy" value="{{ selected_strategy }}">
-        </form>
-        {% endif %}
-        {% if mastery_snapshot %}
-        <div class="master-stats mt-3">
-            <div class="master-stat"><div class="master-stat-label">Total</div><div class="master-stat-value">{{ mastery_snapshot.stats.total }}</div></div>
-            <div class="master-stat"><div class="master-stat-label">Mastered</div><div class="master-stat-value">{{ mastery_snapshot.stats.mastered }}</div></div>
-            <div class="master-stat"><div class="master-stat-label">Remaining</div><div class="master-stat-value">{{ mastery_snapshot.stats.remaining }}</div></div>
-        </div>
-        {% endif %}
-        {% if due_reviews %}
-        <article class="surface p-3 mt-3 due-reviews">
-            <span class="page-kicker">Due now</span>
-            <h3 class="h5 mb-2 due-reviews-heading">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3>
-            <div class="section-stack due-review-list">
-                {% for progress in due_reviews %}
-                <a class="small-muted due-review-link" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">
-                    <span class="due-review-deck">{{ progress.card.deck.description }}</span>
-                    <span class="due-review-question">{{ progress.card.question }}</span>
-                </a>
+{% if mastery_snapshot %}
+{# Active practice: no selection sidebar, centered game with a way back to the picker. #}
+<div class="toolbar-row picker-shell mb-3">
+    <a class="btn-surface focus-hide" href="{{ url_for('master') }}">Back to picker</a>
+</div>
+<section class="section-stack active-game review-panel" data-practice id="mastery-practice">
+    {% if round_restarted %}
+    <div class="alert alert-success mb-0">One full review pass is complete. A new round has started using your practice queue.</div>
+    {% endif %}
+    {% if mastery_snapshot.stats.total == 0 %}
+    <div class="empty-card">This deck has no cards yet.</div>
+    {% elif selected_master_card %}
+    <article class="master-card current practice-panel rating-panel">
+        {% with card=selected_master_card, deck=mastery_snapshot.deck, reviewing=false %}
+        {% include "_rating_card.html" %}
+        {% endwith %}
+    </article>
+    {% else %}
+    <div class="completion-message"><h2 class="h3">Everything in this deck is mastered.</h2><p class="mb-0">Reset progress if you want to run the full set again.</p></div>
+    {% endif %}
+    <div class="master-stats">
+        <div class="master-stat"><div class="master-stat-label">Total</div><div class="master-stat-value">{{ mastery_snapshot.stats.total }}</div></div>
+        <div class="master-stat"><div class="master-stat-label">Mastered</div><div class="master-stat-value">{{ mastery_snapshot.stats.mastered }}</div></div>
+        <div class="master-stat"><div class="master-stat-label">Remaining</div><div class="master-stat-value">{{ mastery_snapshot.stats.remaining }}</div></div>
+    </div>
+    <article class="master-card focus-hide">
+        <details>
+            <summary class="panel-header">
+                <div>
+                    <span class="page-kicker">Deck Snapshot</span>
+                    <h2 class="h3 mb-1">{{ mastery_snapshot.deck.description }}</h2>
+                    <p class="muted-copy mb-0">Track which cards are mastered, learning, or still untouched.</p>
+                </div>
+                <span class="btn-surface">Show Cards</span>
+            </summary>
+            <div class="cards-list-stack mt-3">
+                {% for card in mastery_snapshot.cards %}
+                <article class="card-editor-item {{ 'is-active' if selected_master_card and selected_master_card.card_id == card.card_id else '' }}">
+                    <div class="card-editor-head">
+                        <div>
+                            <div class="card-item-question" data-rich-text>{{ card.question }}</div>
+                            <div class="small-muted mt-1">Reviewed {{ card.reviewed_count }} time{{ '' if card.reviewed_count == 1 else 's' }}</div>
+                        </div>
+                        <span class="status-chip {{ 'public' if card.status == 'mastered' else ('warning' if card.status == 'learning' else 'info') }}">{{ card.status }}</span>
+                    </div>
+                </article>
                 {% endfor %}
             </div>
-            {# Keep the bulk action outside the title list so long titles never clip behind it. #}
-            <div class="due-review-action">
-                <a class="btn-primary-surface" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a>
-            </div>
-        </article>
-        {% endif %}
-    </section>
-    <section class="section-stack" data-practice id="mastery-practice">
-        {% if mastery_snapshot %}
-            {% if round_restarted %}
-            <div class="alert alert-success mb-0">One full review pass is complete. A new round has started using your practice queue.</div>
-            {% endif %}
-            {% if mastery_snapshot.stats.total == 0 %}
-            <div class="empty-card">This deck has no cards yet.</div>
-            {% elif selected_master_card %}
-            <article class="master-card current practice-panel rating-panel">
-                {% with card=selected_master_card, deck=mastery_snapshot.deck, reviewing=false %}
-                {% include "_rating_card.html" %}
-                {% endwith %}
-            </article>
-            {% else %}
-            <div class="completion-message"><h2 class="h3">Everything in this deck is mastered.</h2><p class="mb-0">Reset progress if you want to run the full set again.</p></div>
-            {% endif %}
-            <article class="master-card focus-hide">
-                <details>
-                    <summary class="panel-header">
-                        <div>
-                            <span class="page-kicker">Deck Snapshot</span>
-                            <h2 class="h3 mb-1">{{ mastery_snapshot.deck.description }}</h2>
-                            <p class="muted-copy mb-0">Track which cards are mastered, learning, or still untouched.</p>
-                        </div>
-                        <span class="btn-surface">Show Cards</span>
-                    </summary>
-                    <div class="cards-list-stack mt-3">
-                        {% for card in mastery_snapshot.cards %}
-                        <article class="card-editor-item {{ 'is-active' if selected_master_card and selected_master_card.card_id == card.card_id else '' }}">
-                            <div class="card-editor-head">
-                                <div>
-                                    <div class="card-item-question" data-rich-text>{{ card.question }}</div>
-                                    <div class="small-muted mt-1">Reviewed {{ card.reviewed_count }} time{{ '' if card.reviewed_count == 1 else 's' }}</div>
-                                </div>
-                                <span class="status-chip {{ 'public' if card.status == 'mastered' else ('warning' if card.status == 'learning' else 'info') }}">{{ card.status }}</span>
-                            </div>
-                        </article>
-                        {% endfor %}
-                    </div>
-                </details>
-            </article>
-        {% else %}
-        <div class="empty-card">Choose a deck to open mastery mode.</div>
-        {% endif %}
-    </section>
+        </details>
+    </article>
 </section>
+{# Keep strategy, exam planning, and reset available without a selection sidebar. #}
+<details class="surface p-3 p-md-4 active-game master-options mt-3">
+    <summary class="fw-semibold">Mastery options</summary>
+    <form method="get" action="{{ url_for('master') }}" class="section-stack mt-3">
+        <select id="deck_id" name="deck_id" hidden>
+            <option value="{{ selected_deck_id }}" data-sortable="{{ 'true' if mastery_snapshot.deck.sortable else 'false' }}" selected>{{ mastery_snapshot.deck.description }}</option>
+        </select>
+        <div>
+            <label class="form-label" for="masteryStrategy">Strategy</label>
+            <select class="form-select" id="masteryStrategy" name="strategy" aria-describedby="masteryStrategyHelp">
+                {% for strategy in mastery_strategy_catalog %}
+                <option value="{{ strategy.value }}" data-requires-sortable="{{ 'true' if strategy.requires_sortable else 'false' }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>
+                {% endfor %}
+            </select>
+            <p id="masteryStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p>
+        </div>
+        <div><button class="btn-primary-surface" type="submit">Apply strategy</button></div>
+    </form>
+    {% include '_exam.html' %}
+    <form method="post" action="{{ url_for('master_reset') }}" data-ajax="page" id="masterResetForm" class="mt-3">
+        <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
+        <input type="hidden" name="strategy" value="{{ selected_strategy }}">
+        <button class="btn-danger-surface" type="submit">Reset Progress</button>
+    </form>
+</details>
+{% else %}
+{# Before play: visible dropdown selection plus a collapsible visual deck picker. #}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
+    <div class="panel-header">
+        <div>
+            <h2 class="h4 mb-1">Select Deck</h2>
+            <p class="muted-copy mb-0">Choose a study deck for spaced repetition style review.</p>
+        </div>
+    </div>
+    <form method="get" action="{{ url_for('master') }}" class="section-stack">
+        <div>
+            <label class="form-label" for="deck_id">Deck</label>
+            <select class="form-select" id="deck_id" name="deck_id" required>
+                <option value="">Choose a deck...</option>
+                {% for deck in decks %}
+                <option value="{{ deck.deck_id }}" data-sortable="{{ 'true' if deck.sortable else 'false' }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="masteryStrategy">Strategy</label>
+            <select class="form-select" id="masteryStrategy" name="strategy" aria-describedby="masteryStrategyHelp">
+                {% for strategy in mastery_strategy_catalog %}
+                <option value="{{ strategy.value }}" data-requires-sortable="{{ 'true' if strategy.requires_sortable else 'false' }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>
+                {% endfor %}
+            </select>
+            {# Keep the active strategy explanation visible and announce changes. #}
+            <p id="masteryStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p>
+        </div>
+        <div class="deck-actions">
+            <button class="btn-primary-surface" type="submit">Start Mastery</button>
+        </div>
+    </form>
+    {{ controls(deck_page, pagination_endpoint, pagination_args) }}
+    {{ visual_deck_picker(decks, 'master', selected_deck_id, selected_strategy) }}
+</section>
+{% endif %}
+{% if due_reviews %}
+{# Keep scheduled reviews in their own section, separate from the picker or game. #}
+<article class="surface p-3 mt-3 due-reviews picker-shell" aria-label="Due now">
+    <span class="page-kicker">Due now</span>
+    <h3 class="h5 mb-2 due-reviews-heading">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3>
+    <div class="section-stack due-review-list">
+        {% for progress in due_reviews %}
+        <a class="small-muted due-review-link" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">
+            <span class="due-review-deck">{{ progress.card.deck.description }}</span>
+            <span class="due-review-question">{{ progress.card.question }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {# Keep the bulk action outside the title list so long titles never clip behind it. #}
+    <div class="due-review-action">
+        <a class="btn-primary-surface" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a>
+    </div>
+</article>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
@@ -164,25 +183,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function submitMasterySelection() {
-        const deckSelect = document.getElementById('deck_id');
-        const strategySelect = document.getElementById('masteryStrategy');
-        if (!deckSelect || !strategySelect || !deckSelect.value) {
-            return;
-        }
-        strategySelect.form?.requestSubmit();
-    }
-
-    // Rebind the new sidebar after each confirmed save.
+    // Let learners read each strategy before starting or restarting a session.
     function bindMastery() {
-        document.getElementById('deck_id')?.addEventListener('change', function () {
-            syncMasteryStrategyOptions();
-            submitMasterySelection();
-        });
-        document.getElementById('masteryStrategy')?.addEventListener('change', function () {
-            syncMasteryStrategyOptions();
-            submitMasterySelection();
-        });
+        document.getElementById('deck_id')?.addEventListener('change', syncMasteryStrategyOptions);
+        document.getElementById('masteryStrategy')?.addEventListener('change', syncMasteryStrategyOptions);
         syncMasteryStrategyOptions();
     }
     bindMastery();

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_picker_visuals.html" import visual_deck_picker with context %}
 
 {% block title %}Cards | Match{% endblock %}
+{% block head %}<link href="{{ asset_url('learning.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
 <section class="{{ 'visually-hidden' if match_deck else 'page-intro' }}">
@@ -9,81 +11,100 @@
     <h1 class="page-title">Match each question to its accepted answers.</h1>
     <p class="page-description">Use the redesigned board to reinforce recall through active pairing.</p>
 </section>
-<section class="selection-grid fade-in">
-    <section aria-label="Deck selection" class="selection-panel">
-        <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div>{% if selected_deck_id and selected_deck_is_owned %}<a class="btn-surface" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>{% endif %}</div>
-        {% if current_user and decks %}
-        <form method="get" action="{{ url_for('match') }}" class="section-stack">
-            <div><label class="form-label" for="deck_id">Deck</label><select class="form-select" id="deck_id" name="deck_id" required><option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>{% for deck in decks %}<option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}</select></div>
-            <div><label class="form-label" for="matchStrategy">Strategy</label><select class="form-select" id="matchStrategy" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
-            <div class="deck-actions"><button class="btn-primary-surface" type="submit">Start Match</button></div>
-        </form>
-        {{ controls(deck_page, pagination_endpoint, pagination_args) }}
-        {% elif not current_user %}
-        <div class="section-stack">
-            <div class="small-muted">Guests can still play with a public deck when they open it from the library.</div>
-            {% if selected_deck_id %}
-            <form method="get" action="{{ url_for('match') }}" class="section-stack">
-                <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
-                <div><label class="form-label" for="matchStrategyGuest">Strategy</label><select class="form-select" id="matchStrategyGuest" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
-            </form>
-            {% endif %}
-            <div class="deck-actions"><a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a><a class="btn-surface" href="{{ url_for('login', next=url_for('match')) }}">Log In</a></div>
-        </div>
-        {% else %}
-        <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
-        {% endif %}
-    </section>
-    <section class="flash-stage{% if match_deck and match_deck.card_count %} practice-panel matching-panel{% endif %}" data-practice id="matchGameSection">
-        {% if match_deck %}
-        <header class="practice-heading">
-            <div><span class="small-muted">Matching</span><h2 class="h3 mb-0">{{ match_deck.description }}</h2></div>
-            {% if match_deck.card_count %}{% include "_focus.html" %}{% endif %}
-        </header>
-        {% if error_message %}<div class="alert alert-danger mb-0">{{ error_message }}</div>{% endif %}
-        {% if match_deck.card_count == 0 %}
-        <div class="empty-card">This deck is empty. Add some cards to play.</div>
-        {% else %}
-        <div class="practice-info">
-            <span class="small-muted"><strong id="questionsRemaining">{{ match_deck.card_count }}</strong> questions · <strong id="answersRemaining">{{ match_deck.answer_count }}</strong> answers left</span>
-            <button class="btn-surface" type="button" id="shuffleMatchBtn">Shuffle</button>
-        </div>
-        <div class="small-muted" id="matchInstruction"></div>
-        <div id="completionMessage" class="completion-container" hidden><div class="completion-message"><h3>Perfect!</h3><p>You've mastered all the cards. Great job.</p><a class="btn-primary-surface" href="{{ url_for('match', deck_slug=request.view_args.deck_slug, strategy=selected_strategy) }}">Restart Game</a></div></div>
-        <div id="gameGridContainer">
-            <div class="match-board" id="matchGrid">
-                <section class="match-section question-section">
-                    <div class="match-column-header">
-                        <div class="match-column-copy">
-                            <span class="status-chip info">Questions</span>
-                        </div>
-                        <div class="match-timer-shell" id="matchTimerShell" hidden>
-                            <span class="small-muted">Timer:</span>
-                            <div class="match-timer-circle" id="matchTimerCircle">
-                                <svg class="match-timer-ring" viewBox="0 0 40 40" aria-hidden="true">
-                                    <circle class="match-timer-ring-track" cx="20" cy="20" r="16"></circle>
-                                    <circle class="match-timer-ring-progress" id="matchTimerRingProgress" cx="20" cy="20" r="16"></circle>
-                                </svg>
-                                <span class="match-timer-value" id="matchTimerValue">8</span>
-                            </div>
+{% if match_deck %}
+{# Active game: no selection sidebar, centered board with a way back to the picker. #}
+<div class="toolbar-row picker-shell mb-3">
+    <a class="btn-surface focus-hide" href="{{ url_for('match') }}">Back to picker</a>
+    {% if selected_deck_id and selected_deck_is_owned %}<a class="btn-surface focus-hide" href="{{ url_for('edit', deck_id=selected_deck_id) }}">Edit</a>{% endif %}
+</div>
+<section class="flash-stage{% if match_deck and match_deck.card_count %} practice-panel matching-panel{% endif %} active-game" data-practice id="matchGameSection">
+    <header class="practice-heading">
+        <div><span class="small-muted">Matching</span><h2 class="h3 mb-0">{{ match_deck.description }}</h2></div>
+        {% if match_deck.card_count %}{% include "_focus.html" %}{% endif %}
+    </header>
+    {% if error_message %}<div class="alert alert-danger mb-0">{{ error_message }}</div>{% endif %}
+    {% if match_deck.card_count == 0 %}
+    <div class="empty-card">This deck is empty. Add some cards to play.</div>
+    {% else %}
+    <div class="practice-info">
+        <span class="small-muted"><strong id="questionsRemaining">{{ match_deck.card_count }}</strong> questions · <strong id="answersRemaining">{{ match_deck.answer_count }}</strong> answers left</span>
+        <button class="btn-surface" type="button" id="shuffleMatchBtn">Shuffle</button>
+    </div>
+    <div class="small-muted" id="matchInstruction"></div>
+    <div id="completionMessage" class="completion-container" hidden><div class="completion-message"><h3>Perfect!</h3><p>You've mastered all the cards. Great job.</p><a class="btn-primary-surface" href="{{ url_for('match', deck_slug=request.view_args.deck_slug, strategy=selected_strategy) }}">Restart Game</a></div></div>
+    <div id="gameGridContainer">
+        <div class="match-board" id="matchGrid">
+            <section class="match-section question-section">
+                <div class="match-column-header">
+                    <div class="match-column-copy">
+                        <span class="status-chip info">Questions</span>
+                    </div>
+                    <div class="match-timer-shell" id="matchTimerShell" hidden>
+                        <span class="small-muted">Timer:</span>
+                        <div class="match-timer-circle" id="matchTimerCircle">
+                            <svg class="match-timer-ring" viewBox="0 0 40 40" aria-hidden="true">
+                                <circle class="match-timer-ring-track" cx="20" cy="20" r="16"></circle>
+                                <circle class="match-timer-ring-progress" id="matchTimerRingProgress" cx="20" cy="20" r="16"></circle>
+                            </svg>
+                            <span class="match-timer-value" id="matchTimerValue">8</span>
                         </div>
                     </div>
-                    <div class="match-stack" id="questionStack"></div>
-                </section>
-                <section class="match-section answer-section">
-                    <div class="match-column-header">
-                        <span class="status-chip public">Answers</span>
-                    </div>
-                    <div class="match-stack" id="answerStack"></div>
-                </section>
-            </div>
+                </div>
+                <div class="match-stack" id="questionStack"></div>
+            </section>
+            <section class="match-section answer-section">
+                <div class="match-column-header">
+                    <span class="status-chip public">Answers</span>
+                </div>
+                <div class="match-stack" id="answerStack"></div>
+            </section>
         </div>
-        {% endif %}
-        {% else %}
-        <div class="empty-card">Choose a deck to open the matching board.</div>
-        {% endif %}
-    </section>
+    </div>
+    {% endif %}
 </section>
+{# Keep strategy and permissions available outside the centered board. #}
+{% if current_user and decks %}
+<details class="surface p-3 p-md-4 active-game mt-3">
+    <summary class="fw-semibold">Match options</summary>
+    <form method="get" action="{{ url_for('match') }}" class="section-stack mt-3">
+        <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
+        <div><label class="form-label" for="matchStrategy">Strategy</label><select class="form-select" id="matchStrategy" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
+        <div class="deck-actions"><button class="btn-primary-surface" type="submit">Start Match</button></div>
+    </form>
+</details>
+{% elif not current_user and selected_deck_id %}
+<details class="surface p-3 p-md-4 active-game mt-3">
+    <summary class="fw-semibold">Match options</summary>
+    <form method="get" action="{{ url_for('match') }}" class="section-stack mt-3">
+        <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
+        <div><label class="form-label" for="matchStrategyGuest">Strategy</label><select class="form-select" id="matchStrategyGuest" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
+        <div><button class="btn-primary-surface" type="submit">Start Match</button></div>
+    </form>
+    <div class="deck-actions mt-3"><a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a><a class="btn-surface" href="{{ url_for('login', next=url_for('match')) }}">Log In</a></div>
+</details>
+{% endif %}
+{% else %}
+{# Before play: visible dropdown selection plus a collapsible visual deck picker. #}
+<section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
+    <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div></div>
+    {% if current_user and decks %}
+    <form method="get" action="{{ url_for('match') }}" class="section-stack">
+        <div><label class="form-label" for="deck_id">Deck</label><select class="form-select" id="deck_id" name="deck_id" required><option value="" {% if not selected_deck_id %}selected{% endif %}>Choose a deck...</option>{% for deck in decks %}<option value="{{ deck.deck_id }}" {% if selected_deck_id == deck.deck_id %}selected{% endif %}>{{ deck.description }} ({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</option>{% endfor %}</select></div>
+        <div><label class="form-label" for="matchStrategy">Strategy</label><select class="form-select" id="matchStrategy" name="strategy" aria-describedby="matchStrategyHelp">{% for strategy in match_strategy_catalog %}<option value="{{ strategy.value }}" data-description="{{ strategy.description }}" {% if selected_strategy == strategy.value %}selected{% endif %}>{{ strategy.label }}</option>{% endfor %}</select><p id="matchStrategyHelp" class="small-muted strategy-help mb-0" aria-live="polite"></p></div>
+        <div class="deck-actions"><button class="btn-primary-surface" type="submit">Start Match</button></div>
+    </form>
+    {{ controls(deck_page, pagination_endpoint, pagination_args) }}
+    {{ visual_deck_picker(decks, 'match', selected_deck_id, selected_strategy) }}
+    {% elif not current_user %}
+    <div class="section-stack">
+        <div class="small-muted">Guests can still play with a public deck when they open it from the library.</div>
+        <div class="deck-actions"><a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a><a class="btn-surface" href="{{ url_for('login', next=url_for('match')) }}">Log In</a></div>
+    </div>
+    {% else %}
+    <div class="empty-card">You do not have any decks yet. <a href="{{ url_for('edit', action='new') }}">Create one</a>.</div>
+    {% endif %}
+</section>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
@@ -102,7 +123,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const strategy = document.getElementById('matchStrategy') || document.getElementById('matchStrategyGuest');
     strategy?.addEventListener('change', () => {
         updateStrategyHelp();
-        {% if match_deck %}strategy.form?.requestSubmit();{% endif %}
     });
     updateStrategyHelp();
 
