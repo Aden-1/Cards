@@ -2,6 +2,10 @@
   --radius-sm: 14px;
   --radius-md: 22px;
   --radius-lg: 30px;
+  --dropdown-radius: 18px;
+  --dropdown-item-radius: 12px;
+  --dropdown-padding: 0.45rem;
+  --dropdown-item-padding: 0.65rem 0.8rem;
   --shadow-soft: 0 24px 60px rgba(6, 15, 38, 0.12);
   --shadow-card: 0 18px 46px rgba(6, 15, 38, 0.12);
   --transition-fast: 180ms ease;
@@ -315,9 +319,9 @@ summary.btn-summary.primary {
 .dropdown-menu {
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface-strong) 96%, var(--bg-elev) 4%);
-  border-radius: 18px;
+  border-radius: var(--dropdown-radius);
   box-shadow: var(--shadow-card);
-  padding: 0.45rem;
+  padding: var(--dropdown-padding);
 }
 
 /* Center desktop navbar menus over their trigger; mobile keeps static panels. */
@@ -332,9 +336,9 @@ summary.btn-summary.primary {
 }
 
 .dropdown-item {
-  border-radius: 12px;
+  border-radius: var(--dropdown-item-radius);
   color: var(--ink);
-  padding: 0.65rem 0.8rem;
+  padding: var(--dropdown-item-padding);
 }
 
 .dropdown-item:hover,
@@ -1190,6 +1194,75 @@ summary:focus {
   border-color: color-mix(in srgb, var(--focus) 55%, var(--primary));
   box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--focus) 22%, transparent);
   outline: none;
+}
+
+/* Rounded option pickers for single-line selects in browsers with
+   customizable selects. Native, multiple and listbox selects keep fallback. */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  /* Base-select renders ::picker-icon, so remove Bootstrap's background arrow. */
+  select:not([multiple]):not([size]) {
+    background-image: none;
+  }
+
+  .form-select:not([multiple]):not([size]) {
+    padding-right: 0.9rem;
+  }
+
+  select:not([multiple]):not([size])::picker-icon {
+    color: var(--muted);
+  }
+
+  select:not([multiple]):not([size])::picker(select) {
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface-strong) 96%, var(--bg-elev) 4%);
+    color: var(--ink);
+    border-radius: var(--dropdown-radius);
+    box-shadow: var(--shadow-card);
+    padding: var(--dropdown-padding);
+    margin-block: 0.35rem;
+  }
+
+  select:not([multiple]):not([size]) option {
+    border-radius: var(--dropdown-item-radius);
+    background: transparent;
+    color: var(--ink);
+    padding: var(--dropdown-item-padding);
+    line-height: 1.5;
+  }
+
+  select:not([multiple]):not([size]) option:is(:hover, :focus, :checked) {
+    background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+    color: var(--ink);
+  }
+
+  select:not([multiple]):not([size]) option:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  select:not([multiple]):not([size]) option:checked {
+    font-weight: 600;
+  }
+
+  select:not([multiple]):not([size]) option:disabled {
+    color: var(--muted);
+  }
+
+  select:not([multiple]):not([size]) option::checkmark {
+    color: var(--primary);
+  }
+
+  @media (pointer: coarse) {
+    select:not([multiple]):not([size]),
+    select:not([multiple]):not([size]) option {
+      min-height: 44px;
+    }
+  }
 }
 
 .form-label,
@@ -2647,7 +2720,8 @@ main[data-page="guides"] details[open] > summary::after {
 .study-settings > label,
 .study-options summary { font-weight: 600; }
 
-.study-settings select {
+.study-settings select,
+.study-settings .form-select {
   width: auto;
   max-width: 100%;
   min-height: 44px;
@@ -2705,7 +2779,8 @@ main[data-page="guides"] details[open] > summary::after {
   .flash-stage .flash-pane { min-height: 7rem; padding: .85rem; }
   .study-settings { gap: .25rem .6rem; }
   .study-settings .study-options { flex-basis: 100%; }
-  .study-settings select { flex: 1; min-width: 0; }
+  .study-settings select,
+  .study-settings .form-select { flex: 1; min-width: 0; }
   .study-navigation { gap: .4rem; }
   .study-navigation button { padding: .55rem .25rem; font-size: .9rem; border-radius: 1rem; }
 }
