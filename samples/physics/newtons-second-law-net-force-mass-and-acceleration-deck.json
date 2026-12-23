@@ -9,7 +9,7 @@
     "net force"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "A 3 kg trolley accelerates at 2 m/s². Find net force in N.",

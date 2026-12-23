@@ -10,7 +10,7 @@
     "speed"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Walk 12 m east and 3 m west. What distance did you cover in meters?",

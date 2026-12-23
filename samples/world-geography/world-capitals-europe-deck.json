@@ -10,7 +10,7 @@
     "europe"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Austria • Name the national capital.",

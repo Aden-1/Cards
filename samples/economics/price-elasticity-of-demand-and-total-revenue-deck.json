@@ -9,7 +9,7 @@
     "microeconomics"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "A 4% price rise reduces quantity demanded by 2%. Find the elasticity magnitude.",

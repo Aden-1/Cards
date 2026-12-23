@@ -10,7 +10,7 @@
     "north and south america"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Canada • Name the national capital.",

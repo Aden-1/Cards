@@ -10,7 +10,7 @@
     "punctuation"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Comma, semicolon or no mark? When the curtain rose ___ three dancers stood in a circle.",

@@ -39,8 +39,8 @@ def _text(value):
     return value.strip()
 
 
-def _flag(item, key):
-    value = item.get(key, False)
+def _flag(item, key, *, default=False):
+    value = item.get(key, default)
     if not isinstance(value, bool):
         raise ValueError(f'{key} must be true or false.')
     return value
@@ -113,7 +113,11 @@ def _parse(item):
 
     if kind == 'deck':
         core._validate_deck_metadata(title, description, result['tags'])
-        return dict(result, cards=_cards(item), sortable=_flag(item, 'sortable'), featured=_flag(item, 'featured'))
+        # Sample decks are featured by default; featured:false is an explicit opt-out.
+        return dict(
+            result, cards=_cards(item), sortable=_flag(item, 'sortable'),
+            featured=_flag(item, 'featured', default=True),
+        )
     core._validate_quiz_metadata(title, description, result['tags'])
     return dict(result, questions=_questions(item))
 

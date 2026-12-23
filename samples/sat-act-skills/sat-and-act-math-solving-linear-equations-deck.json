@@ -10,7 +10,7 @@
     "linear equations"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Find x if 2x + 3 = -11.",

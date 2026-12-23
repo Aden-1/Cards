@@ -10,7 +10,7 @@
     "linear functions"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Find the slope through (2, 14) and (5, 23).",

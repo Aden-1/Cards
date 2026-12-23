@@ -10,7 +10,7 @@
     "-ir"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "French present indicative • je + finir",

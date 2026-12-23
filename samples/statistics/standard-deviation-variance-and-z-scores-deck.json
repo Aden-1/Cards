@@ -10,7 +10,7 @@
     "z scores"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Find the sample variance of 16, 12, 14.",

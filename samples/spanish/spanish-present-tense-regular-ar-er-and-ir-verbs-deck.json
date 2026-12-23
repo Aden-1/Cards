@@ -10,7 +10,7 @@
     "regular verbs"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Yo ___ en la radio. (hablar, present indicative)",

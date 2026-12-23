@@ -9,7 +9,7 @@
     "postal codes"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Address a letter to Montgomery, Alabama. Which two-letter state code goes before the ZIP Code?",

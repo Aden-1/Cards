@@ -9,7 +9,7 @@
     "comparative advantage"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "One day yields 8 bowls or 4 trays. How many bowls does one tray cost?",

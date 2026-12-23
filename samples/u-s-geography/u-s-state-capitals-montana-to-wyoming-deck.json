@@ -9,7 +9,7 @@
     "us states"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "What is the state capital of Montana (MT)?",

@@ -10,7 +10,7 @@
     "atomic number"
   ],
   "sortable": true,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Write the symbol for promethium, element 61.",

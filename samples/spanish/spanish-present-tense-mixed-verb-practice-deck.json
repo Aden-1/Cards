@@ -10,7 +10,7 @@
     "subject agreement"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Yo ___ una postal. (escribir, present indicative)",

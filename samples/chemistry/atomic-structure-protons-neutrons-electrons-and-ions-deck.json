@@ -10,7 +10,7 @@
     "atomic structure"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "C-14 has Z = 6. How many neutrons?",

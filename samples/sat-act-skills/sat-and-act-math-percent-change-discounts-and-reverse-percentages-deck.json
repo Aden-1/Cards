@@ -10,7 +10,7 @@
     "percentages"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Of 200 visitors to a museum, 10% arrive early. How many arrive early?",

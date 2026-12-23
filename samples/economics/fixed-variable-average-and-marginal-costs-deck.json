@@ -9,7 +9,7 @@
     "costs"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Fixed cost is 12. Variable cost is 12. Find total cost.",

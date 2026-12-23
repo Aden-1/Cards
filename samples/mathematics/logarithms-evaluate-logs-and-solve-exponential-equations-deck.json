@@ -9,7 +9,7 @@
     "precalculus"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Evaluate log_2(4).",

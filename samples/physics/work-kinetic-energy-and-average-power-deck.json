@@ -10,7 +10,7 @@
     "power"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "A constant 10 N pull moves a cart 3 m along the pull. Find work by the pull in joules.",

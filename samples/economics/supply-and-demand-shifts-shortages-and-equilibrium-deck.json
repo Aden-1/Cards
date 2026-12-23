@@ -9,7 +9,7 @@
     "supply and demand"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "More families move to town. Consider rental homes. Which curve shifts and how?",

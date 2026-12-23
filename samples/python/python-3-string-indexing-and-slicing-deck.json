@@ -10,7 +10,7 @@
     "string"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "What does Python 3 print?  print('planet'[0])",

@@ -10,7 +10,7 @@
     "asia"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Afghanistan • Name the national capital.",

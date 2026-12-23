@@ -9,7 +9,7 @@ Copy a [deck](../docs/sample-content/water-cycle.json), [quiz](../docs/sample-co
 ## What goes in a file
 
 - Every item needs `id`, `type` and `title`. An optional `description` supports the usual text formatting. Decks and quizzes take a `tags` list, with one name per entry and no commas inside a name.
-- A **deck** needs `cards`. Each card has a `question` and an `answers` list of 1–10 alternatives. Use `sortable: true` for Reorder. The array order is the correct sequence. Use `featured: true` to feature a deck. Both flags default to false. Up to 500 cards per deck.
+- A **deck** needs `cards`. Each card has a `question` and an `answers` list of 1–10 alternatives. Use `sortable: true` for Reorder. The array order is the correct sequence. Sample decks are featured by default; set `featured: false` to opt out. `sortable` defaults to false. Up to 500 cards per deck.
 - A **quiz** needs `questions`. Each needs a `question` and an `options` list of objects with `text` and boolean `is_correct`. Mark one or two options correct. Use up to five options. A static question needs at least two. The question `type` can be `static` for fixed choices or `dynamic` for generated distractors. The `answer_mode` can be `choice` or `typed`. Defaults are choice and static, or dynamic for typed answers. Optional `pool` and `explanation` work as in the editor. The default quiz limit is 50 questions.
 - A **collection** needs a `decks` list of up to 100 sample deck IDs, in display order. Include their deck files in the repository. Decks publish before collections.
 

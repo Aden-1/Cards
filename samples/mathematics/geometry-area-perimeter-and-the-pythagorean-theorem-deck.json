@@ -10,7 +10,7 @@
     "right triangles"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "A 5 m by 9 m garden needs a fence except for a 2 m gate. How many meters of fence?",

@@ -9,7 +9,7 @@
     "acceleration"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "A cart starts at 3 m/s and accelerates at 2 m/s² for 2 s. Find final velocity in m/s.",

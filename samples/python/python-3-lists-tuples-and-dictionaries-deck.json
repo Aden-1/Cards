@@ -10,7 +10,7 @@
     "lists"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "What does Python 3 print?  print([[2,4],[6,8]][1][0])",

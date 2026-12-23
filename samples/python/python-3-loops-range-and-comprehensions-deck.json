@@ -10,7 +10,7 @@
     "loops"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "What does Python 3 print?  print(sum(range(5)))",

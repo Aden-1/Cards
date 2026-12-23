@@ -10,7 +10,7 @@
     "africa"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Algeria • Name the national capital.",

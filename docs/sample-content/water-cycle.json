@@ -8,7 +8,7 @@
     "water"
   ],
   "sortable": true,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Liquid water becomes vapor",

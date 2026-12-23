@@ -11,7 +11,7 @@
     "hacer"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Yo ___ al parque. (ir, tener or hacer, present indicative)",

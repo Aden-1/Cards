@@ -9,7 +9,7 @@
     "present tense"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Yo ___ de Puebla. (ser or estar, present indicative)",

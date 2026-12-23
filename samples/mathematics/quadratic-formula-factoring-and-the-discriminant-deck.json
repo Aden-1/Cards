@@ -10,7 +10,7 @@
     "discriminant"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Give the larger root of (x − 2)(x + 5) = 0.",

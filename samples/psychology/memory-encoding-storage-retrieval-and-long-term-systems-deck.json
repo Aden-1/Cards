@@ -9,7 +9,7 @@
     "learning"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "A reader links a new term to a familiar image while first studying it. Which stage?",

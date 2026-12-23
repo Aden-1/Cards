@@ -9,7 +9,7 @@
     "prealgebra"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Reduce 1/2 + 1/3.",

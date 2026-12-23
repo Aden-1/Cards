@@ -9,7 +9,7 @@
     "learning"
   ],
   "sortable": false,
-  "featured": false,
+  "featured": true,
   "cards": [
     {
       "question": "Before training, lemon juice causes salivation. Classify the juice.",
