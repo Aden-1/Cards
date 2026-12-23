@@ -157,8 +157,14 @@ class SharingAndUrlTests(CardsTestCase):
                 self.assertIn('<strong>2</strong> cards', preview)
                 self.assertIn('The shared public preview description.', preview)
                 self.assertIn('>View<', preview)
-                self.assertIn('action="/copy_public_deck"', preview)
-                self.assertIn('>Copy Deck<', preview)
+                if path == '/':
+                    # Featured decks offer practice shortcuts instead of copying.
+                    self.assertNotIn('>Copy Deck<', preview)
+                    for label in ('Study', 'Take Quiz', 'Master'):
+                        self.assertIn(f'>{label}<', preview)
+                else:
+                    self.assertIn('action="/copy_public_deck"', preview)
+                    self.assertIn('>Copy Deck<', preview)
                 self.assertIn('href="/decks/universal-preview-layout/match">Match</a>', preview)
 
         copied = self.client.post(
