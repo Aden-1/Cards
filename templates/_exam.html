@@ -1,6 +1,6 @@
 {# Keep planning near the strategy selector, outside the practice controls. #}
 <details class="surface p-3 my-3" {% if selected_strategy == 'exam' %}open{% endif %}>
-    <summary class="fw-semibold">Exam preparation{% if exam_plan %} · {{ exam_plan.exam_date }}{% endif %}</summary>
+    <summary class="fw-semibold">Exam preparation{% if exam_plan %} · <time datetime="{{ exam_plan.exam_date.isoformat() }}" data-local-date>{{ exam_plan.exam_date.isoformat() }}</time>{% endif %}</summary>
     {% if exam_progress %}
     <p class="mt-2 mb-1" role="status">{{ exam_progress.covered }} of {{ mastery_snapshot.cards|length }} cards reviewed.
         {% if exam_progress.remaining %}Review {{ exam_progress.remaining }} more by the end of today (UTC).

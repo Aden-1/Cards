@@ -13,7 +13,7 @@
     <a class="btn-surface" href="{{ url_for('statistics') }}">Game statistics</a>
     <a class="btn-surface" href="{{ url_for('master', strategy='exam') }}">Prepare for an exam</a>
     {% for deadline, deck in exams %}
-    <a class="btn-surface" href="{{ url_for('master', deck_slug=deck.slug, strategy='exam') }}">{{ deck.description }} · {{ deadline }}</a>
+    <a class="btn-surface" href="{{ url_for('master', deck_slug=deck.slug, strategy='exam') }}">{{ deck.description }} · <time datetime="{{ deadline.isoformat() }}" data-local-date>{{ deadline.isoformat() }}</time></a>
     {% endfor %}
 </div>
 

@@ -46,7 +46,7 @@
                 <div>
                     <span class="status-chip {{ 'warning' if report.status == 'open' else ('public' if report.status == 'resolved' else 'info') }}">{{ report.status }}</span>
                     <h2 class="h5 mt-2 mb-1">{{ report.deck.description }}</h2>
-                    <p class="small-muted mb-0">Report #{{ report.report_id }} · Deck #{{ report.deck_id }} · Submitted {{ report.created_at }} by {{ report.reporter.username }}</p>
+                    <p class="small-muted mb-0">Report #{{ report.report_id }} · Deck #{{ report.deck_id }} · Submitted <time datetime="{{ report.created_at.isoformat() }}{% if not report.created_at.tzinfo %}Z{% endif %}" data-local-time>{{ report.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time> by {{ report.reporter.username }}</p>
                 </div>
                 <span class="score-chip">{{ report.reason }}</span>
             </div>
@@ -69,7 +69,7 @@
             </form>
             {% else %}
             <div class="detail-panel mt-3">
-                <p class="small-muted mb-2">Handled by {{ report.resolver.username if report.resolver else 'a deleted moderator' }} at {{ report.resolved_at }}.</p>
+                <p class="small-muted mb-2">Handled by {{ report.resolver.username if report.resolver else 'a deleted moderator' }} at {% if report.resolved_at %}<time datetime="{{ report.resolved_at.isoformat() }}{% if not report.resolved_at.tzinfo %}Z{% endif %}" data-local-time>{{ report.resolved_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time>{% else %}unknown time{% endif %}.</p>
                 <p class="muted-copy mb-3">{{ report.resolution_note or 'No resolution note was recorded.' }}</p>
                 <form method="post" action="{{ url_for('moderation_reports', status=selected_status, reason=selected_reason) }}" data-ajax="page">
                     <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">

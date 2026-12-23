@@ -522,7 +522,6 @@
         document.getElementById('navSearchInput').value = destination.searchParams.get('q') || '';
       }
       enhanceRichText(main);
-      formatFeedbackTimes();
       bindForms(main);
       document.dispatchEvent(new Event('cardsUpdated'));
       const message = notice || main.querySelector('.alert-success')?.textContent.trim();
@@ -655,15 +654,7 @@
     });
   }
 
-  function formatFeedbackTimes() {
-    // Keep the original timestamp as a fallback for browsers without Intl.
-    document.querySelectorAll('.feedback-entry time').forEach(function (time) {
-      time.textContent = new Date(time.dateTime).toLocaleString();
-    });
-  }
-
   function setupFeedback() {
-    formatFeedbackTimes();
     const launcher = document.getElementById('feedbackLauncher');
     const dialog = document.getElementById('feedbackDialog');
     if (!launcher || !dialog) return;

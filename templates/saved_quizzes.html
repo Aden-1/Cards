@@ -22,7 +22,7 @@
             <h3 class="h4 mb-0">{{ quiz.title }}</h3>
             {% if quiz.description %}<p class="muted-copy mb-0">{{ quiz.description[:160] }}{{ '…' if quiz.description|length > 160 else '' }}</p>{% endif %}
             {% if quiz.tags %}<div class="card-rail">{% for tag in quiz.tags.split(',') %}{% if tag.strip() %}<a class="tag-chip" href="{{ url_for('search', q=tag.strip()) }}">{{ tag.strip() }}</a>{% endif %}{% endfor %}</div>{% endif %}
-            <p class="small-muted mb-0">Saved {{ favorite.created_at }}</p>
+            <p class="small-muted mb-0">Saved <time datetime="{{ favorite.created_at.isoformat() }}{% if not favorite.created_at.tzinfo %}Z{% endif %}" data-local-time>{{ favorite.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time></p>
             <div class="deck-actions mt-auto">
                 <a class="btn-primary-surface" href="{{ url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) }}">View</a>
                 <a class="btn-surface" href="{{ url_for('quiz', quiz_slug=quiz.slug) }}">Take quiz</a>
