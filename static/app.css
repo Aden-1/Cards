@@ -9,6 +9,7 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #08101f;
   --bg-elev: #0f1b35;
   --surface: rgba(16, 27, 53, 0.86);
@@ -29,6 +30,7 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme: light;
   --bg: #f4f8ff;
   --bg-elev: #e8f0ff;
   --surface: rgba(255, 255, 255, 0.9);
@@ -304,6 +306,8 @@ summary.btn-summary.primary {
 
 .nav-search {
   position: relative;
+  display: flex;
+  align-items: center;
   flex: 0 1 250px;
   min-width: 180px;
 }
@@ -344,17 +348,74 @@ summary.btn-summary.primary {
 }
 
 .nav-search .form-control {
+  width: 100%;
   min-width: 0;
-  padding: 0.5rem 0.8rem 0.5rem 2.35rem;
+  /* Keep placeholder and typed text clear of the icon and right button. */
+  padding: 0.5rem 2.65rem 0.5rem 2.35rem;
+  line-height: 1.5;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.nav-search .form-control::-webkit-search-cancel-button,
+.nav-search .form-control::-webkit-search-decoration {
+  -webkit-appearance: none;
 }
 
 .nav-search-icon {
   position: absolute;
   top: 50%;
   left: 0.8rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
   transform: translateY(-50%);
   color: var(--muted);
+  line-height: 1;
   pointer-events: none;
+}
+
+/* Keep the submit control inside the field on the right for touch and mouse. */
+.nav-search-submit {
+  position: absolute;
+  top: 50%;
+  right: 0.2rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  touch-action: manipulation;
+}
+
+.nav-search-submit:hover,
+.nav-search-submit:focus-visible {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--ink);
+}
+
+.nav-search-submit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Keep placeholder alignment consistent across the navbar and page searches. */
+.nav-search .form-control::placeholder,
+.hero-search .form-control::placeholder,
+.search-bar .form-control::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .surface,
@@ -2191,6 +2252,17 @@ main[data-page="guides"] details[open] > summary::after {
     flex: none;
     width: 100%;
     min-width: 0;
+  }
+
+  .nav-search .form-control {
+    min-height: 44px;
+    padding-right: 3rem;
+  }
+
+  .nav-search-submit {
+    right: 0.1rem;
+    width: 44px;
+    height: 44px;
   }
 
   .nav-cluster .dropdown-menu {
