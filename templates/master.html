@@ -23,7 +23,7 @@
     {% if mastery_snapshot.stats.total == 0 %}
     <div class="empty-card">This deck has no cards yet.</div>
     {% elif selected_master_card %}
-    <article class="master-card current practice-panel rating-panel">
+    <article class="master-card current practice-panel rating-panel flash-stage">
         {% with card=selected_master_card, deck=mastery_snapshot.deck, reviewing=false %}
         {% include "_rating_card.html" %}
         {% endwith %}

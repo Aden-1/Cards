@@ -154,3 +154,181 @@ body.mobile-flashcards.practice-focus .focus-exit {
 body.mobile-flashcards.practice-focus .study-reader {
   padding-top: max(3.5rem, calc(env(safe-area-inset-top) + 3.25rem));
 }
+
+/* Mobile layout and touch fixes for Mastery, Match, Reorder and Quiz (320-430px). */
+@media (max-width: 430px) {
+  /* Give inline result buttons a real 44px pill height on phones. */
+  .completion-message .btn-primary-surface {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: .9rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* Let a long deck title wrap the Focus mode button onto its own line. */
+  .practice-heading {
+    flex-wrap: wrap;
+  }
+
+  .practice-heading .focus-start {
+    margin-left: auto;
+  }
+
+  /* Keep Match's count and Shuffle button on one 44px row to save board height. */
+  .matching-panel .practice-info {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .matching-panel .practice-info > .small-muted {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: .85rem;
+    line-height: 1.3;
+  }
+
+  .matching-panel .practice-info button {
+    flex: 0 0 auto;
+  }
+
+  /* Fit the timed-recovery ring beside the Questions chip at 320px. */
+  #matchGrid .match-column-header {
+    gap: .3rem;
+    margin-inline: .25rem;
+  }
+
+  #matchGrid .match-timer-shell {
+    gap: .25rem;
+  }
+
+  #matchGrid .match-timer-circle {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  #matchGrid .match-column-header .status-chip {
+    padding: .25rem .5rem;
+    font-size: .75rem;
+  }
+
+  #matchGrid .match-timer-value {
+    font-size: .78rem;
+  }
+
+  /* Move the reorder arrows under the prompt so the question stays readable. */
+  .reorder-item {
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .reorder-index {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .reorder-content {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .reorder-controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: end;
+  }
+
+  /* Separate the quiz checkbox from its label and align multi-line choices. */
+  .quiz-panel .option-row {
+    align-items: flex-start;
+    gap: .6rem;
+    padding-left: .8rem;
+    margin-bottom: 0;
+  }
+
+  .quiz-panel .option-checkbox {
+    margin-top: .2rem;
+    /* The flex gap already separates the choice; cancel Bootstrap's .me-2. */
+    margin-right: 0 !important;
+  }
+
+  .quiz-panel .option-row .form-check-label {
+    min-width: 0;
+  }
+
+  /* Plain game-option disclosures need a full touch row on phones. */
+  .master-options > summary,
+  main[data-page="match"] .active-game > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Stack result actions instead of leaving the buttons at ragged widths. */
+  .quiz-actions > form,
+  .quiz-actions > form > button {
+    width: 100%;
+  }
+
+  .quiz-actions > form > button {
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+  }
+
+  /* Keep pager controls from stranding one link on a second line. */
+  .picker-shell nav[aria-label="Collection pages"] .toolbar-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > * {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > .small-muted[aria-live] {
+    grid-column: 1 / -1;
+    order: -1;
+    text-align: center;
+  }
+
+  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > a.btn-surface,
+  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > span[aria-disabled="true"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: .5rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .quiz-picker-grid nav[aria-label$="pages"] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+
+  .quiz-picker-grid nav[aria-label$="pages"] > a.btn-surface {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: .5rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* Keep long "Browse ... visually" summaries inside narrow picker cards. */
+  .visual-picker > summary.btn-surface {
+    max-width: 100%;
+    line-height: 1.25;
+  }
+}
