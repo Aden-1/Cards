@@ -8,8 +8,52 @@
     {% include "_seo.html" %}
     <meta name="theme-color" content="#111827">
     <link rel="manifest" href="{{ asset_url('manifest.webmanifest') }}">
+    {# Resolve the saved/account/system theme before stylesheets paint; a nonced
+       inline script stays CSP-safe and avoids another render-blocking request. #}
+    <script nonce="{{ csp_nonce }}">
+    (function () {
+      var authenticated = {{ 'true' if current_user else 'false' }};
+      var userTheme = {{ (active_theme or '') | tojson }};
+      function validTheme(value) {
+        return value === 'dark' || value === 'light' ? value : '';
+      }
+      function savedTheme() {
+        try {
+          return validTheme(localStorage.getItem('cards-theme') || '');
+        } catch (error) {
+          // Privacy modes can block storage without discarding system preference.
+          return '';
+        }
+      }
+      function prefersDarkTheme() {
+        try {
+          return typeof window.matchMedia === 'function'
+            && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (error) {
+          return false;
+        }
+      }
+      var theme;
+      if (authenticated) {
+        theme = validTheme(userTheme) || savedTheme() || 'dark';
+      } else {
+        theme = savedTheme() || (prefersDarkTheme() ? 'dark' : 'light');
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+    </script>
     <link href="{{ asset_url('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet" fetchpriority="high">
     <link href="{{ asset_url('app.css') }}" rel="stylesheet" fetchpriority="high">
+    {# Extra mobile layout fixes are loaded only on pages that use these controls. #}
+    {% set mobile_controls_pages = [
+        'dashboard', 'quiz_history', 'edit_quiz_route', 'statistics', 'edit', 'view',
+        'master', 'review_queue', 'match', 'quiz', 'reorder', 'guides', 'register',
+        'account', 'public_deck', 'public_deck_detail', 'public_quiz',
+        'public_quiz_detail', 'public_collection', 'study_together',
+    ] %}
+    {% if request.endpoint in mobile_controls_pages %}
+    <link href="{{ asset_url('mobile-controls.css') }}" rel="stylesheet">
+    {% endif %}
     {% block head %}{% endblock %}
 </head>
 <body>

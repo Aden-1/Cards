@@ -1,0 +1,152 @@
+/* Targeted mobile layout and touch-target fixes. Loaded after app.css only
+   on pages that use compact stats, touch-heavy controls or the Match board. */
+
+@media (max-width: 640px) {
+  /* Compact dashboard, quiz history and quiz editor stats into mobile grids. */
+  main[data-page="dashboard"] .dashboard-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main[data-page="quiz_history"] .metrics-grid,
+  main[data-page="edit_quiz_route"] .metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  main[data-page="dashboard"] .dashboard-metrics,
+  main[data-page="quiz_history"] .metrics-grid,
+  main[data-page="edit_quiz_route"] .metrics-grid {
+    gap: 0.5rem;
+    margin-top: 0;
+  }
+
+  main[data-page="dashboard"] .dashboard-metrics .metric-card,
+  main[data-page="quiz_history"] .metrics-grid .metric-card,
+  main[data-page="edit_quiz_route"] .metrics-grid .metric-card {
+    padding: 0.55rem 0.65rem;
+    border-radius: 12px;
+  }
+
+  main[data-page="dashboard"] .dashboard-metrics .metric-value,
+  main[data-page="quiz_history"] .metrics-grid .metric-value,
+  main[data-page="edit_quiz_route"] .metrics-grid .metric-value {
+    font-size: 1.15rem;
+    line-height: 1.15;
+  }
+
+  main[data-page="dashboard"] .dashboard-metrics .metric-label,
+  main[data-page="quiz_history"] .metrics-grid .metric-label,
+  main[data-page="edit_quiz_route"] .metrics-grid .metric-label {
+    display: block;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  /* Give guide, game-option and editor disclosures a full 44px tap row. */
+  main details > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Make each public rating star and login fallback a 44px touch target. */
+  .deck-star-rating {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .star-button-group {
+    gap: 0;
+  }
+
+  .star-rating-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.75rem;
+  }
+
+  .deck-rating-login {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Give age radio rows and auth checkboxes a full-label 44px tap area. */
+  .auth-card .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.5rem 0.25rem;
+    cursor: pointer;
+  }
+
+  .auth-card .form-check-input {
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.1rem 0 0;
+    float: none;
+  }
+
+  /* Enlarge quiz choice rows and their checkbox squares for thumbs. */
+  .quiz-panel .option-row {
+    min-height: 44px;
+  }
+
+  .quiz-panel .option-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+@media (max-width: 430px) {
+  /* Keep the Match timer in its own header column instead of overlapping the chip. */
+  main[data-page="match"] #matchGrid .match-column-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 36px;
+    margin-inline: 0.2rem;
+  }
+
+  main[data-page="match"] #matchGrid .match-column-copy {
+    min-width: 0;
+  }
+
+  main[data-page="match"] #matchGrid .match-column-header > .status-chip,
+  main[data-page="match"] #matchGrid .match-column-copy .status-chip {
+    justify-self: start;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  main[data-page="match"] #matchGrid .match-timer-shell {
+    position: static;
+    flex: 0 0 auto;
+    justify-self: end;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  main[data-page="match"] #matchGrid .match-timer-circle {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+  }
+
+  main[data-page="match"] #matchGrid .match-timer-value {
+    font-size: 0.78rem;
+    line-height: 1;
+  }
+}
