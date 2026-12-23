@@ -1,11 +1,103 @@
 """Timestamp localization and date-only display regression tests."""
 
 from datetime import date, datetime, timedelta, timezone
+import os
 from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
 
 from models import ExamPlan, QuizResult, db
 from services import create_deck
 from tests.support import CardsTestCase
+
+
+LOCAL_TIME_HARNESS = r'''
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(process.env.LOCAL_TIME_SCRIPT_PATH, 'utf8');
+const formats = [];
+
+function FakeDateTimeFormat(locale, options) {
+  formats.push(options);
+  this.format = function (date) {
+    const iso = date.toISOString();
+    if (iso.startsWith('2030-09-18')) throw new Error('locale failure');
+    return (options.timeZone === 'UTC' ? 'utc-date:' : 'local:') + iso;
+  };
+}
+
+function makeTime(datetime, text) {
+  return {
+    attributes: { datetime }, dataset: {}, textContent: text, title: '',
+    getAttribute(name) { return this.attributes[name] || null; },
+  };
+}
+
+const times = [
+  makeTime('2030-09-17T12:30:45', '2030-09-17 12:30:45 UTC'),
+  makeTime('2030-09-17T12:30:45.123456', '2030-09-17 12:30:45 UTC'),
+  makeTime('2030-09-17 12:30:45+00:00', '2030-09-17 12:30:45 UTC'),
+  makeTime('2030-09-18T12:00:00Z', '2030-09-18 12:00:00 UTC'),
+];
+const dates = [
+  makeTime('2030-09-17', '2030-09-17'),
+  makeTime('2030-02-31', '2030-02-31'),
+];
+const listeners = {};
+const document = {
+  readyState: 'complete',
+  querySelectorAll(selector) {
+    if (selector === 'time[data-local-time]') return times;
+    if (selector === 'time[data-local-date]') return dates;
+    throw new Error(`Unexpected selector ${selector}`);
+  },
+  addEventListener(name, callback) { listeners[name] = callback; },
+};
+const window = {};
+const context = {
+  window, document, Date, Intl: { DateTimeFormat: FakeDateTimeFormat },
+};
+vm.runInNewContext(source, context, { filename: 'static/local-time.js' });
+
+assert.equal(typeof window.cardsLocalTime.localize, 'function');
+assert.equal(times[0].textContent, 'local:2030-09-17T12:30:45.000Z');
+assert.equal(times[0].title, '2030-09-17 12:30:45 UTC');
+assert.equal(times[0].dataset.localized, 'true');
+assert.equal(times[0].dataset.utcFallback, '2030-09-17 12:30:45 UTC');
+assert.equal(times[1].textContent, 'local:2030-09-17T12:30:45.123Z');
+assert.equal(times[2].textContent, 'local:2030-09-17T12:30:45.000Z');
+assert.equal(times[3].textContent, '2030-09-18 12:00:00 UTC');
+assert.equal(times[3].dataset.localized, undefined);
+assert.equal(dates[0].textContent, 'utc-date:2030-09-17T00:00:00.000Z');
+assert.equal(dates[0].title, '2030-09-17');
+assert.equal(dates[1].textContent, '2030-02-31');
+assert.equal(dates[1].dataset.localized, undefined);
+assert.ok(formats.some((options) => options.dateStyle === 'medium' &&
+  options.timeStyle === 'short' && !options.timeZone));
+assert.ok(formats.some((options) => options.dateStyle === 'medium' &&
+  options.timeZone === 'UTC'));
+
+// AJAX updates localize freshly inserted elements and leave done ones untouched.
+const ajaxTime = makeTime('2030-09-19T08:00:00', '2030-09-19 08:00:00 UTC');
+times.push(ajaxTime);
+listeners.cardsUpdated();
+assert.equal(ajaxTime.textContent, 'local:2030-09-19T08:00:00.000Z');
+assert.equal(ajaxTime.dataset.localized, 'true');
+const alreadyLocalized = times[0].textContent;
+listeners.cardsUpdated();
+assert.equal(times[0].textContent, alreadyLocalized);
+
+const scopedTime = makeTime('2030-09-20T00:00:00Z', '2030-09-20 00:00:00 UTC');
+scopedTime.querySelectorAll = () => [];
+scopedTime.matches = (selector) => selector === 'time[data-local-time]';
+window.cardsLocalTime.localize(scopedTime);
+assert.equal(scopedTime.textContent, 'local:2030-09-20T00:00:00.000Z');
+console.log('Local time checks passed');
+'''
 
 
 class Batch7TimestampLocalizationTests(CardsTestCase):
@@ -83,3 +175,17 @@ class Batch7TimestampLocalizationTests(CardsTestCase):
         self.assertIn("document.addEventListener('cardsUpdated'", source)
         self.assertIn("value.replace(' ', 'T') + 'Z'", source)
         self.assertIn('element.dataset.utcFallback', source)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is needed for the local time harness')
+    def test_local_time_script_runtime_parsing_and_ajax(self):
+        script = Path(__file__).resolve().parents[1] / 'static' / 'local-time.js'
+        env = dict(os.environ, LOCAL_TIME_SCRIPT_PATH=str(script))
+        with TemporaryDirectory() as temporary_directory:
+            harness = Path(temporary_directory) / 'local_time_harness.cjs'
+            harness.write_text(LOCAL_TIME_HARNESS, encoding='utf-8')
+            result = subprocess.run(
+                ['node', str(harness)],
+                text=True, capture_output=True, timeout=10, check=False, env=env,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Local time checks passed', result.stdout)

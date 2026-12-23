@@ -32,9 +32,7 @@
         <header class="panel-header">
             <span class="status-chip">{{ item.page or 'Page not included' }}</span>
             {# SQLite returns naive UTC. PostgreSQL includes its timezone offset. #}
-            <time class="small-muted" datetime="{{ item.created_at.isoformat() }}{% if not item.created_at.tzinfo %}Z{% endif %}" data-local-time>
-                {{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC
-            </time>
+            <time class="small-muted" datetime="{{ item.created_at.isoformat() }}{% if not item.created_at.tzinfo %}Z{% endif %}" data-local-time>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time>
         </header>
         <p>{{ item.message }}</p>
         {% set action_url = url_for('manage_feedback', feedback_id=item.feedback_id, view=view, page=pagination.page) %}

@@ -10,9 +10,14 @@
     // Naive server timestamps are UTC, never the browser's local clock time.
     if (!/([zZ]|[+-]\d{2}:?\d{2})$/.test(value)) {
       value = value.replace(' ', 'T') + 'Z';
+    } else {
+      // Normalize space-separated timestamps even when an offset is present.
+      value = value.replace(' ', 'T');
     }
-    // Trim microseconds to the milliseconds accepted by Date parsing.
-    value = value.replace(/(\.\d{3})\d+/, '$1');
+    // Normalize fractional seconds to the milliseconds accepted by Date parsing.
+    value = value.replace(/(\.\d+)/, function (fraction) {
+      return (fraction + '000').slice(0, 4);
+    });
     var parsed = new Date(value);
     return isNaN(parsed.getTime()) ? null : parsed;
   }
@@ -20,9 +25,17 @@
   function parseUtcDate(raw) {
     var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
     if (!match) return null;
+    var year = Number(match[1]);
+    var month = Number(match[2]);
+    var day = Number(match[3]);
     // Format with UTC so a calendar date never shifts to another day.
-    var parsed = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-    return isNaN(parsed.getTime()) ? null : parsed;
+    var parsed = new Date(Date.UTC(year, month - 1, day));
+    // Reject dates that JavaScript would silently roll into another month.
+    if (isNaN(parsed.getTime()) || parsed.getUTCFullYear() !== year ||
+        parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+      return null;
+    }
+    return parsed;
   }
 
   function saveFallback(element) {
