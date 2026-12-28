@@ -557,6 +557,7 @@
     collections: 'collection_page',
   };
 
+
   function searchFilterSignature(url) {
     const params = [...new URL(url, location.href).searchParams.entries()]
       .filter(([key]) => (
@@ -576,21 +577,28 @@
     return Number.isInteger(page) && page > 0 ? page : 1;
   }
 
+  function searchPageTuple(url) {
+    const pages = {};
+    Object.keys(SEARCH_SECTION_PARAMS).forEach((sectionName) => {
+      pages[sectionName] = searchSectionPageFromUrl(url, sectionName);
+    });
+    return pages;
+  }
+
   // Keep untouched section pagers pointing at the current page tuple after a section swap.
-  function syncSearchSectionPagers(main, nextMain, replacedSection) {
+  function syncSearchSectionPagers(main, destination, replacedSection) {
+    const pages = searchPageTuple(destination);
     main.querySelectorAll('[data-search-section]').forEach((section) => {
-      if (section.dataset.searchSection === replacedSection) return;
-      const nextSection = nextMain.querySelector(
-        `[data-search-section="${section.dataset.searchSection}"]`
-      );
-      if (!nextSection) return;
-      const nextLinks = [...nextSection.querySelectorAll('nav.pagination-nav a[href]')];
+      const sectionName = section.dataset.searchSection;
+      if (sectionName === replacedSection) return;
       section.querySelectorAll('nav.pagination-nav a[href]').forEach((link) => {
-        const rel = link.getAttribute('rel');
-        const nextLink = rel && nextLinks.find(
-          (candidate) => candidate.getAttribute('rel') === rel
-        );
-        if (nextLink) link.setAttribute('href', nextLink.getAttribute('href'));
+        const target = new URL(link.getAttribute('href'), location.href);
+        const ownPage = searchSectionPageFromUrl(target, sectionName);
+        Object.entries(SEARCH_SECTION_PARAMS).forEach(([name, param]) => {
+          const page = name === sectionName ? ownPage : pages[name];
+          target.searchParams.set(param, String(page));
+        });
+        link.setAttribute('href', target.pathname + target.search + target.hash);
       });
     });
   }
@@ -615,7 +623,8 @@
     const scrollPosition = window.scrollY;
     try {
       const response = await fetch(url, {
-        headers: {Accept: 'text/html'}, mode: 'same-origin', cache: 'no-store'
+        headers: {Accept: 'text/html', 'X-Search-Section': sectionName},
+        mode: 'same-origin', cache: 'no-store'
       });
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const nextMain = doc.querySelector('main');
@@ -625,22 +634,45 @@
         throw new Error(notice || doc.querySelector('.alert-danger')?.textContent.trim() ||
           'Could not load the requested results. Check your connection and try again.');
       }
-      if (!nextMain || nextMain.dataset.page !== 'search' ||
-          !!nextMain.dataset.token !== !!main.dataset.token) {
-        throw new Error('Your session may have changed. Check your sign-in before continuing.');
+      let nextSection;
+      if (nextMain) {
+        // Fall back to a full page if a proxy drops the section header.
+        if (nextMain.dataset.page !== 'search' ||
+            !!nextMain.dataset.token !== !!main.dataset.token) {
+          throw new Error('Your session may have changed. Check your sign-in before continuing.');
+        }
+        nextSection = nextMain.querySelector(`[data-search-section="${sectionName}"]`);
+      } else {
+        const sections = [...doc.querySelectorAll('[data-search-section]')];
+        nextSection = sections.length === 1 && sections[0].dataset.searchSection === sectionName
+          ? sections[0] : null;
+        if (!nextSection) {
+          throw new Error('The requested result section is no longer available.');
+        }
+        if ((nextSection.dataset.searchAuthenticated === 'true') !== !!main.dataset.token) {
+          throw new Error('Your session may have changed. Check your sign-in before continuing.');
+        }
       }
-      const nextSection = nextMain.querySelector(`[data-search-section="${sectionName}"]`);
       if (!nextSection) {
         throw new Error('The requested result section is no longer available.');
       }
       clearError('navigation');
       current.replaceWith(nextSection);
-      syncSearchSectionPagers(main, nextMain, sectionName);
-      main.dataset.token = window.cardsCsrfToken = nextMain.dataset.token || window.cardsCsrfToken;
+      syncSearchSectionPagers(main, destination, sectionName);
+      // Partial responses can rotate CSRF tokens with their fresh forms.
+      const partialToken = nextSection.dataset.searchToken
+        || nextSection.querySelector('input[name=csrf_token]')?.value
+        || '';
+      const nextToken = nextMain
+        ? (nextMain.dataset.token || '')
+        : (partialToken || main.dataset.token || '');
+      main.dataset.token = window.cardsCsrfToken = nextToken;
       document.querySelectorAll('input[name=csrf_token]').forEach(field => {
         field.value = window.cardsCsrfToken;
       });
-      document.title = doc.title;
+      if (nextMain) {
+        document.title = doc.title;
+      }
       destination.searchParams.delete('notice');
       destination.searchParams.delete('level');
       if (historyMode) {
@@ -662,7 +694,8 @@
       if (heading) {
         heading.tabIndex = -1;
         heading.focus({preventScroll: true});
-        if (heading.matches(':focus-visible')) {
+        // Restored history scroll takes precedence over heading auto-scrolling.
+        if (heading.matches(':focus-visible') && !Number.isFinite(restoreScroll)) {
           heading.scrollIntoView({block: 'start', behavior: 'instant'});
         }
       }

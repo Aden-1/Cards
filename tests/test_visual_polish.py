@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP_CSS = (ROOT / 'static' / 'app.css').read_text(encoding='utf-8')
 PAGINATION_TEMPLATE = (ROOT / 'templates' / '_pagination.html').read_text(encoding='utf-8')
 SEARCH_TEMPLATE = (ROOT / 'templates' / 'search.html').read_text(encoding='utf-8')
+SEARCH_SECTION_TEMPLATE = (ROOT / 'templates' / '_search_section.html').read_text(encoding='utf-8')
 LIBRARY_TEMPLATE = (ROOT / 'templates' / 'library.html').read_text(encoding='utf-8')
 LOGIN_TEMPLATE = (ROOT / 'templates' / 'login.html').read_text(encoding='utf-8')
 REGISTER_TEMPLATE = (ROOT / 'templates' / 'register.html').read_text(encoding='utf-8')
@@ -115,9 +116,13 @@ class VisualPolishTests(unittest.TestCase):
         preview_template = (ROOT / 'templates' / '_preview.html').read_text(encoding='utf-8')
         self.assertIn('{% macro preview_rating(', preview_template)
         self.assertIn('<strong>Not rated</strong>', preview_template)
-        self.assertIn("rating_label='Collection rating'", SEARCH_TEMPLATE)
-        self.assertNotIn('>Rating</span>', SEARCH_TEMPLATE)
-        self.assertNotIn('>Collection rating (1–5 stars)<', SEARCH_TEMPLATE)
+        self.assertIn(
+            '{% from "_search_section.html" import render_search_section with context %}',
+            SEARCH_TEMPLATE,
+        )
+        self.assertIn("rating_label='Collection rating'", SEARCH_SECTION_TEMPLATE)
+        self.assertNotIn('>Rating</span>', SEARCH_SECTION_TEMPLATE)
+        self.assertNotIn('>Collection rating (1–5 stars)<', SEARCH_SECTION_TEMPLATE)
 
     def test_pagination_layout_uses_stable_nav_class(self):
         self.assertIn(

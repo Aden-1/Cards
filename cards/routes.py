@@ -121,6 +121,8 @@ def _pagination_context(endpoint):
 
 
 LIBRARY_PAGE_SIZE = 10
+SEARCH_SECTION_HEADER = 'X-Search-Section'
+SEARCH_SECTIONS = ('decks', 'quizzes', 'collections')
 
 
 def _browse_mode(allowed=('decks',), source=None):
@@ -605,6 +607,12 @@ def _set_security_headers(response):
         # user-specific navigation/data. Do not permit shared or browser disk
         # caches to retain personalized HTML.
         response.headers['Cache-Control'] = 'no-store, private'
+    if request.endpoint == 'search':
+        # Partial section responses depend on this request header.
+        response.vary.add(SEARCH_SECTION_HEADER)
+        if g.get('search_section_partial'):
+            response.headers['Cache-Control'] = 'no-store, private'
+            response.headers.pop('X-Cards-Public', None)
     if current_app.config.get('IS_PRODUCTION'):
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     return response
@@ -3807,6 +3815,15 @@ def search_route():
     # Reuse the homepage's public tag rankings only before a search.
     topics = [] if has_search else get_homepage_public_data()['featured_tags']
     user_id = _current_user_id()
+    selected_kind = 'decks' if kind == 'all' and order != 'all' else kind
+    requested_section = (
+        request.headers.get(SEARCH_SECTION_HEADER) or ''
+    ).strip().lower()
+    partial_section = requested_section if (
+        has_search
+        and requested_section in SEARCH_SECTIONS
+        and selected_kind in ('all', requested_section)
+    ) else None
     # Search sections always show at most nine cards; legacy page_size URLs are ignored.
     limit = 9
     legacy_page = _requested_search_page('page')
@@ -3818,7 +3835,9 @@ def search_route():
             query,
             limit=limit,
             user_id=user_id,
-            kind=kind,
+            # Partial AJAX responses only query the requested kind, while the
+            # original filters stay in the rendered pager and filter context.
+            kind=partial_section or kind,
             order=order,
             sort=sort,
             tag=tag,
@@ -3893,6 +3912,24 @@ def search_route():
         'deck_page': section_pages['decks'],
         'quiz_page': section_pages['quizzes'],
     }
+
+    if partial_section:
+        g.search_section_partial = partial_section
+        section_pager_args = {
+            'decks': deck_pager_args,
+            'quizzes': quiz_pager_args,
+            'collections': collection_pager_args,
+        }[partial_section]
+        return render_template(
+            '_search_section.html',
+            query=query,
+            tag=tag,
+            search_section=partial_section,
+            search_items=results[partial_section],
+            search_total=section_totals[partial_section],
+            search_pagination=section_pagination[partial_section],
+            search_pager_args=section_pager_args,
+        )
 
     return render_template(
         'search.html', topics=topics,

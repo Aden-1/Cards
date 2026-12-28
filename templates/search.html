@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-{% from "_pagination.html" import controls %}
-{% from "_public_deck_preview.html" import public_deck_preview with context %}
-{% from "_preview.html" import preview_card with context %}
+{% from "_search_section.html" import render_search_section with context %}
 
 {% block title %}Cards | Search{% endblock %}
 
@@ -92,103 +90,13 @@
 {% else %}
 <section class="section-stack search-results">
     {% if selected_kind in ['all', 'decks'] %}
-    <article class="surface p-4 fade-in search-result-section" id="searchDecks" data-search-section="decks" data-search-page="{{ deck_pagination.page }}" aria-labelledby="searchDecksHeading">
-        <div class="panel-header mb-3">
-            <div><h2 class="h3 mb-1" id="searchDecksHeading" tabindex="-1">Decks</h2><p class="muted-copy mb-0">{{ deck_total }} deck{{ '' if deck_total == 1 else 's' }} found</p></div>
-        </div>
-        {% if decks %}
-        <div class="public-grid stagger">
-            {% for deck in decks %}
-            {{ public_deck_preview(deck, deck) }}
-            {% endfor %}
-        </div>
-        {% elif deck_total %}
-        <div class="empty-card">No more public decks on this page.</div>
-        {% else %}
-        <div class="empty-card">No public decks matched <strong>{{ search_text }}</strong>.</div>
-        {% endif %}
-        {{ controls(deck_pagination, 'search', deck_pager_args, 'Deck result pages', 'deck_page') }}
-    </article>
+    {{ render_search_section('decks', decks, deck_total, deck_pagination, deck_pager_args, search_text) }}
     {% endif %}
     {% if selected_kind in ['all', 'quizzes'] %}
-    <article class="surface p-4 fade-in search-result-section" id="searchQuizzes" data-search-section="quizzes" data-search-page="{{ quiz_pagination.page }}" aria-labelledby="searchQuizzesHeading">
-        <div class="panel-header mb-3">
-            <div><h2 class="h3 mb-1" id="searchQuizzesHeading" tabindex="-1">Quizzes</h2><p class="muted-copy mb-0">{{ quiz_total }} quiz{{ '' if quiz_total == 1 else 'zes' }} found</p></div>
-        </div>
-        {% if quizzes %}
-        <div class="public-grid stagger">
-            {% for quiz in quizzes %}
-            {% set quiz_path = url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) %}
-            {% set quiz_badges = [('Public', 'public')] %}
-            {% if quiz.is_owned %}{% set _ = quiz_badges.append(('You own this quiz', 'success')) %}{% endif %}
-            {% call preview_card(
-                title=quiz.title or 'Untitled',
-                path=quiz_path,
-                tags=quiz.tags,
-                rating_count=quiz.rating_count|default(0),
-                average_rating=quiz.average_rating|default(0.0),
-                size=quiz.question_count|default(0),
-                size_singular='question',
-                size_plural='questions',
-                description=quiz.description,
-                description_fallback='No description has been added yet.',
-                badges=quiz_badges,
-                rating_label='Quiz rating',
-                bookmark_kind='quiz',
-                bookmark_id=quiz.quiz_id,
-                is_favorite=quiz.is_favorite|default(false)
-            ) %}
-            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
-                <a class="btn-primary-surface" href="{{ url_for('quiz', quiz_slug=quiz.slug) }}">Take Quiz</a>
-                <a class="btn-surface" href="{{ quiz_path }}">Preview</a>
-            </div>
-            {% endcall %}
-            {% endfor %}
-        </div>
-        {% elif quiz_total %}
-        <div class="empty-card">No more public quizzes on this page.</div>
-        {% else %}
-        <div class="empty-card">No public quizzes matched <strong>{{ search_text }}</strong>.</div>
-        {% endif %}
-        {{ controls(quiz_pagination, 'search', quiz_pager_args, 'Quiz result pages', 'quiz_page') }}
-    </article>
+    {{ render_search_section('quizzes', quizzes, quiz_total, quiz_pagination, quiz_pager_args, search_text) }}
     {% endif %}
     {% if selected_kind in ['all', 'collections'] %}
-    <article class="surface p-4 fade-in search-result-section" id="searchCollections" data-search-section="collections" data-search-page="{{ collection_pagination.page }}" aria-labelledby="searchCollectionsHeading">
-        <div class="panel-header mb-3">
-            <div><h2 class="h3 mb-1" id="searchCollectionsHeading" tabindex="-1">Collections</h2><p class="muted-copy mb-0">{{ collection_total }} collection{{ '' if collection_total == 1 else 's' }} found</p></div>
-        </div>
-        {% if collections %}
-        <div class="public-grid stagger">
-            {% for collection in collections %}
-            {% set collection_path = url_for('public_collection', collection_slug=collection.slug) %}
-            {% call preview_card(
-                title=collection.title or 'Untitled',
-                path=collection_path,
-                tags=collection.tags,
-                rating_count=collection.rating_count|default(0),
-                average_rating=collection.average_rating|default(0.0),
-                size=collection.deck_count|default(0),
-                size_singular='deck',
-                size_plural='decks',
-                description=collection.description,
-                description_fallback='No description has been added yet.',
-                badges=[('Public', 'public')],
-                rating_label='Collection rating'
-            ) %}
-            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
-                <a class="btn-primary-surface" href="{{ collection_path }}">View Collection</a>
-            </div>
-            {% endcall %}
-            {% endfor %}
-        </div>
-        {% elif collection_total %}
-        <div class="empty-card">No more public collections on this page.</div>
-        {% else %}
-        <div class="empty-card">No public collections matched <strong>{{ search_text }}</strong>.</div>
-        {% endif %}
-        {{ controls(collection_pagination, 'search', collection_pager_args, 'Collection result pages', 'collection_page') }}
-    </article>
+    {{ render_search_section('collections', collections, collection_total, collection_pagination, collection_pager_args, search_text) }}
     {% endif %}
 </section>
 {% endif %}

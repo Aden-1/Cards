@@ -221,12 +221,14 @@ class SearchSectionPaginationTests(CardsTestCase):
         )
         script = (ROOT / 'static' / 'app.js').read_text(encoding='utf-8')
         self.assertIn(
-            'function syncSearchSectionPagers(main, nextMain, replacedSection)', script,
+            'function syncSearchSectionPagers(main, destination, replacedSection)', script,
         )
-        self.assertIn('syncSearchSectionPagers(main, nextMain, sectionName);', script)
+        self.assertIn('syncSearchSectionPagers(main, destination, sectionName);', script)
         self.assertIn(
-            "link.setAttribute('href', nextLink.getAttribute('href'))", script,
+            "link.setAttribute('href', target.pathname + target.search + target.hash)",
+            script,
         )
+        self.assertIn("'X-Search-Section': sectionName", script)
 
     def test_mixed_search_uses_one_indexed_statement_and_independent_pagination(self):
         self._seed(decks=20, quizzes=12, collections=5)
@@ -333,6 +335,124 @@ class SearchSectionPaginationTests(CardsTestCase):
             self._section(html, 'collections').count('public-deck-preview-card'), 5,
         )
 
+    def test_partial_section_ajax_queries_only_requested_kind_and_preserves_context(self):
+        self._seed(decks=12, quizzes=11, collections=3)
+        initial = self.client.get('/search?q=mixedtoken')
+        self.assertEqual(initial.status_code, 200)
+        self.assertEqual(initial.headers['Cache-Control'], 'public, max-age=60')
+        self.assertIn('X-Search-Section', initial.headers.get('Vary', ''))
+        initial_html = initial.get_data(as_text=True)
+        for name in ('decks', 'quizzes', 'collections'):
+            self.assertIn(f'data-search-section="{name}"', initial_html)
+        deck_next = self._next_href(self._section(initial_html, 'decks'))
+
+        with patch(
+            'services.search_public_content', wraps=search_public_content,
+        ) as search:
+            response = self.client.get(
+                deck_next, headers={'X-Search-Section': 'decks'},
+            )
+        self.assertEqual(response.status_code, 200)
+        search.assert_called_once_with(
+            'mixedtoken', limit=9, user_id=None,
+            kind='decks', order='all', sort='relevance', tag='',
+            deck_page=2, quiz_page=1, collection_page=1,
+        )
+        html = response.get_data(as_text=True)
+        self.assertNotIn('<main', html)
+        self.assertNotIn('id="publicSearchInput"', html)
+        self.assertIn('data-search-section="decks"', html)
+        self.assertNotIn('data-search-section="quizzes"', html)
+        self.assertNotIn('data-search-section="collections"', html)
+        self.assertIn('data-search-page="2"', html)
+        self.assertEqual(html.count('public-deck-preview-card'), 3)
+        self.assertIn('data-search-authenticated="false"', html)
+        self.assertIn('data-search-token=""', html)
+        # The partial response stays private and is keyed by its request header.
+        self.assertIn('X-Search-Section', response.headers.get('Vary', ''))
+        self.assertIn('private', response.headers['Cache-Control'])
+        self.assertNotIn('public', response.headers['Cache-Control'])
+        self.assertNotIn('X-Cards-Public', response.headers)
+
+    def test_partial_section_preserves_original_filters_and_other_page_context(self):
+        self._seed(decks=12, quizzes=11, collections=3)
+        initial = self.client.get(
+            '/search?q=mixedtoken&tag=mixedtag&kind=all&order=all'
+            '&sort=size_desc&deck_page=1&quiz_page=2&collection_page=1',
+        ).get_data(as_text=True)
+        deck_next = self._next_href(self._section(initial, 'decks'))
+        self.assertIn('deck_page=2', deck_next)
+        self.assertIn('quiz_page=2', deck_next)
+
+        with patch(
+            'services.search_public_content', wraps=search_public_content,
+        ) as search:
+            response = self.client.get(
+                deck_next, headers={'X-Search-Section': 'decks'},
+            )
+        self.assertEqual(response.status_code, 200)
+        search.assert_called_once_with(
+            'mixedtoken', limit=9, user_id=None,
+            kind='decks', order='all', sort='size_desc', tag='mixedtag',
+            deck_page=2, quiz_page=2, collection_page=1,
+        )
+        html = response.get_data(as_text=True)
+        self.assertIn('data-search-section="decks"', html)
+        self.assertEqual(html.count('public-deck-preview-card'), 3)
+        deck_prev = parse_qs(urlsplit(self._prev_href(html)).query)
+        self.assertEqual(deck_prev['q'], ['mixedtoken'])
+        self.assertEqual(deck_prev['tag'], ['mixedtag'])
+        self.assertEqual(deck_prev['kind'], ['all'])
+        self.assertEqual(deck_prev['order'], ['all'])
+        self.assertEqual(deck_prev['sort'], ['size_desc'])
+        self.assertEqual(deck_prev['deck_page'], ['1'])
+        self.assertEqual(deck_prev['quiz_page'], ['2'])
+        self.assertEqual(deck_prev['collection_page'], ['1'])
+
+    def test_partial_section_validates_header_and_keeps_authenticated_csrf_controls(self):
+        self._seed(decks=12, quizzes=11, collections=3)
+        invalid = self.client.get(
+            '/search?q=mixedtoken', headers={'X-Search-Section': 'unknown'},
+        )
+        self.assertEqual(invalid.status_code, 200)
+        invalid_html = invalid.get_data(as_text=True)
+        self.assertIn('<main', invalid_html)
+        self.assertIn('id="publicSearchInput"', invalid_html)
+        for name in ('decks', 'quizzes', 'collections'):
+            self.assertIn(f'data-search-section="{name}"', invalid_html)
+
+        # A section hidden by the original kind filter falls back to the full page.
+        mismatch = self.client.get(
+            '/search?q=mixedtoken&kind=quizzes',
+            headers={'X-Search-Section': 'decks'},
+        )
+        self.assertEqual(mismatch.status_code, 200)
+        mismatch_html = mismatch.get_data(as_text=True)
+        self.assertIn('<main', mismatch_html)
+        self.assertNotIn('data-search-section="decks"', mismatch_html)
+        self.assertIn('data-search-section="quizzes"', mismatch_html)
+
+        uid = self.user_session('partial-owner')
+        with self.app.app_context():
+            owner = db.session.get(User, uid)
+            self._seed(decks=12, quizzes=11, collections=3, owner=owner)
+        response = self.client.get(
+            '/search?q=mixedtoken&deck_page=2',
+            headers={'X-Search-Section': 'decks'},
+        )
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        self.assertIn('data-search-section="decks"', html)
+        self.assertIn('data-search-authenticated="true"', html)
+        self.assertIn('data-search-token="contract-csrf-token"', html)
+        self.assertIn('bookmark-icon-button', html)
+        self.assertIn('action="/decks/favorite"', html)
+        self.assertIn('name="csrf_token"', html)
+        self.assertRegex(html, r'name="csrf_token" value="[^"]+"')
+        self.assertIn('X-Search-Section', response.headers.get('Vary', ''))
+        self.assertEqual(response.headers['Cache-Control'], 'no-store, private')
+        self.assertNotIn('X-Cards-Public', response.headers)
+
     def test_section_markers_and_ajax_support_are_present(self):
         self._seed(decks=12, quizzes=11, collections=3)
         html = self.client.get('/search?q=mixedtoken').get_data(as_text=True)
@@ -352,6 +472,10 @@ class SearchSectionPaginationTests(CardsTestCase):
             'history[historyMode]',
             'window.scrollTo',
             'heading.focus',
+            'nextSection.dataset.searchToken',
+            "nextSection.querySelector('input[name=csrf_token]')?.value",
+            'main.dataset.token = window.cardsCsrfToken = nextToken;',
+            "heading.matches(':focus-visible') && !Number.isFinite(restoreScroll)",
             'popstate',
             'searchFilterSignature(previous) === searchFilterSignature(location.href)',
         ):
