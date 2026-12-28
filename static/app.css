@@ -52,7 +52,8 @@
   --danger: #a72147;
   --warning: #8d4108;
   --success: #096449;
-  --focus: #c2410c;
+  /* Focus uses brand blue; danger colors are reserved for errors. */
+  --focus: var(--primary);
 }
 
 * {
