@@ -4048,3 +4048,13 @@ main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-timer-co
 main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-launch-actions {
   max-width: 30rem;
 }
+
+/* Coarse-pointer tablets: 44px touch rows for Mastery/Match options, exam prep,
+   and the quiz pool filter without changing summary child layout. */
+@media (pointer: coarse) {
+  main[data-page="master"] details > summary,
+  main[data-page="match"] details > summary,
+  main[data-page="quiz"] details.quiz-optional-filter > summary {
+    min-height: 44px;
+  }
+}
