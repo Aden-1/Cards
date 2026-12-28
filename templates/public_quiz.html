@@ -4,6 +4,10 @@
 
 {% block title %}Cards | Public Quiz{% endblock %}
 
+{% block head %}
+<link href="{{ asset_url('preview-grid.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 <section class="page-intro">
     <span class="page-kicker">{{ 'Public' if quiz.is_public else 'Unlisted' }} Quiz Preview</span>

@@ -1,0 +1,17 @@
+/* Wide-screen two-column grids for repeated quiz question previews.
+   Narrow screens keep the single-column stacks from app.css. */
+@media (min-width: 992px) {
+  /* Quiz editor previews: avoid stretching a neighbor when an edit form opens. */
+  main[data-page="edit_quiz_route"] #quiz-editor .cards-list-stack,
+  .quiz-preview .public-preview-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* Keep long questions and formulas inside their own column. */
+  main[data-page="edit_quiz_route"] #quiz-editor .cards-list-stack > .card-editor-item,
+  .quiz-preview .public-preview-list > .card-editor-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

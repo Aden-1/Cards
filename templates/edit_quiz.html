@@ -3,6 +3,10 @@
 
 {% block title %}Cards | Manage Quizzes{% endblock %}
 
+{% block head %}
+<link href="{{ asset_url('preview-grid.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 {# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
