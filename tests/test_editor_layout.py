@@ -10,7 +10,9 @@ from tests.support import CardsTestCase
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITOR_CSS = (ROOT / 'static' / 'deck-editor.css').read_text(encoding='utf-8')
+APP_CSS = (ROOT / 'static' / 'app.css').read_text(encoding='utf-8')
 EDIT_TEMPLATE = (ROOT / 'templates' / 'edit.html').read_text(encoding='utf-8')
+QUIZ_EDIT_TEMPLATE = (ROOT / 'templates' / 'edit_quiz.html').read_text(encoding='utf-8')
 
 
 class DeckEditorLayoutTests(CardsTestCase):
@@ -264,6 +266,50 @@ class DeckEditorLayoutTests(CardsTestCase):
                 continue
             for selector in selector_group.split(','):
                 self.assertIn('#deck-editor', selector, selector)
+
+    def test_quiz_editor_sharing_tools_are_collapsed_and_secondary(self):
+        details_tag = re.search(
+            r'<details[^>]*id="quiz-sharing"[^>]*>', QUIZ_EDIT_TEMPLATE,
+        )
+        self.assertIsNotNone(details_tag)
+        self.assertNotRegex(details_tag.group(0), r'\bopen\b')
+        self.assertIn('quiz-sharing-disclosure', details_tag.group(0))
+        self.assertIn(
+            '<summary class="quiz-sharing-summary"><span class="h5 mb-0">Sharing and co-authors</span></summary>',
+            QUIZ_EDIT_TEMPLATE,
+        )
+        # Preserve sharing forms, CSRF fields, labels and selectors inside the disclosure.
+        for endpoint in (
+            'create_quiz_share_link', 'delete_quiz_share_link',
+            'add_quiz_collaborator', 'remove_quiz_collaborator',
+        ):
+            self.assertIn(f"url_for('{endpoint}')", QUIZ_EDIT_TEMPLATE)
+        for selector in ('id="quizSharePermission"', 'id="quizCollaboratorUsername"'):
+            self.assertIn(selector, QUIZ_EDIT_TEMPLATE)
+        self.assertRegex(
+            QUIZ_EDIT_TEMPLATE,
+            re.compile(
+                r'<details[^>]*id="quiz-sharing"[^>]*>.*?<div class="quiz-sharing-body">'
+                r'.*?create_quiz_share_link.*?add_quiz_collaborator.*?</div>\s*</details>',
+                re.S,
+            ),
+        )
+        # Sharing actions are secondary to primary quiz editing.
+        self.assertIn('<button class="btn-surface" type="submit">Create link</button>', QUIZ_EDIT_TEMPLATE)
+        self.assertIn('<button class="btn-surface" type="submit">Add co-author</button>', QUIZ_EDIT_TEMPLATE)
+        self.assertNotIn(
+            '<button class="btn-primary-surface" type="submit">Create link</button>',
+            QUIZ_EDIT_TEMPLATE,
+        )
+        self.assertNotIn(
+            '<button class="btn-primary-surface" type="submit">Add co-author</button>',
+            QUIZ_EDIT_TEMPLATE,
+        )
+        marker = APP_CSS.index('/* Quiz editor disclosure:')
+        section = APP_CSS[marker:APP_CSS.index('/* Touch targets: quiz visibility', marker)]
+        self.assertIn('main[data-page="edit_quiz_route"] #quiz-sharing > summary', section)
+        self.assertIn('min-height: 44px;', section)
+        self.assertIn('#quiz-sharing[open] > summary::after', section)
 
 
 if __name__ == '__main__':

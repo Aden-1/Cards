@@ -107,15 +107,16 @@
                 </form>
             </article>
             {% if can_manage_quiz_sharing %}
-            <article class="editor-card" id="quiz-sharing">
-                <h3 class="h5 mb-3">Sharing and co-authors</h3>
-                <p class="muted-copy">Create an unlisted text-only link or invite another user to help edit this quiz.</p>
+            <details class="editor-card quiz-sharing-disclosure" id="quiz-sharing">
+                <summary class="quiz-sharing-summary"><span class="h5 mb-0">Sharing and co-authors</span></summary>
+                <div class="quiz-sharing-body">
+                    <p class="muted-copy">Create an unlisted text-only link or invite another user to help edit this quiz.</p>
                 <form method="post" action="{{ url_for('create_quiz_share_link') }}" class="toolbar-row mb-3" data-ajax="page">
                     <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                     <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                     <label class="visually-hidden" for="quizSharePermission">Link permission</label>
                     <select class="form-select" id="quizSharePermission" name="permission"><option value="view">View only</option><option value="copy">View and copy</option></select>
-                    <button class="btn-primary-surface" type="submit">Create link</button>
+                    <button class="btn-surface" type="submit">Create link</button>
                 </form>
                 {% if quiz_share_links %}
                 <div class="section-stack mb-4">
@@ -138,7 +139,7 @@
                     <input type="hidden" name="quiz_id" value="{{ selected_quiz.quiz_id }}">
                     <label class="visually-hidden" for="quizCollaboratorUsername">Username</label>
                     <input class="form-control" id="quizCollaboratorUsername" name="username" required placeholder="Username">
-                    <button class="btn-primary-surface" type="submit">Add co-author</button>
+                    <button class="btn-surface" type="submit">Add co-author</button>
                 </form>
                 {% if quiz_collaborators %}
                 <div class="section-stack">
@@ -155,7 +156,8 @@
                     {% endfor %}
                 </div>
                 {% endif %}
-            </article>
+                </div>
+            </details>
             {% endif %}
             {% if selected_quiz.questions %}
             <div class="cards-list-stack">

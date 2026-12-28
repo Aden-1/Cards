@@ -4122,6 +4122,67 @@ main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-launch-a
   }
 }
 
+/* Quiz editor disclosure: keep sharing and co-author tools secondary, collapsed,
+   and clearly labeled without displacing primary quiz editing. */
+main[data-page="edit_quiz_route"] #quiz-sharing {
+  padding: 0;
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing > summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 1rem 1.3rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing > summary:hover,
+main[data-page="edit_quiz_route"] #quiz-sharing > summary:focus-visible {
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing .quiz-sharing-body {
+  padding: 1rem 1.3rem 1.3rem;
+}
+
+main[data-page="edit_quiz_route"] #quiz-sharing .quiz-sharing-body > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  main[data-page="edit_quiz_route"] #quiz-sharing > summary {
+    padding: 0.85rem 1rem;
+  }
+
+  main[data-page="edit_quiz_route"] #quiz-sharing .quiz-sharing-body {
+    padding: 0.85rem 1rem 1rem;
+  }
+}
+
 /* Coarse-pointer tablets: 44px touch rows for Mastery/Match options, exam prep,
    and the quiz pool filter without changing summary child layout. */
 @media (pointer: coarse) {
