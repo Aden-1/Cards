@@ -1205,6 +1205,15 @@ summary:focus {
   outline: none;
 }
 
+/* Checkbox and radio focus follows the active theme focus color. */
+.form-check-input:focus,
+.form-check-input:focus-visible {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--focus) 25%, transparent);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* Rounded option pickers for single-line selects in browsers with
    customizable selects. Native, multiple and listbox selects keep fallback. */
 @supports (appearance: base-select) {
