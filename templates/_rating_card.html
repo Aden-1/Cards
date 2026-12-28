@@ -29,7 +29,8 @@
     </button>
 </div>
 <div class="study-navigation" role="group" aria-label="Rate your recall">
-    {% for rating, label, style in [('dont_know', "Don't Know", 'btn-danger-surface'), ('still_learning', 'Still Learning', 'btn-surface'), ('understood', 'Understood', 'btn-primary-surface')] %}
+    {# Don't Know is a normal rating choice; reserve danger styling for destructive actions. #}
+    {% for rating, label, style in [('dont_know', "Don't Know", 'btn-surface'), ('still_learning', 'Still Learning', 'btn-surface'), ('understood', 'Understood', 'btn-primary-surface')] %}
     <form method="post" action="{{ url_for('review_queue_rate' if reviewing else 'master_rate') }}" data-ajax="page">
         <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
         <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
