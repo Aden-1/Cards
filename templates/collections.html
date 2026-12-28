@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_preview.html" import preview_card with context %}
 
 {% block title %}Cards | Collections{% endblock %}
 
@@ -27,10 +28,33 @@
             <div><h2 class="h3 mb-1">Your collections</h2><p class="muted-copy mb-0">Choose one to manage its decks.</p></div>
         </div>
         {% if collections %}
-        <div class="card-rail">
+        <div class="deck-grid stagger">
             {% for collection in collections %}
             {% set is_selected = selected_collection and selected_collection.collection_id == collection.collection_id %}
-            <a class="tag-chip{{ ' active' if is_selected else '' }}" href="{{ url_for('collections', collection_id=collection.collection_id) }}"{% if is_selected %} aria-current="true"{% endif %}>{{ collection.title }} · {{ collection.entries|length }}</a>
+            {% set collection_path = url_for('collections', collection_id=collection.collection_id) %}
+            {% set preview_state = collection_preview_state.get(collection.collection_id, {}) %}
+            {% call preview_card(
+                title=collection.title or 'Untitled',
+                path=collection_path,
+                tags=collection.tags,
+                rating_count=preview_state.get('rating_count', 0),
+                average_rating=preview_state.get('average_rating', 0.0),
+                size=preview_state.get('deck_count', collection.entries|length),
+                size_singular='deck',
+                size_plural='decks',
+                description=collection.description,
+                description_fallback='An ordered collection of study decks.',
+                badges=[('Public' if collection.is_public else 'Private', 'public' if collection.is_public else 'private')],
+                rating_label='Collection rating',
+                card_class='deck-card public-deck-preview-card' ~ (' is-active' if is_selected else ''),
+                tags_linked=false
+            ) %}
+            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+                <div class="deck-actions mt-auto">
+                    <a class="btn-primary-surface" href="{{ collection_path }}"{% if is_selected %} aria-current="true"{% endif %}>Manage</a>
+                </div>
+            </div>
+            {% endcall %}
             {% endfor %}
         </div>
         {{ controls(pagination, pagination_endpoint, pagination_args) }}
