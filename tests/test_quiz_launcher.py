@@ -80,6 +80,23 @@ class QuizLauncherTests(CardsTestCase):
             r'<a[^>]*>View all quizzes</a>\s*</div>',
         )
 
+    def test_ready_deck_launcher_pairs_start_with_view_all_decks(self):
+        user_id = self.user_session('launcher_deck_actions')
+        with self.app.app_context():
+            deck = create_deck(user_id, 'Ready deck', is_public=True)
+            add_card(deck.deck_id, 'Question?', ['Answer'])
+            deck_id = deck.deck_id
+
+        page = self.client.get(
+            f'/quiz?quiz_source=deck:{deck_id}', follow_redirects=True,
+        ).get_data(as_text=True)
+
+        self.assertRegex(
+            page,
+            r'<div class="quiz-launch-actions">\s*<button[^>]*>Start deck quiz</button>\s*'
+            r'<a[^>]*>View all decks</a>\s*</div>',
+        )
+
     def test_timer_accepts_whole_minute_bounds_and_rejects_outliers(self):
         user_id = self.user_session('launcher_bounds')
         with self.app.app_context():

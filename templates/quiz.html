@@ -84,7 +84,7 @@
         </div>
         {{ question_pool_filter('custom_question_pool', available_question_pools) }}
         <div class="quiz-launch-actions">
-            <button class="btn-primary-surface" type="submit">Start quiz</button>
+            <button class="btn-primary-surface" type="submit">{{ 'Start deck quiz' if selected_deck_id else 'Start quiz' }}</button>
             <a class="btn-surface visual-picker-link" href="{{ url_for('quiz', browse='decks' if selected_deck_id else 'quizzes', **picker_args) }}">{{ 'View all decks' if selected_deck_id else 'View all quizzes' }}</a>
         </div>
     </form>
