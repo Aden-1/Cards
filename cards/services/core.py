@@ -1909,23 +1909,17 @@ def get_dashboard_data(user_id, deck_limit=6):
         CardMasteryProgress.card_id == Card.card_id,
         CardMasteryProgress.user_id == user_id,
     )
-    # Correlated rating lookups keep card progress totals independent of stars.
-    deck_ratings = db.select(func.count(DeckRating.user_id)).where(
-        DeckRating.deck_id == Deck.deck_id,
-    ).correlate(Deck).scalar_subquery()
-    deck_average = db.select(func.avg(DeckRating.rating)).where(
-        DeckRating.deck_id == Deck.deck_id,
-    ).correlate(Deck).scalar_subquery()
-    deck_rows = db.session.query(
-        Deck.deck_id, Deck.slug,
-        Deck.description, Deck.detailed_description, Deck.tags,
-        Deck.is_public, Deck.sortable,
-        deck_ratings.label('rating_count'), deck_average.label('average_rating'),
+    # Keep the all-deck pass narrow: totals and ordering only need counts.
+    summary_rows = db.session.query(
+        Deck.deck_id,
+        Deck.description,
         func.count(Card.card_id).label('card_count'),
         func.coalesce(func.sum(case((CardMasteryProgress.status == 'mastered', 1), else_=0)), 0).label('mastered_count'),
         func.coalesce(func.sum(case((CardMasteryProgress.status == 'learning', 1), else_=0)), 0).label('learning_count'),
         func.coalesce(func.sum(case((CardMasteryProgress.status == 'unknown', 1), else_=0)), 0).label('unknown_count'),
-        func.coalesce(func.sum(case((CardMasteryProgress.progress_id.is_(None), 1), else_=0)), 0).label('new_count'),
+        func.coalesce(func.sum(case((
+            and_(Card.card_id.is_not(None), CardMasteryProgress.progress_id.is_(None)), 1,
+        ), else_=0)), 0).label('new_count'),
         func.coalesce(
             func.sum(
                 case(
@@ -1950,12 +1944,11 @@ def get_dashboard_data(user_id, deck_limit=6):
     ).filter(
         Deck.owned_by == user_id
     ).group_by(
-        Deck.deck_id, Deck.slug, Deck.description, Deck.detailed_description,
-        Deck.tags, Deck.is_public, Deck.sortable,
-    ).all()
+        Deck.deck_id, Deck.description,
+    ).order_by(Deck.deck_id.asc()).all()
 
-    decks = []
-    for row in deck_rows:
+    summaries = []
+    for row in summary_rows:
         card_count = int(row.card_count or 0)
         mastered_count = int(row.mastered_count or 0)
         learning_count = int(row.learning_count or 0)
@@ -1978,16 +1971,9 @@ def get_dashboard_data(user_id, deck_limit=6):
         else:
             health = 'new'
             health_label = 'Ready to start'
-        decks.append({
-            'slug': row.slug,
+        summaries.append({
             'deck_id': row.deck_id,
             'description': row.description,
-            'detailed_description': row.detailed_description,
-            'tags': row.tags,
-            'is_public': bool(row.is_public),
-            'sortable': bool(row.sortable),
-            'rating_count': int(row.rating_count or 0),
-            'average_rating': round(float(row.average_rating or 0), 1),
             'card_count': card_count,
             'mastered_count': mastered_count,
             'learning_count': learning_count,
@@ -2009,8 +1995,8 @@ def get_dashboard_data(user_id, deck_limit=6):
         'mastered': 3,
         'empty': 4,
     }
-    ordered_decks = sorted(
-        decks,
+    ordered_summaries = sorted(
+        summaries,
         key=lambda deck: (
             health_priority[deck['health']],
             -deck['weak_count'],
@@ -2018,8 +2004,103 @@ def get_dashboard_data(user_id, deck_limit=6):
             deck['description'].casefold(),
         ),
     )
+    selected_summaries = ordered_summaries[:deck_limit]
+    selected_ids = [deck['deck_id'] for deck in selected_summaries]
+
+    today_start = datetime.now(timezone.utc).replace(
+        tzinfo=None, hour=0, minute=0, second=0, microsecond=0
+    )
+    # User-level activity totals travel with the selected preview query.
+    touched = db.select(func.count()).where(
+        CardMasteryProgress.user_id == user_id,
+        CardMasteryProgress.updated_at >= today_start,
+    ).scalar_subquery()
+    match_correct = db.select(
+        func.coalesce(func.sum(MatchPairProgress.correct_count), 0),
+    ).where(
+        MatchPairProgress.user_id == user_id,
+    ).scalar_subquery()
+    match_incorrect = db.select(
+        func.coalesce(func.sum(MatchPairProgress.incorrect_count), 0),
+    ).where(
+        MatchPairProgress.user_id == user_id,
+    ).scalar_subquery()
+    preview_rows = []
+    if selected_ids:
+        # Heavy metadata and rating aggregates are loaded only for selected decks.
+        preview_rows = db.session.query(
+            Deck.deck_id,
+            Deck.slug,
+            Deck.detailed_description,
+            Deck.tags,
+            Deck.is_public,
+            Deck.sortable,
+            func.count(DeckRating.user_id).label('rating_count'),
+            func.avg(DeckRating.rating).label('average_rating'),
+            touched.label('cards_touched_today'),
+            match_correct.label('match_correct'),
+            match_incorrect.label('match_incorrect'),
+        ).outerjoin(
+            DeckRating, DeckRating.deck_id == Deck.deck_id
+        ).filter(
+            Deck.deck_id.in_(selected_ids),
+            Deck.owned_by == user_id,
+        ).group_by(
+            Deck.deck_id, Deck.slug, Deck.detailed_description,
+            Deck.tags, Deck.is_public, Deck.sortable,
+        ).limit(deck_limit).all()
+    previews = {row.deck_id: row for row in preview_rows}
+
+    if preview_rows:
+        activity = preview_rows[0]
+        cards_touched_today = int(activity.cards_touched_today or 0)
+        match_correct_count = int(activity.match_correct or 0)
+        match_incorrect_count = int(activity.match_incorrect or 0)
+    else:
+        # Empty owned decks still need account-level activity totals.
+        activity = db.session.query(
+            touched,
+            func.coalesce(func.sum(MatchPairProgress.correct_count), 0),
+            func.coalesce(func.sum(MatchPairProgress.incorrect_count), 0),
+        ).filter(
+            MatchPairProgress.user_id == user_id
+        ).one()
+        cards_touched_today = int(activity[0] or 0)
+        match_correct_count = int(activity[1] or 0)
+        match_incorrect_count = int(activity[2] or 0)
+    match_attempts = match_correct_count + match_incorrect_count
+
+    selected_decks = []
+    for summary in selected_summaries:
+        preview = previews.get(summary['deck_id'])
+        if preview is None:
+            continue
+        selected_decks.append({
+            'slug': preview.slug,
+            'deck_id': summary['deck_id'],
+            'description': summary['description'],
+            'detailed_description': preview.detailed_description,
+            'tags': preview.tags,
+            'is_public': bool(preview.is_public),
+            'sortable': bool(preview.sortable),
+            'rating_count': int(preview.rating_count or 0),
+            'average_rating': round(float(preview.average_rating or 0), 1),
+            'card_count': summary['card_count'],
+            'mastered_count': summary['mastered_count'],
+            'learning_count': summary['learning_count'],
+            'unknown_count': summary['unknown_count'],
+            'new_count': summary['new_count'],
+            'weak_count': summary['weak_count'],
+            'remaining_count': summary['remaining_count'],
+            'review_count': summary['review_count'],
+            'last_reviewed_at': summary['last_reviewed_at'],
+            'mastery_percent': summary['mastery_percent'],
+            'health': summary['health'],
+            'health_label': summary['health_label'],
+        })
+
     recommendation = next(
-        (deck for deck in ordered_decks if deck['card_count'] and deck['remaining_count']),
+        (deck for deck in selected_decks if deck['card_count'] and deck['remaining_count']),
         None,
     )
     if recommendation:
@@ -2033,38 +2114,21 @@ def get_dashboard_data(user_id, deck_limit=6):
             else f"{recommendation['remaining_count']} card{'s' if recommendation['remaining_count'] != 1 else ''} remain to master."
         )
 
-    today_start = datetime.now(timezone.utc).replace(
-        tzinfo=None, hour=0, minute=0, second=0, microsecond=0
-    )
-    # A scalar subquery avoids both a second trip and multiplying match counts.
-    touched = db.select(func.count()).where(
-        CardMasteryProgress.user_id == user_id,
-        CardMasteryProgress.updated_at >= today_start,
-    ).scalar_subquery()
-    match_totals = db.session.query(
-        touched,
-        func.coalesce(func.sum(MatchPairProgress.correct_count), 0),
-        func.coalesce(func.sum(MatchPairProgress.incorrect_count), 0),
-    ).filter(
-        MatchPairProgress.user_id == user_id
-    ).one()
-    cards_touched_today, match_correct, match_incorrect = match_totals
-    match_attempts = match_correct + match_incorrect
-    total_cards = sum(deck['card_count'] for deck in decks)
-    mastered_cards = sum(deck['mastered_count'] for deck in decks)
+    total_cards = sum(deck['card_count'] for deck in summaries)
+    mastered_cards = sum(deck['mastered_count'] for deck in summaries)
 
     return {
         'recommendation': recommendation,
-        'decks': ordered_decks[:deck_limit],
+        'decks': selected_decks,
         'stats': {
-            'deck_count': len(decks),
+            'deck_count': len(summaries),
             'card_count': total_cards,
             'mastered_cards': mastered_cards,
             'mastery_percent': round((mastered_cards / total_cards) * 100) if total_cards else 0,
             'cards_touched_today': cards_touched_today,
-            'total_reviews': sum(deck['review_count'] for deck in decks),
+            'total_reviews': sum(deck['review_count'] for deck in summaries),
             'match_attempts': match_attempts,
-            'match_accuracy': round((match_correct / match_attempts) * 100) if match_attempts else None,
+            'match_accuracy': round((match_correct_count / match_attempts) * 100) if match_attempts else None,
         },
     }
 

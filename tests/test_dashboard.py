@@ -2,8 +2,14 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import event
 
-from models import CardMasteryProgress, db
-from services import add_card, create_deck, get_due_review_cards, record_mastery_rating
+from models import CardMasteryProgress, DeckRating, db
+from services import (
+    add_card,
+    create_deck,
+    get_dashboard_data,
+    get_due_review_cards,
+    record_mastery_rating,
+)
 from tests.support import CardsTestCase
 
 
@@ -164,3 +170,87 @@ class DashboardTests(CardsTestCase):
         self.assertIn('Spanish Vocabulary', page)
         self.assertIn('1 mastered', page)
         self.assertNotIn('Private Other Deck', page)
+
+    def test_dashboard_limits_preview_enrichment_but_keeps_all_totals(self):
+        user_id = self.user_session('dashboard-many-owner')
+        with self.app.app_context():
+            seeded = []
+            for index in range(8):
+                deck = create_deck(
+                    user_id,
+                    f'Dashboard Deck {index:02d}',
+                    detailed_description=f'Dashboard detail {index:02d}',
+                    tags=f'tag{index:02d}',
+                    is_public=index % 2 == 0,
+                    sortable=index % 2 == 1,
+                )
+                cards = [
+                    add_card(deck.deck_id, f'Question {index}-{card}', ['Answer'])
+                    for card in range(3)
+                ]
+                seeded.append((deck, cards))
+            # Make a middle deck the clear recommendation and rate it for enrichment.
+            recommended = seeded[5][0]
+            record_mastery_rating(
+                user_id, recommended.deck_id, seeded[5][1][0].card_id, 'dont_know',
+            )
+            record_mastery_rating(
+                user_id, recommended.deck_id, seeded[5][1][1].card_id, 'understood',
+            )
+            db.session.add(DeckRating(
+                user_id=user_id, deck_id=recommended.deck_id, rating=5,
+            ))
+            db.session.commit()
+            recommended_id = recommended.deck_id
+
+            statements = []
+
+            def record_statement(*args):
+                statements.append(args[2])
+
+            event.listen(db.engine, 'before_cursor_execute', record_statement)
+            try:
+                dashboard = get_dashboard_data(user_id)
+            finally:
+                event.remove(db.engine, 'before_cursor_execute', record_statement)
+
+        self.assertEqual(len(dashboard['decks']), 6)
+        self.assertEqual(len(statements), 2)
+        self.assertNotIn('detailed_description', statements[0].lower())
+        self.assertNotIn('deck_rating', statements[0].lower())
+        self.assertNotIn('tags', statements[0].lower())
+        self.assertIn('detailed_description', statements[1].lower())
+        self.assertIn('deck_rating', statements[1].lower())
+        self.assertEqual(dashboard['recommendation']['deck_id'], recommended_id)
+        self.assertEqual(dashboard['recommendation']['action_label'], 'Review weak cards')
+        self.assertEqual(dashboard['decks'][0]['deck_id'], recommended_id)
+        self.assertEqual(dashboard['decks'][0]['detailed_description'], 'Dashboard detail 05')
+        self.assertEqual(dashboard['decks'][0]['tags'], 'tag05')
+        self.assertEqual(dashboard['decks'][0]['rating_count'], 1)
+        self.assertEqual(dashboard['decks'][0]['average_rating'], 5.0)
+        self.assertEqual(dashboard['stats'], {
+            'deck_count': 8,
+            'card_count': 24,
+            'mastered_cards': 1,
+            'mastery_percent': 4,
+            'cards_touched_today': 2,
+            'total_reviews': 2,
+            'match_attempts': 0,
+            'match_accuracy': None,
+        })
+
+    def test_dashboard_empty_deck_does_not_report_new_cards(self):
+        user_id = self.user_session('dashboard-empty-owner')
+        with self.app.app_context():
+            create_deck(user_id, 'Empty Dashboard Deck')
+            dashboard = get_dashboard_data(user_id)
+
+        self.assertEqual(len(dashboard['decks']), 1)
+        deck = dashboard['decks'][0]
+        self.assertEqual(deck['card_count'], 0)
+        self.assertEqual(deck['new_count'], 0)
+        self.assertEqual(deck['mastered_count'], 0)
+        self.assertEqual(deck['mastery_percent'], 0)
+        self.assertIsNone(dashboard['recommendation'])
+        self.assertEqual(dashboard['stats']['deck_count'], 1)
+        self.assertEqual(dashboard['stats']['card_count'], 0)

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tests.production_support import *
 from models import CuratedCollection, CuratedCollectionDeck, DeckFavorite, DeckRating, QuizFavorite, QuizRating
+from services import get_dashboard_data
 
 
 class AccessPerformanceTests(ProductionTestCase):
@@ -37,6 +38,35 @@ class AccessPerformanceTests(ProductionTestCase):
 
         self.assertEqual(self._start_quiz(f'deck:{did}').status_code, 200)
         self.assertLessEqual(timings.samples['start_quiz'][-1].queries, 13)
+
+    def test_dashboard_summary_is_narrow_and_enriches_only_selected_decks(self):
+        with cards_app.app.app_context():
+            uid = cards_app.create_user('dashboard_summary_owner', 'password12345').user_id
+            for index in range(8):
+                cards_app.create_deck(
+                    uid,
+                    f'Summary deck {index:02d}',
+                    detailed_description=f'Dashboard detail {index}',
+                    tags='dashboard-tag',
+                )
+            statements = []
+
+            def record_statement(*args):
+                statements.append(args[2])
+
+            event.listen(db.engine, 'before_cursor_execute', record_statement)
+            try:
+                dashboard = get_dashboard_data(uid)
+            finally:
+                event.remove(db.engine, 'before_cursor_execute', record_statement)
+
+        self.assertEqual(len(statements), 2)
+        self.assertEqual(len(dashboard['decks']), 6)
+        self.assertEqual(dashboard['stats']['deck_count'], 8)
+        self.assertNotIn('detailed_description', statements[0].lower())
+        self.assertNotIn('deck_rating', statements[0].lower())
+        self.assertIn('detailed_description', statements[1].lower())
+        self.assertIn('deck_rating', statements[1].lower())
 
     def test_guest_practice_rechecks_access_on_each_visit(self):
         with cards_app.app.app_context():
