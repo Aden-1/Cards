@@ -761,6 +761,12 @@ summary.btn-summary.primary {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Empty public library notices span the full grid width. */
+main[data-page="library"] .public-grid > .empty-card {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
 .deck-card,
 .quiz-card,
 .list-card,

@@ -20,7 +20,7 @@
         {% if entry.summary %}<p class="muted-copy mb-0">{{ entry.summary | truncate(180) }}</p>{% endif %}
     </article>
     {% else %}
-    <p>No public {{ heading | lower }} yet.</p>
+    <p class="empty-card">No public {{ heading | lower }} yet.</p>
     {% endfor %}
 </div>
 {{ controls(pagination, 'library', {'section': section}, 'Library pages') }}
