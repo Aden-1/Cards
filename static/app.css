@@ -912,6 +912,8 @@ summary.btn-summary.primary {
 
 .public-deck-preview-actions {
   margin-top: auto;
+  /* Other preview consumers use shorter rows too, so let them wrap safely. */
+  flex-wrap: wrap;
 }
 
 .public-deck-preview-actions > form {
@@ -1210,17 +1212,37 @@ summary:focus {
     appearance: base-select;
   }
 
-  /* Base-select renders ::picker-icon, so remove Bootstrap's background arrow. */
+  /* Base-select puts the arrow inside the control as ::picker-icon. Lay out
+     single-line selects as a nowrap flex row so Bootstrap's display:block
+     cannot push the icon below the text at any width. */
   select:not([multiple]):not([size]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    /* Drop Bootstrap's background arrow so base-select has no double chevron. */
     background-image: none;
+    text-align: left;
   }
 
-  .form-select:not([multiple]):not([size]) {
+  select.form-select:not([multiple]):not([size]) {
+    /* The icon now sits in flow, so search filter padding does not need room
+       for Bootstrap's removed background arrow. */
     padding-right: 0.9rem;
   }
 
+  /* Keep the icon right-aligned and centered, using currentColor so it stays
+     visible on white fields in dark mode instead of fading to muted ink. */
   select:not([multiple]):not([size])::picker-icon {
-    color: var(--muted);
+    display: block;
+    flex: none;
+    margin-left: auto;
+    color: currentColor;
+    opacity: 1;
+    text-align: right;
   }
 
   select:not([multiple]):not([size])::picker(select) {
@@ -3642,11 +3664,20 @@ main[data-page="guides"] .guide-item > .btn-surface {
 /* Phones: give public deck/quiz headers and shared preview titles a full
    line, then stack their badges and bookmarks underneath. */
 @media (max-width: 640px) {
-  .public-deck-heading-row,
-  .public-deck-preview-heading {
+  /* Keep the detail heading stacked, but let preview cards put badges and
+     the bookmark on one compact row under the title. */
+  .public-deck-heading-row {
     flex-direction: column;
     align-items: stretch;
     gap: 0.55rem;
+  }
+
+  .public-deck-preview-heading,
+  #homepageFeatured .public-deck-preview-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
   }
 
   /* Promote the wrapper's children into the column without changing markup. */
@@ -3669,19 +3700,28 @@ main[data-page="guides"] .guide-item > .btn-surface {
     max-width: 100%;
   }
 
-  .public-deck-heading-row > .status-chip,
-  .public-deck-preview-heading > .status-chip {
+  .public-deck-heading-row > .status-chip {
     order: 2;
     align-self: flex-start;
   }
 
+  .public-deck-preview-heading > .status-chip {
+    order: 2;
+    align-self: center;
+  }
+
   /* Include guest bookmark links nested in the display:contents wrapper. */
   .public-deck-heading-row .bookmark-form,
-  .public-deck-heading-row .public-deck-heading-main > .bookmark-icon-button,
-  .public-deck-preview-heading .bookmark-form,
-  .public-deck-preview-heading .public-deck-preview-title-group > .bookmark-icon-button {
+  .public-deck-heading-row .public-deck-heading-main > .bookmark-icon-button {
     order: 3;
     align-self: flex-start;
+  }
+
+  .public-deck-preview-heading .bookmark-form,
+  .public-deck-preview-heading .public-deck-preview-title-group > .bookmark-icon-button {
+    order: 2;
+    align-self: center;
+    margin-left: auto;
   }
 }
 
@@ -3713,5 +3753,149 @@ main[data-page="guides"] .guide-item > .btn-surface {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Public deck preview badges (Public plus Ordered/Unordered). */
+.public-deck-preview-badges {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.public-deck-preview-badges .status-chip {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .public-deck-preview-badges {
+    justify-content: flex-start;
+  }
+
+  /* Keep the badge group under the title when preview headings stack. */
+  .public-deck-preview-heading > .public-deck-preview-badges {
+    order: 2;
+    align-self: center;
+  }
+}
+
+/* Homepage quiz/collection previews keep their existing evenly spaced,
+   wrapping action layout; deck rows below fill their space more evenly. */
+#homepageFeatured .public-deck-preview-actions,
+main[data-page="search"] .public-deck-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.55rem;
+}
+
+#homepageFeatured .public-deck-preview-actions > a,
+#homepageFeatured .public-deck-preview-actions > form,
+main[data-page="search"] .public-deck-preview-actions > a,
+main[data-page="search"] .public-deck-preview-actions > form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
+
+#homepageFeatured .public-deck-preview-actions > form > button,
+main[data-page="search"] .public-deck-preview-actions > form > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+/* Homepage deck and search deck actions grow to fill each desktop row:
+   about three per row (3+3 or 3+2) with compact gaps and equal heights. */
+#homepageFeatured #featuredDecks .public-deck-preview-actions,
+main[data-page="search"] .public-deck-preview-actions {
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+#homepageFeatured #featuredDecks .public-deck-preview-actions > a,
+#homepageFeatured #featuredDecks .public-deck-preview-actions > form,
+main[data-page="search"] .public-deck-preview-actions > a,
+main[data-page="search"] .public-deck-preview-actions > form {
+  flex: 1 1 29%;
+  min-width: 5.5rem;
+  align-items: center;
+}
+
+#homepageFeatured #featuredDecks .public-deck-preview-actions > form,
+main[data-page="search"] .public-deck-preview-actions > form {
+  align-items: stretch;
+}
+
+#homepageFeatured #featuredDecks .public-deck-preview-actions > a,
+#homepageFeatured #featuredDecks .public-deck-preview-actions > form > button,
+main[data-page="search"] .public-deck-preview-actions > a,
+main[data-page="search"] .public-deck-preview-actions > form > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 0.55rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  /* Two even columns keep actions compact and tappable on phones. */
+  #homepageFeatured .public-deck-preview-actions,
+  main[data-page="search"] .public-deck-preview-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  #homepageFeatured #featuredDecks .public-deck-preview-actions,
+  main[data-page="search"] .public-deck-preview-actions {
+    gap: 0.5rem;
+  }
+
+  #homepageFeatured .public-deck-preview-actions > a,
+  #homepageFeatured .public-deck-preview-actions > form,
+  #homepageFeatured .public-deck-preview-actions > form > button,
+  main[data-page="search"] .public-deck-preview-actions > a,
+  main[data-page="search"] .public-deck-preview-actions > form,
+  main[data-page="search"] .public-deck-preview-actions > form > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* Let deck actions use the two columns without a desktop min width. */
+  #homepageFeatured #featuredDecks .public-deck-preview-actions > a,
+  #homepageFeatured #featuredDecks .public-deck-preview-actions > form,
+  main[data-page="search"] .public-deck-preview-actions > a,
+  main[data-page="search"] .public-deck-preview-actions > form {
+    min-width: 0;
+  }
+
+  /* A lone or trailing odd action spans the row instead of sitting off-center. */
+  #homepageFeatured .public-deck-preview-actions > :only-child,
+  #homepageFeatured .public-deck-preview-actions > :last-child:nth-child(odd),
+  main[data-page="search"] .public-deck-preview-actions > :only-child,
+  main[data-page="search"] .public-deck-preview-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }

@@ -162,6 +162,11 @@ class SharingAndUrlTests(CardsTestCase):
                     self.assertNotIn('>Copy Deck<', preview)
                     for label in ('Study', 'Take Quiz', 'Master'):
                         self.assertIn(f'>{label}<', preview)
+                elif path.startswith('/search'):
+                    # Search mirrors the homepage shortcuts and keeps copying in deck detail.
+                    self.assertNotIn('>Copy Deck<', preview)
+                    for label in ('Study', 'Take Quiz', 'Master'):
+                        self.assertIn(f'>{label}<', preview)
                 else:
                     self.assertIn('action="/copy_public_deck"', preview)
                     self.assertIn('>Copy Deck<', preview)

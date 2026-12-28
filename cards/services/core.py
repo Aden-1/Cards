@@ -3198,7 +3198,7 @@ def check_deck_order(deck_id, ordered_card_ids):
     if not deck:
         return {'valid': False, 'error': 'Deck not found'}
     if not deck.sortable:
-        return {'valid': False, 'error': 'Deck is not sorted'}
+        return {'valid': False, 'error': 'Deck is not ordered'}
 
     # Stored positions define the correct order.
     cards = sorted(list(deck.cards), key=lambda card: card.position)
@@ -3238,7 +3238,7 @@ def move_card_in_deck(card_id, direction):
             return {'success': False, 'error': 'Card not found'}
         deck = _locked_deck(card.deck_id)
         if not deck.sortable:
-            return {'success': False, 'error': 'Card order can only be changed in sorted decks'}
+            return {'success': False, 'error': 'Card order can only be changed in ordered decks'}
         deck_cards = Card.query.filter_by(deck_id=deck.deck_id).order_by(Card.position, Card.card_id).all()
         current_index = next((index for index, deck_card in enumerate(deck_cards) if deck_card.card_id == card_id), None)
         if current_index is None:
@@ -3268,7 +3268,7 @@ def swap_cards_in_deck(card_id, target_card_id):
             return {'success': False, 'error': 'Cards must be in the same deck'}
         deck = _locked_deck(first_card.deck_id)
         if not deck.sortable:
-            return {'success': False, 'error': 'Card order can only be changed in sorted decks'}
+            return {'success': False, 'error': 'Card order can only be changed in ordered decks'}
         if first_card.card_id == second_card.card_id:
             return {'success': True, 'swapped': False, 'deck_id': deck.deck_id}
         try:

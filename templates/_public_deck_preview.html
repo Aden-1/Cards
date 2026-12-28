@@ -30,6 +30,34 @@
 {% endif %}
 {% endmacro %}
 
+{% macro public_deck_actions(deck) %}
+{# Shared action row used by homepage and search deck previews. #}
+{% set deck_slug = deck_url_slug(deck) %}
+{% set deck_path = url_for('public_deck_detail', deck_slug=deck_slug) %}
+{% set master_path = url_for('master', deck_slug=deck_slug) %}
+<div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+    <a class="btn-primary-surface" href="{{ deck_path }}">View</a>
+    <a class="btn-surface" href="{{ url_for('view', deck_slug=deck_slug) }}">Study</a>
+    <a class="btn-surface" href="{{ url_for('match', deck_slug=deck_slug) }}">Match</a>
+    <a class="btn-surface" href="{{ url_for('quiz', deck_slug=deck_slug) }}">Take Quiz</a>
+    {% if deck.sortable %}
+    <a class="btn-surface" href="{{ url_for('reorder', deck_slug=deck_slug) }}">Reorder</a>
+    {% endif %}
+    {% if current_user %}
+    <a class="btn-surface" href="{{ master_path }}">Master</a>
+    {% else %}
+    {# Keep the guest action last and point sign-in back to this deck's mastery page. #}
+    <a class="btn-surface" href="{{ url_for('login', next=master_path) }}" title="Log in to master this deck" aria-label="Master (log in required)">
+        <svg class="me-1 align-middle" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="5" y="11" width="14" height="10" rx="2"/>
+            <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+        </svg>
+        Master
+    </a>
+    {% endif %}
+</div>
+{% endmacro %}
+
 {% macro public_deck_preview(deck, preview) %}
 {% set is_favorite = preview.is_favorite|default(false) %}
 {% set rating_count = preview.rating_count|default(0) %}
@@ -42,7 +70,10 @@
             {# The title and View button open the same permanent deck page. #}
             <h3 class="public-deck-preview-title"><a href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(deck)) }}">{{ deck.description }}</a></h3>
         </div>
-        <span class="status-chip public">Public</span>
+        <div class="public-deck-preview-badges">
+            <span class="status-chip public">Public</span>
+            <span class="status-chip {{ 'warning' if deck.sortable else 'info' }}">{{ 'Ordered' if deck.sortable else 'Unordered' }}</span>
+        </div>
     </div>
 
     <div class="public-deck-preview-row public-deck-preview-facts">
@@ -64,8 +95,10 @@
 
     {% if caller is defined %}
     {{ caller() }}
+    {% elif request.endpoint in ['search', 'index'] %}
+    {{ public_deck_actions(deck) }}
     {% else %}
-    <div class="public-deck-preview-row public-deck-preview-actions">
+    <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
         <a class="btn-primary-surface" href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(deck)) }}">View</a>
         <a class="btn-surface" href="{{ url_for('match', deck_slug=deck_url_slug(deck)) }}">Match</a>
         {% if current_user %}
