@@ -1,5 +1,7 @@
 """Background jobs that must run outside web request workers."""
 
+import hashlib
+import os
 import re
 import sys
 import threading
@@ -12,11 +14,24 @@ from rq.serializers import JSONSerializer
 PASSWORD_RESET_QUEUE_NAME = 'password-reset-email'
 ACCOUNT_EMAIL_QUEUE_NAME = 'account-email'
 PASSWORD_RESET_RETRY_INTERVALS_SECONDS = [30, 120, 300]
+PASSWORD_RESET_REDIS_MAX_CONNECTIONS = 8
 _TARGET_DIGEST_PATTERN = re.compile(r'^[0-9a-f]{64}$')
 _LOCAL_DELIVERED_REQUESTS = set()
 _LOCAL_INFLIGHT_REQUESTS = set()
 _LOCAL_STATE_LOCK = threading.Lock()
+_PASSWORD_RESET_REDIS_LOCK = threading.Lock()
+_PASSWORD_RESET_REDIS_STATE_KEY = 'cards_password_reset_redis'
 _DELIVERY_ALREADY_SENT = object()
+
+
+def _reset_password_reset_redis_lock_after_fork():
+    # A lock held by another parent thread must not deadlock the child process.
+    global _PASSWORD_RESET_REDIS_LOCK
+    _PASSWORD_RESET_REDIS_LOCK = threading.Lock()
+
+
+if hasattr(os, 'register_at_fork'):
+    os.register_at_fork(after_in_child=_reset_password_reset_redis_lock_after_fork)
 
 
 class PasswordResetDeliveryError(RuntimeError):
@@ -53,18 +68,77 @@ def _service(name):
     return get_service(name)
 
 
+def _create_password_reset_redis(queue_url, timeout, redis_options):
+    options = dict(redis_options or {})
+    # The queue timeout stays explicit while preserving TLS, retry and other
+    # connection options supplied by the deployment configuration.
+    options.update({
+        'socket_connect_timeout': timeout,
+        'socket_timeout': timeout,
+    })
+    options.setdefault('max_connections', PASSWORD_RESET_REDIS_MAX_CONNECTIONS)
+    try:
+        return Redis.from_url(queue_url, **options)
+    except Exception:
+        # Connection URLs can contain credentials; never expose them in a chained error.
+        raise PasswordResetDeliveryError('QueueConfigurationUnavailable') from None
+
+
+def _close_retired_redis(client):
+    close = getattr(client, 'close', None)
+    if not callable(close):
+        return
+    try:
+        close()
+    except Exception:
+        pass
+
+
+def _redis_state_store(app):
+    extensions = getattr(app, 'extensions', None)
+    if isinstance(extensions, dict):
+        return extensions
+    state = getattr(app, '_password_reset_redis_state', None)
+    if not isinstance(state, dict):
+        state = {}
+        setattr(app, '_password_reset_redis_state', state)
+    return state
+
+
 def _password_reset_redis():
     app = _application()
-    timeout = app.config['PASSWORD_RESET_QUEUE_TIMEOUT_SECONDS']
     queue_url = app.config.get('PASSWORD_RESET_QUEUE_URL')
+    state_store = _redis_state_store(app)
     if not queue_url:
+        with _PASSWORD_RESET_REDIS_LOCK:
+            state = state_store.pop(_PASSWORD_RESET_REDIS_STATE_KEY, None)
+            if state is not None:
+                _close_retired_redis(state['client'])
         return None
-    return Redis.from_url(
-        queue_url,
-        socket_connect_timeout=timeout,
-        socket_timeout=timeout,
-        **app.config.get('PASSWORD_RESET_REDIS_OPTIONS', {}),
+
+    timeout = app.config['PASSWORD_RESET_QUEUE_TIMEOUT_SECONDS']
+    redis_options = app.config.get('PASSWORD_RESET_REDIS_OPTIONS') or {}
+    # Rebuild if the app configuration changes or a child process inherits the pool.
+    signature = (
+        hashlib.sha256(str(queue_url).encode('utf-8')).hexdigest(),
+        timeout,
+        tuple(sorted((str(key), repr(value)) for key, value in redis_options.items())),
     )
+    pid = os.getpid()
+    with _PASSWORD_RESET_REDIS_LOCK:
+        state = state_store.get(_PASSWORD_RESET_REDIS_STATE_KEY)
+        if state and state['pid'] == pid and state['signature'] == signature:
+            return state['client']
+        if state is not None:
+            state_store.pop(_PASSWORD_RESET_REDIS_STATE_KEY, None)
+            _close_retired_redis(state['client'])
+        client = _create_password_reset_redis(queue_url, timeout, redis_options)
+        state_store[_PASSWORD_RESET_REDIS_STATE_KEY] = {
+            'pid': pid,
+            'signature': signature,
+            'client': client,
+        }
+        return client
 
 
 def _password_reset_queue():
@@ -79,15 +153,16 @@ def verify_password_reset_queue():
     app = _application()
     if not app.config.get('PASSWORD_RESET_EMAILS_ENABLED'):
         return
-    connection = _password_reset_redis()
+    try:
+        connection = _password_reset_redis()
+    except Exception:
+        raise RuntimeError('Password-reset queue is unavailable.') from None
     if connection is None:
         raise RuntimeError('Password-reset queue is not configured.')
     try:
         connection.ping()
-    except Exception as exc:
-        raise RuntimeError('Password-reset queue is unavailable.') from exc
-    finally:
-        connection.close()
+    except Exception:
+        raise RuntimeError('Password-reset queue is unavailable.') from None
 
 
 def enqueue_password_reset_email(target_digest, request_id):
@@ -123,7 +198,10 @@ def enqueue_account_email(user_id, delivery_type, request_id):
         raise ValueError('Invalid account email type.')
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', str(request_id)):
         raise ValueError('Invalid account email request ID.')
-    queue = Queue(ACCOUNT_EMAIL_QUEUE_NAME, connection=_password_reset_redis(), serializer=JSONSerializer)
+    connection = _password_reset_redis()
+    if connection is None:
+        raise PasswordResetDeliveryError('QueueNotConfigured')
+    queue = Queue(ACCOUNT_EMAIL_QUEUE_NAME, connection=connection, serializer=JSONSerializer)
     delivery_timeout = _application().config['PASSWORD_RESET_DELIVERY_TIMEOUT_SECONDS']
     job = queue.enqueue(
         'jobs.deliver_account_email', user_id, delivery_type, request_id,
