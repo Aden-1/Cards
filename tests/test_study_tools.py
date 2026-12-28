@@ -1,5 +1,7 @@
 """Regression checks for study tools on shared decks."""
 
+from urllib.parse import quote, urlsplit
+
 from cards.models import CardStar, Deck, db
 from services import create_deck, add_card
 from tests.support import CardsTestCase
@@ -84,3 +86,48 @@ class StudyToolsTests(CardsTestCase):
         self.assertEqual(guest.get(path).status_code, 404)
         self.assertEqual(self.client.get(path).status_code, 200)
         self.assertEqual(self.client.get('/study/together?deck=ocean&deck=ocean').status_code, 302)
+
+    def test_single_study_together_redirects_after_access_check(self):
+        guest = self.app.test_client()
+        for query in ('deck=ocean', 'deck=ocean&deck=ocean'):
+            response = guest.get(f'/study/together?{query}')
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.headers['Location'], '/decks/ocean/study')
+        page = guest.get('/study/together?deck=ocean', follow_redirects=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'First prompt', page.data)
+
+        with self.app.app_context():
+            db.session.get(Deck, self.deck_id).is_public = False
+            db.session.commit()
+        self.assertEqual(guest.get('/study/together?deck=ocean').status_code, 404)
+        owner_response = self.client.get('/study/together?deck=ocean')
+        self.assertEqual(owner_response.status_code, 302)
+        self.assertEqual(owner_response.headers['Location'], '/decks/ocean/study')
+        with self.app.app_context():
+            db.session.get(Deck, self.deck_id).is_suspended = True
+            db.session.commit()
+        self.assertEqual(self.client.get('/study/together?deck=ocean').status_code, 404)
+
+    def test_study_together_keeps_empty_and_twenty_deck_limits(self):
+        guest = self.app.test_client()
+        over_limit = '&'.join(f'deck=extra-{index}' for index in range(21))
+        for query in ('', '?deck=', f'?{over_limit}'):
+            response = guest.get('/study/together' + query)
+            self.assertEqual(response.status_code, 302)
+            self.assertTrue(response.headers['Location'].startswith('/view?'))
+            self.assertIn('level=error', response.headers['Location'])
+
+    def test_single_study_redirect_uses_encoded_database_slug(self):
+        with self.app.app_context():
+            deck = db.session.get(Deck, self.deck_id)
+            deck.slug = 'ocean?study'
+            deck.is_public = True
+            db.session.commit()
+        response = self.client.get('/study/together?deck=' + quote('ocean?study', safe=''))
+        self.assertEqual(response.status_code, 302)
+        location = urlsplit(response.headers['Location'])
+        self.assertEqual(location.path, '/decks/' + quote('ocean?study', safe='') + '/study')
+        self.assertEqual(location.query, '')
+        self.assertEqual(location.fragment, '')
+        self.assertEqual(self.client.get(response.headers['Location']).status_code, 200)

@@ -2502,11 +2502,14 @@ def study_together():
     # Never trust the picker alone. Recheck every deck when a link is revisited.
     user_id = _current_user_id()
     slugs = list(dict.fromkeys(request.args.getlist('deck')))
-    if not 2 <= len(slugs) <= 20:
-        return redirect(url_for('view', notice='Select 2 to 20 decks to study together.', level='error'))
+    if not slugs or len(slugs) > 20 or any(not slug.strip() for slug in slugs):
+        return redirect(url_for('view', notice='Select 1 to 20 decks to study together.', level='error'))
     decks = Deck.query.filter(Deck.slug.in_(slugs), current_deck_read_filter(user_id)).all()
     if len(decks) != len(slugs):
         abort(404)
+    if len(decks) == 1:
+        # Non-JS single-deck chooser selections use the standard study view.
+        return redirect(url_for('view', deck_slug=decks[0].slug))
     by_slug = {deck.slug: deck for deck in decks}
     ids = [by_slug[slug].deck_id for slug in slugs]
 
