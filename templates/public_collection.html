@@ -98,10 +98,9 @@
                     </div>
                 </article>
                 {% endif %}
-                {# Hide the mirror until JavaScript syncs it; the chooser works without JS. #}
-                <label class="collection-preview-select form-check" for="previewDeck{{ entry.deck_id }}" data-collection-preview-mirror hidden>
-                    <input class="form-check-input" type="checkbox" id="previewDeck{{ entry.deck_id }}" data-collection-preview-toggle value="{{ entry.deck.slug }}" aria-label="Select {{ entry.deck.description }} for study">
-                    <span class="form-check-label">Select for study</span>
+                {# Whole-tile toggle; reveal the native checkbox overlay only after JS syncs it. #}
+                <label class="collection-preview-toggle" for="previewDeck{{ entry.deck_id }}" data-collection-preview-mirror hidden>
+                    <input class="form-check-input collection-preview-checkbox" type="checkbox" id="previewDeck{{ entry.deck_id }}" data-collection-preview-toggle value="{{ entry.deck.slug }}" aria-label="Select {{ entry.deck.description }} for study">
                 </label>
             </div>
             {% endfor %}
@@ -118,7 +117,7 @@
 <script nonce="{{ csp_nonce }}" src="{{ asset_url('collection-picker.js') }}" fetchpriority="low" defer></script>
 <script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', () => {
-    // collection-picker.js disables Start on init; only then reveal synced mirrors.
+    // collection-picker.js disables Start on init; only then reveal whole-tile toggles.
     const start = document.querySelector('[data-collection-start]');
     if (!start || !start.disabled) { return; }
     document.querySelectorAll('[data-collection-preview-mirror]').forEach((mirror) => {
