@@ -1,34 +1,7 @@
-{# Use the same bookmark form for public deck and quiz previews. #}
-{% macro preview_bookmark(kind, item_id, is_favorite) %}
-{% if current_user %}
-<form method="post" action="{{ url_for('toggle_' ~ kind ~ '_favorite') }}" data-ajax="{{ 'page' if request.endpoint == 'saved_decks' else 'bookmark' }}" data-saved="{{ 'true' if is_favorite else 'false' }}" class="bookmark-form" data-kind="{{ kind }}">
-    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
-    <input type="hidden" name="{{ kind }}_id" value="{{ item_id }}">
-    <button
-        class="bookmark-icon-button{{ ' is-bookmarked' if is_favorite else '' }}"
-        type="submit"
-        title="{{ 'Remove this ' ~ kind ~ ' from your bookmarks' if is_favorite else 'Bookmark this ' ~ kind }}"
-        aria-label="{{ 'Remove this ' ~ kind ~ ' from your bookmarks' if is_favorite else 'Bookmark this ' ~ kind }}"
-        data-preserve-submit-label="true"
-    >
-        <svg class="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6.75 3.25h10.5a1 1 0 0 1 1 1v16.1a.4.4 0 0 1-.64.32L12 16.46l-5.61 4.21a.4.4 0 0 1-.64-.32V4.25a1 1 0 0 1 1-1Z"/>
-        </svg>
-    </button>
-</form>
-{% else %}
-<a
-    class="bookmark-icon-button"
-    href="{{ url_for('login', next=request.full_path) }}"
-    title="Log in to bookmark this {{ kind }}"
-    aria-label="Log in to bookmark this {{ kind }}"
->
-    <svg class="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M6.75 3.25h10.5a1 1 0 0 1 1 1v16.1a.4.4 0 0 1-.64.32L12 16.46l-5.61 4.21a.4.4 0 0 1-.64-.32V4.25a1 1 0 0 1 1-1Z"/>
-    </svg>
-</a>
-{% endif %}
-{% endmacro %}
+{% from "_preview.html" import preview_bookmark as shared_preview_bookmark, preview_card with context %}
+
+{# Keep the existing import path for templates that still import the bookmark macro here. #}
+{% macro preview_bookmark(kind, item_id, is_favorite) %}{{ shared_preview_bookmark(kind, item_id, is_favorite) }}{% endmacro %}
 
 {% macro public_deck_actions(deck) %}
 {# Shared action row used by homepage and search deck previews. #}
@@ -63,38 +36,26 @@
 {% set rating_count = preview.rating_count|default(0) %}
 {% set average_rating = preview.average_rating|default(0.0) %}
 {% set card_count = preview.card_count|default(0) %}
-<article class="public-card public-deck-preview-card">
-    <div class="public-deck-preview-row public-deck-preview-heading">
-        <div class="public-deck-preview-title-group">
-            {{ preview_bookmark('deck', deck.deck_id, is_favorite) }}
-            {# The title and View button open the same permanent deck page. #}
-            <h3 class="public-deck-preview-title"><a href="{{ url_for('public_deck_detail', deck_slug=deck_url_slug(deck)) }}">{{ deck.description }}</a></h3>
-        </div>
-        <div class="public-deck-preview-badges">
-            <span class="status-chip public">Public</span>
-            <span class="status-chip {{ 'warning' if deck.sortable else 'info' }}">{{ 'Ordered' if deck.sortable else 'Unordered' }}</span>
-        </div>
-    </div>
-
-    <div class="public-deck-preview-row public-deck-preview-facts">
-        <span class="public-deck-preview-rating" aria-label="Deck rating">
-            <span class="preview-rating-star" aria-hidden="true">★</span>
-            {% if rating_count %}
-            <strong>{{ average_rating }} / 5</strong>
-            <span class="small-muted">({{ rating_count }})</span>
-            {% else %}
-            <strong>Not rated</strong>
-            {% endif %}
-        </span>
-        <span class="public-deck-preview-count"><strong>{{ card_count }}</strong> card{{ '' if card_count == 1 else 's' }}</span>
-    </div>
-
-    <div class="public-deck-preview-row public-deck-preview-description">
-        <p class="muted-copy mb-0">{{ deck.detailed_description or 'No description has been added for this deck.' }}</p>
-    </div>
-
-    {% if caller is defined %}
-    {{ caller() }}
+{% set supplied_actions = caller() if caller is defined else '' %}
+{% call preview_card(
+    title=deck.description or 'Untitled',
+    path=url_for('public_deck_detail', deck_slug=deck_url_slug(deck)),
+    tags=deck.tags,
+    rating_count=rating_count,
+    average_rating=average_rating,
+    size=card_count,
+    size_singular='card',
+    size_plural='cards',
+    description=deck.detailed_description,
+    description_fallback='No description has been added for this deck.',
+    badges=[('Public', 'public'), ('Ordered' if deck.sortable else 'Unordered', 'warning' if deck.sortable else 'info')],
+    rating_label='Deck rating',
+    bookmark_kind='deck',
+    bookmark_id=deck.deck_id,
+    is_favorite=is_favorite
+) %}
+    {% if supplied_actions %}
+    {{ supplied_actions }}
     {% elif request.endpoint in ['search', 'index'] %}
     {{ public_deck_actions(deck) }}
     {% else %}
@@ -112,5 +73,5 @@
         {% endif %}
     </div>
     {% endif %}
-</article>
+{% endcall %}
 {% endmacro %}

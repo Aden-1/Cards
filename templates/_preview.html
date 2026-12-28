@@ -1,0 +1,105 @@
+{# Shared public preview pieces used by homepage, search, collections, and saved libraries. #}
+
+{% macro preview_bookmark(kind, item_id, is_favorite, ajax=None) %}
+{% set ajax_mode = ajax or ('page' if request.endpoint in ['saved_decks', 'saved_quizzes'] else 'bookmark') %}
+{% if current_user %}
+<form method="post" action="{{ url_for('toggle_' ~ kind ~ '_favorite') }}" data-ajax="{{ ajax_mode }}" data-saved="{{ 'true' if is_favorite else 'false' }}" class="bookmark-form" data-kind="{{ kind }}">
+    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+    <input type="hidden" name="{{ kind }}_id" value="{{ item_id }}">
+    <button
+        class="bookmark-icon-button{{ ' is-bookmarked' if is_favorite else '' }}"
+        type="submit"
+        title="{{ 'Remove this ' ~ kind ~ ' from your bookmarks' if is_favorite else 'Bookmark this ' ~ kind }}"
+        aria-label="{{ 'Remove this ' ~ kind ~ ' from your bookmarks' if is_favorite else 'Bookmark this ' ~ kind }}"
+        data-preserve-submit-label="true"
+    >
+        <svg class="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6.75 3.25h10.5a1 1 0 0 1 1 1v16.1a.4.4 0 0 1-.64.32L12 16.46l-5.61 4.21a.4.4 0 0 1-.64-.32V4.25a1 1 0 0 1 1-1Z"/>
+        </svg>
+    </button>
+</form>
+{% else %}
+<a
+    class="bookmark-icon-button"
+    href="{{ url_for('login', next=request.full_path) }}"
+    title="Log in to bookmark this {{ kind }}"
+    aria-label="Log in to bookmark this {{ kind }}"
+>
+    <svg class="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6.75 3.25h10.5a1 1 0 0 1 1 1v16.1a.4.4 0 0 1-.64.32L12 16.46l-5.61 4.21a.4.4 0 0 1-.64-.32V4.25a1 1 0 0 1 1-1Z"/>
+    </svg>
+</a>
+{% endif %}
+{% endmacro %}
+
+{% macro preview_title(title, path) %}
+<h3 class="public-deck-preview-title"><a href="{{ path }}">{{ title }}</a></h3>
+{% endmacro %}
+
+{% macro preview_badges(badges) %}
+{% if badges %}
+<div class="public-deck-preview-badges">
+    {% for label, tone in badges %}
+    <span class="status-chip {{ tone }}">{{ label }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro preview_rating(rating_count, average_rating, label='Rating') %}
+<span class="public-deck-preview-rating" aria-label="{{ label }}">
+    <span class="preview-rating-star" aria-hidden="true">&#9733;</span>
+    {% if rating_count %}
+    <strong>{{ average_rating }} / 5</strong>
+    <span class="small-muted">({{ rating_count }})</span>
+    {% else %}
+    <strong>Not rated</strong>
+    {% endif %}
+</span>
+{% endmacro %}
+
+{% macro preview_size(count, singular, plural) %}
+{% set total = count|default(0) %}
+<span class="public-deck-preview-count"><strong>{{ total }}</strong> {{ singular if total == 1 else plural }}</span>
+{% endmacro %}
+
+{% macro preview_description(text, fallback='No description has been added yet.') %}
+<div class="public-deck-preview-row public-deck-preview-description">
+    <p class="muted-copy mb-0">{{ text or fallback }}</p>
+</div>
+{% endmacro %}
+
+{% macro preview_tags(tags) %}
+{% set tag_list = [] %}
+{% for raw_tag in ((tags or '')|string).split(',') %}
+{% set tag = raw_tag.strip() %}
+{% if tag %}{% set _ = tag_list.append(tag) %}{% endif %}
+{% endfor %}
+{% if tag_list %}
+<div class="public-deck-preview-row public-deck-preview-tags">
+    <span class="public-deck-preview-tags-label small-muted">Tags:</span>
+    <div class="card-rail">
+        {% for tag in tag_list %}<a class="tag-chip" href="{{ url_for('search', tag=tag) }}">{{ tag }}</a>{% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro preview_card(title, path, tags=None, rating_count=0, average_rating=0.0, size=0, size_singular='item', size_plural='items', description='', description_fallback='No description has been added yet.', badges=None, rating_label='Rating', bookmark_kind=None, bookmark_id=None, is_favorite=False, bookmark_ajax=None) %}
+<article class="public-card public-deck-preview-card">
+    <div class="public-deck-preview-row public-deck-preview-heading">
+        <div class="public-deck-preview-title-group">
+            {% if bookmark_kind %}{{ preview_bookmark(bookmark_kind, bookmark_id, is_favorite, bookmark_ajax) }}{% endif %}
+            {{ preview_title(title or 'Untitled', path) }}
+        </div>
+        {{ preview_badges(badges) }}
+    </div>
+    <div class="public-deck-preview-row public-deck-preview-facts">
+        {{ preview_rating(rating_count, average_rating, rating_label) }}
+        {{ preview_size(size, size_singular, size_plural) }}
+    </div>
+    {{ preview_description(description, description_fallback) }}
+    {{ preview_tags(tags) }}
+    {% if caller is defined %}{{ caller() }}{% endif %}
+</article>
+{% endmacro %}

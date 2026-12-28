@@ -4286,3 +4286,176 @@ main[data-page="edit_quiz_route"] #quiz-sharing .quiz-sharing-body > :last-child
     min-height: 44px;
   }
 }
+
+/* Unified public preview cards: homepage, search, public collections, and
+   saved decks/quizzes share the featured deck layout and spacing. */
+.public-deck-preview-title-group {
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.public-deck-preview-title {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+.public-deck-preview-title a {
+  max-width: 100%;
+}
+
+/* Stack deck badges vertically so long titles keep the horizontal room. */
+.public-deck-preview-badges {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  max-width: 50%;
+}
+
+.public-deck-preview-facts {
+  gap: 0.45rem 0.8rem;
+}
+
+/* Explicit tag row shared by deck, quiz, and collection previews. */
+.public-deck-preview-tags {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.65rem;
+}
+
+.public-deck-preview-tags-label {
+  flex: none;
+  padding-top: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.public-deck-preview-tags .card-rail {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.public-deck-preview-tags .tag-chip {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.saved-preview-meta {
+  padding: 0 1rem 0.85rem;
+}
+
+.public-deck-preview-actions > .deck-actions {
+  width: 100%;
+  margin: 0;
+}
+
+.public-deck-preview-actions > .deck-actions > a {
+  flex: 1 1 10rem;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  /* Narrow cards put the full title first and move badges to their own row. */
+  .public-deck-preview-heading,
+  #homepageFeatured .public-deck-preview-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem 0.65rem;
+  }
+
+  .public-deck-preview-title-group,
+  #homepageFeatured .public-deck-preview-title-group {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .public-deck-preview-heading .public-deck-preview-title {
+    order: initial;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .public-deck-preview-heading .bookmark-form,
+  .public-deck-preview-heading .public-deck-preview-title-group > .bookmark-icon-button {
+    order: initial;
+    align-self: flex-start;
+    margin-left: 0;
+  }
+
+  .public-deck-preview-title a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .public-deck-preview-badges,
+  .public-deck-preview-heading > .public-deck-preview-badges {
+    order: 3;
+    flex: 1 1 100%;
+    align-self: flex-start;
+    justify-content: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: none;
+    gap: 0.35rem;
+  }
+
+  /* Saved and public collection actions wrap cleanly without overflow. */
+  .public-deck-preview-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .public-deck-preview-actions > a,
+  .public-deck-preview-actions > form,
+  .public-deck-preview-actions > form > button,
+  .public-deck-preview-actions > .deck-actions > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .public-deck-preview-actions > :only-child,
+  .public-deck-preview-actions > :last-child:nth-child(odd),
+  .public-deck-preview-actions > .deck-actions {
+    grid-column: 1 / -1;
+  }
+
+  .public-deck-preview-actions > .deck-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .saved-preview-meta {
+    padding-inline: 0.75rem;
+  }
+
+  .public-deck-preview-tags {
+    gap: 0.35rem 0.5rem;
+  }
+}
