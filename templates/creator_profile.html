@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
 {% from "_public_deck_preview.html" import public_deck_preview with context %}
+{% from "_preview.html" import preview_card with context %}
 {% block title %}Cards | {{ creator.username }}{% endblock %}
 {% block content %}
 <section class="page-intro"><span class="page-kicker">Creator Profile</span><h1 class="page-title">{{ creator.username }}</h1><p class="page-description">Public study sets created by {{ creator.username }}.</p></section>
@@ -12,12 +13,63 @@
     </article>
     <article class="surface p-4">
         <h2 class="h3">Public Quizzes</h2>
-        <div class="public-grid mt-3">{% for quiz in quizzes %}<article class="public-card"><h3 class="h5">{{ quiz.title }}</h3><a class="btn-surface" href="{{ url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) }}">View quiz</a></article>{% else %}<p class="muted-copy">No public quizzes yet.</p>{% endfor %}</div>
+        <div class="public-grid mt-3">
+            {% for quiz in quizzes %}
+            {% set quiz_path = url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) %}
+            {% set preview_state = quiz_preview_state.get(quiz.quiz_id, {}) %}
+            {% call preview_card(
+                title=quiz.title or 'Untitled',
+                path=quiz_path,
+                tags=quiz.tags,
+                rating_count=preview_state.get('rating_count', 0),
+                average_rating=preview_state.get('average_rating', 0.0),
+                size=preview_state.get('question_count', 0),
+                size_singular='question',
+                size_plural='questions',
+                description=quiz.description,
+                description_fallback='No description has been added yet.',
+                badges=[('Public', 'public')],
+                rating_label='Quiz rating',
+                bookmark_kind='quiz',
+                bookmark_id=quiz.quiz_id,
+                is_favorite=preview_state.get('is_favorite', false)
+            ) %}
+            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+                <a class="btn-surface" href="{{ quiz_path }}">View quiz</a>
+            </div>
+            {% endcall %}
+            {% else %}<p class="muted-copy">No public quizzes yet.</p>
+            {% endfor %}
+        </div>
         {{ controls(quiz_page, 'creator_profile', {'username': creator.username, 'deck_page': deck_page.page, 'collection_page': collection_page.page}, 'Public quiz pages', 'quiz_page') }}
     </article>
     <article class="surface p-4">
         <h2 class="h3">Public Collections</h2>
-        <div class="public-grid mt-3">{% for collection in collections %}<article class="public-card"><h3 class="h5">{{ collection.title }}</h3><p class="small-muted">{{ collection.description or 'Curated deck collection' }}</p><a class="btn-surface" href="{{ url_for('public_collection', collection_slug=collection.slug) }}">View collection</a></article>{% else %}<p class="muted-copy">No public collections yet.</p>{% endfor %}</div>
+        <div class="public-grid mt-3">
+            {% for collection in collections %}
+            {% set collection_path = url_for('public_collection', collection_slug=collection.slug) %}
+            {% set preview_state = collection_preview_state.get(collection.collection_id, {}) %}
+            {% call preview_card(
+                title=collection.title or 'Untitled',
+                path=collection_path,
+                tags=collection.tags,
+                rating_count=preview_state.get('rating_count', 0),
+                average_rating=preview_state.get('average_rating', 0.0),
+                size=preview_state.get('deck_count', 0),
+                size_singular='deck',
+                size_plural='decks',
+                description=collection.description,
+                description_fallback='Curated deck collection',
+                badges=[('Public', 'public')],
+                rating_label='Collection rating'
+            ) %}
+            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+                <a class="btn-surface" href="{{ collection_path }}">View collection</a>
+            </div>
+            {% endcall %}
+            {% else %}<p class="muted-copy">No public collections yet.</p>
+            {% endfor %}
+        </div>
         {{ controls(collection_page, 'creator_profile', {'username': creator.username, 'deck_page': deck_page.page, 'quiz_page': quiz_page.page}, 'Public collection pages', 'collection_page') }}
     </article>
 </section>
