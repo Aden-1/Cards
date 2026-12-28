@@ -248,7 +248,7 @@ class SearchControlsTests(CardsTestCase):
         # The shared preview macro encodes the star as an HTML entity.
         self.assertIn('★', html.unescape(page))
         self.assertIn('4.2 / 5', page)
-        self.assertIn('aria-label="Average public quiz rating"', page)
+        self.assertIn('aria-label="Quiz rating"', page)
         self.assertIn('<strong>5</strong> questions', page)
         self.assertIn('Log in to bookmark this quiz', page)
         # Collection results link directly and show their own independent star rating.

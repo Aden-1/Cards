@@ -123,7 +123,7 @@ class PublicPreviewCardTests(CardsTestCase):
         self.assertIn('href="/search?tag=Stars"', saved)
         self.assertIn('<strong>1</strong> question', saved)
         self.assertIn('<strong>Not rated</strong>', saved)
-        self.assertIn('aria-label="Average public quiz rating"', saved)
+        self.assertIn('aria-label="Quiz rating"', saved)
         self.assertIn('>Take Quiz</a>', saved)
         self.assertIn('>Preview</a>', saved)
 
