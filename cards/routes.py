@@ -2052,7 +2052,7 @@ def saved_decks_route():
 
 @login_required
 def saved_quizzes_route():
-    from models import Quiz, QuizFavorite, QuizQuestion
+    from models import Quiz, QuizFavorite, QuizQuestion, QuizRating
 
     page = _requested_page()
     per_page = _requested_page_size()
@@ -2061,8 +2061,19 @@ def saved_quizzes_route():
     ).filter(
         QuizQuestion.quiz_id == Quiz.quiz_id,
     ).correlate(Quiz).scalar_subquery()
+    rating_count = db.session.query(
+        db.func.count(QuizRating.user_id),
+    ).filter(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    average_rating = db.session.query(
+        db.func.avg(QuizRating.rating),
+    ).filter(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
     rows = db.session.query(
         QuizFavorite, Quiz, question_count.label('question_count'),
+        rating_count.label('rating_count'), average_rating.label('average_rating'),
     ).join(
         Quiz, Quiz.quiz_id == QuizFavorite.quiz_id,
     ).filter(
@@ -2078,8 +2089,18 @@ def saved_quizzes_route():
         'prev_page': page - 1 if page > 1 else None,
         'next_page': page + 1 if has_next else None,
     }
+    saved_quizzes = [
+        {
+            'favorite': favorite,
+            'quiz': quiz,
+            'question_count': int(questions or 0),
+            'rating_count': int(ratings or 0),
+            'average_rating': round(float(average or 0), 1),
+        }
+        for favorite, quiz, questions, ratings, average in rows[:per_page]
+    ]
     return render_template(
-        'saved_quizzes.html', saved_quizzes=rows[:per_page],
+        'saved_quizzes.html', saved_quizzes=saved_quizzes,
         pagination=pagination, **_pagination_context('saved_quizzes'),
     )
 

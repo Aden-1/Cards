@@ -327,7 +327,7 @@ class VisualPaginationTests(CardsTestCase):
 
         for path, selector, label in (
             ('/saved', 'public-deck-preview-card', 'Saved deck pages'),
-            ('/saved-quizzes', 'class="deck-card', 'Saved quiz pages'),
+            ('/saved-quizzes', 'public-deck-preview-card', 'Saved quiz pages'),
         ):
             with self.subTest(path=path):
                 first = self.client.get(path)
