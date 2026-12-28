@@ -120,16 +120,57 @@ def _page_items(items, page, per_page):
     }
 
 
-def _include_selected_deck(items, selected_deck, user_id):
-    """Keep a direct selection available without rendering more than one page."""
-    if not selected_deck or any(deck['deck_id'] == selected_deck.deck_id for deck in items):
-        return items
-    return [_deck_summary_payload(selected_deck, user_id)] + items[:-1]
+def _deck_preview_ratings_visible(deck, user_id):
+    if deck is None:
+        return False
+    if deck.is_public:
+        return True
+    if not user_id:
+        return False
+    return deck.owned_by == user_id or bool(_owned_deck(deck.deck_id, user_id))
 
 
-def _include_selected_quiz(items, selected_quiz):
-    if not selected_quiz or any(quiz.quiz_id == selected_quiz.quiz_id for quiz in items):
+def _quiz_preview_ratings_visible(quiz, user_id):
+    if quiz is None:
+        return False
+    if quiz.is_public:
+        return True
+    if not user_id:
+        return False
+    return quiz.owned_by == user_id or bool(_owned_quiz(quiz.quiz_id, user_id))
+
+
+def _include_selected_deck(items, selected_deck, user_id, *, render_list=False):
+    """Include a selected deck only when its preview list is actually rendered."""
+    if not render_list or not selected_deck:
         return items
+    if any(deck['deck_id'] == selected_deck.deck_id for deck in items):
+        return items
+    from .services import get_public_deck_preview_state
+
+    state = get_public_deck_preview_state(
+        [selected_deck.deck_id], user_id,
+        include_ratings=_deck_preview_ratings_visible(selected_deck, user_id),
+    ).get(selected_deck.deck_id)
+    summary = _deck_summary_payload(selected_deck, user_id, preview_state=state)
+    return [summary] + items[:-1]
+
+
+def _include_selected_quiz(items, selected_quiz, user_id=None, *, render_list=False):
+    """Include a selected quiz only when its preview list is actually rendered."""
+    if not render_list or not selected_quiz:
+        return items
+    if any(quiz.quiz_id == selected_quiz.quiz_id for quiz in items):
+        return items
+    from .services import get_public_quiz_preview_state
+
+    state = get_public_quiz_preview_state(
+        [selected_quiz.quiz_id], user_id,
+        include_ratings=_quiz_preview_ratings_visible(selected_quiz, user_id),
+    ).get(selected_quiz.quiz_id)
+    if state:
+        for key, value in state.items():
+            setattr(selected_quiz, key, value)
     return [selected_quiz] + items[:-1]
 
 
@@ -197,8 +238,19 @@ def _deck_card_count(deck):
     return int(card_count) if card_count is not None else len(deck.cards)
 
 
-def _deck_summary_payload(deck, user_id):
+def _deck_summary_payload(deck, user_id, preview_state=None):
     """Build the common deck summary payload used across deck-oriented pages."""
+    state = preview_state or {}
+    if 'card_count' in state:
+        card_count = int(state['card_count'] or 0)
+    else:
+        card_count = _deck_card_count(deck)
+    rating_count = int(
+        state.get('rating_count', getattr(deck, 'rating_count', 0)) or 0,
+    )
+    average_rating = round(float(
+        state.get('average_rating', getattr(deck, 'average_rating', 0)) or 0,
+    ), 1)
     return {
         'deck_id': deck.deck_id,
         'slug': deck.slug,
@@ -209,18 +261,15 @@ def _deck_summary_payload(deck, user_id):
         'is_public': deck.is_public,
         'is_featured': deck.is_featured,
         'is_owned': bool(user_id is not None and deck.owned_by == user_id),
-        'card_count': _deck_card_count(deck),
+        'card_count': card_count,
+        'rating_count': rating_count,
+        'average_rating': average_rating,
     }
 
 
 def _quiz_launcher_deck_payload(deck, user_id):
-    """Keep the quiz picker payload minimal because it needs less metadata."""
-    return {
-        'deck_id': deck.deck_id,
-        'description': deck.description,
-        'is_owned': bool(user_id is not None and deck.owned_by == user_id),
-        'card_count': _deck_card_count(deck),
-    }
+    """Reuse the shared deck summary and its batched rating metadata."""
+    return _deck_summary_payload(deck, user_id)
 
 
 def _parse_quiz_question_options(data, q_type, answer_mode='choice'):
@@ -2189,6 +2238,14 @@ def collections_route():
             seen.add(deck.deck_id)
             available_decks.append(deck)
 
+    collection_preview_state = {}
+    if page_mode == 'list':
+        from services import get_collection_preview_state
+
+        collection_preview_state = get_collection_preview_state(
+            (collection.collection_id for collection in collections),
+            public_only=False,
+        )
     pagination = {
         'page': page, 'per_page': per_page, 'has_prev': page > 1, 'has_next': has_next,
         'prev_page': page - 1 if page > 1 else None,
@@ -2199,7 +2256,7 @@ def collections_route():
         selected_collection=selected_collection, available_decks=available_decks,
         selected_entries=selected_entries, hidden_entries=hidden_entries,
         hidden_entry_count=hidden_entry_count, entry_page=entry_page,
-        page_mode=page_mode,
+        page_mode=page_mode, collection_preview_state=collection_preview_state,
         pagination=pagination, **_pagination_context('collections'),
     )
 
@@ -2446,7 +2503,10 @@ def edit():
         else 'new' if action == 'new'
         else 'list'
     )
-    deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
+    if page_mode == 'list':
+        deck_data = _include_selected_deck(
+            deck_data, selected_deck_record, user_id, render_list=True,
+        )
     collaborators = []
     share_links = []
     bulk_target_decks = []
@@ -2650,7 +2710,10 @@ def view(deck_slug=None):
         selected_deck_id = None
     elif not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
-    deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
+    deck_data = _include_selected_deck(
+        deck_data, selected_deck_record, user_id,
+        render_list=bool(user_id is not None and browse_mode),
+    )
     study_deck = None
     if selected_deck_id and not browse_mode:
         study_deck = study_payload(selected_deck_record) if direct else get_deck_details(selected_deck_id)
@@ -2702,7 +2765,10 @@ def match(deck_slug=None):
     if selected_deck_record and not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
     selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
-    deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
+    deck_data = _include_selected_deck(
+        deck_data, selected_deck_record, user_id,
+        render_list=bool(user_id is not None and browse_mode),
+    )
     match_strategy_catalog = get_match_strategy_catalog(include_account_only=bool(user))
     selected_strategy = normalize_match_strategy(
         request.args.get('strategy') or (user.match_strategy_preference if user else None),
@@ -2750,7 +2816,12 @@ def reorder(deck_slug=None):
         selected_deck_id = None
     elif not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
-    deck_data = _include_selected_deck(deck_data, selected_deck_record if selected_deck_record and selected_deck_record.sortable else None, user_id)
+    deck_data = _include_selected_deck(
+        deck_data,
+        selected_deck_record if selected_deck_record and selected_deck_record.sortable else None,
+        user_id,
+        render_list=bool(user_id is not None and browse_mode),
+    )
 
     # Start each round with a shuffled card list.
     reorder_deck = get_deck_details(selected_deck_id, shuffle_cards=True, shuffle_answers=False) if selected_deck_id and not browse_mode else None
@@ -2788,15 +2859,15 @@ def master(deck_slug=None):
     if selected_deck_record and not deck_slug and not browse_mode:
         return _practice_redirect(selected_deck_record)
     selected_deck_id = selected_deck_record.deck_id if selected_deck_record else None
-    deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
+    deck_data = _include_selected_deck(
+        deck_data, selected_deck_record, user_id, render_list=bool(browse_mode),
+    )
 
-    selected_deck_meta = next((deck for deck in deck_data if deck['deck_id'] == selected_deck_id), None)
-    if not selected_deck_meta and selected_deck_record:
-        selected_deck_meta = _deck_summary_payload(selected_deck_record, user_id)
+    selected_deck_sortable = bool(selected_deck_record and selected_deck_record.sortable)
     requested_strategy = request.args.get('strategy')
     selected_strategy = normalize_mastery_strategy(
         requested_strategy or (user.mastery_strategy_preference if user else None),
-        deck_sortable=bool(selected_deck_meta and selected_deck_meta['sortable'])
+        deck_sortable=selected_deck_sortable
         or (bool(browse_mode) and (requested_strategy or '').strip().lower() == 'linear')
     )
 
@@ -4198,13 +4269,23 @@ def creator_profile_route(username):
         max(1, _int_value(request.args.get('collection_page')) or 1),
         per_page,
     )
+    from services import get_collection_preview_state, get_public_quiz_preview_state
+
+    user_id = _current_user_id()
     return render_template(
         'creator_profile.html', creator=creator,
         decks=deck_page['items'], quizzes=quiz_page['items'],
         collections=collection_page['items'], deck_page=deck_page,
         quiz_page=quiz_page, collection_page=collection_page,
         deck_preview_state=get_public_deck_preview_state(
-            (deck.deck_id for deck in deck_page['items']), _current_user_id(),
+            (deck.deck_id for deck in deck_page['items']), user_id,
+        ),
+        quiz_preview_state=get_public_quiz_preview_state(
+            (quiz.quiz_id for quiz in quiz_page['items']), user_id,
+        ),
+        collection_preview_state=get_collection_preview_state(
+            (collection.collection_id for collection in collection_page['items']),
+            public_only=True,
         ),
     )
 
@@ -4257,7 +4338,7 @@ def copy_public_deck_route():
 
 
 # Resolve the quiz launcher selection without creating an attempt.
-def _quiz_launcher_context(source_data):
+def _quiz_launcher_context(source_data, *, render_preview_lists=True):
     from services import get_accessible_custom_quizzes_page, get_user_decks_page
 
     user_id = _current_user_id()
@@ -4339,8 +4420,16 @@ def _quiz_launcher_context(source_data):
         if selected_source.startswith('custom:'):
             selected_source = ''
 
-    deck_data = _include_selected_deck(deck_data, selected_deck_record, user_id)
-    custom_quizzes = _include_selected_quiz(custom_quizzes, selected_quiz_record if selected_custom_quiz_id else None)
+    deck_data = _include_selected_deck(
+        deck_data, selected_deck_record, user_id,
+        render_list=render_preview_lists and browse_mode == 'decks',
+    )
+    custom_quizzes = _include_selected_quiz(
+        custom_quizzes,
+        selected_quiz_record if selected_custom_quiz_id else None,
+        user_id,
+        render_list=render_preview_lists and browse_mode == 'quizzes',
+    )
     available_question_pools = sorted({
         question.pool for question in (selected_quiz_record.questions if selected_quiz_record else [])
         if question.pool
@@ -4360,8 +4449,19 @@ def _quiz_launcher_context(source_data):
         # Saving an attempt expires ORM objects. Keep the already-authorized
         # picker labels so rendering does not reload every quiz on the page.
         'custom_quizzes': [
-            {'quiz_id': quiz.quiz_id, 'title': quiz.title,
-             'question_count': quiz.question_count if hasattr(quiz, 'question_count') else len(quiz.questions)}
+            {
+                'quiz_id': quiz.quiz_id,
+                'title': quiz.title,
+                'description': quiz.description,
+                'tags': quiz.tags,
+                'is_public': bool(quiz.is_public),
+                'question_count': (
+                    quiz.question_count if hasattr(quiz, 'question_count')
+                    else len(quiz.questions)
+                ),
+                'rating_count': int(getattr(quiz, 'rating_count', 0) or 0),
+                'average_rating': round(float(getattr(quiz, 'average_rating', 0) or 0), 1),
+            }
             for quiz in custom_quizzes
         ],
         'selected_deck_id': selected_deck_id,
@@ -4623,7 +4723,7 @@ def start_quiz_route():
         is_valid_quiz_time_limit,
     )
 
-    context = _quiz_launcher_context(_request_data())
+    context = _quiz_launcher_context(_request_data(), render_preview_lists=False)
     if not context['selected_source']:
         return render_template(
             'quiz.html',
@@ -4740,7 +4840,10 @@ def quiz_attempt_route(attempt_token):
         abort(404)
     source = f"{state['source_type']}:{state['source_id']}" if state['source_type'] and state['source_id'] else ''
     share_token = request.args.get('quiz_share_token', '')
-    context = _quiz_launcher_context({'quiz_source': source, 'quiz_share_token': share_token})
+    context = _quiz_launcher_context(
+        {'quiz_source': source, 'quiz_share_token': share_token},
+        render_preview_lists=False,
+    )
     return render_template(
         'quiz.html', **context,
         quiz_data=state['quiz_data'], attempt_token=attempt_token,
@@ -4869,7 +4972,6 @@ def edit_quiz_route():
             get_quiz_with_content(selected_quiz_id)
             if _owned_quiz(selected_quiz_id, user_id) else None
         )
-    quizzes = _include_selected_quiz(quizzes, selected_quiz)
     # Show ten questions per editor page without changing the full question count.
     question_page = _page_items(
         selected_quiz.questions, _requested_page(), _requested_page_size(),
@@ -4877,6 +4979,10 @@ def edit_quiz_route():
     selected_questions = question_page['items'] if question_page else []
     # List only by default; selected IDs open the editor and ?action=new opens creation.
     page_mode = 'edit' if selected_quiz else ('new' if action == 'new' else 'list')
+    if page_mode == 'list':
+        quizzes = _include_selected_quiz(
+            quizzes, selected_quiz, user_id, render_list=True,
+        )
             
     quiz_analytics = None
     quiz_collaborators = []

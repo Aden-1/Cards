@@ -581,8 +581,11 @@ def export_deck_as_text(deck, delimiter=','):
 # Custom quiz helpers.
 def _attach_quiz_question_counts(quiz_rows):
     quizzes = []
-    for quiz, question_count in quiz_rows:
-        quiz.question_count = int(question_count or 0)
+    for row in quiz_rows:
+        quiz = row[0]
+        quiz.question_count = int(row[1] or 0)
+        quiz.rating_count = int(row[2] or 0) if len(row) > 2 else 0
+        quiz.average_rating = round(float(row[3] or 0), 1) if len(row) > 3 else 0.0
         quizzes.append(quiz)
     return quizzes
 
@@ -619,11 +622,22 @@ def _page_rows(query, attach_counts, page=1, per_page=DEFAULT_PAGE_SIZE):
 
 
 def _quiz_query_with_question_counts():
+    # Keep rating totals in the same statement as question counts.
+    ratings = db.select(func.count(QuizRating.user_id)).where(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    average = db.select(func.avg(QuizRating.rating)).where(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
     return (
         db.session.query(Quiz)
         .outerjoin(QuizQuestion, QuizQuestion.quiz_id == Quiz.quiz_id)
         .group_by(Quiz.quiz_id)
-        .add_columns(db.func.count(QuizQuestion.question_id).label('question_count'))
+        .add_columns(
+            db.func.count(QuizQuestion.question_id).label('question_count'),
+            ratings.label('rating_count'),
+            average.label('average_rating'),
+        )
     )
 
 
@@ -1828,18 +1842,32 @@ def get_user_decks(user_id):
 
 def _attach_deck_card_counts(deck_rows):
     decks = []
-    for deck, card_count in deck_rows:
-        deck.card_count = int(card_count or 0)
+    for row in deck_rows:
+        deck = row[0]
+        deck.card_count = int(row[1] or 0)
+        deck.rating_count = int(row[2] or 0) if len(row) > 2 else 0
+        deck.average_rating = round(float(row[3] or 0), 1) if len(row) > 3 else 0.0
         decks.append(deck)
     return decks
 
 
 def _deck_query_with_card_counts():
+    # Scalar subqueries keep ratings independent from the joined card rows.
+    ratings = db.select(func.count(DeckRating.user_id)).where(
+        DeckRating.deck_id == Deck.deck_id,
+    ).correlate(Deck).scalar_subquery()
+    average = db.select(func.avg(DeckRating.rating)).where(
+        DeckRating.deck_id == Deck.deck_id,
+    ).correlate(Deck).scalar_subquery()
     return (
         db.session.query(Deck)
         .outerjoin(Card, Card.deck_id == Deck.deck_id)
         .group_by(Deck.deck_id)
-        .add_columns(db.func.count(Card.card_id).label('card_count'))
+        .add_columns(
+            db.func.count(Card.card_id).label('card_count'),
+            ratings.label('rating_count'),
+            average.label('average_rating'),
+        )
     )
 
 
@@ -1876,9 +1904,18 @@ def get_dashboard_data(user_id, deck_limit=6):
         CardMasteryProgress.card_id == Card.card_id,
         CardMasteryProgress.user_id == user_id,
     )
+    # Correlated rating lookups keep card progress totals independent of stars.
+    deck_ratings = db.select(func.count(DeckRating.user_id)).where(
+        DeckRating.deck_id == Deck.deck_id,
+    ).correlate(Deck).scalar_subquery()
+    deck_average = db.select(func.avg(DeckRating.rating)).where(
+        DeckRating.deck_id == Deck.deck_id,
+    ).correlate(Deck).scalar_subquery()
     deck_rows = db.session.query(
         Deck.deck_id, Deck.slug,
-        Deck.description,
+        Deck.description, Deck.detailed_description, Deck.tags,
+        Deck.is_public, Deck.sortable,
+        deck_ratings.label('rating_count'), deck_average.label('average_rating'),
         func.count(Card.card_id).label('card_count'),
         func.coalesce(func.sum(case((CardMasteryProgress.status == 'mastered', 1), else_=0)), 0).label('mastered_count'),
         func.coalesce(func.sum(case((CardMasteryProgress.status == 'learning', 1), else_=0)), 0).label('learning_count'),
@@ -1908,7 +1945,8 @@ def get_dashboard_data(user_id, deck_limit=6):
     ).filter(
         Deck.owned_by == user_id
     ).group_by(
-        Deck.deck_id, Deck.description
+        Deck.deck_id, Deck.slug, Deck.description, Deck.detailed_description,
+        Deck.tags, Deck.is_public, Deck.sortable,
     ).all()
 
     decks = []
@@ -1939,6 +1977,12 @@ def get_dashboard_data(user_id, deck_limit=6):
             'slug': row.slug,
             'deck_id': row.deck_id,
             'description': row.description,
+            'detailed_description': row.detailed_description,
+            'tags': row.tags,
+            'is_public': bool(row.is_public),
+            'sortable': bool(row.sortable),
+            'rating_count': int(row.rating_count or 0),
+            'average_rating': round(float(row.average_rating or 0), 1),
             'card_count': card_count,
             'mastered_count': mastered_count,
             'learning_count': learning_count,
@@ -2945,13 +2989,35 @@ def _preview_values(cards, ratings, average, saved):
     }
 
 
-def get_public_deck_preview_state(deck_ids, user_id=None):
+def get_public_deck_preview_state(deck_ids, user_id=None, *, include_ratings=True):
     """Return card, rating, and bookmark state with a fixed query count."""
     deck_ids = list(dict.fromkeys(
         int(deck_id) for deck_id in deck_ids if deck_id is not None
     ))
     if not deck_ids:
         return {}
+    if not include_ratings:
+        # Share-link previews for private decks may show size but never ratings.
+        card_count = db.select(func.count(Card.card_id)).where(
+            Card.deck_id == Deck.deck_id,
+        ).correlate(Deck).scalar_subquery()
+        favorite = db.literal(False)
+        if user_id is not None:
+            favorite = db.select(DeckFavorite.deck_id).where(
+                DeckFavorite.user_id == user_id, DeckFavorite.deck_id == Deck.deck_id,
+            ).correlate(Deck).exists()
+        rows = db.session.query(
+            Deck.deck_id, card_count, favorite,
+        ).filter(Deck.deck_id.in_(deck_ids)).all()
+        return {
+            row[0]: {
+                'card_count': int(row[1] or 0),
+                'rating_count': 0,
+                'average_rating': 0.0,
+                'is_favorite': bool(row[2]),
+            }
+            for row in rows
+        }
 
     rows = db.session.query(
         Deck.deck_id, *_preview_columns(user_id),
@@ -2959,6 +3025,90 @@ def get_public_deck_preview_state(deck_ids, user_id=None):
         Deck.deck_id.in_(deck_ids),
     ).group_by(Deck.deck_id).all()
     return {row.deck_id: _preview_values(*row[1:]) for row in rows}
+
+
+def get_public_quiz_preview_state(quiz_ids, user_id=None, *, include_ratings=True):
+    """Return question, rating, and bookmark state for quiz previews in one query."""
+    quiz_ids = list(dict.fromkeys(
+        int(quiz_id) for quiz_id in quiz_ids if quiz_id is not None
+    ))
+    if not quiz_ids:
+        return {}
+    questions = db.select(func.count(QuizQuestion.question_id)).where(
+        QuizQuestion.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    saved = db.literal(False)
+    if user_id is not None:
+        saved = db.select(QuizFavorite.quiz_id).where(
+            QuizFavorite.quiz_id == Quiz.quiz_id,
+            QuizFavorite.user_id == user_id,
+        ).correlate(Quiz).exists()
+    if not include_ratings:
+        # Share-link previews for private quizzes may show size but never ratings.
+        rows = db.session.query(
+            Quiz.quiz_id, questions, saved,
+        ).filter(Quiz.quiz_id.in_(quiz_ids)).all()
+        return {
+            row[0]: {
+                'question_count': int(row[1] or 0),
+                'rating_count': 0,
+                'average_rating': 0.0,
+                'is_favorite': bool(row[2]),
+            }
+            for row in rows
+        }
+    ratings = db.select(func.count(QuizRating.user_id)).where(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    average = db.select(func.avg(QuizRating.rating)).where(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    rows = db.session.query(
+        Quiz.quiz_id, questions, ratings, average, saved,
+    ).filter(Quiz.quiz_id.in_(quiz_ids)).all()
+    return {
+        row[0]: {
+            'question_count': int(row[1] or 0),
+            'rating_count': int(row[2] or 0),
+            'average_rating': round(float(row[3] or 0), 1),
+            'is_favorite': bool(row[4]),
+        }
+        for row in rows
+    }
+
+
+def get_collection_preview_state(collection_ids, public_only=True):
+    """Return deck totals and independent star ratings for collection previews."""
+    collection_ids = list(dict.fromkeys(
+        int(collection_id) for collection_id in collection_ids if collection_id is not None
+    ))
+    if not collection_ids:
+        return {}
+    if public_only:
+        deck_count = _visible_collection_decks().with_only_columns(
+            func.count(),
+        ).correlate(CuratedCollection).scalar_subquery()
+    else:
+        deck_count = db.select(func.count(CuratedCollectionDeck.deck_id)).where(
+            CuratedCollectionDeck.collection_id == CuratedCollection.collection_id,
+        ).correlate(CuratedCollection).scalar_subquery()
+    ratings = db.select(func.count(CollectionRating.user_id)).where(
+        CollectionRating.collection_id == CuratedCollection.collection_id,
+    ).correlate(CuratedCollection).scalar_subquery()
+    average = db.select(func.avg(CollectionRating.rating)).where(
+        CollectionRating.collection_id == CuratedCollection.collection_id,
+    ).correlate(CuratedCollection).scalar_subquery()
+    rows = db.session.query(
+        CuratedCollection.collection_id, deck_count, ratings, average,
+    ).filter(CuratedCollection.collection_id.in_(collection_ids)).all()
+    return {
+        row[0]: {
+            'deck_count': int(row[1] or 0),
+            'rating_count': int(row[2] or 0),
+            'average_rating': round(float(row[3] or 0), 1),
+        }
+        for row in rows
+    }
 
 
 def _enrich_public_deck_community_state(deck_results, user_id=None):
