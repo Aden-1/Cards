@@ -240,22 +240,29 @@ class SearchControlsTests(CardsTestCase):
         # The public deck preview macro keeps rendering the deck card.
         self.assertIn('Plant Deck', page)
         self.assertIn('href="/decks/plant-deck"', page)
-        # Quiz cards show their stars and rating summary.
+        # Quiz cards share the public preview layout with tags, ratings, and size.
         self.assertIn('Plant Quiz', page)
-        self.assertIn('★', page)
+        self.assertIn('public-deck-preview-card', page)
+        self.assertIn('public-deck-preview-tags', page)
+        self.assertIn('>Tags:</span>', page)
+        # The shared preview macro encodes the star as an HTML entity.
+        self.assertIn('★', html.unescape(page))
         self.assertIn('4.2 / 5', page)
-        self.assertIn('Average public quiz rating', page)
-        # Collection results link directly and show their own independent 1–5 star rating.
+        self.assertIn('aria-label="Average public quiz rating"', page)
+        self.assertIn('<strong>5</strong> questions', page)
+        self.assertIn('Log in to bookmark this quiz', page)
+        # Collection results link directly and show their own independent star rating.
         self.assertIn('Science Kit', page)
         self.assertIn('href="/collections/science-kit"', page)
-        self.assertIn('3 decks', page)
+        self.assertIn('<strong>3</strong> decks', page)
         self.assertIn(
-            'class="search-collection-rating" aria-label="Collection rating (1–5 stars)"',
+            'class="public-deck-preview-rating" aria-label="Collection rating"',
             page,
         )
-        self.assertIn('>Rating</span>', page)
-        self.assertNotIn('>Collection rating (1–5 stars)<', page)
         self.assertIn('4.5 / 5', page)
+        self.assertIn('(2)', page)
+        self.assertNotIn('>Rating</span>', page)
+        self.assertNotIn('>Collection rating (1–5 stars)<', page)
         self.assertNotIn('Average public deck rating', page)
         self.assertIn('href="/search?tag=Science"', page)
         self.assertIn('href="/search?tag=Biology"', page)

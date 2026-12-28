@@ -2731,7 +2731,7 @@ def _deck_search_branch(query_text, user_id, order, tag, hits):
     return query
 
 
-def _quiz_search_branch(query_text, order, tag, hits):
+def _quiz_search_branch(query_text, order, tag, hits, user_id=None):
     questions = db.select(func.count(QuizQuestion.question_id)).where(
         QuizQuestion.quiz_id == Quiz.quiz_id,
     ).correlate(Quiz).scalar_subquery()
@@ -2741,6 +2741,12 @@ def _quiz_search_branch(query_text, order, tag, hits):
     average = db.select(func.avg(QuizRating.rating)).where(
         QuizRating.quiz_id == Quiz.quiz_id,
     ).correlate(Quiz).scalar_subquery()
+    saved = db.literal(False)
+    if user_id is not None:
+        saved = db.select(QuizFavorite.quiz_id).where(
+            QuizFavorite.quiz_id == Quiz.quiz_id,
+            QuizFavorite.user_id == user_id,
+        ).correlate(Quiz).exists()
     score = (hits.c.score if hits is not None
              else db.cast(db.literal(0.0), db.Float))
     columns = [
@@ -2757,7 +2763,7 @@ def _quiz_search_branch(query_text, order, tag, hits):
         questions.label('size'),
         ratings.label('rating_count'),
         average.label('average_rating'),
-        db.literal(False).label('saved'),
+        saved.label('saved'),
     ]
     if hits is not None:
         query = db.select(*columns).select_from(hits).join(
@@ -2834,7 +2840,7 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
     if 'decks' in kinds:
         branches.append(_deck_search_branch(query_text, user_id, order, tag, hits))
     if 'quizzes' in kinds:
-        branches.append(_quiz_search_branch(query_text, order, tag, hits))
+        branches.append(_quiz_search_branch(query_text, order, tag, hits, user_id))
     if 'collections' in kinds:
         branches.append(_collection_search_branch(query_text, query_tokens, tag))
 
@@ -2904,6 +2910,7 @@ def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=
                 is_public=True, question_count=int(row.size or 0),
                 rating_count=int(row.rating_count or 0),
                 average_rating=round(float(row.average_rating or 0), 1),
+                is_favorite=bool(row.saved),
             ))
     return decks, quizzes, has_next
 
@@ -3057,6 +3064,7 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
                 question_count=int(row.size or 0),
                 rating_count=int(row.rating_count or 0),
                 average_rating=round(float(row.average_rating or 0), 1),
+                is_favorite=bool(row.saved),
             )
             quiz_results.append(item)
         else:

@@ -79,26 +79,7 @@
   display: none;
 }
 
-.search-page .search-card-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.8rem;
-}
-
-.search-page .search-quiz-rating,
-.search-page .search-collection-rating {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.88rem;
-}
-
-.search-page .search-collection-rating .small-muted {
-  font-size: 0.8rem;
-}
-
+/* Search results reuse the shared public preview card layout. */
 .search-page .search-results .public-card {
   min-width: 0;
   overflow-wrap: anywhere;

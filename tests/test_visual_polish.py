@@ -111,12 +111,12 @@ class VisualPolishTests(unittest.TestCase):
             template = (ROOT / 'templates' / filename).read_text(encoding='utf-8')
             self.assertIn(f"'{label}'", template, filename)
 
-    def test_search_collection_rating_visible_label_is_shortened(self):
-        self.assertIn(
-            '<span class="search-collection-rating" aria-label="Collection rating (1–5 stars)">',
-            SEARCH_TEMPLATE,
-        )
-        self.assertIn('<span class="small-muted">Rating</span>', SEARCH_TEMPLATE)
+    def test_search_collection_rating_uses_shared_preview_summary(self):
+        preview_template = (ROOT / 'templates' / '_preview.html').read_text(encoding='utf-8')
+        self.assertIn('{% macro preview_rating(', preview_template)
+        self.assertIn('<strong>Not rated</strong>', preview_template)
+        self.assertIn("rating_label='Collection rating'", SEARCH_TEMPLATE)
+        self.assertNotIn('>Rating</span>', SEARCH_TEMPLATE)
         self.assertNotIn('>Collection rating (1–5 stars)<', SEARCH_TEMPLATE)
 
     def test_pagination_layout_uses_stable_nav_class(self):
