@@ -1064,11 +1064,11 @@ summary.btn-summary.primary {
 
 /* Outlined and filled stars make the selected score clear without color. */
 .star-rating-button:not(.is-selected) span::before {
-  content: "â˜†";
+  content: "☆";
 }
 
 .star-rating-button.is-selected span::before {
-  content: "â˜…";
+  content: "★";
 }
 
 .star-rating-button.is-selected,
@@ -3977,5 +3977,13 @@ main[data-page="view"] .section-stack > .guest-study-cta {
     height: 1.25rem;
     margin: 0;
     float: none;
+  }
+
+  main a:is(.btn-surface, .btn-primary-surface, .btn-danger-surface, .btn-ghost-surface),
+  main .visual-picker-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
   }
 }
