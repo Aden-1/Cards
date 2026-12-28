@@ -586,6 +586,18 @@ summary.btn-summary.primary {
   align-items: center;
 }
 
+/* Disabled pagination arrows are visually distinct and noninteractive. */
+.toolbar-row > .btn-surface.pagination-disabled {
+  background: transparent;
+  border-style: dashed;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
 .home-cta {
   padding: 0.56rem 0.92rem;
   font-size: 0.96rem;

@@ -9,7 +9,7 @@
         {% set _ = prev_args.update({page_param: pagination.prev_page, 'page_size': pagination.per_page}) %}
         <a class="btn-surface" href="{{ url_for(endpoint, **prev_args) }}" rel="prev" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></a>
         {% else %}
-        <span class="btn-surface" role="link" aria-disabled="true" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></span>
+        <span class="btn-surface pagination-disabled" role="link" aria-disabled="true" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></span>
         {% endif %}
         <span class="small-muted" aria-live="polite">Page {{ pagination.page }}</span>
         {% if pagination.has_next %}
@@ -18,7 +18,7 @@
         {% set _ = next_args.update({page_param: pagination.next_page, 'page_size': pagination.per_page}) %}
         <a class="btn-surface" href="{{ url_for(endpoint, **next_args) }}" rel="next" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></a>
         {% else %}
-        <span class="btn-surface" role="link" aria-disabled="true" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></span>
+        <span class="btn-surface pagination-disabled" role="link" aria-disabled="true" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></span>
         {% endif %}
     </div>
 </nav>
