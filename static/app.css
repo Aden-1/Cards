@@ -1064,11 +1064,11 @@ summary.btn-summary.primary {
 
 /* Outlined and filled stars make the selected score clear without color. */
 .star-rating-button:not(.is-selected) span::before {
-  content: "☆";
+  content: "â˜†";
 }
 
 .star-rating-button.is-selected span::before {
-  content: "★";
+  content: "â˜…";
 }
 
 .star-rating-button.is-selected,
@@ -4047,6 +4047,79 @@ main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-timer-co
 
 main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-launch-actions {
   max-width: 30rem;
+}
+
+/* Management action rows: consistent phone-width controls across deck/quiz lists,
+   saved quizzes, and the import preview, including nested forms and disclosures. */
+@media (max-width: 640px) {
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .deck-actions,
+  main[data-page="import_deck_preview"] .toolbar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .deck-actions > :is(a, button, form),
+  main[data-page="import_deck_preview"] .toolbar-row > :is(a, button) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  /* Keep disclosure details block-layout so the summary and confirmation panel stack. */
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .deck-actions > details {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .deck-actions > :is(a, button),
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .deck-actions > :is(form, details) > :is(button, summary),
+  main[data-page="import_deck_preview"] .toolbar-row > :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .delete-confirm .deck-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .delete-confirm .deck-actions > :is(form, button),
+  main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="saved_quizzes"])
+    .deck-card .delete-confirm .deck-actions > form > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Coarse-pointer tablets: 44px touch rows for Mastery/Match options, exam prep,
