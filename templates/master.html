@@ -63,7 +63,8 @@
     </article>
 </section>
 {# Keep strategy, exam planning, and reset available without a selection sidebar. #}
-<details class="surface p-3 p-md-4 active-game master-options mt-3">
+{# Keep exam planning visible in the active exam strategy after AJAX refreshes. #}
+<details class="surface p-3 p-md-4 active-game master-options mt-3"{% if selected_strategy == 'exam' %} open{% endif %}>
     <summary class="fw-semibold">Mastery options</summary>
     <form method="get" action="{{ url_for('master') }}" class="section-stack mt-3">
         <select id="deck_id" name="deck_id" hidden>
