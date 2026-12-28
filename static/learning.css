@@ -128,17 +128,17 @@
   }
 
   /* Stack picker pagination so the page links do not wrap unevenly. */
-  main[data-page="view"] nav[aria-label="Collection pages"] .toolbar-row {
+  main[data-page="view"] nav.pagination-nav .toolbar-row {
     display: grid;
     gap: 0.5rem;
   }
 
-  main[data-page="view"] nav[aria-label="Collection pages"] .toolbar-row > * {
+  main[data-page="view"] nav.pagination-nav .toolbar-row > * {
     width: 100%;
     text-align: center;
   }
 
-  main[data-page="view"] nav[aria-label="Collection pages"] .toolbar-row > a {
+  main[data-page="view"] nav.pagination-nav .toolbar-row > a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -280,25 +280,25 @@ body.mobile-flashcards.practice-focus .study-reader {
   }
 
   /* Keep pager controls from stranding one link on a second line. */
-  .picker-shell nav[aria-label="Collection pages"] .toolbar-row {
+  .picker-shell nav.pagination-nav .toolbar-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .5rem;
   }
 
-  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > * {
+  .picker-shell nav.pagination-nav .toolbar-row > * {
     min-width: 0;
     text-align: center;
   }
 
-  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > .small-muted[aria-live] {
+  .picker-shell nav.pagination-nav .toolbar-row > .small-muted[aria-live] {
     grid-column: 1 / -1;
     order: -1;
     text-align: center;
   }
 
-  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > a.btn-surface,
-  .picker-shell nav[aria-label="Collection pages"] .toolbar-row > span[aria-disabled="true"] {
+  .picker-shell nav.pagination-nav .toolbar-row > a.btn-surface,
+  .picker-shell nav.pagination-nav .toolbar-row > span[aria-disabled="true"] {
     display: flex;
     align-items: center;
     justify-content: center;

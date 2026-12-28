@@ -119,6 +119,15 @@ class VisualPolishTests(unittest.TestCase):
         self.assertIn('<span class="small-muted">Rating</span>', SEARCH_TEMPLATE)
         self.assertNotIn('>Collection rating (1–5 stars)<', SEARCH_TEMPLATE)
 
+    def test_pagination_layout_uses_stable_nav_class(self):
+        self.assertIn(
+            '<nav class="mt-4 pagination-nav" aria-label="{{ nav_label }}">',
+            PAGINATION_TEMPLATE,
+        )
+        learning_css = (ROOT / 'static' / 'learning.css').read_text(encoding='utf-8')
+        self.assertEqual(learning_css.count('nav.pagination-nav'), 8)
+        self.assertNotIn('nav[aria-label="Collection pages"]', learning_css)
+
     def test_empty_public_library_state_spans_full_grid_width(self):
         self.assertIn('<p class="empty-card">No public {{ heading | lower }} yet.</p>', LIBRARY_TEMPLATE)
         marker = APP_CSS.index('/* Empty public library notices')

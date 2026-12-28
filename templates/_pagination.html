@@ -20,7 +20,8 @@
     'moderation_quiz_reports': 'Quiz report pages',
 } %}
 {% set nav_label = label or default_labels.get(endpoint, 'Pagination') %}
-<nav class="mt-4" aria-label="{{ nav_label }}">
+{# Keep this class stable so shared layout CSS does not depend on translated labels. #}
+<nav class="mt-4 pagination-nav" aria-label="{{ nav_label }}">
     <div class="toolbar-row">
         {% if pagination.has_prev %}
         {% set prev_args = {} %}
