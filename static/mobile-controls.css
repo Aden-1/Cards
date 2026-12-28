@@ -49,30 +49,6 @@
     min-height: 44px;
   }
 
-  /* Make each public rating star and login fallback a 44px touch target. */
-  .deck-star-rating {
-    align-items: center;
-    flex-wrap: wrap;
-  }
-
-  .star-button-group {
-    gap: 0;
-  }
-
-  .star-rating-button {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    font-size: 1.75rem;
-  }
-
-  .deck-rating-login {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
   /* Give age radio rows and auth checkboxes a full-label 44px tap area. */
   .auth-card .form-check {
     display: flex;
@@ -90,16 +66,6 @@
     height: 1.25rem;
     margin: 0.1rem 0 0;
     float: none;
-  }
-
-  /* Enlarge quiz choice rows and their checkbox squares for thumbs. */
-  .quiz-panel .option-row {
-    min-height: 44px;
-  }
-
-  .quiz-panel .option-checkbox {
-    width: 1.25rem;
-    height: 1.25rem;
   }
 }
 
@@ -148,5 +114,43 @@
   main[data-page="match"] #matchGrid .match-timer-value {
     font-size: 0.78rem;
     line-height: 1;
+  }
+}
+
+/* Touch targets: tablet stars, live quiz options, quiz editor inputs,
+   and editor/import checkbox labels. */
+@media (pointer: coarse), (max-width: 640px) {
+  /* Public rating stars and login fallback stay 44px on tablets too. */
+  .deck-star-rating {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .star-button-group {
+    gap: 0;
+  }
+
+  .star-rating-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.75rem;
+  }
+
+  .deck-rating-login {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Live quiz labels cover the full 44px row around each choice input. */
+  .quiz-panel .option-row {
+    min-height: 44px;
+  }
+
+  .quiz-panel .option-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 }
