@@ -67,9 +67,14 @@
     if (targetPage < 0 || targetPage >= totalPages) { return; }
     currentPage = targetPage;
     renderPage();
-    // Bring the first question on the new page into view without moving focus.
     const firstQuestion = questions[currentPage * PAGE_SIZE];
-    if (firstQuestion && typeof firstQuestion.scrollIntoView === 'function') {
+    if (!firstQuestion) { return; }
+    // Move keyboard focus to the new page's first question; load stays unfocused.
+    firstQuestion.tabIndex = -1;
+    if (typeof firstQuestion.focus === 'function') {
+      firstQuestion.focus({ preventScroll: true });
+    }
+    if (typeof firstQuestion.scrollIntoView === 'function') {
       firstQuestion.scrollIntoView({ block: 'start' });
     }
   }

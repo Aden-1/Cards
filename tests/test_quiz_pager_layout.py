@@ -30,6 +30,17 @@ class QuizPagerLayoutTests(unittest.TestCase):
         )
         self.assertIn('quiz-pager-status', self.template)
 
+    def test_pager_navigation_focuses_first_new_question_without_initial_focus(self):
+        script = (ROOT / 'static' / 'quiz.js').read_text(encoding='utf-8')
+        render_page = script[script.index('function renderPage'):script.index('function changePage')]
+        change_page = script[script.index('function changePage'):script.index('// Wire the bottom pager')]
+        setup_pager = script[script.index('function setupPager'):script.index('function saveLocalDraft')]
+        self.assertIn('firstQuestion.tabIndex = -1;', change_page)
+        self.assertIn('firstQuestion.focus({ preventScroll: true });', change_page)
+        self.assertIn("firstQuestion.scrollIntoView({ block: 'start' });", change_page)
+        self.assertNotIn('.focus(', render_page)
+        self.assertNotIn('.focus(', setup_pager)
+
     def test_phone_pager_stays_on_one_row_with_44px_targets_and_long_counts(self):
         # Extract the narrow-phone media block that holds the quiz pager rules.
         marker = self.styles.index('/* Fit the active quiz pager')
