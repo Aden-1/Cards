@@ -439,3 +439,23 @@ main[data-page="edit"] #deck-editor #editableCardsList .card-edit-details .secti
     width: 100%;
   }
 }
+
+/* Touch targets: card trash, answer removal, move and edit buttons. */
+@media (pointer: coarse), (max-width: 640px) {
+  main[data-page="edit"] #deck-editor #editableCardsList .card-trash-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confirm > summary,
+  main[data-page="edit"] #deck-editor #editableCardsList .card-move-form > button,
+  main[data-page="edit"] #deck-editor #editableCardsList .card-actions .btn-surface,
+  main[data-page="edit"] #deck-editor #editableCardsList .card-actions .btn-primary-surface,
+  main[data-page="edit"] #deck-editor #editableCardsList .card-edit-summary,
+  main[data-page="edit"] #deck-editor #editableCardsList .delete-confirm-panel .btn-danger-surface {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
