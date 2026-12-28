@@ -582,9 +582,9 @@ class SharingAndUrlTests(CardsTestCase):
         expected_copy = (
             'Create, discover, and',
             'master</span> flashcard decks.',
-            'Build and organize your own study decks',
-            'Find public decks and quizzes by topic',
-            'Study, play, quiz, and track your progress',
+            'Build flashcards, quizzes, and collections.',
+            'Explore study materials shared by others.',
+            'Learn at your own pace and track your progress.',
             'Explore the most popular tags.',
             'Choose how you want to practice.',
             'Explore decks from the community.',

@@ -62,6 +62,24 @@ class HomeHeroSearchAndGuidesTests(CardsTestCase):
         # Keep the browser's native search clear control available.
         self.assertNotIn('home-search .form-control::-webkit-search-cancel-button', APP_CSS)
 
+    def test_home_guide_cards_use_concise_create_discover_practice_copy(self):
+        home = self.client.get('/').get_data(as_text=True)
+
+        for label, description in (
+            ('Create', 'Build flashcards, quizzes, and collections.'),
+            ('Discover', 'Explore study materials shared by others.'),
+            ('Practice', 'Learn at your own pace and track your progress.'),
+        ):
+            with self.subTest(label=label):
+                self.assertIn(
+                    f'<div class="metric-card"><span class="metric-value">{label}</span>'
+                    f'<span class="metric-label">{description}</span></div>',
+                    home,
+                )
+        self.assertNotIn('Build and organize your own study decks', home)
+        self.assertNotIn('Find public decks and quizzes by topic', home)
+        self.assertNotIn('Study, play, quiz, and track your progress', home)
+
     def test_guides_use_roomier_scoped_spacing_and_full_width_targets(self):
         page = self.client.get('/guides').get_data(as_text=True)
         self.assertIn('<div class="section-stack guide-sections">', page)
