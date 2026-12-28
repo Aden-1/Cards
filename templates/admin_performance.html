@@ -8,7 +8,7 @@
 </section>
 <article class="surface p-3">
     {# Reuse the mobile admin cards so metric names remain readable. #}
-    <div class="table-responsive">
+    <div class="table-responsive" role="region" aria-label="Request performance" tabindex="0">
         <table class="table admin-records align-middle">
             <thead><tr>
                 {% for label in ['Endpoint', 'Requests', 'p50', 'p95', 'p99', 'Slow', '5xx', 'Queries', 'SQL', 'Valkey', 'Cache'] %}
