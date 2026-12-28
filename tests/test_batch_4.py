@@ -55,8 +55,8 @@ class VisualPaginationTests(CardsTestCase):
             db.session.commit()
 
         for path, label, prefix in (
-            ('/edit', 'Collection pages', 'Managed Deck'),
-            ('/edit_quiz', 'Collection pages', 'Managed Quiz'),
+            ('/edit', 'Deck pages', 'Managed Deck'),
+            ('/edit_quiz', 'Quiz pages', 'Managed Quiz'),
         ):
             with self.subTest(path=path):
                 first = self.client.get(path)
@@ -325,9 +325,9 @@ class VisualPaginationTests(CardsTestCase):
         self.assertIn('page=2', re.search(r'<a[^>]*rel="next"[^>]*>', html, re.S).group(0))
         self.assertIn('q=Batch4', re.search(r'<a[^>]*rel="next"[^>]*>', html, re.S).group(0))
 
-        for path, selector in (
-            ('/saved', 'public-deck-preview-card'),
-            ('/saved-quizzes', 'class="deck-card'),
+        for path, selector, label in (
+            ('/saved', 'public-deck-preview-card', 'Saved deck pages'),
+            ('/saved-quizzes', 'class="deck-card', 'Saved quiz pages'),
         ):
             with self.subTest(path=path):
                 first = self.client.get(path)
@@ -335,13 +335,13 @@ class VisualPaginationTests(CardsTestCase):
                 html = first.get_data(as_text=True)
                 self.assertIn('on this page', html)
                 self.assertEqual(html.count(selector), 10)
-                self.assert_bottom_arrows(html, 'Collection pages')
+                self.assert_bottom_arrows(html, label)
                 second = self.client.get(f'{path}?page=2')
                 self.assertEqual(second.status_code, 200)
                 html = second.get_data(as_text=True)
                 self.assertEqual(html.count(selector), 2)
                 self.assert_bottom_arrows(
-                    html, 'Collection pages', next_page=False, prev_page=True,
+                    html, label, next_page=False, prev_page=True,
                 )
 
         library = self.client.get('/library/decks')

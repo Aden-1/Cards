@@ -1,7 +1,26 @@
-{% macro controls(pagination, endpoint, params, label='Collection pages', page_param='page') %}
+{% macro controls(pagination, endpoint, params, label=None, page_param='page') %}
 {% if pagination and (pagination.has_prev or pagination.has_next) %}
 {# Use arrow controls at the bottom of lists; labels keep them accessible. #}
-<nav class="mt-4" aria-label="{{ label }}">
+{% set default_labels = {
+    'collections': 'Collection pages',
+    'edit': 'Deck pages',
+    'edit_quiz_route': 'Quiz pages',
+    'saved_decks': 'Saved deck pages',
+    'saved_quizzes': 'Saved quiz pages',
+    'quiz_history': 'Quiz history pages',
+    'view': 'Deck pages',
+    'master': 'Deck pages',
+    'match': 'Deck pages',
+    'reorder': 'Deck pages',
+    'admin_users': 'User account pages',
+    'admin_audit_log': 'Audit log pages',
+    'admin_featured_content': 'Featured deck pages',
+    'admin_feedback': 'Feedback pages',
+    'moderation_reports': 'Deck report pages',
+    'moderation_quiz_reports': 'Quiz report pages',
+} %}
+{% set nav_label = label or default_labels.get(endpoint, 'Pagination') %}
+<nav class="mt-4" aria-label="{{ nav_label }}">
     <div class="toolbar-row">
         {% if pagination.has_prev %}
         {% set prev_args = {} %}

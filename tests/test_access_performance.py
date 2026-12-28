@@ -347,7 +347,7 @@ class AccessPerformanceTests(ProductionTestCase):
             response_text = self.client.get("/edit?page=2&page_size=500").get_data(as_text=True)
             self.assertIn("Deck 050", response_text)
             self.assertNotIn("Deck 000", response_text)
-            self.assertIn('aria-label="Collection pages"', response_text)
+            self.assertIn('aria-label="Deck pages"', response_text)
             self.assertIn("Previous page", response_text)
 
     def test_five_minute_homepage_rotation_wraps_and_skips_inactive_creators(self):

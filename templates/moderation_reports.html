@@ -81,7 +81,7 @@
         </article>
         {% endfor %}
     </div>
-    {{ controls(pagination, pagination_endpoint, pagination_args) }}
+    {{ controls(pagination, pagination_endpoint, pagination_args, 'Deck report pages') }}
     {% else %}
     <div class="empty-card">No reports match these filters.</div>
     {% endif %}

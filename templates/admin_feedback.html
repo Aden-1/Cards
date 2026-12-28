@@ -77,5 +77,5 @@
     <div class="empty-card">{{ 'Your inbox is empty.' if view == 'inbox' else 'No saved feedback in this view.' }}</div>
     {% endfor %}
 </section>
-{{ controls(pagination, 'admin_feedback', {'view': view}) }}
+{{ controls(pagination, 'admin_feedback', {'view': view}, 'Feedback pages') }}
 {% endblock %}
