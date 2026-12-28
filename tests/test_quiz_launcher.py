@@ -1,6 +1,7 @@
 """Regression checks for the quiz launcher controls and timer bounds."""
 
 import re
+from pathlib import Path
 
 from models import Quiz, QuizOption, QuizQuestion, db
 from services import add_card, create_deck
@@ -35,6 +36,17 @@ class QuizLauncherTests(CardsTestCase):
         self.assertIn('aria-label="Increase timer by 1 minute"', page)
         self.assertIn('data-timer-display', page)
         self.assertIn('>No timer<', page)
+        # Keyboard users can type whole minutes directly into the stepper.
+        self.assertIn('data-timer-minutes', page)
+        self.assertIn('min="0" max="30" step="1"', page)
+        self.assertIn('aria-label="Timer in minutes (0 means untimed)"', page)
+        self.assertIn('Type minutes or use', page)
+        script = (
+            Path(__file__).resolve().parent.parent / 'static' / 'quiz-launcher.js'
+        ).read_text(encoding='utf-8')
+        self.assertIn("minutesInput.addEventListener('input'", script)
+        self.assertIn("minutesInput.addEventListener('change'", script)
+        self.assertIn("secondsInput.value = String(minutes * 60)", script)
         # Timer dropdowns are gone.
         self.assertNotRegex(page, r'<select[^>]*name="time_limit_seconds"')
         self.assertNotIn('<option value="300">5 minutes</option>', page)
@@ -118,10 +130,13 @@ class QuizLauncherTests(CardsTestCase):
                 self.assertEqual(accepted.status_code, 200)
                 self.assertIn(expected, accepted.get_data(as_text=True))
 
-        untimed = self.client.post(url, data={
-            'quiz_source': f'deck:{deck_id}', 'time_limit_seconds': '0',
-        }, headers=headers)
-        self.assertEqual(untimed.status_code, 200)
+        for untimed_value in ('0', ''):
+            with self.subTest(untimed=untimed_value):
+                untimed = self.client.post(url, data={
+                    'quiz_source': f'deck:{deck_id}',
+                    'time_limit_seconds': untimed_value,
+                }, headers=headers)
+                self.assertEqual(untimed.status_code, 200)
 
         for invalid in ('-60', '59', '61', '1860', 'abc'):
             with self.subTest(seconds=invalid):

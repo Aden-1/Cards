@@ -8,10 +8,14 @@
     const fallbackInput = fallback && fallback.querySelector('input[name="time_limit_seconds"]');
     const enhanced = root.querySelector('[data-timer-enhanced]');
     const secondsInput = root.querySelector('[data-timer-seconds]');
+    const minutesInput = root.querySelector('[data-timer-minutes]');
     const display = root.querySelector('[data-timer-display]');
     const decrease = root.querySelector('[data-timer-step="-1"]');
     const increase = root.querySelector('[data-timer-step="1"]');
-    if (!fallback || !fallbackInput || !enhanced || !secondsInput || !display || !decrease || !increase) {
+    if (
+      !fallback || !fallbackInput || !enhanced || !secondsInput || !minutesInput
+      || !display || !decrease || !increase
+    ) {
       return;
     }
 
@@ -35,20 +39,27 @@
       return `${value} minute${value === 1 ? '' : 's'}`;
     }
 
-    function render() {
+    function render(syncInput = true) {
       // Keep the hidden field in seconds so the server contract stays unchanged.
       secondsInput.value = String(minutes * 60);
+      if (syncInput) {
+        minutesInput.value = String(minutes);
+      }
       display.textContent = formatTimer(minutes);
       decrease.disabled = minutes === 0;
       increase.disabled = minutes === maxMinutes;
     }
 
-    function setMinutes(value) {
-      if (value <= 0) {
-        minutes = 0;
-      } else {
-        minutes = Math.min(maxMinutes, Math.max(minMinutes, Math.round(value)));
+    function clampMinutes(value) {
+      const number = Number(value);
+      if (value === '' || !Number.isFinite(number) || number <= 0) {
+        return 0;
       }
+      return Math.min(maxMinutes, Math.max(minMinutes, Math.round(number)));
+    }
+
+    function setMinutes(value) {
+      minutes = clampMinutes(value);
       render();
     }
 
@@ -60,6 +71,13 @@
     increase.addEventListener('click', () => {
       setMinutes(minutes === 0 ? minMinutes : minutes + 1);
     });
+
+    // Keyboard entry updates the seconds field live; blur/change normalizes bounds.
+    minutesInput.addEventListener('input', () => {
+      minutes = clampMinutes(minutesInput.value);
+      render(false);
+    });
+    minutesInput.addEventListener('change', () => setMinutes(minutesInput.value));
 
     // Disable the fallback so only the enhanced seconds field submits.
     fallback.querySelectorAll('input, select, button, textarea').forEach((control) => {

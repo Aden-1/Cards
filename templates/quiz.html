@@ -33,11 +33,12 @@
     <div class="quiz-timer-enhanced" data-timer-enhanced hidden>
         <div class="quiz-timer-controls" role="group" aria-label="Timer length" aria-describedby="{{ field_id }}_help">
             <button class="btn-surface quiz-timer-step" type="button" data-timer-step="-1" aria-label="Decrease timer by 1 minute">−</button>
-            <output class="quiz-timer-output" data-timer-display aria-live="polite">No timer</output>
+            <input class="form-control quiz-timer-input" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" data-timer-minutes aria-label="Timer in minutes (0 means untimed)" aria-describedby="{{ field_id }}_help">
             <button class="btn-surface quiz-timer-step" type="button" data-timer-step="1" aria-label="Increase timer by 1 minute">+</button>
         </div>
         <input type="hidden" value="0" data-timer-seconds>
-        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_help">Use − or + to change by 1 minute. 0 means untimed; timed quizzes run 1–30 minutes.</p>
+        <output class="quiz-timer-output" data-timer-display aria-live="polite">No timer</output>
+        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_help">Type minutes or use − or +. 0 means untimed; timed quizzes run 1–30 minutes.</p>
     </div>
 </fieldset>
 {% endmacro %}
