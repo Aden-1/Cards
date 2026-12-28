@@ -1,20 +1,5 @@
 {# Shared visual picker libraries and pagination. Default pickers stay ordinary forms. #}
-
-{% macro preview_card(title, meta, start_url, action_label, selected=False, description=None) %}
-<article class="deck-card picker-preview{{ ' is-active' if selected else '' }}" data-picker-preview>
-    <div class="panel-header">
-        <div>
-            <h3 class="h4 mb-1 text-break">{{ title }}</h3>
-            <p class="small-muted mb-0">{{ meta }}</p>
-        </div>
-        {% if selected %}<span class="status-chip public">Selected</span>{% endif %}
-    </div>
-    {% if description %}<p class="muted-copy mb-0">{{ description }}</p>{% endif %}
-    <div class="deck-actions mt-auto">
-        <a class="btn-primary-surface" href="{{ start_url }}">{{ action_label }}</a>
-    </div>
-</article>
-{% endmacro %}
+{% from "_preview.html" import preview_badges, preview_card, preview_description, preview_rating, preview_size, preview_tags, preview_title with context %}
 
 {% macro library_pager(page, endpoint, params, label='Decks') %}
 {% if page and (page.has_prev or page.has_next) %}
@@ -51,7 +36,33 @@
         {% set is_selected = selected_id == deck.deck_id %}
         {% set linear_unsupported = endpoint == 'master' and strategy == 'linear' and not deck.sortable %}
         {% set start_url = url_for(endpoint, deck_slug=deck.slug, strategy=strategy) if strategy and not linear_unsupported else url_for(endpoint, deck_slug=deck.slug) %}
-        {{ preview_card(deck.description, deck.card_count ~ ' card' ~ ('' if deck.card_count == 1 else 's'), start_url, action_label, is_selected, deck.detailed_description) }}
+        {% set badges = [] %}
+        {% if is_selected %}{% set _ = badges.append(('Selected', 'public')) %}{% endif %}
+        {% set _ = badges.append(('Public' if deck.is_public else 'Private', 'public' if deck.is_public else 'private')) %}
+        {% set _ = badges.append(('Ordered' if deck.sortable else 'Unordered', 'warning' if deck.sortable else 'info')) %}
+        {% call preview_card(
+            title=deck.description or 'Untitled',
+            path=start_url,
+            tags=deck.tags,
+            rating_count=deck.rating_count|default(0),
+            average_rating=deck.average_rating|default(0.0),
+            size=deck.card_count|default(0),
+            size_singular='card',
+            size_plural='cards',
+            description=deck.detailed_description,
+            description_fallback='No description has been added for this deck.',
+            badges=badges,
+            rating_label='Deck rating',
+            card_class='deck-card public-deck-preview-card picker-preview' ~ (' is-active' if is_selected else ''),
+            picker_preview=true,
+            tags_linked=false
+        ) %}
+        <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+            <div class="deck-actions mt-auto">
+                <a class="btn-primary-surface" href="{{ start_url }}">{{ action_label }}</a>
+            </div>
+        </div>
+        {% endcall %}
         {% endfor %}
     </div>
     {% else %}
@@ -83,21 +94,31 @@
             <div class="deck-grid stagger mt-3">
                 {% for deck in decks %}
                 {% set is_selected = selected_id == deck.deck_id %}
-                <article class="deck-card study-picker-card picker-preview{{ ' is-active' if is_selected else '' }}" data-study-card data-picker-preview data-deck-slug="{{ deck.slug }}" data-study-url="{{ url_for('view', deck_slug=deck.slug) }}">
-                    <div class="panel-header">
-                        <div class="form-check mb-0">
-                            <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeck{{ deck.deck_id }}" aria-label="Select {{ deck.description }}" {% if is_selected %}checked{% endif %}>
-                            <label class="form-check-label" for="studyDeck{{ deck.deck_id }}">Select</label>
+                {% set deck_url = url_for('view', deck_slug=deck.slug) %}
+                <article class="deck-card public-deck-preview-card study-picker-card picker-preview{{ ' is-active' if is_selected else '' }}" data-study-card data-picker-preview data-deck-slug="{{ deck.slug }}" data-study-url="{{ deck_url }}">
+                    <div class="public-deck-preview-row public-deck-preview-heading">
+                        <div class="public-deck-preview-title-group">
+                            <div class="form-check study-picker-select mb-0">
+                                <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeck{{ deck.deck_id }}" aria-label="Select {{ deck.description }}" {% if is_selected %}checked{% endif %}>
+                                <label class="form-check-label" for="studyDeck{{ deck.deck_id }}">Select</label>
+                            </div>
+                            {{ preview_title(deck.description or 'Untitled', deck_url) }}
                         </div>
-                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
+                        {{ preview_badges([
+                            ('Public' if deck.is_public else 'Private', 'public' if deck.is_public else 'private'),
+                            ('Ordered' if deck.sortable else 'Unordered', 'warning' if deck.sortable else 'info')
+                        ]) }}
                     </div>
-                    <div>
-                        <h3 class="h4 mb-1 text-break">{{ deck.description }}</h3>
-                        <p class="small-muted mb-0">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</p>
+                    <div class="public-deck-preview-row public-deck-preview-facts">
+                        {{ preview_rating(deck.rating_count|default(0), deck.average_rating|default(0.0), 'Deck rating') }}
+                        {{ preview_size(deck.card_count|default(0), 'card', 'cards') }}
                     </div>
-                    {% if deck.detailed_description %}<p class="muted-copy mb-0">{{ deck.detailed_description }}</p>{% endif %}
-                    <div class="deck-actions mt-auto">
-                        <a class="btn-surface" href="{{ url_for('view', deck_slug=deck.slug) }}">Study this deck</a>
+                    {{ preview_description(deck.detailed_description, 'No description has been added for this deck.') }}
+                    {{ preview_tags(deck.tags, false) }}
+                    <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+                        <div class="deck-actions mt-auto">
+                            <a class="btn-surface" href="{{ deck_url }}">Study this deck</a>
+                        </div>
                     </div>
                 </article>
                 {% endfor %}
@@ -126,7 +147,35 @@
     {% if decks %}
     <div class="deck-grid stagger mt-3">
         {% for deck in decks %}
-        {{ preview_card(deck.description, deck.card_count ~ ' card' ~ ('' if deck.card_count == 1 else 's'), url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args), 'Start deck quiz', selected_id == deck.deck_id) }}
+        {% set is_selected = selected_id == deck.deck_id %}
+        {% set start_url = url_for('quiz', quiz_source='deck:' ~ deck.deck_id, **picker_args) %}
+        {% set badges = [] %}
+        {% if is_selected %}{% set _ = badges.append(('Selected', 'public')) %}{% endif %}
+        {% set _ = badges.append(('Public' if deck.is_public else 'Private', 'public' if deck.is_public else 'private')) %}
+        {% set _ = badges.append(('Ordered' if deck.sortable else 'Unordered', 'warning' if deck.sortable else 'info')) %}
+        {% call preview_card(
+            title=deck.description or 'Untitled',
+            path=start_url,
+            tags=deck.tags,
+            rating_count=deck.rating_count|default(0),
+            average_rating=deck.average_rating|default(0.0),
+            size=deck.card_count|default(0),
+            size_singular='card',
+            size_plural='cards',
+            description=deck.detailed_description,
+            description_fallback='No description has been added for this deck.',
+            badges=badges,
+            rating_label='Deck rating',
+            card_class='deck-card public-deck-preview-card picker-preview' ~ (' is-active' if is_selected else ''),
+            picker_preview=true,
+            tags_linked=false
+        ) %}
+        <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+            <div class="deck-actions mt-auto">
+                <a class="btn-primary-surface" href="{{ start_url }}">Start deck quiz</a>
+            </div>
+        </div>
+        {% endcall %}
         {% endfor %}
     </div>
     {% else %}
@@ -151,7 +200,34 @@
     {% if custom_quizzes %}
     <div class="deck-grid stagger mt-3">
         {% for cq in custom_quizzes %}
-        {{ preview_card(cq.title, cq.question_count ~ ' question' ~ ('' if cq.question_count == 1 else 's'), url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args), 'Start quiz', selected_id == cq.quiz_id) }}
+        {% set is_selected = selected_id == cq.quiz_id %}
+        {% set start_url = url_for('quiz', quiz_source='custom:' ~ cq.quiz_id, **picker_args) %}
+        {% set badges = [] %}
+        {% if is_selected %}{% set _ = badges.append(('Selected', 'public')) %}{% endif %}
+        {% set _ = badges.append(('Public' if cq.is_public else 'Private', 'public' if cq.is_public else 'private')) %}
+        {% call preview_card(
+            title=cq.title or 'Untitled',
+            path=start_url,
+            tags=cq.tags,
+            rating_count=cq.rating_count|default(0),
+            average_rating=cq.average_rating|default(0.0),
+            size=cq.question_count|default(0),
+            size_singular='question',
+            size_plural='questions',
+            description=cq.description,
+            description_fallback='No description has been added yet.',
+            badges=badges,
+            rating_label='Quiz rating',
+            card_class='deck-card public-deck-preview-card picker-preview' ~ (' is-active' if is_selected else ''),
+            picker_preview=true,
+            tags_linked=false
+        ) %}
+        <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+            <div class="deck-actions mt-auto">
+                <a class="btn-primary-surface" href="{{ start_url }}">Start quiz</a>
+            </div>
+        </div>
+        {% endcall %}
         {% endfor %}
     </div>
     {% else %}
