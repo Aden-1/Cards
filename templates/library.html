@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_preview.html" import preview_card with context %}
 {% block title %}{{ heading }} | Cards{% endblock %}
 {% block content %}
 <section class="page-intro">
@@ -14,11 +15,29 @@
     </nav>
 </section>
 <div class="public-grid">
+    {% set is_deck_section = section == 'decks' %}
+    {% set is_quiz_section = section == 'quizzes' %}
     {% for entry, path in entries %}
-    <article class="public-card text-break">
-        <h2 class="h5"><a href="{{ path }}">{{ entry.title or 'Untitled' }}</a></h2>
-        {% if entry.summary %}<p class="muted-copy mb-0">{{ entry.summary | truncate(180) }}</p>{% endif %}
-    </article>
+    {% set badges = [('Public', 'public')] %}
+    {% if is_deck_section %}{% set _ = badges.append(('Ordered' if entry.sortable else 'Unordered', 'warning' if entry.sortable else 'info')) %}{% endif %}
+    {% call preview_card(
+        title=entry.title or 'Untitled',
+        path=path,
+        tags=entry.tags,
+        rating_count=entry.rating_count|default(0),
+        average_rating=entry.average_rating|default(0.0),
+        size=entry.size|default(0),
+        size_singular='card' if is_deck_section else ('question' if is_quiz_section else 'deck'),
+        size_plural='cards' if is_deck_section else ('questions' if is_quiz_section else 'decks'),
+        description=entry.summary,
+        description_fallback='No description has been added yet.',
+        badges=badges,
+        rating_label='Deck rating' if is_deck_section else ('Quiz rating' if is_quiz_section else 'Collection rating')
+    ) %}
+    <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+        <a class="btn-primary-surface" href="{{ path }}">View</a>
+    </div>
+    {% endcall %}
     {% else %}
     <p class="empty-card">No public {{ heading | lower }} yet.</p>
     {% endfor %}

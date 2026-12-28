@@ -4,10 +4,22 @@ from xml.etree import ElementTree as XML
 
 from flask import Response, abort, current_app, g, render_template, request, session, url_for
 from jinja2 import pass_context
+from sqlalchemy import func
 
 from .database import public_rows
 from .extensions import db
-from .models import CuratedCollection, Deck, Quiz, User
+from .models import (
+    Card,
+    CollectionRating,
+    CuratedCollection,
+    CuratedCollectionDeck,
+    Deck,
+    DeckRating,
+    Quiz,
+    QuizQuestion,
+    QuizRating,
+    User,
+)
 
 
 # Use the same visibility rules for the library and sitemap. A session never
@@ -50,11 +62,46 @@ def _landing_available(endpoint):
     return endpoint != 'register' or current_app.config['PUBLIC_REGISTRATION_ENABLED']
 
 
-def _public_rows(section):
+def _public_rows(section, previews=False):
     model, key, title, description, *_ = LIBRARY[section]
-    rows = db.session.query(
-        key.label('id'), model.slug, title.label('title'), description.label('summary'),
-    ).join(User, model.owned_by == User.user_id).filter(User.is_active, model.is_public)
+    columns = [key.label('id'), model.slug, title.label('title'), description.label('summary')]
+    if previews:
+        columns.append(model.tags.label('tags'))
+        if model is Deck:
+            size = db.select(func.count(Card.card_id)).where(
+                Card.deck_id == Deck.deck_id,
+            ).correlate(Deck).scalar_subquery()
+            rating_model, rating_key = DeckRating, 'deck_id'
+            columns.append(Deck.sortable.label('sortable'))
+        elif model is Quiz:
+            size = db.select(func.count(QuizQuestion.question_id)).where(
+                QuizQuestion.quiz_id == Quiz.quiz_id,
+            ).correlate(Quiz).scalar_subquery()
+            rating_model, rating_key = QuizRating, 'quiz_id'
+            columns.append(db.cast(db.null(), db.Boolean).label('sortable'))
+        else:
+            size = db.select(func.count()).select_from(CuratedCollectionDeck).join(
+                Deck, Deck.deck_id == CuratedCollectionDeck.deck_id,
+            ).join(User, User.user_id == Deck.owned_by).where(
+                CuratedCollectionDeck.collection_id == CuratedCollection.collection_id,
+                Deck.is_public.is_(True), Deck.is_suspended.is_(False), User.is_active.is_(True),
+            ).correlate(CuratedCollection).scalar_subquery()
+            rating_model, rating_key = CollectionRating, 'collection_id'
+            columns.append(db.cast(db.null(), db.Boolean).label('sortable'))
+        rating_count = db.select(func.count()).select_from(rating_model).where(
+            getattr(rating_model, rating_key) == key,
+        ).correlate(model).scalar_subquery()
+        average_rating = db.select(func.avg(rating_model.rating)).where(
+            getattr(rating_model, rating_key) == key,
+        ).correlate(model).scalar_subquery()
+        columns.extend([
+            size.label('size'),
+            rating_count.label('rating_count'),
+            average_rating.label('average_rating'),
+        ])
+    rows = db.session.query(*columns).join(
+        User, model.owned_by == User.user_id,
+    ).filter(User.is_active, model.is_public)
     if model is not CuratedCollection:
         rows = rows.filter(model.is_suspended.is_(False))
     return rows
@@ -79,7 +126,9 @@ def library(section):
     page = int(page)
     key = LIBRARY[section][1]
     # Library entries are already limited to public, active creators.
-    query = _public_rows(section).order_by(key.desc()).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)
+    query = _public_rows(section, previews=True).order_by(
+        key.desc(),
+    ).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)
     rows = public_rows(query.statement)
     if page > 1 and not rows:
         abort(404)
@@ -90,10 +139,26 @@ def library(section):
         'prev_page': page - 1 if page > 1 else None,
         'next_page': page + 1 if has_next else None,
     }
+    entries = [
+        (
+            {
+                'id': row.id,
+                'slug': row.slug,
+                'title': row.title,
+                'summary': row.summary,
+                'tags': row.tags or '',
+                'sortable': bool(row.sortable),
+                'size': int(row.size or 0),
+                'rating_count': int(row.rating_count or 0),
+                'average_rating': round(float(row.average_rating or 0), 1),
+            },
+            _detail_path(section, row.slug),
+        )
+        for row in rows[:PAGE_SIZE]
+    ]
     return render_template(
         'library.html', section=section, heading=LIBRARY[section][4], page=page,
-        entries=[(row, _detail_path(section, row.slug)) for row in rows[:PAGE_SIZE]],
-        has_next=has_next, pagination=pagination,
+        entries=entries, has_next=has_next, pagination=pagination,
     )
 
 
