@@ -3934,3 +3934,18 @@ main[data-page="statistics"] details[open] > summary::after,
 main[data-page="quiz"] details.quiz-optional-filter[open] > summary::after {
   transform: translateY(-50%) rotate(225deg);
 }
+
+/* Keep the study-limit and guest-study CTAs compact inside their grid rows. */
+.page-intro > .study-limit-cta,
+main[data-page="view"] .section-stack > .guest-study-cta {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Center link actions inside card grids without stretching them on desktop. */
+.deck-grid .deck-actions,
+.quiz-grid .deck-actions,
+.public-grid .deck-actions {
+  justify-content: center;
+}

@@ -18,7 +18,7 @@
     <p class="page-description">Start studying without an account.</p>
 </section>
 <section class="surface p-3 section-stack">
-    <a class="btn-primary-surface" href="{{ url_for('search') }}">Search Public Decks</a>
+    <a class="btn-primary-surface guest-study-cta" href="{{ url_for('search') }}">Search Public Decks</a>
     {% if suggested_decks %}
     <h2 class="h4 mb-0">Try a deck</h2>
     {% for deck in suggested_decks %}
