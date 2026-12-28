@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_preview.html" import preview_card with context %}
 
 {% block title %}Cards | Dashboard{% endblock %}
 
@@ -72,12 +73,25 @@
     {% if dashboard.decks %}
     <div class="deck-grid stagger mt-4">
         {% for deck in dashboard.decks %}
-        <article class="deck-card dashboard-deck-card">
-            <div class="panel-header">
-                <span class="status-chip {{ 'danger' if deck.health == 'needs_attention' else ('learning' if deck.health == 'learning' else ('mastered' if deck.health == 'mastered' else 'new')) }}">{{ deck.health_label }}</span>
-                <span class="score-chip">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</span>
-            </div>
-            <h3 class="h4 mb-0">{{ deck.description }}</h3>
+        {% set health_tone = 'warning' if deck.health == 'needs_attention' else ('learning' if deck.health == 'learning' else ('mastered' if deck.health == 'mastered' else 'new')) %}
+        {% set deck_badges = [(deck.health_label, health_tone), ('Public' if deck.is_public else 'Private', 'public' if deck.is_public else 'private')] %}
+        {% call preview_card(
+            title=deck.description or 'Untitled',
+            path=url_for('edit', deck_id=deck.deck_id),
+            tags=deck.tags,
+            rating_count=deck.rating_count|default(0),
+            average_rating=deck.average_rating|default(0.0),
+            size=deck.card_count|default(0),
+            size_singular='card',
+            size_plural='cards',
+            description=deck.detailed_description,
+            description_fallback='No description has been added for this deck.',
+            badges=deck_badges,
+            rating_label='Deck rating',
+            card_class='deck-card public-deck-preview-card dashboard-deck-card',
+            tags_linked=false
+        ) %}
+        <div class="public-deck-preview-row dashboard-preview-progress">
             <div class="dashboard-progress-label"><span>{{ deck.mastered_count }} mastered</span><span>{{ deck.mastery_percent }}%</span></div>
             <progress class="dashboard-progress" aria-label="{{ deck.description }} mastery" value="{{ deck.mastery_percent }}" max="100">{{ deck.mastery_percent }}%</progress>
             <p class="muted-copy mb-0">
@@ -86,6 +100,8 @@
                 {% elif deck.card_count %}Every card is currently marked mastered.
                 {% else %}Add cards to start learning.{% endif %}
             </p>
+        </div>
+        <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
             <div class="deck-actions mt-auto">
                 {% if deck.card_count and deck.remaining_count %}
                 <a class="btn-primary-surface" href="{{ url_for('master', deck_slug=deck.slug, strategy='spaced') }}">Review Deck</a>
@@ -93,7 +109,8 @@
                 <a class="btn-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}">View Deck</a>
                 {% endif %}
             </div>
-        </article>
+        </div>
+        {% endcall %}
         {% endfor %}
     </div>
     {% else %}
