@@ -1982,7 +1982,10 @@ main[data-page="guides"] details[open] > summary::after {
 }
 
 .account-layout a[href^="#"],
-.auth-card p a {
+.auth-card p a,
+.auth-card .form-check-label a,
+.auth-card .auth-help-link,
+main[data-page="guides"] a:not(.btn-surface):not(.btn-primary-surface):not(.btn-danger-surface):not(.tag-chip) {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: .2em;
