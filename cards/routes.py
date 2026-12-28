@@ -2093,7 +2093,9 @@ def collections_route():
     page = _requested_page()
     per_page = _requested_page_size()
     query = CuratedCollection.query.options(
-        selectinload(CuratedCollection.entries).joinedload(CuratedCollectionDeck.deck),
+        selectinload(CuratedCollection.entries)
+        .joinedload(CuratedCollectionDeck.deck)
+        .joinedload(Deck.owner),
     ).filter_by(
         owned_by=user_id,
     ).order_by(
@@ -2110,7 +2112,9 @@ def collections_route():
     )
     if selected_id and not selected_collection:
         selected_collection = CuratedCollection.query.options(
-            selectinload(CuratedCollection.entries).joinedload(CuratedCollectionDeck.deck),
+            selectinload(CuratedCollection.entries)
+            .joinedload(CuratedCollectionDeck.deck)
+            .joinedload(Deck.owner),
         ).filter_by(collection_id=selected_id, owned_by=user_id).first()
     # List only by default; explicit IDs or ?action=new open one focused panel.
     page_mode = 'edit' if selected_collection else ('new' if action == 'new' else 'list')
@@ -2123,11 +2127,15 @@ def collections_route():
     if selected_collection:
         all_visible_entries = [
             entry for entry in selected_collection.entries
-            if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
+            if not entry.deck.is_suspended and (
+                entry.deck.owned_by == user_id
+                or (entry.deck.is_public and entry.deck.owner.is_active)
+            )
         ]
+        visible_deck_ids = {entry.deck_id for entry in all_visible_entries}
         all_hidden_entries = [
             entry for entry in selected_collection.entries
-            if not entry.deck.is_public and entry.deck.owned_by != user_id
+            if entry.deck_id not in visible_deck_ids
         ]
         hidden_entry_count = len(all_hidden_entries)
         # Show ten ordered decks per page while keeping all hidden entries removable.
@@ -2288,12 +2296,14 @@ def move_collection_deck_route():
 
 def public_collection_route(collection_id=None, collection_slug=None):
     from cards.services.collection_ratings import collection_rating_summary
-    from models import CuratedCollection, CuratedCollectionDeck
+    from models import CuratedCollection, CuratedCollectionDeck, Deck
     from services import get_public_deck_preview_state
 
     selection = {'slug': collection_slug} if collection_slug else {'collection_id': collection_id}
     collection = CuratedCollection.query.options(
-        selectinload(CuratedCollection.entries).joinedload(CuratedCollectionDeck.deck),
+        selectinload(CuratedCollection.entries)
+        .joinedload(CuratedCollectionDeck.deck)
+        .joinedload(Deck.owner),
         joinedload(CuratedCollection.owner),
     ).filter_by(**selection).first_or_404()
     user_id = _current_user_id()
@@ -2303,9 +2313,13 @@ def public_collection_route(collection_id=None, collection_slug=None):
         abort(404)
     if not collection_slug:
         return redirect(url_for('public_collection', collection_slug=collection.slug), code=301)
+    # Recheck current deck visibility on every visit, including active deck owners.
     visible_entries = [
         entry for entry in collection.entries
-        if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
+        if not entry.deck.is_suspended and (
+            entry.deck.owned_by == user_id
+            or (entry.deck.is_public and entry.deck.owner.is_active)
+        )
     ]
     entry_page = _page_items(visible_entries, _requested_page(), _requested_page_size())
     # Private previews keep a neutral summary and never expose public ratings.
@@ -2348,6 +2362,37 @@ def rate_collection_route():
     return redirect(
         request.referrer
         or url_for('public_collection', collection_slug=result['collection_slug'])
+    )
+
+
+def copy_public_collection_route():
+    if not _current_user():
+        return _login_required_response()
+    from services import copy_public_collection_to_user
+
+    data = _request_data()
+    source_collection_id = _int_value(data.get('collection_id'))
+    if not source_collection_id:
+        return _copy_failed('collection')
+    try:
+        copied_collection = copy_public_collection_to_user(
+            source_collection_id, _current_user_id(),
+        )
+    except ValueError:
+        return _copy_failed('collection')
+    if not copied_collection:
+        return _copy_failed('collection')
+
+    if _wants_json():
+        return jsonify(
+            edit_url=url_for('collections', collection_id=copied_collection.collection_id)
+        )
+    return _redirect_with_fragment(
+        'collections',
+        collection_id=copied_collection.collection_id,
+        fragment='collection-editor',
+        notice='Collection copied to your account',
+        level='success',
     )
 
 
@@ -5192,6 +5237,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/collections/decks/remove', endpoint='remove_collection_deck', view_func=_limit(remove_collection_deck_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/collections/decks/move', endpoint='move_collection_deck', view_func=_limit(move_collection_deck_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/collections/rate', endpoint='rate_collection', view_func=_limit(rate_collection_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/copy_public_collection', endpoint='copy_public_collection', view_func=_limit(copy_public_collection_route, 'public_copy', ['POST']), methods=['POST'])
     app.add_url_rule('/healthz', endpoint='healthz', view_func=healthz, methods=['GET'])
     app.add_url_rule('/readyz', endpoint='readyz', view_func=readyz, methods=['GET'])
     app.add_url_rule('/service-worker.js', endpoint='service_worker', view_func=service_worker_route, methods=['GET'])

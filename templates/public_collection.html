@@ -38,6 +38,17 @@
     <div class="public-deck-row public-deck-facts-row mt-3">
         {{ public_rating('collection', collection.collection_id) }}
     </div>
+    <div class="deck-actions mt-3 collection-copy-actions">
+        {% if current_user %}
+        <form method="post" action="{{ url_for('copy_public_collection') }}" data-ajax="copy">
+            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
+            <input type="hidden" name="collection_id" value="{{ collection.collection_id }}">
+            <button class="btn-surface" type="submit">Copy collection</button>
+        </form>
+        {% else %}
+        <a class="btn-surface" href="{{ url_for('login', next=request.full_path) }}">Log in to copy collection</a>
+        {% endif %}
+    </div>
     {% endif %}
 </section>
 

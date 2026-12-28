@@ -997,6 +997,61 @@ def copy_public_deck_to_user(source_deck_id, user_id, share_token=None):
         db.session.rollback()
         raise
 
+
+def copy_public_collection_to_user(source_collection_id, user_id):
+    """Copy a public collection privately, keeping only currently readable deck references."""
+    try:
+        source_collection = (
+            CuratedCollection.query
+            .join(User, User.user_id == CuratedCollection.owned_by)
+            .filter(
+                CuratedCollection.collection_id == source_collection_id,
+                CuratedCollection.is_public.is_(True),
+                User.is_active.is_(True),
+            )
+            .first()
+        )
+        if not source_collection:
+            return None
+        title, description, tags = _validate_collection_metadata(
+            source_collection.title, source_collection.description, source_collection.tags,
+        )
+        # Include every currently public, non-suspended deck with an active owner,
+        # regardless of the source collection's page size.
+        entry_rows = (
+            db.session.query(CuratedCollectionDeck.deck_id)
+            .join(Deck, Deck.deck_id == CuratedCollectionDeck.deck_id)
+            .join(User, User.user_id == Deck.owned_by)
+            .filter(
+                CuratedCollectionDeck.collection_id == source_collection_id,
+                Deck.is_public.is_(True),
+                Deck.is_suspended.is_(False),
+                User.is_active.is_(True),
+            )
+            .order_by(CuratedCollectionDeck.position.asc(), CuratedCollectionDeck.deck_id.asc())
+            .all()
+        )
+        deck_ids = list(dict.fromkeys(deck_id for (deck_id,) in entry_rows))
+        if len(deck_ids) > MAX_COLLECTION_DECKS:
+            raise ValueError(f'Collections may contain at most {MAX_COLLECTION_DECKS} decks.')
+        copied_collection = CuratedCollection(
+            owned_by=user_id,
+            title=title,
+            description=description or None,
+            tags=tags or None,
+            is_public=False,
+            entries=[
+                CuratedCollectionDeck(deck_id=deck_id, position=position)
+                for position, deck_id in enumerate(deck_ids, start=1)
+            ],
+        )
+        db.session.add(copied_collection)
+        _commit_domain_error('That collection copy could not be saved. Please try again.')
+        return copied_collection
+    except Exception:
+        db.session.rollback()
+        raise
+
 def _validate_quiz_question_options(q_type, options_data, *, require_scorable=True):
     """Normalize options while preserving scoring invariants for new or edited questions."""
     if q_type not in ('dynamic', 'static'):
