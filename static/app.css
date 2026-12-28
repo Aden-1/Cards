@@ -3987,3 +3987,39 @@ main[data-page="view"] .section-stack > .guest-study-cta {
     min-height: 44px;
   }
 }
+
+/* Mobile flashcard focus: learning.css fixes the exit button and reserves one
+   reader top inset; hide setup chrome and let cards and navigation fill the viewport. */
+body.mobile-flashcards.practice-focus .study-settings,
+body.mobile-flashcards.practice-focus .study-deck-title,
+body.mobile-flashcards.practice-focus .study-reader-hint {
+  display: none;
+}
+
+body.mobile-flashcards.practice-focus main {
+  padding-block: 0;
+}
+
+body.mobile-flashcards.practice-focus main#main-content .flash-stage {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0 !important;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body.mobile-flashcards.practice-focus .study-reader {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+body.mobile-flashcards.practice-focus .study-reader #studySection {
+  min-height: 0;
+  grid-template-rows: none;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+body.mobile-flashcards.practice-focus .study-reader #studySection .flash-pane {
+  min-height: 0;
+}
