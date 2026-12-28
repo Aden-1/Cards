@@ -4,22 +4,76 @@
 
 {% block title %}Cards | Search{% endblock %}
 
+{% block head %}
+<link href="{{ asset_url('search.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
+{% set search_text = query or tag or 'the selected filters' %}
+{# A specific deck order only searches decks, so show Kind as Decks. #}
+{% set selected_kind = 'decks' if kind == 'all' and order != 'all' else kind %}
+{% set deck_order_applies = selected_kind in ['all', 'decks'] %}
+<div class="search-page">
 <section class="page-intro">
     <span class="page-kicker">Search Library</span>
-    <h1 class="page-title">Public decks and quizzes in one place</h1>
-    {% if query %}
-    <p class="page-description">Showing results for <strong>{{ query }}</strong>. {% if (decks or quizzes) and not has_exact_match %}No strong exact matches were found, so related results are shown too.{% endif %}</p>
+    <h1 class="page-title">Search the public library</h1>
+    {% if has_search %}
+    <p class="page-description">
+        {% if query and tag %}Showing results for <strong>{{ query }}</strong> with tag <strong>{{ tag }}</strong>.
+        {% elif query %}Showing results for <strong>{{ query }}</strong>.
+        {% elif tag %}Showing results tagged <strong>{{ tag }}</strong>.
+        {% else %}Showing filtered public library results.{% endif %}
+        {% if query and (decks or quizzes or collections) and not has_exact_match %}No strong exact matches were found, so related results are shown too.{% endif %}
+    </p>
     {% else %}
-    <p class="page-description">Search tags, topics, and study sets from the public library.</p>
+    <p class="page-description">Search decks, quizzes, collections, and tags in the public library.</p>
     {% endif %}
     {% if expanded_tokens %}<p class="small-muted mb-0">Related terms used: {{ expanded_tokens[:8] | join(', ') }}</p>{% endif %}
 </section>
-<form class="search-bar fade-in mb-4" action="{{ url_for('search') }}" method="get" data-ajax="page">
+<form class="search-bar fade-in mb-4" action="{{ url_for('search') }}" method="get" role="search" aria-label="Search the public library" data-ajax="page">
     <input id="publicSearchInput" aria-label="Search the public library" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" value="{{ query }}" placeholder="Search the public library" enterkeyhint="search" autocomplete="off">
     <button class="btn-primary-surface" type="submit">Search</button>
+    {% if request.args.get('page_size') %}<input type="hidden" name="page_size" value="{{ request.args.get('page_size') }}">{% endif %}
+    {# Compact controls stay on the results page and keep their values. #}
+    <div class="search-filters" role="group" aria-label="Filter search results">
+        <label class="search-filter" for="searchKind">
+            <span class="search-filter-label">Kind</span>
+            <select class="form-select search-filter-control" id="searchKind" name="kind" data-search-filter>
+                <option value="all" {% if selected_kind == 'all' %}selected{% endif %}>All kinds</option>
+                <option value="decks" {% if selected_kind == 'decks' %}selected{% endif %}>Decks</option>
+                <option value="quizzes" {% if selected_kind == 'quizzes' %}selected{% endif %}>Quizzes</option>
+                <option value="collections" {% if selected_kind == 'collections' %}selected{% endif %}>Collections</option>
+            </select>
+        </label>
+        <label class="search-filter" for="searchOrder">
+            <span class="search-filter-label">Deck order</span>
+            <select class="form-select search-filter-control" id="searchOrder" name="order" data-search-filter{% if not deck_order_applies %} disabled aria-disabled="true"{% endif %}>
+                <option value="all" {% if order == 'all' or not deck_order_applies %}selected{% endif %}>Any deck order</option>
+                <option value="ordered" {% if deck_order_applies and order == 'ordered' %}selected{% endif %}>Ordered decks</option>
+                <option value="unordered" {% if deck_order_applies and order == 'unordered' %}selected{% endif %}>Unordered decks</option>
+            </select>
+        </label>
+        <label class="search-filter" for="searchSort">
+            <span class="search-filter-label">Sort by</span>
+            <select class="form-select search-filter-control" id="searchSort" name="sort" data-search-filter title="Size counts cards, questions, or decks">
+                <option value="relevance" {% if sort == 'relevance' %}selected{% endif %}>Relevance</option>
+                <option value="rating_desc" {% if sort == 'rating_desc' %}selected{% endif %}>Most stars</option>
+                <option value="rating_asc" {% if sort == 'rating_asc' %}selected{% endif %}>Fewest stars</option>
+                <option value="size_desc" title="Most cards, questions, or decks" {% if sort == 'size_desc' %}selected{% endif %}>Largest size</option>
+                <option value="size_asc" title="Fewest cards, questions, or decks" {% if sort == 'size_asc' %}selected{% endif %}>Smallest size</option>
+            </select>
+        </label>
+        <label class="search-filter search-filter-tag" for="searchTag">
+            <span class="search-filter-label">Tag</span>
+            <input class="form-control search-filter-control" id="searchTag" type="text" name="tag" value="{{ tag }}" placeholder="Exact tag" autocomplete="off">
+        </label>
+        <div class="search-filter-actions">
+            <button class="btn-primary-surface search-filter-apply" type="submit"><span class="search-filter-action-long">Apply filters</span><span class="search-filter-action-short">Apply</span></button>
+            <a class="btn-surface search-filter-reset" href="{{ url_for('search', q=query) if query else url_for('search') }}"><span class="search-filter-action-long">Reset filters</span><span class="search-filter-action-short">Reset</span></a>
+        </div>
+    </div>
 </form>
-{% if not query %}
+{% if not has_search %}
 {# Provide direct paths to public content before anyone enters a search. #}
 <nav class="toolbar-row mb-4" aria-label="Browse the public library">
     <a class="btn-surface" href="{{ url_for('library', section='decks') }}">Browse flashcards</a>
@@ -37,7 +91,8 @@
 </article>
 {% endif %}
 {% else %}
-<section class="section-stack">
+<section class="section-stack search-results">
+    {% if selected_kind in ['all', 'decks'] %}
     <article class="surface p-4 fade-in">
         <div class="panel-header mb-3">
             <div><h2 class="h3 mb-1">Decks</h2><p class="muted-copy mb-0">{{ decks|length }} result{{ '' if decks|length == 1 else 's' }}</p></div>
@@ -49,9 +104,11 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-card">No public decks matched <strong>{{ query }}</strong>.</div>
+        <div class="empty-card">No public decks matched <strong>{{ search_text }}</strong>.</div>
         {% endif %}
     </article>
+    {% endif %}
+    {% if selected_kind in ['all', 'quizzes'] %}
     <article class="surface p-4 fade-in">
         <div class="panel-header mb-3">
             <div><h2 class="h3 mb-1">Quizzes</h2><p class="muted-copy mb-0">{{ quizzes|length }} result{{ '' if quizzes|length == 1 else 's' }}</p></div>
@@ -59,6 +116,8 @@
         {% if quizzes %}
         <div class="public-grid stagger">
             {% for quiz in quizzes %}
+            {% set quiz_rating_count = quiz.rating_count|default(0) %}
+            {% set quiz_average_rating = quiz.average_rating|default(0.0) %}
             <article class="public-card">
                 <div class="panel-header">
                     {# The title opens the preview. Only Take Quiz starts a session. #}
@@ -68,11 +127,22 @@
                 {% if quiz.is_owned %}<div class="status-chip success">You own this quiz</div>{% endif %}
                 {% if quiz.tags %}
                 <div class="card-rail">
-                    {% for tag in quiz.tags.split(',') %}{% if tag.strip() %}<a class="tag-chip" href="{{ url_for('search', q=tag.strip()) }}">{{ tag.strip() }}</a>{% endif %}{% endfor %}
+                    {% for tag in quiz.tags.split(',') %}{% if tag.strip() %}<a class="tag-chip" href="{{ url_for('search', tag=tag.strip()) }}">{{ tag.strip() }}</a>{% endif %}{% endfor %}
                 </div>
                 {% endif %}
                 {% if quiz.description %}<p class="muted-copy mb-0">{{ quiz.description[:100] }}{{ '...' if quiz.description|length > 100 else '' }}</p>{% endif %}
-                <div class="score-chip">{{ quiz.question_count }} question{{ '' if quiz.question_count == 1 else 's' }}</div>
+                <div class="search-card-facts">
+                    <span class="score-chip">{{ quiz.question_count }} question{{ '' if quiz.question_count == 1 else 's' }}</span>
+                    <span class="search-quiz-rating" aria-label="Average public quiz rating">
+                        <span class="preview-rating-star" aria-hidden="true">★</span>
+                        {% if quiz_rating_count %}
+                        <strong>{{ quiz_average_rating }} / 5</strong>
+                        <span class="small-muted">({{ quiz_rating_count }} rating{{ '' if quiz_rating_count == 1 else 's' }})</span>
+                        {% else %}
+                        <span class="small-muted">Not rated yet</span>
+                        {% endif %}
+                    </span>
+                </div>
                 <div class="deck-actions mt-auto">
                     <a class="btn-primary-surface" href="{{ url_for('quiz', quiz_slug=quiz.slug) }}">Take Quiz</a>
                     <a class="btn-surface" href="{{ url_for('public_quiz_detail', quiz_slug=quiz_url_slug(quiz)) }}">Preview</a>
@@ -81,10 +151,95 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-card">No public quizzes matched <strong>{{ query }}</strong>.</div>
+        <div class="empty-card">No public quizzes matched <strong>{{ search_text }}</strong>.</div>
         {% endif %}
     </article>
+    {% endif %}
+    {% if selected_kind in ['all', 'collections'] %}
+    <article class="surface p-4 fade-in">
+        <div class="panel-header mb-3">
+            <div><h2 class="h3 mb-1">Collections</h2><p class="muted-copy mb-0">{{ collections|length }} result{{ '' if collections|length == 1 else 's' }}</p></div>
+        </div>
+        {% if collections %}
+        <div class="public-grid stagger">
+            {% for collection in collections %}
+            {% set collection_rating_count = collection.rating_count|default(0) %}
+            {% set collection_rating = collection.average_rating|default(0.0) %}
+            {% set collection_deck_count = collection.deck_count|default(0) %}
+            <article class="public-card search-collection-card">
+                <div class="panel-header">
+                    <h3 class="public-deck-preview-title"><a href="{{ url_for('public_collection', collection_slug=collection.slug) }}">{{ collection.title }}</a></h3>
+                    <span class="status-chip public">Public</span>
+                </div>
+                {% if collection.tags %}
+                <div class="card-rail">
+                    {% for collection_tag in collection.tags.split(',') %}{% if collection_tag.strip() %}<a class="tag-chip" href="{{ url_for('search', tag=collection_tag.strip()) }}">{{ collection_tag.strip() }}</a>{% endif %}{% endfor %}
+                </div>
+                {% endif %}
+                {% if collection.description %}<p class="muted-copy mb-0">{{ collection.description[:140] }}{{ '...' if collection.description|length > 140 else '' }}</p>{% endif %}
+                <div class="search-card-facts">
+                    <span class="score-chip">{{ collection_deck_count }} deck{{ '' if collection_deck_count == 1 else 's' }}</span>
+                    {# Collections have their own 1-5 star ratings, independent of decks. #}
+                    <span class="search-collection-rating" aria-label="Collection rating (1–5 stars)">
+                        <span class="preview-rating-star" aria-hidden="true">★</span>
+                        <span class="small-muted">Collection rating (1–5 stars)</span>
+                        {% if collection_rating_count %}
+                        <strong>{{ collection_rating }} / 5</strong>
+                        <span class="small-muted">({{ collection_rating_count }} rating{{ '' if collection_rating_count == 1 else 's' }})</span>
+                        {% else %}
+                        <span class="small-muted">Not rated yet</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="deck-actions mt-auto">
+                    <a class="btn-primary-surface" href="{{ url_for('public_collection', collection_slug=collection.slug) }}">View Collection</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-card">No public collections matched <strong>{{ search_text }}</strong>.</div>
+        {% endif %}
+    </article>
+    {% endif %}
 </section>
 {{ controls(pagination, pagination_endpoint, pagination_args, 'Search result pages') }}
 {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+// Deck order only applies to decks; clear it for other kinds and disable it
+// where an order filter makes no sense (quizzes and collections).
+function syncSearchOrder(form) {
+    if (!form) return;
+    const kind = form.querySelector('#searchKind');
+    const order = form.querySelector('#searchOrder');
+    if (!kind || !order) return;
+    if (kind.value !== 'decks') order.value = 'all';
+    order.disabled = kind.value === 'quizzes' || kind.value === 'collections';
+}
+
+function currentSearchForm() {
+    return document.querySelector('.search-page .search-bar');
+}
+
+// Match server-rendered state on load and after AJAX page updates.
+syncSearchOrder(currentSearchForm());
+document.addEventListener('cardsUpdated', () => syncSearchOrder(currentSearchForm()));
+
+// Changing a filter only updates linked controls; Apply, Search, or Enter submits.
+document.addEventListener('change', (event) => {
+    const control = event.target.closest('[data-search-filter]');
+    if (!control || !control.form) return;
+    if (control.id === 'searchKind') {
+        syncSearchOrder(control.form);
+    } else if (control.id === 'searchOrder' && control.value !== 'all') {
+        // A specific deck order only returns decks, so keep Kind consistent.
+        const kind = control.form.querySelector('#searchKind');
+        if (kind && kind.value === 'all') kind.value = 'decks';
+    }
+});
+</script>
 {% endblock %}

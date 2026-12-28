@@ -11,6 +11,7 @@ import smtplib
 import ssl
 import sys
 from threading import Lock
+from types import SimpleNamespace
 import time
 import unicodedata
 from urllib.parse import quote
@@ -21,7 +22,7 @@ import click
 from flask import current_app
 from flask.cli import with_appcontext
 from itsdangerous import BadSignature, BadTimeSignature, SignatureExpired, URLSafeTimedSerializer
-from sqlalchemy import and_, case, func, insert, or_, text, update
+from sqlalchemy import and_, case, distinct, func, insert, or_, text, update
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -37,6 +38,7 @@ from ..models import (
     Card,
     CardAnswer,
     CardMasteryProgress,
+    CollectionRating,
     CuratedCollection,
     CuratedCollectionDeck,
     Deck,
@@ -2517,51 +2519,323 @@ def check_public_search_index(limit=100):
     }
 
 
-def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=0):
-    search_term = f"%{query_text}%"
-    rating_count = db.session.query(
-        func.count(DeckRating.user_id),
-    ).filter(
+def _normalize_search_filters(kind, order, sort, tag):
+    kind = str(kind or 'all').strip().lower()
+    if kind not in ('all', 'decks', 'quizzes', 'collections'):
+        kind = 'all'
+    order = str(order or 'all').strip().lower()
+    if order not in ('all', 'ordered', 'unordered'):
+        order = 'all'
+    sort = str(sort or 'relevance').strip().lower()
+    if sort not in ('relevance', 'rating_desc', 'rating_asc', 'size_desc', 'size_asc'):
+        sort = 'relevance'
+    tag = str(tag or '').strip()
+    if ',' in tag:
+        raise ValueError('Tag filter must be a single tag.')
+    return kind, order, sort, tag
+
+
+def _selected_search_kinds(kind, order):
+    # A specific deck-order filter excludes quizzes and collections.
+    if order in ('ordered', 'unordered'):
+        return {'decks'} if kind in ('all', 'decks') else set()
+    if kind == 'all':
+        return {'decks', 'quizzes', 'collections'}
+    return {
+        'decks': {'decks'},
+        'quizzes': {'quizzes'},
+        'collections': {'collections'},
+    }[kind]
+
+
+def _tag_match_condition(column, tag):
+    """Match one trimmed tag token against a comma-delimited tags column."""
+    raw_tag = (tag or '').strip()
+    if ',' in raw_tag:
+        raise ValueError('Tag filter must be a single tag.')
+    normalized_tag = re.sub(r'[\t\n\r]', ' ', raw_tag).lower()
+    if not normalized_tag:
+        return None
+    normalized_column = func.lower(func.coalesce(column, ''))
+    for whitespace in ('\t', '\n', '\r'):
+        normalized_column = func.replace(normalized_column, whitespace, ' ')
+    # Trim any length of spaces around commas using shared SQL functions.
+    for width in (256, 128, 64, 32, 16, 8, 4, 2, 1):
+        spaces = ' ' * width
+        normalized_column = func.replace(normalized_column, ',' + spaces, ',')
+        normalized_column = func.replace(normalized_column, spaces + ',', ',')
+    normalized_column = func.ltrim(func.rtrim(normalized_column, ' '), ' ')
+    escaped = normalized_tag.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+    padded = db.literal(',') + normalized_column + db.literal(',')
+    return padded.like(f'%,{escaped},%', escape='\\')
+
+
+def _collection_text_condition(query_tokens):
+    if not query_tokens:
+        return None
+    terms = [f'%{token}%' for token in query_tokens]
+    columns = (CuratedCollection.title, CuratedCollection.description, CuratedCollection.tags)
+    return or_(*[column.ilike(term) for term in terms for column in columns])
+
+
+def _fallback_text_condition(query_text, columns):
+    term = f'%{query_text}%'
+    return or_(*[column.ilike(term) for column in columns])
+
+
+def _search_ranking_cte(query_text, fts_query):
+    # Only the ranking syntax differs. Higher scores sort first on both backends.
+    if _is_sqlite_backend():
+        ranking = text("""
+            SELECT item_type, CAST(item_id AS INTEGER) AS item_id,
+                   -bm25(public_content_fts, 1.0, 0.7, 0.9) AS score
+            FROM public_content_fts WHERE public_content_fts MATCH :term
+        """).bindparams(term=fts_query)
+    else:
+        ranking = text("""
+            SELECT item_type, item_id,
+                   ts_rank_cd(search_vector, websearch_to_tsquery('english', :term)) AS score
+            FROM public_content_search
+            WHERE search_vector @@ websearch_to_tsquery('english', :term)
+        """).bindparams(term=query_text)
+    return ranking.columns(
+        item_type=db.String, item_id=db.Integer, score=db.Float,
+    ).cte('hits')
+
+
+def _deck_search_branch(query_text, user_id, order, tag, hits):
+    cards = db.select(func.count(Card.card_id)).where(
+        Card.deck_id == Deck.deck_id,
+    ).correlate(Deck).scalar_subquery()
+    ratings = db.select(func.count(DeckRating.user_id)).where(
         DeckRating.deck_id == Deck.deck_id,
     ).correlate(Deck).scalar_subquery()
-    average_rating = db.session.query(
-        func.avg(DeckRating.rating),
-    ).filter(
+    average = db.select(func.avg(DeckRating.rating)).where(
         DeckRating.deck_id == Deck.deck_id,
     ).correlate(Deck).scalar_subquery()
-    deck_query = _deck_query_with_card_counts().add_columns(
+    saved = db.literal(False)
+    if user_id is not None:
+        saved = db.select(DeckFavorite.deck_id).where(
+            DeckFavorite.deck_id == Deck.deck_id,
+            DeckFavorite.user_id == user_id,
+        ).correlate(Deck).exists()
+
+    score = (hits.c.score if hits is not None
+             else db.cast(db.literal(0.0), db.Float))
+    columns = [
+        db.literal('deck').label('kind'),
+        Deck.deck_id.label('item_id'),
+        db.literal(0).label('kind_rank'),
+        score.label('score'),
+        Deck.sortable.label('sortable'),
+        Deck.slug.label('slug'),
+        Deck.owned_by.label('owned_by'),
+        Deck.description.label('headline'),
+        Deck.detailed_description.label('summary'),
+        Deck.tags.label('tags'),
+        cards.label('size'),
+        ratings.label('rating_count'),
+        average.label('average_rating'),
+        saved.label('saved'),
+    ]
+    if hits is not None:
+        query = db.select(*columns).select_from(hits).join(
+            Deck, Deck.deck_id == hits.c.item_id,
+        ).where(hits.c.item_type == 'deck')
+    else:
+        query = db.select(*columns).select_from(Deck)
+    query = query.join(User, User.user_id == Deck.owned_by).where(
+        Deck.is_public.is_(True), Deck.is_suspended.is_(False), User.is_active.is_(True),
+    )
+    if hits is None and query_text:
+        query = query.where(_fallback_text_condition(
+            query_text, (Deck.description, Deck.detailed_description, Deck.tags),
+        ))
+    if order == 'ordered':
+        query = query.where(Deck.sortable.is_(True))
+    elif order == 'unordered':
+        query = query.where(Deck.sortable.is_(False))
+    tag_condition = _tag_match_condition(Deck.tags, tag)
+    if tag_condition is not None:
+        query = query.where(tag_condition)
+    return query
+
+
+def _quiz_search_branch(query_text, order, tag, hits):
+    questions = db.select(func.count(QuizQuestion.question_id)).where(
+        QuizQuestion.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    ratings = db.select(func.count(QuizRating.user_id)).where(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    average = db.select(func.avg(QuizRating.rating)).where(
+        QuizRating.quiz_id == Quiz.quiz_id,
+    ).correlate(Quiz).scalar_subquery()
+    score = (hits.c.score if hits is not None
+             else db.cast(db.literal(0.0), db.Float))
+    columns = [
+        db.literal('quiz').label('kind'),
+        Quiz.quiz_id.label('item_id'),
+        db.literal(1).label('kind_rank'),
+        score.label('score'),
+        db.cast(db.null(), db.Boolean).label('sortable'),
+        Quiz.slug.label('slug'),
+        Quiz.owned_by.label('owned_by'),
+        Quiz.title.label('headline'),
+        Quiz.description.label('summary'),
+        Quiz.tags.label('tags'),
+        questions.label('size'),
+        ratings.label('rating_count'),
+        average.label('average_rating'),
+        db.literal(False).label('saved'),
+    ]
+    if hits is not None:
+        query = db.select(*columns).select_from(hits).join(
+            Quiz, Quiz.quiz_id == hits.c.item_id,
+        ).where(hits.c.item_type == 'quiz')
+    else:
+        query = db.select(*columns).select_from(Quiz)
+    query = query.join(User, User.user_id == Quiz.owned_by).where(
+        Quiz.is_public.is_(True), Quiz.is_suspended.is_(False), User.is_active.is_(True),
+    )
+    if hits is None and query_text:
+        query = query.where(_fallback_text_condition(
+            query_text, (Quiz.title, Quiz.description, Quiz.tags),
+        ))
+    tag_condition = _tag_match_condition(Quiz.tags, tag)
+    if tag_condition is not None:
+        query = query.where(tag_condition)
+    return query
+
+
+def _collection_search_branch(query_text, query_tokens, tag):
+    # Count only publicly visible decks that have an active owner.
+    deck_count = _visible_collection_decks().with_only_columns(
+        func.count(distinct(CuratedCollectionDeck.deck_id)),
+    ).scalar_subquery()
+    # Collections keep independent 1-5 star ratings; never average deck stars.
+    rating_count = db.select(func.count(CollectionRating.user_id)).where(
+        CollectionRating.collection_id == CuratedCollection.collection_id,
+    ).correlate(CuratedCollection).scalar_subquery()
+    average_rating = db.select(func.avg(CollectionRating.rating)).where(
+        CollectionRating.collection_id == CuratedCollection.collection_id,
+    ).correlate(CuratedCollection).scalar_subquery()
+
+    query = db.select(
+        db.literal('collection').label('kind'),
+        CuratedCollection.collection_id.label('item_id'),
+        db.literal(2).label('kind_rank'),
+        db.cast(db.literal(0.0), db.Float).label('score'),
+        db.cast(db.null(), db.Boolean).label('sortable'),
+        CuratedCollection.slug.label('slug'),
+        CuratedCollection.owned_by.label('owned_by'),
+        CuratedCollection.title.label('headline'),
+        CuratedCollection.description.label('summary'),
+        CuratedCollection.tags.label('tags'),
+        deck_count.label('size'),
         rating_count.label('rating_count'),
         average_rating.label('average_rating'),
-    ).filter(
-        Deck.is_public, ~Deck.is_suspended, Deck.owned_by.in_(db.select(User.user_id).where(User.is_active)),
-        db.or_(Deck.description.ilike(search_term), Deck.detailed_description.ilike(search_term), Deck.tags.ilike(search_term)),
-    ).order_by(Deck.deck_id.asc())
-    quiz_query = _quiz_query_with_question_counts().filter(
-        Quiz.is_public, ~Quiz.is_suspended, Quiz.owned_by.in_(db.select(User.user_id).where(User.is_active)),
-        db.or_(Quiz.title.ilike(search_term), Quiz.description.ilike(search_term), Quiz.tags.ilike(search_term)),
-    ).order_by(Quiz.quiz_id.asc())
-    deck_count = deck_query.count()
-    quiz_count = quiz_query.count()
-    total = deck_count + quiz_count
-    rows_remaining = limit
-    deck_rows = []
-    quiz_rows = []
-    if offset < deck_count:
-        deck_rows = deck_query.limit(rows_remaining).offset(offset).all()
-        rows_remaining -= len(deck_rows)
-        if rows_remaining:
-            quiz_rows = quiz_query.limit(rows_remaining).all()
-    else:
-        quiz_rows = quiz_query.limit(rows_remaining).offset(offset - deck_count).all()
-    for deck, card_count, deck_rating_count, deck_average_rating in deck_rows:
-        deck.card_count = int(card_count or 0)
-        deck.rating_count = int(deck_rating_count or 0)
-        deck.average_rating = round(float(deck_average_rating or 0), 1)
-    return (
-        [deck for deck, _card_count, _rating_count, _average_rating in deck_rows],
-        _attach_quiz_question_counts(quiz_rows),
-        total > offset + limit,
+        db.literal(False).label('saved'),
+    ).select_from(CuratedCollection).join(
+        User, User.user_id == CuratedCollection.owned_by,
+    ).where(
+        CuratedCollection.is_public.is_(True), User.is_active.is_(True),
     )
+    if query_text and query_tokens:
+        condition = _collection_text_condition(query_tokens)
+        if condition is not None:
+            query = query.where(condition)
+    tag_condition = _tag_match_condition(CuratedCollection.tags, tag)
+    if tag_condition is not None:
+        query = query.where(tag_condition)
+    return query
+
+
+def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit, offset,
+                            kind, order, sort, tag, *, use_fts):
+    kinds = _selected_search_kinds(kind, order)
+    if not kinds:
+        return None
+    hits = None
+    if use_fts and query_text and kinds & {'decks', 'quizzes'}:
+        hits = _search_ranking_cte(query_text, fts_query)
+
+    branches = []
+    if 'decks' in kinds:
+        branches.append(_deck_search_branch(query_text, user_id, order, tag, hits))
+    if 'quizzes' in kinds:
+        branches.append(_quiz_search_branch(query_text, order, tag, hits))
+    if 'collections' in kinds:
+        branches.append(_collection_search_branch(query_text, query_tokens, tag))
+
+    combined = branches[0].union_all(*branches[1:]) if len(branches) > 1 else branches[0]
+    rows = combined.subquery('search_rows')
+    if sort == 'rating_desc':
+        ordering = (
+            case((rows.c.rating_count > 0, 0), else_=1).asc(),
+            rows.c.average_rating.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+        )
+    elif sort == 'rating_asc':
+        ordering = (
+            case((rows.c.rating_count > 0, 0), else_=1).asc(),
+            rows.c.average_rating.asc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+        )
+    elif sort == 'size_desc':
+        ordering = (
+            rows.c.size.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+        )
+    elif sort == 'size_asc':
+        ordering = (
+            rows.c.size.asc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+        )
+    else:
+        # Preserve the original FTS score ordering and deck-before-quiz tiebreak.
+        ordering = (
+            rows.c.score.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+        )
+    return db.select(rows).order_by(*ordering).limit(limit + 1).offset(offset)
+
+
+def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=0,
+                                    *, kind='all', order='all', sort='relevance', tag='',
+                                    user_id=None, _rows_only=False):
+    kind, order, sort, tag = _normalize_search_filters(kind, order, sort, tag)
+    query_text = (query_text or '').strip()
+    query_tokens = _tokenize_search_text(query_text) if query_text else []
+    statement = _build_search_statement(
+        query_text, '', query_tokens, user_id, limit, offset,
+        kind, order, sort, tag, use_fts=False,
+    )
+    if statement is None:
+        rows, has_next = [], False
+    else:
+        fetched = public_rows(statement)
+        has_next = len(fetched) > limit
+        rows = fetched[:limit]
+    if _rows_only:
+        return rows, has_next
+
+    # Keep the legacy direct-call contract for existing internal callers.
+    decks, quizzes = [], []
+    for row in rows:
+        if row.kind == 'deck':
+            decks.append(SimpleNamespace(
+                deck_id=row.item_id, slug=row.slug, owned_by=row.owned_by,
+                description=row.headline, detailed_description=row.summary,
+                tags=row.tags, sortable=bool(row.sortable), is_public=True,
+                card_count=int(row.size or 0),
+                rating_count=int(row.rating_count or 0),
+                average_rating=round(float(row.average_rating or 0), 1),
+            ))
+        elif row.kind == 'quiz':
+            quizzes.append(SimpleNamespace(
+                quiz_id=row.item_id, slug=row.slug, owned_by=row.owned_by,
+                title=row.headline, description=row.summary, tags=row.tags,
+                is_public=True, question_count=int(row.size or 0),
+                rating_count=int(row.rating_count or 0),
+                average_rating=round(float(row.average_rating or 0), 1),
+            ))
+    return decks, quizzes, has_next
 
 
 def _public_deck_favorite_ids(deck_ids, user_id):
@@ -2635,138 +2909,104 @@ def _enrich_public_deck_community_state(deck_results, user_id=None):
         }))
 
 
-def _search_page(query_text, fts_query, user_id, limit, offset):
-    """Rank, authorize and hydrate both types of preview in one database call."""
-    # Only the ranking syntax differs. Higher scores sort first on both backends.
-    if _is_sqlite_backend():
-        ranking = text("""
-            SELECT item_type, CAST(item_id AS INTEGER) AS item_id,
-                   -bm25(public_content_fts, 1.0, 0.7, 0.9) AS score
-            FROM public_content_fts WHERE public_content_fts MATCH :term
-        """).bindparams(term=fts_query)
-    else:
-        ranking = text("""
-            SELECT item_type, item_id,
-                   ts_rank_cd(search_vector, websearch_to_tsquery('english', :term)) AS score
-            FROM public_content_search
-            WHERE search_vector @@ websearch_to_tsquery('english', :term)
-        """).bindparams(term=query_text)
-
-    # Filter against live records before pagination, even if the index is stale.
-    hits = ranking.columns(item_type=db.String, item_id=db.Integer, score=db.Float).cte('hits')
-    owner = func.coalesce(Deck.owned_by, Quiz.owned_by)
-    page = db.select(
-        hits.c.item_type, hits.c.item_id, hits.c.score, Deck.deck_id, Quiz.quiz_id, owner.label('owner_id'),
-        func.coalesce(Deck.slug, Quiz.slug).label('slug'),
-        func.coalesce(Deck.description, Quiz.title).label('title'),
-        func.coalesce(Deck.detailed_description, Quiz.description).label('description'),
-        func.coalesce(Deck.tags, Quiz.tags).label('tags'), Deck.sortable,
-    ).select_from(hits).outerjoin(Deck, and_(
-        hits.c.item_type == 'deck', Deck.deck_id == hits.c.item_id,
-        Deck.is_public, ~Deck.is_suspended,
-    )).outerjoin(Quiz, and_(
-        hits.c.item_type == 'quiz', Quiz.quiz_id == hits.c.item_id,
-        Quiz.is_public, ~Quiz.is_suspended,
-    )).join(User, User.user_id == owner).where(User.is_active).order_by(
-        hits.c.score.desc(), hits.c.item_type, hits.c.item_id,
-    ).limit(limit + 1).offset(offset).cte('page')
-
-    # Count only this page. Keep deck and quiz IDs separate even when numbers coincide.
-    deck_id, quiz_id = page.c.deck_id, page.c.quiz_id
-    saved = db.literal(False)
-    if user_id is not None:
-        saved = db.select(DeckFavorite.deck_id).where(
-            DeckFavorite.deck_id == deck_id, DeckFavorite.user_id == user_id,
-        ).exists()
-
-    statement = db.select(
-        page, saved.label('saved'),
-        db.select(func.count()).where(Card.deck_id == deck_id).scalar_subquery().label('cards'),
-        db.select(func.count()).where(QuizQuestion.quiz_id == quiz_id).scalar_subquery().label('questions'),
-        db.select(func.count()).where(DeckRating.deck_id == deck_id).scalar_subquery().label('ratings'),
-        db.select(func.avg(DeckRating.rating)).where(DeckRating.deck_id == deck_id).scalar_subquery().label('average'),
-    ).order_by(page.c.score.desc(), page.c.item_type, page.c.item_id)
-    return public_rows(statement)
+def _empty_search_result(page, limit, query_tokens=None):
+    return {
+        'decks': [], 'quizzes': [], 'collections': [],
+        'has_exact_match': False,
+        'query_tokens': query_tokens or [],
+        'expanded_tokens': [],
+        'pagination': _search_pagination(page, limit, False),
+    }
 
 
-def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=None):
+def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=None,
+                          *, kind='all', order='all', sort='relevance', tag=''):
     query_text = (query_text or '').strip()
     page, limit = _bounded_page(page, limit)
     offset = (page - 1) * limit
-    if not query_text:
-        return {'decks': [], 'quizzes': [], 'has_exact_match': False, 'query_tokens': [], 'expanded_tokens': [], 'pagination': _search_pagination(page, limit, False)}
+    kind, order, sort, tag = _normalize_search_filters(kind, order, sort, tag)
 
-    fts_query, query_tokens = _build_fts_query(query_text)
-    if not query_tokens:
-        return {'decks': [], 'quizzes': [], 'has_exact_match': False, 'query_tokens': [], 'expanded_tokens': [], 'pagination': _search_pagination(page, limit, False)}
+    # A tag or any non-default filter can start a search without query text.
+    has_filters = kind != 'all' or order != 'all' or sort != 'relevance'
+    if not query_text and not tag and not has_filters:
+        return _empty_search_result(page, limit)
+    if query_text:
+        fts_query, query_tokens = _build_fts_query(query_text)
+        if not query_tokens:
+            return _empty_search_result(page, limit)
+    else:
+        fts_query, query_tokens = '', []
+    if not _selected_search_kinds(kind, order):
+        return _empty_search_result(page, limit, query_tokens)
 
-    deck_results = []
-    quiz_results = []
+    deck_results, quiz_results, collection_results = [], [], []
     has_exact_match = False
-
+    fallback = False
     try:
-        rows = _search_page(query_text, fts_query, user_id, limit, offset)
-        has_next = len(rows) > limit
-        normalized = _normalize_search_text(query_text)
-        for row in rows[:limit]:
-            if normalized in _normalize_search_text(row.title or ''):
-                has_exact_match = True
-            item = {
-                'slug': row.slug, 'owned_by': row.owner_id,
-                'is_owned': user_id is not None and user_id == row.owner_id,
-                'tags': row.tags, 'is_public': True,
-                'score': round(float(row.score or 0), 4),
-                'match_reasons': [],
-            }
-            if row.item_type == 'deck':
-                item.update(deck_id=row.item_id, description=row.title,
-                            detailed_description=row.description, sortable=row.sortable)
-                item.update(_preview_values(row.cards, row.ratings, row.average, row.saved))
-                deck_results.append(item)
-            else:
-                item.update(quiz_id=row.item_id, title=row.title, description=row.description,
-                            question_count=row.questions)
-                quiz_results.append(item)
-
+        statement = _build_search_statement(
+            query_text, fts_query, query_tokens, user_id, limit, offset,
+            kind, order, sort, tag, use_fts=bool(query_text),
+        )
+        rows = public_rows(statement)
     except Exception as exc:
         db.session.rollback()
         current_app.logger.warning('public_search_query_failed: %s', type(exc).__name__)
         # Fall back to simple LIKE search if FTS fails.
-        decks, quizzes, has_next = _fallback_search_public_content(query_text, limit=limit, offset=offset)
-        deck_results = [{
-            'deck_id': deck.deck_id, 'slug': deck.slug,
-            'owned_by': deck.owned_by,
-            'is_owned': bool(user_id is not None and deck.owned_by == user_id),
-            'description': deck.description,
-            'detailed_description': deck.detailed_description,
-            'tags': deck.tags,
-            'sortable': deck.sortable,
-            'is_public': deck.is_public,
-            'card_count': int(getattr(deck, 'card_count', 0) or 0),
-            'rating_count': int(getattr(deck, 'rating_count', 0) or 0),
-            'average_rating': float(getattr(deck, 'average_rating', 0) or 0),
-            'score': 0.0,
-            'match_reasons': ['fallback match'],
-        } for deck in decks]
-        quiz_results = [{
-            'quiz_id': quiz.quiz_id, 'slug': quiz.slug,
-            'owned_by': quiz.owned_by,
-            'is_owned': bool(user_id is not None and quiz.owned_by == user_id),
-            'title': quiz.title,
-            'description': quiz.description,
-            'tags': quiz.tags,
-            'is_public': quiz.is_public,
-            'question_count': int(getattr(quiz, 'question_count', 0) or 0),
-            'score': 0.0,
-            'match_reasons': ['fallback match'],
-        } for quiz in quizzes]
-        has_exact_match = True if (deck_results or quiz_results) else False
+        fallback = True
+        rows, has_next = _fallback_search_public_content(
+            query_text, limit=limit, offset=offset, user_id=user_id,
+            kind=kind, order=order, sort=sort, tag=tag, _rows_only=True,
+        )
 
-        _enrich_public_deck_community_state(deck_results, user_id)
+    if not fallback:
+        has_next = len(rows) > limit
+    page_rows = list(rows[:limit])
+    normalized = _normalize_search_text(query_text) if query_text else ''
+    for row in page_rows:
+        if normalized and normalized in _normalize_search_text(row.headline or ''):
+            has_exact_match = True
+        item = {
+            'slug': row.slug, 'owned_by': row.owned_by,
+            'is_owned': user_id is not None and user_id == row.owned_by,
+            'tags': row.tags, 'is_public': True,
+            'score': round(float(row.score or 0), 4),
+            'match_reasons': ['fallback match'] if fallback else [],
+        }
+        if row.kind == 'deck':
+            item.update(
+                deck_id=row.item_id, description=row.headline,
+                detailed_description=row.summary, sortable=bool(row.sortable),
+            )
+            item.update(_preview_values(
+                row.size, row.rating_count, row.average_rating, row.saved,
+            ))
+            deck_results.append(item)
+        elif row.kind == 'quiz':
+            item.update(
+                quiz_id=row.item_id, title=row.headline, description=row.summary,
+                question_count=int(row.size or 0),
+                rating_count=int(row.rating_count or 0),
+                average_rating=round(float(row.average_rating or 0), 1),
+            )
+            quiz_results.append(item)
+        else:
+            collection_results.append({
+                'collection_id': row.item_id,
+                'slug': row.slug,
+                'title': row.headline,
+                'description': row.summary,
+                'tags': row.tags,
+                'deck_count': int(row.size or 0),
+                'average_rating': round(float(row.average_rating or 0), 1),
+                'rating_count': int(row.rating_count or 0),
+            })
+    if fallback:
+        has_exact_match = bool(page_rows)
 
     return {
         'decks': deck_results,
         'quizzes': quiz_results,
+        'collections': collection_results,
         'has_exact_match': has_exact_match,
         'query_tokens': query_tokens,
         'expanded_tokens': [],

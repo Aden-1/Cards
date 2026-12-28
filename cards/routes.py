@@ -3574,12 +3574,51 @@ def search_route():
     from services import get_homepage_public_data, search_public_content
 
     query = request.args.get('q', '').strip()
+    tag = request.args.get('tag', '').strip()
+    # Keep only supported API values so hand-edited URLs fall back safely.
+    kind = (request.args.get('kind') or 'all').strip().lower()
+    if kind not in {'all', 'decks', 'quizzes', 'collections'}:
+        kind = 'all'
+    order = (request.args.get('order') or 'all').strip().lower()
+    if order not in {'all', 'ordered', 'unordered'}:
+        order = 'all'
+    sort = (request.args.get('sort') or 'relevance').strip().lower()
+    if sort not in {'relevance', 'rating_desc', 'rating_asc', 'size_desc', 'size_asc'}:
+        sort = 'relevance'
+    if ',' in tag:
+        # A tag filter accepts one tag; drop only it and keep the other search controls.
+        search_params = {
+            key: request.args[key]
+            for key in ('q', 'kind', 'order', 'sort', 'page', 'page_size')
+            if key in request.args
+        }
+        return redirect(url_for(
+            'search',
+            **search_params,
+            notice='Tag filter must be a single tag. Commas are not allowed.',
+            level='error',
+        ))
+
+    # A tag or filter on its own still starts a search, including tag without q.
+    has_search = bool(
+        query or tag or kind != 'all' or order != 'all' or sort != 'relevance'
+    )
     # Reuse the homepage's public tag rankings only before a search.
-    topics = [] if query else get_homepage_public_data()['featured_tags']
+    topics = [] if has_search else get_homepage_public_data()['featured_tags']
     user_id = _current_user_id()
-    results = search_public_content(query, page=_requested_page(), limit=_requested_page_size(), user_id=user_id) if query else {
+    results = search_public_content(
+        query,
+        page=_requested_page(),
+        limit=_requested_page_size(),
+        user_id=user_id,
+        kind=kind,
+        order=order,
+        sort=sort,
+        tag=tag,
+    ) if has_search else {
         'decks': [],
         'quizzes': [],
+        'collections': [],
         'has_exact_match': False,
         'query_tokens': [],
         'expanded_tokens': [],
@@ -3589,8 +3628,14 @@ def search_route():
     return render_template(
         'search.html', topics=topics,
         query=query,
+        tag=tag,
+        kind=kind,
+        order=order,
+        sort=sort,
+        has_search=has_search,
         decks=results['decks'],
         quizzes=results['quizzes'],
+        collections=results.get('collections', []),
         has_exact_match=results['has_exact_match'],
         query_tokens=results['query_tokens'],
         expanded_tokens=results['expanded_tokens'],
