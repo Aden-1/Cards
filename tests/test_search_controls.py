@@ -249,7 +249,12 @@ class SearchControlsTests(CardsTestCase):
         self.assertIn('Science Kit', page)
         self.assertIn('href="/collections/science-kit"', page)
         self.assertIn('3 decks', page)
-        self.assertIn('Collection rating (1–5 stars)', page)
+        self.assertIn(
+            'class="search-collection-rating" aria-label="Collection rating (1–5 stars)"',
+            page,
+        )
+        self.assertIn('>Rating</span>', page)
+        self.assertNotIn('>Collection rating (1–5 stars)<', page)
         self.assertIn('4.5 / 5', page)
         self.assertNotIn('Average public deck rating', page)
         self.assertIn('href="/search?tag=Science"', page)
