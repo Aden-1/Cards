@@ -317,6 +317,31 @@ main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confi
   width: auto;
 }
 
+/* Keep the open answer confirmation inside narrow card columns. */
+main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confirm[open] {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confirm .delete-confirm-panel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confirm .delete-confirm-panel form {
+  min-width: 0;
+  max-width: 100%;
+}
+
+main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confirm .delete-confirm-panel .btn-danger-surface {
+  max-width: 100%;
+  white-space: normal;
+}
+
 main[data-page="edit"] #deck-editor #editableCardsList .answer-row .delete-confirm > summary {
   width: auto;
   min-height: 2rem;
