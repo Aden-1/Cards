@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_preview.html" import preview_card with context %}
 
 {% block title %}Cards | Manage Quizzes{% endblock %}
 
@@ -27,13 +28,26 @@
         {% if quizzes %}
         <div class="deck-grid stagger">
             {% for q in quizzes %}
-            <article class="deck-card {{ 'is-active' if selected_quiz and selected_quiz.quiz_id == q.quiz_id else '' }}">
-                <div class="panel-header"><h3 class="h5 mb-0">{{ q.title }}</h3><span class="status-chip {{ 'public' if q.is_public else 'private' }}">{{ 'Public' if q.is_public else 'Private' }}</span></div>
-                {% if q.tags %}<div class="card-rail">{% for tag in q.tags.split(',') %}{% if tag.strip() %}<span class="tag-chip">{{ tag.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}
-                {% if q.description %}<p class="muted-copy mb-0">{{ q.description[:110] }}{{ '...' if q.description|length > 110 else '' }}</p>{% endif %}
-                <div class="score-chip">{{ q.question_count }} Question{% if q.question_count != 1 %}s{% endif %}</div>
+            {% set edit_path = url_for('edit_quiz_route', quiz_id=q.quiz_id) ~ '#quiz-editor' %}
+            {% call preview_card(
+                title=q.title or 'Untitled',
+                path=edit_path,
+                tags=q.tags,
+                rating_count=q.rating_count|default(0),
+                average_rating=q.average_rating|default(0.0),
+                size=q.question_count|default(0),
+                size_singular='question',
+                size_plural='questions',
+                description=q.description,
+                description_fallback='No description has been added yet.',
+                badges=[('Public' if q.is_public else 'Private', 'public' if q.is_public else 'private')],
+                rating_label='Quiz rating',
+                card_class='deck-card public-deck-preview-card' ~ (' is-active' if selected_quiz and selected_quiz.quiz_id == q.quiz_id else ''),
+                tags_linked=false
+            ) %}
+            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
                 <div class="deck-actions mt-auto">
-                    <a class="btn-primary-surface" href="{{ url_for('edit_quiz_route', quiz_id=q.quiz_id) }}#quiz-editor">Edit</a>
+                    <a class="btn-primary-surface" href="{{ edit_path }}">Edit</a>
                     {% if q.owned_by == current_user.user_id %}
                     <details class="delete-confirm">
                         <summary class="btn-danger-surface">Delete</summary>
@@ -51,7 +65,8 @@
                     </details>
                     {% endif %}
                 </div>
-            </article>
+            </div>
+            {% endcall %}
             {% endfor %}
         </div>
         {{ controls(quiz_page, pagination_endpoint, pagination_args) }}
