@@ -1,6 +1,8 @@
 """Regression coverage for auth CSRF forms and the mobile registration hero."""
 
 from html.parser import HTMLParser
+from pathlib import Path
+import re
 import time
 
 from models import User, db
@@ -64,7 +66,7 @@ class AuthCsrfAndHeroTests(CardsTestCase):
             self.assertEqual(len(tokens), 1, (page, form['action']))
             self.assertTrue(tokens[0], (page, form['action']))
 
-    def test_registration_hero_is_hidden_on_mobile_only(self):
+    def test_registration_hero_is_hidden_when_auth_grid_stacks(self):
         html = self.client.get('/register').get_data(as_text=True)
 
         self.assertRegex(
@@ -72,6 +74,18 @@ class AuthCsrfAndHeroTests(CardsTestCase):
             r'<article\b[^>]*class="[^"]*\bhero-panel\b[^"]*'
             r'\bd-none\b[^"]*\bd-lg-block\b[^"]*"',
         )
+        css = (
+            Path(__file__).resolve().parent.parent / 'static' / 'app.css'
+        ).read_text(encoding='utf-8')
+        # Find the 1100px auth block even if other media queries use the same breakpoint.
+        blocks = re.findall(
+            r'@media \(max-width: 1100px\) \{\n(.*?)\n\}',
+            css,
+            re.S,
+        )
+        stacked = [block for block in blocks if '.auth-grid > .hero-panel' in block]
+        self.assertTrue(stacked, 'No 1100px auth hero rule found')
+        self.assertIn('display: none !important;', stacked[0])
 
     def test_auth_pages_render_hidden_csrf_inputs_for_non_js_forms(self):
         login_page = self.client.get('/login').get_data(as_text=True)

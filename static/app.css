@@ -2214,6 +2214,11 @@ main[data-page="guides"] details[open] > summary::after {
   .public-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* Stacked auth grids hide decorative heroes through 1024px. */
+  .auth-grid > .hero-panel {
+    display: none !important;
+  }
 }
 
 @media (max-width: 960px) {
