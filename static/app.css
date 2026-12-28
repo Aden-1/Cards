@@ -1064,11 +1064,11 @@ summary.btn-summary.primary {
 
 /* Outlined and filled stars make the selected score clear without color. */
 .star-rating-button:not(.is-selected) span::before {
-  content: "☆";
+  content: "â˜†";
 }
 
 .star-rating-button.is-selected span::before {
-  content: "★";
+  content: "â˜…";
 }
 
 .star-rating-button.is-selected,
@@ -3948,4 +3948,34 @@ main[data-page="view"] .section-stack > .guest-study-cta {
 .quiz-grid .deck-actions,
 .public-grid .deck-actions {
   justify-content: center;
+}
+
+/* Touch targets: feedback close/label, link buttons and grid CTAs. */
+@media (pointer: coarse), (max-width: 640px) {
+  .feedback-close {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .feedback-dialog .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.25rem 0;
+    cursor: pointer;
+  }
+
+  .feedback-dialog .form-check .form-check-input {
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    float: none;
+  }
 }
