@@ -2074,6 +2074,20 @@ main[data-page="guides"] details[open] > summary::after {
   border-bottom-width: 1px;
 }
 
+/* Keep the statistics caption readable above the table in both themes. */
+main[data-page="statistics"] .game-totals caption {
+  caption-side: top;
+  padding: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+:root[data-theme="dark"] main[data-page="statistics"] .game-totals caption {
+  color: var(--ink);
+}
+
 /* A long URL or formula should wrap instead of widening the quiz grid. */
 .quiz-preview {
   min-width: 0;
