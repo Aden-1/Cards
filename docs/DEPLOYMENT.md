@@ -22,12 +22,14 @@ Set these for both staging and production:
 Recommended connection/runtime settings:
 
 - `WEB_CONCURRENCY=1` and `WEB_THREADS=4` allow overlapping requests while sharing one worker’s database pools. Set `WEB_THREADS=1` to return to synchronous handling.
-- `PUBLIC_READ_POOL=true` enables up to two extra PostgreSQL connections per web process for independent public reads. Set it to `false` to use the regular session for all requests. The regular pool still validates connections before reuse.
-- Budget up to `DB_POOL_SIZE + DB_MAX_OVERFLOW + 2` connections per web process, plus capacity for background jobs, releases and overlapping restarts. Pool sizes are ceilings. Connections open on demand.
+- `PUBLIC_READ_POOL=true` enables up to `PUBLIC_READ_POOL_SIZE` persistent read-only PostgreSQL connections per web process for independent public reads. The default is four persistent connections with no overflow: local four-thread read measurements use all four sockets, and keeping them persistent avoids repeated TLS handshakes on overflow connections. Set it to `false` to use the regular session for all requests. The regular pool still validates connections before reuse.
+- Without explicit `DB_POOL_SIZE` or `DB_MAX_OVERFLOW`, the ORM pool defaults to four persistent connections plus one overflow, and `PUBLIC_READ_POOL_SIZE` defaults to four: a nine-connection ceiling per web process. If either `DB_POOL_SIZE` or `DB_MAX_OVERFLOW` is already set explicitly, the unset ORM default stays legacy 5-plus-2 and `PUBLIC_READ_POOL_SIZE` defaults to legacy two unless it is set explicitly. Existing explicit pool settings are always respected.
+- Budget up to `DB_POOL_SIZE + DB_MAX_OVERFLOW + PUBLIC_READ_POOL_SIZE` connections per web process, plus capacity for background jobs, releases and overlapping restarts. Pool sizes are ceilings. Connections open on demand.
 - `GUNICORN_TIMEOUT=25`
 - `GUNICORN_GRACEFUL_TIMEOUT=25`
-- `DB_POOL_SIZE=5`
-- `DB_MAX_OVERFLOW=2`
+- `DB_POOL_SIZE=4`
+- `DB_MAX_OVERFLOW=1`
+- `PUBLIC_READ_POOL_SIZE=4`
 - `DB_POOL_TIMEOUT=10`
 - `DB_POOL_RECYCLE=1800`
 - `MAIL_USE_TLS=true`

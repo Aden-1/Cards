@@ -8,17 +8,40 @@ from sqlalchemy.orm import Session
 from .extensions import db
 
 
+PUBLIC_READ_POOL_FALLBACK_SIZE = 2
+
+
+def _public_read_pool_limit(app):
+    """Return the validated public read ceiling, keeping the legacy two fallback."""
+    configured = app.config.get('PUBLIC_READ_POOL_SIZE', PUBLIC_READ_POOL_FALLBACK_SIZE)
+    if isinstance(configured, bool):
+        return PUBLIC_READ_POOL_FALLBACK_SIZE
+    try:
+        limit = int(configured)
+    except (TypeError, ValueError):
+        return PUBLIC_READ_POOL_FALLBACK_SIZE
+    return limit if limit > 0 else PUBLIC_READ_POOL_FALLBACK_SIZE
+
+
 def configure_public_reads(app, engine):
     """Keep autocommit off the ORM pool and cap the extra connections per process."""
     if engine.dialect.name != 'postgresql' or not app.config['PUBLIC_READ_POOL']:
         return
+
+    # Keep the measured read ceiling entirely in persistent sockets so busy
+    # public reads do not repeatedly open overflow connections and redo TLS.
+    # An omitted setting still falls back to the old two-connection ceiling.
+    limit = _public_read_pool_limit(app)
+    pool_size = limit
+    max_overflow = 0
 
     # Reuse the exact database and TLS settings. PostgreSQL enforces read-only
     # transactions even if a future caller accidentally includes a writable CTE.
     options = engine.url.query.get('options', '')
     url = engine.url.update_query_dict({'options': f'{options} -c default_transaction_read_only=on'.strip()})
     app.extensions['public_reads'] = create_engine(
-        url, isolation_level='AUTOCOMMIT', pool_size=2, max_overflow=0,
+        url, isolation_level='AUTOCOMMIT',
+        pool_size=pool_size, max_overflow=max_overflow,
         connect_args=app.config['SQLALCHEMY_ENGINE_OPTIONS']['connect_args'],
         pool_timeout=app.config['SQLALCHEMY_ENGINE_OPTIONS']['pool_timeout'],
         # The SELECT itself verifies this connection. The ORM still pre-pings.

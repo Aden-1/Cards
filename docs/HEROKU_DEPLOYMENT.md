@@ -128,8 +128,10 @@ heroku config:set SESSION_LIFETIME_DAYS=7 -a your-cards-staging
 heroku config:set WEB_CONCURRENCY=1 WEB_THREADS=4 -a your-cards-staging
 heroku config:set GUNICORN_TIMEOUT=25 -a your-cards-staging
 heroku config:set GUNICORN_GRACEFUL_TIMEOUT=25 -a your-cards-staging
-heroku config:set DB_POOL_SIZE=5 -a your-cards-staging
-heroku config:set DB_MAX_OVERFLOW=2 -a your-cards-staging
+heroku config:set DB_POOL_SIZE=4 -a your-cards-staging
+heroku config:set DB_MAX_OVERFLOW=1 -a your-cards-staging
+heroku config:set PUBLIC_READ_POOL=true -a your-cards-staging
+heroku config:set PUBLIC_READ_POOL_SIZE=4 -a your-cards-staging
 heroku config:set DB_POOL_TIMEOUT=10 -a your-cards-staging
 heroku config:set DB_POOL_RECYCLE=1800 -a your-cards-staging
 ```
@@ -146,14 +148,17 @@ heroku config:set SESSION_LIFETIME_DAYS=7 -a your-cards-production
 heroku config:set WEB_CONCURRENCY=1 WEB_THREADS=4 -a your-cards-production
 heroku config:set GUNICORN_TIMEOUT=25 -a your-cards-production
 heroku config:set GUNICORN_GRACEFUL_TIMEOUT=25 -a your-cards-production
-heroku config:set DB_POOL_SIZE=5 -a your-cards-production
-heroku config:set DB_MAX_OVERFLOW=2 -a your-cards-production
+heroku config:set DB_POOL_SIZE=4 -a your-cards-production
+heroku config:set DB_MAX_OVERFLOW=1 -a your-cards-production
+heroku config:set PUBLIC_READ_POOL=true -a your-cards-production
+heroku config:set PUBLIC_READ_POOL_SIZE=4 -a your-cards-production
 heroku config:set DB_POOL_TIMEOUT=10 -a your-cards-production
 heroku config:set DB_POOL_RECYCLE=1800 -a your-cards-production
 ```
 
 Notes:
 
+- Database capacity: with `WEB_THREADS=4`, the desired per-web-process ceiling is nine PostgreSQL connections: the regular ORM pool allows `DB_POOL_SIZE=4` persistent plus `DB_MAX_OVERFLOW=1` overflow connections (five total), and the read-only pool allows `PUBLIC_READ_POOL_SIZE=4` persistent connections with no overflow. Local 4-thread read measurements use all four concurrent public-read connections, so the old two-connection read ceiling would leave half of those threads waiting; keeping four persistent read sockets also avoids repeated TLS handshakes from overflow churn. If neither `DB_POOL_SIZE` nor `DB_MAX_OVERFLOW` was set explicitly, these 4-plus-1 ORM and 4-read defaults apply. If either ORM setting is already explicit, respect it while unset ORM values keep legacy 5-plus-2 defaults and `PUBLIC_READ_POOL_SIZE` keeps the legacy two-read default unless set explicitly. Existing explicit `PUBLIC_READ_POOL_SIZE` is always respected; if omitted on a legacy pool, the reader falls back to two connections, and `PUBLIC_READ_POOL=false` disables the separate read pool. Keep PostgreSQL TLS (`sslmode=verify-full` or provider CA) and read-only transactions enabled for the read pool.
 - Heroku Key-Value Store's `REDIS_URL` is used automatically for rate limiting. On a Heroku dyno, the [documented self-signed TLS setting](https://devcenter.heroku.com/articles/connecting-heroku-redis) applies only to clients using that exact TLS URL. Use a separate `RATELIMIT_STORAGE_URI` or `PASSWORD_RESET_QUEUE_URL` for external providers so their certificates are verified. Outside a dyno, both clients retain certificate verification.
 - Set `TRUST_PROXY_HOPS=1`; this is what allows the application to use Heroku's client address safely instead of trusting arbitrary forwarded headers.
 - If you add a custom domain later, append it to `TRUSTED_HOSTS` as a comma-separated value.
@@ -382,7 +387,7 @@ heroku logs --tail -a your-cards-production
 ```
 
 4. Confirm `RATELIMIT_STORAGE_URI` is connected and rate-limit responses include `Retry-After` before increasing workers.
-5. Check the database connection limit before adding processes. Each web process has a regular pool and up to two extra read-only connections. See [connection budgeting and rollback settings](DEPLOYMENT.md).
+5. Check the database connection limit before adding processes. With the documented settings each web process has a nine-connection ceiling: five regular ORM connections (4 persistent plus 1 overflow) and four persistent read-only connections with no overflow. On a deployment with existing explicit `DB_POOL_SIZE` or `DB_MAX_OVERFLOW`, unset ORM defaults remain legacy 5-plus-2 and `PUBLIC_READ_POOL_SIZE` defaults to two unless explicitly set. If `PUBLIC_READ_POOL=false`, the separate read pool is disabled. See [connection budgeting and rollback settings](DEPLOYMENT.md).
 
 ## Current Alpha Constraints
 

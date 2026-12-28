@@ -132,6 +132,11 @@ def normalize_database_url(url, require_ssl=False):
     return url
 
 
+def _custom_orm_pool():
+    # Keep the previous budget when operators set either ORM pool option.
+    return 'DB_POOL_SIZE' in os.environ or 'DB_MAX_OVERFLOW' in os.environ
+
+
 def build_engine_options(database_url):
     if database_url.startswith('sqlite'):
         return {}
@@ -149,8 +154,8 @@ def build_engine_options(database_url):
         'pool_use_lifo': True,
         'pool_recycle': _env_int('DB_POOL_RECYCLE', 1800),
         'connect_args': {key: value for key, value in defaults.items() if key not in supplied},
-        'pool_size': _env_int('DB_POOL_SIZE', 5),
-        'max_overflow': _env_int('DB_MAX_OVERFLOW', 2),
+        'pool_size': _env_int('DB_POOL_SIZE', 5 if _custom_orm_pool() else 4),
+        'max_overflow': _env_int('DB_MAX_OVERFLOW', 2 if _custom_orm_pool() else 1),
         'pool_timeout': _env_int('DB_POOL_TIMEOUT', 10),
     }
 
@@ -220,6 +225,8 @@ def load_config(overrides=None):
         # Set to zero to bypass the small per-process homepage cache.
         # A small, separate pool keeps read-only queries out of write transactions.
         'PUBLIC_READ_POOL': _env_bool('PUBLIC_READ_POOL', default=True),
+        # Four read connections plus five ORM connections keep the ceiling at nine.
+        'PUBLIC_READ_POOL_SIZE': _env_int('PUBLIC_READ_POOL_SIZE', 2 if _custom_orm_pool() else 4),
         'HOMEPAGE_CACHE_SECONDS': _env_int('HOMEPAGE_CACHE_SECONDS', 300 if is_production else 0),
         'PRECOMPRESS_STATIC': _env_bool('PRECOMPRESS_STATIC', default=is_production),
         'COMPRESS_ALGORITHM': ['br', 'gzip'],
@@ -272,6 +279,8 @@ def load_config(overrides=None):
         for name, default in DEFAULT_RATE_LIMITS.items()
     }
     config.update(overrides)
+    if config['PUBLIC_READ_POOL'] and config['PUBLIC_READ_POOL_SIZE'] < 1:
+        raise RuntimeError('PUBLIC_READ_POOL_SIZE must be positive.')
     config['IS_PRODUCTION'] = str(config.get('APP_ENV', environment_name)).lower() == 'production'
 
     if config['IS_PRODUCTION']:
