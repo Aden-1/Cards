@@ -4023,3 +4023,28 @@ body.mobile-flashcards.practice-focus .study-reader #studySection {
 body.mobile-flashcards.practice-focus .study-reader #studySection .flash-pane {
   min-height: 0;
 }
+
+/* Desktop quiz ready panel: match the 64rem picker width and keep fields,
+   timer controls, and action buttons at comfortable widths. */
+main[data-page="quiz"] section.surface:has(#ready_question_count) {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-limits {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  max-width: 36rem;
+}
+
+main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-limits > .quiz-launch-field {
+  max-width: 18rem;
+}
+
+main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-timer-native,
+main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-timer-controls {
+  max-width: 16rem;
+}
+
+main[data-page="quiz"] section.surface:has(#ready_question_count) .quiz-launch-actions {
+  max-width: 30rem;
+}
