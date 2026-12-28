@@ -1,0 +1,2 @@
+# Heroku runs the build hook through a Linux shell.
+bin/post_compile text eol=lf

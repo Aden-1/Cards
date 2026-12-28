@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import gzip
+import json
+import os
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -12,6 +15,20 @@ import rcssmin
 import rjsmin
 from flask import current_app, request, send_file, url_for
 from werkzeug.utils import safe_join
+
+
+STATIC_ASSET_MANIFEST_SCHEMA = 2
+STATIC_ASSET_MANIFEST_NAME = 'manifest.json'
+STATIC_ASSET_BUILD_DIR_NAME = 'static_assets'
+DEFAULT_COMPRESS_MIN_SIZE = 500
+_COMPRESSIBLE_SUFFIXES = {'.css', '.js', '.html', '.svg', '.webmanifest'}
+_MINIFIED_CSS_FILES = {'app.css'}
+_MINIFIED_JS_FILES = {'app.js', 'practice.js', 'quiz.js', 'quiz-launcher.js'}
+_VARIANT_ENCODINGS = ('identity', 'br', 'gzip')
+_VARIANT_SUFFIXES = {'identity': '.identity', 'br': '.br', 'gzip': '.gz'}
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_STATIC_DIR = PROJECT_ROOT / 'static'
+DEFAULT_BUILD_DIR = PROJECT_ROOT / 'build' / STATIC_ASSET_BUILD_DIR_NAME
 
 
 def _asset_path(filename: str) -> Path:
@@ -29,6 +46,16 @@ def _asset_path(filename: str) -> Path:
     return path
 
 
+def _source_signature(raw_source: bytes) -> str:
+    """Hash raw source bytes for startup build validation."""
+    return sha256(raw_source).hexdigest()
+
+
+def _runtime_signature(stat) -> tuple[int, int]:
+    """Return the cheap size/mtime key used for runtime cache checks."""
+    return (stat.st_size, stat.st_mtime_ns)
+
+
 def asset_version(filename: str) -> str:
     """Return a short content hash for a checked-in static asset.
 
@@ -38,8 +65,7 @@ def asset_version(filename: str) -> str:
     an asset always produces a new URL even if the release number is unchanged.
     """
     path = _asset_path(filename)
-    stat = path.stat()
-    signature = (stat.st_size, stat.st_mtime_ns)
+    signature = _runtime_signature(path.stat())
     # Version the bytes the browser receives, even when minification changes.
     prepared = current_app.extensions.get('cards_precompressed', {}).get(filename)
     if prepared and prepared['signature'] == signature:
@@ -70,33 +96,230 @@ def _encoded_variant(data):
     return data, sha256(data).hexdigest()
 
 
-def prepare_static_assets(app):
-    """Compress public text files once at web startup, outside the request path."""
-    root = Path(app.static_folder)
-    assets = {}
+def _default_build_dir(static_root) -> Path:
+    return Path(static_root).resolve().parent / 'build' / STATIC_ASSET_BUILD_DIR_NAME
+
+
+def _default_compress_min_size() -> int:
+    raw = os.environ.get('COMPRESS_MIN_SIZE')
+    if raw is None:
+        return DEFAULT_COMPRESS_MIN_SIZE
+    try:
+        return int(raw)
+    except ValueError:
+        return DEFAULT_COMPRESS_MIN_SIZE
+
+
+def _static_asset_paths(static_root, min_size):
+    root = Path(static_root)
+    if not root.is_dir():
+        return []
+    assets = []
     for path in root.rglob('*'):
-        if path.suffix not in {'.css', '.js', '.html', '.svg', '.webmanifest'} or not path.is_file():
+        if path.suffix not in _COMPRESSIBLE_SUFFIXES or not path.is_file() or path.is_symlink():
             continue
-        if path.is_symlink() or path.stat().st_size < app.config['COMPRESS_MIN_SIZE']:
+        if path.stat().st_size < min_size:
             continue
-        filename = path.relative_to(root).as_posix()
-        stat = path.stat()
-        source = path.read_bytes()
-        # Only transform our own styles and scripts. Leave vendor files intact.
-        if filename == 'app.css':
-            source = rcssmin.cssmin(source.decode('utf-8')).encode('utf-8')
-        elif filename in {'app.js', 'practice.js', 'quiz.js', 'quiz-launcher.js'}:
-            source = rjsmin.jsmin(source.decode('utf-8')).encode('utf-8')
-        version = sha256(source).hexdigest()[:16]
-        # Keep compressed bytes outside the public directory. No build tools
-        # or extra requests are needed, even when a new script is added.
-        assets[filename] = {
-            'signature': (stat.st_size, stat.st_mtime_ns),
-            'identity': _encoded_variant(source),
-            'version': version,
-            'br': _encoded_variant(brotli.compress(source, quality=11, mode=brotli.MODE_TEXT)),
-            'gzip': _encoded_variant(gzip.compress(source, compresslevel=9, mtime=0)),
+        assets.append((path.relative_to(root).as_posix(), path))
+    assets.sort(key=lambda item: item[0])
+    return assets
+
+
+def _minify_source(filename: str, source: bytes) -> bytes:
+    # Only transform our own styles and scripts. Leave vendor files intact.
+    if filename in _MINIFIED_CSS_FILES:
+        return rcssmin.cssmin(source.decode('utf-8')).encode('utf-8')
+    if filename in _MINIFIED_JS_FILES:
+        return rjsmin.jsmin(source.decode('utf-8')).encode('utf-8')
+    return source
+
+
+def _prepare_asset_payload(filename: str, raw_source: bytes) -> dict:
+    source = _minify_source(filename, raw_source)
+    version = sha256(source).hexdigest()[:16]
+    return {
+        'source_hash': _source_signature(raw_source),
+        'identity': _encoded_variant(source),
+        'version': version,
+        'br': _encoded_variant(brotli.compress(source, quality=11, mode=brotli.MODE_TEXT)),
+        'gzip': _encoded_variant(gzip.compress(source, compresslevel=9, mtime=0)),
+    }
+
+
+def _prepare_from_source(static_root, min_size) -> dict:
+    assets = {}
+    for filename, path in _static_asset_paths(static_root, min_size):
+        prepared = _prepare_asset_payload(filename, path.read_bytes())
+        # Runtime checks stay cheap; raw hashes are only needed for build manifests.
+        prepared['signature'] = _runtime_signature(path.stat())
+        prepared.pop('source_hash')
+        assets[filename] = prepared
+    return assets
+
+
+def _safe_build_path(root, relative) -> Path:
+    if not isinstance(relative, str) or not relative or Path(relative).is_absolute():
+        raise ValueError('Invalid asset build path.')
+    joined = safe_join(str(root), relative)
+    if not joined:
+        raise ValueError('Invalid asset build path.')
+    return Path(joined)
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f'.{path.name}.tmp')
+    try:
+        temporary.write_bytes(data)
+        temporary.replace(path)
+    finally:
+        if temporary.exists():
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
+
+
+def _variant_filename(filename: str, encoding: str) -> str:
+    return f'{filename}{_VARIANT_SUFFIXES[encoding]}'
+
+
+def build_static_assets(static_root=None, build_root=None, *, min_size=None) -> dict:
+    """Write compressed static bytes, hashes and ETags outside the public tree."""
+    static_root = Path(static_root) if static_root is not None else DEFAULT_STATIC_DIR
+    build_root = Path(build_root) if build_root is not None else _default_build_dir(static_root)
+    if min_size is None:
+        min_size = _default_compress_min_size()
+
+    manifest = {
+        'schema': STATIC_ASSET_MANIFEST_SCHEMA,
+        'assets': {},
+    }
+    for filename, path in _static_asset_paths(static_root, min_size):
+        prepared = _prepare_asset_payload(filename, path.read_bytes())
+        variants = {}
+        for encoding in _VARIANT_ENCODINGS:
+            data, etag = prepared[encoding]
+            relative = _variant_filename(filename, encoding)
+            _atomic_write_bytes(_safe_build_path(build_root, relative), data)
+            variants[encoding] = {'file': relative, 'etag': etag}
+        manifest['assets'][filename] = {
+            'signature': prepared['source_hash'],
+            'version': prepared['version'],
+            'variants': variants,
         }
+
+    manifest_bytes = json.dumps(
+        manifest, sort_keys=True, separators=(',', ':'),
+    ).encode('utf-8')
+    _atomic_write_bytes(build_root / STATIC_ASSET_MANIFEST_NAME, manifest_bytes)
+    return manifest
+
+
+def _valid_hash(value, length):
+    return (
+        isinstance(value, str)
+        and len(value) == length
+        and all(char in '0123456789abcdef' for char in value)
+    )
+
+
+def _build_variant_path(build_root, relative):
+    try:
+        path = _safe_build_path(build_root, relative)
+    except (TypeError, ValueError):
+        return None
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        path.resolve().relative_to(Path(build_root).resolve())
+    except (OSError, ValueError):
+        return None
+    return path
+
+
+def load_prepared_assets(static_root, build_root, *, min_size) -> dict | None:
+    """Load validated build bytes, returning None when the build is unusable."""
+    try:
+        manifest_path = Path(build_root) / STATIC_ASSET_MANIFEST_NAME
+        if manifest_path.is_symlink() or not manifest_path.is_file():
+            return None
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        if not isinstance(manifest, dict) or manifest.get('schema') != STATIC_ASSET_MANIFEST_SCHEMA:
+            return None
+        entries = manifest.get('assets')
+        if not isinstance(entries, dict):
+            return None
+
+        current = {
+            filename: path
+            for filename, path in _static_asset_paths(static_root, min_size)
+        }
+        # Added or removed source files make the whole build stale.
+        if set(entries) != set(current):
+            return None
+
+        prepared = {}
+        for filename in sorted(current):
+            path = current[filename]
+            entry = entries.get(filename)
+            if not isinstance(entry, dict):
+                return None
+            signature = entry.get('signature')
+            current_source_hash = _source_signature(path.read_bytes())
+            if not _valid_hash(signature, 64) or signature != current_source_hash:
+                return None
+            version = entry.get('version')
+            if not _valid_hash(version, 16):
+                return None
+            variants = entry.get('variants')
+            if not isinstance(variants, dict):
+                return None
+            decoded = {}
+            for encoding in _VARIANT_ENCODINGS:
+                variant = variants.get(encoding)
+                if not isinstance(variant, dict):
+                    return None
+                relative = variant.get('file')
+                etag = variant.get('etag')
+                if not _valid_hash(etag, 64):
+                    return None
+                variant_path = _build_variant_path(build_root, relative)
+                if variant_path is None:
+                    return None
+                data = variant_path.read_bytes()
+                if sha256(data).hexdigest() != etag:
+                    return None
+                decoded[encoding] = (data, etag)
+            if decoded['identity'][1][:16] != version:
+                return None
+            prepared[filename] = {
+                'signature': _runtime_signature(path.stat()),
+                'identity': decoded['identity'],
+                'version': version,
+                'br': decoded['br'],
+                'gzip': decoded['gzip'],
+            }
+        return prepared
+    except Exception:
+        # Missing, stale, or corrupt build output falls back to startup compression.
+        return None
+
+
+def prepare_static_assets(app):
+    """Load validated build bytes once at startup, or compress public text files."""
+    static_root = Path(app.static_folder)
+    min_size = app.config['COMPRESS_MIN_SIZE']
+    configured_build_dir = app.config.get('STATIC_ASSET_BUILD_DIR')
+    build_root = (
+        Path(configured_build_dir) if configured_build_dir else _default_build_dir(static_root)
+    )
+    try:
+        assets = load_prepared_assets(static_root, build_root, min_size=min_size)
+    except Exception:
+        assets = None
+    if assets is None:
+        assets = _prepare_from_source(static_root, min_size)
     app.extensions['cards_precompressed'] = assets
 
 
@@ -121,3 +344,24 @@ def precompressed_asset():
         response.headers['Content-Encoding'] = encoding
     response.vary.add('Accept-Encoding')
     return response
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Build compressed static assets.')
+    parser.add_argument('--build', action='store_true', help='Generate static asset build output.')
+    parser.add_argument('--static-dir', type=Path, default=DEFAULT_STATIC_DIR)
+    parser.add_argument('--build-dir', type=Path, default=None)
+    parser.add_argument('--min-size', type=int, default=None)
+    args = parser.parse_args(argv)
+    if not args.build:
+        parser.error('--build is required')
+    manifest = build_static_assets(
+        args.static_dir,
+        args.build_dir,
+        min_size=args.min_size,
+    )
+    print(f"Built {len(manifest['assets'])} static assets.")
+
+
+if __name__ == '__main__':
+    main()

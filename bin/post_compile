@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+
+# Prepare static files once per build so web workers can reuse them.
+python cards/static_assets.py --build
