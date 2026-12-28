@@ -58,6 +58,7 @@
                             <p class="mb-3">Delete this entire deck and all cards?</p>
                             <div class="deck-actions">
                                 <form method="post" action="{{ url_for('delete_deck') }}" data-ajax="page">
+                                    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                                     <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
                                     <button class="btn-danger-surface" type="submit">Yes, delete deck</button>
                                 </form>
@@ -83,6 +84,7 @@
                 </div>
             </div>
             <form method="post" action="{{ url_for('create_deck') }}" class="section-stack track-unsaved-form">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <input type="hidden" name="user_id" value="{{ user_id }}">
                 <div>
                     <label class="form-label" for="deckDescription">Deck Name</label>
@@ -112,6 +114,7 @@
                 </div>
             </div>
             <form method="post" action="{{ url_for('import_deck_preview') }}" enctype="multipart/form-data" class="section-stack track-unsaved-form">
+                <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label" for="importDeckDescription">Deck Name</label><input class="form-control" type="text" id="importDeckDescription" name="description" required placeholder="e.g., AP Biology Unit 3"></div>
                     <div class="col-md-6"><label class="form-label" for="importDeckTags">Tags</label><input class="form-control" type="text" id="importDeckTags" name="tags" placeholder="e.g., biology, ap, cells"></div>
@@ -159,6 +162,7 @@
                     <summary class="editor-tool-summary"><span class="editor-tool-label">Deck settings</span></summary>
                     <div class="editor-tool-body">
                         <form method="post" action="{{ url_for('edit_deck') }}" class="section-stack track-unsaved-form" data-ajax="page">
+                            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                             <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                             <div><label class="form-label" for="editDeckDescription">Name</label><input class="form-control" type="text" id="editDeckDescription" name="description" value="{{ selected_deck.description }}" required></div>
                             <div><label class="form-label" for="editDeckDetailedDescription">Description</label><textarea class="form-control" id="editDeckDetailedDescription" name="detailed_description" rows="2">{{ selected_deck.detailed_description or '' }}</textarea></div>
@@ -185,19 +189,21 @@
                     <div class="editor-tool-body">
                         <p class="muted-copy mb-0 editor-tool-help">Create private links or let another account edit this deck.</p>
                         <form method="post" action="{{ url_for('create_deck_share_link') }}" class="toolbar-row" data-ajax="page">
+                            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                             <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                             <label class="form-label mb-0" for="sharePermission">Link permission</label>
                             <select class="form-select" id="sharePermission" name="permission"><option value="view">View only</option><option value="copy">View and copy</option></select>
                             <button class="btn-surface" type="submit">Create link</button>
                         </form>
                         {% for link in share_links %}
-                        <div class="answer-row"><a class="answer-row-text" href="{{ url_for('shared_deck', token=link.token, _external=True) }}">{{ url_for('shared_deck', token=link.token, _external=True) }}</a><span class="status-chip info">{{ link.permission }}</span><form method="post" action="{{ url_for('delete_deck_share_link') }}" data-ajax="page"><input type="hidden" name="token" value="{{ link.token }}"><button class="btn-danger-surface" type="submit">Revoke</button></form></div>
+                        <div class="answer-row"><a class="answer-row-text" href="{{ url_for('shared_deck', token=link.token, _external=True) }}">{{ url_for('shared_deck', token=link.token, _external=True) }}</a><span class="status-chip info">{{ link.permission }}</span><form method="post" action="{{ url_for('delete_deck_share_link') }}" data-ajax="page"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><input type="hidden" name="token" value="{{ link.token }}"><button class="btn-danger-surface" type="submit">Revoke</button></form></div>
                         {% else %}<p class="small-muted">No unlisted links yet.</p>{% endfor %}
                         <form method="post" action="{{ url_for('add_deck_collaborator') }}" class="toolbar-row mt-4" data-ajax="page">
+                            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                             <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}"><label class="form-label mb-0" for="collaboratorUsername">Co-author username</label><input class="form-control" id="collaboratorUsername" name="username" required><button class="btn-surface" type="submit">Add co-author</button>
                         </form>
                         {% for collaborator in collaborators %}
-                        <div class="answer-row"><span class="answer-row-text">{{ collaborator.user.username }}</span><form method="post" action="{{ url_for('remove_deck_collaborator') }}" data-ajax="page"><input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}"><input type="hidden" name="user_id" value="{{ collaborator.user_id }}"><button class="btn-danger-surface" type="submit">Remove</button></form></div>
+                        <div class="answer-row"><span class="answer-row-text">{{ collaborator.user.username }}</span><form method="post" action="{{ url_for('remove_deck_collaborator') }}" data-ajax="page"><input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}"><input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}"><input type="hidden" name="user_id" value="{{ collaborator.user_id }}"><button class="btn-danger-surface" type="submit">Remove</button></form></div>
                         {% else %}<p class="small-muted">No co-authors yet.</p>{% endfor %}
                     </div>
                 </details>
@@ -249,6 +255,7 @@
                 <summary class="editor-tool-summary"><span class="editor-tool-label">Add card</span></summary>
                 <div class="editor-tool-body">
                     <form method="post" action="{{ url_for('add_card') }}" class="section-stack track-unsaved-form" data-ajax="page">
+                        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                         <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                         <div><label class="form-label" for="question">Question</label><input class="form-control" type="text" id="question" name="question" required placeholder="e.g., What is the capital of France?"><div class="form-text">Text formatting: **bold**, *italic*, `code`, $inline math$, or $$display math$$. Common LaTeX such as \frac, \sqrt, superscripts, subscripts, and Greek symbols is supported.</div></div>
                         <div class="toolbar-row">
@@ -280,6 +287,7 @@
                                     <p class="mb-3">Delete this card and all of its answers?</p>
                                     <form method="post" action="{{ url_for('delete_card') }}" data-ajax="page">
                                         <input type="hidden" name="card_id" value="{{ card.card_id }}">
+                                        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                                         <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                         <button class="btn-danger-surface" type="submit">Yes, delete card</button>
                                     </form>
@@ -298,6 +306,7 @@
                                 <div class="delete-confirm-panel compact">
                                     <p class="mb-3">Remove this answer from the current question?</p>
                                     <form method="post" action="{{ url_for('delete_answer') }}" data-ajax="page">
+                                        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                                         <input type="hidden" name="answer_id" value="{{ answer.answer_id }}">
                                         <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                         <input type="hidden" name="context" value="edit">
@@ -313,6 +322,7 @@
                         {# Give keyboard and touch users the same ordering controls as dragging. #}
                         {% if selected_deck.sortable and selected_deck.card_count > 1 %}
                         <form class="toolbar-row card-move-form" method="post" action="{{ url_for('move_card') }}" data-ajax="page">
+                            <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                             <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                             <input type="hidden" name="card_id" value="{{ card.card_id }}">
                             {% for direction in ['up', 'down'] %}
@@ -324,6 +334,7 @@
                             <summary class="btn-primary-surface card-edit-summary">Edit</summary>
                             <div class="detail-panel">
                                 <form method="post" action="{{ url_for('edit_card') }}" class="section-stack track-unsaved-form" data-ajax="page">
+                                    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                                     <input type="hidden" name="card_id" value="{{ card.card_id }}">
                                     <input type="hidden" name="deck_id" value="{{ selected_deck.deck_id }}">
                                     <div><label class="form-label" for="question_{{ card.card_id }}">Question</label><input class="form-control" type="text" id="question_{{ card.card_id }}" name="question" value="{{ card.question }}" required></div>

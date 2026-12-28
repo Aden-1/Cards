@@ -83,6 +83,7 @@
     </form>
     {% include '_exam.html' %}
     <form method="post" action="{{ url_for('master_reset') }}" data-ajax="page" id="masterResetForm" class="mt-3">
+        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
         <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
         <input type="hidden" name="strategy" value="{{ selected_strategy }}">
         <button class="btn-danger-surface" type="submit">Reset Progress</button>

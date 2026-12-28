@@ -9,6 +9,7 @@
     <p class="small-muted">Rate each card in Mastery. Exam preparation puts unreviewed cards first, starting with weaker cards.</p>
     {% elif exam_plan %}<p>This exam date has passed.</p>{% endif %}
     <form class="mt-2" action="{{ url_for('save_exam') }}" method="post" data-ajax="page">
+        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
         <input type="hidden" name="deck_id" value="{{ selected_deck_id }}">
         <label class="form-label" for="examDate">Exam date (UTC)</label>
         <input type="date" id="examDate" class="form-control mb-2" name="exam_date" required min="{{ today }}" value="{{ exam_plan.exam_date if exam_plan else '' }}">
@@ -19,6 +20,7 @@
     </form>
     {% if mastery_snapshot.cards %}
     <form class="mt-3" action="{{ url_for('start_quiz') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
         <input type="hidden" name="quiz_source" value="deck:{{ selected_deck_id }}">
         <input type="hidden" name="question_count" value="{{ [50, mastery_snapshot.cards|length]|min }}">
         <label for="examTimer" class="form-label">Mock exam (up to 50 questions)</label>
