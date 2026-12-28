@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
+{% from "_preview.html" import preview_card with context %}
 
 {% block title %}Cards | Manage Decks{% endblock %}
 
@@ -34,19 +35,28 @@
         {% if decks %}
         <div class="deck-grid stagger">
             {% for deck in decks %}
-            <article class="deck-card {{ 'is-active' if selected_deck_id == deck.deck_id else '' }}">
-                <div class="panel-header">
-                    <h3 class="h5 mb-0 text-break">{{ deck.description }}</h3>
-                    <div class="card-rail">
-                        <span class="status-chip {{ 'warning' if deck.sortable else 'info' }}">{{ 'Ordered' if deck.sortable else 'Unordered' }}</span>
-                        <span class="status-chip {{ 'public' if deck.is_public else 'private' }}">{{ 'Public' if deck.is_public else 'Private' }}</span>
-                        {% if deck.is_featured %}<span class="status-chip success">Featured</span>{% endif %}
-                    </div>
-                </div>
-                {% if deck.tags %}<div class="card-rail">{% for tag in deck.tags.split(',') %}{% if tag.strip() %}<span class="tag-chip text-break">{{ tag.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}
-                <div class="score-chip">{{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }}</div>
+            {% set edit_path = url_for('edit', deck_id=deck.deck_id) ~ '#deck-editor' %}
+            {% set deck_badges = [('Ordered' if deck.sortable else 'Unordered', 'warning' if deck.sortable else 'info'), ('Public' if deck.is_public else 'Private', 'public' if deck.is_public else 'private')] %}
+            {% if deck.is_featured %}{% set _ = deck_badges.append(('Featured', 'success')) %}{% endif %}
+            {% call preview_card(
+                title=deck.description or 'Untitled',
+                path=edit_path,
+                tags=deck.tags,
+                rating_count=deck.rating_count|default(0),
+                average_rating=deck.average_rating|default(0.0),
+                size=deck.card_count|default(0),
+                size_singular='card',
+                size_plural='cards',
+                description=deck.detailed_description,
+                description_fallback='No description has been added for this deck.',
+                badges=deck_badges,
+                rating_label='Deck rating',
+                card_class='deck-card public-deck-preview-card' ~ (' is-active' if selected_deck_id == deck.deck_id else ''),
+                tags_linked=false
+            ) %}
+            <div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
                 <div class="deck-actions mt-auto">
-                    <a class="btn-primary-surface" href="{{ url_for('edit', deck_id=deck.deck_id) }}#deck-editor">Edit</a>
+                    <a class="btn-primary-surface" href="{{ edit_path }}">Edit</a>
                     <form method="post" action="{{ url_for('duplicate_deck') }}" data-ajax="page">
                         <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
                         <input type="hidden" name="deck_id" value="{{ deck.deck_id }}">
@@ -67,7 +77,8 @@
                         </div>
                     </details>
                 </div>
-            </article>
+            </div>
+            {% endcall %}
             {% endfor %}
         </div>
         {{ controls(deck_page, pagination_endpoint, pagination_args) }}
