@@ -2722,23 +2722,38 @@ def _search_ranking_cte(query_text, fts_query):
     ).cte('hits')
 
 
-def _deck_search_branch(query_text, user_id, order, tag, hits):
-    cards = db.select(func.count(Card.card_id)).where(
-        Card.deck_id == Deck.deck_id,
-    ).correlate(Deck).scalar_subquery()
-    ratings = db.select(func.count(DeckRating.user_id)).where(
-        DeckRating.deck_id == Deck.deck_id,
-    ).correlate(Deck).scalar_subquery()
-    average = db.select(func.avg(DeckRating.rating)).where(
-        DeckRating.deck_id == Deck.deck_id,
-    ).correlate(Deck).scalar_subquery()
-    saved = db.literal(False)
-    if user_id is not None:
-        saved = db.select(DeckFavorite.deck_id).where(
-            DeckFavorite.deck_id == Deck.deck_id,
-            DeckFavorite.user_id == user_id,
-        ).correlate(Deck).exists()
+def _search_size_aggregate(id_column, count_column):
+    return db.select(
+        id_column.label('item_id'),
+        func.count(count_column).label('sort_size'),
+    ).group_by(id_column).subquery()
 
+
+def _search_rating_aggregate(id_column, rating_column):
+    return db.select(
+        id_column.label('item_id'),
+        func.count(rating_column).label('sort_count'),
+        func.avg(rating_column).label('sort_average'),
+    ).group_by(id_column).subquery()
+
+
+def _search_collection_size_aggregate():
+    # Count only publicly visible decks that have an active owner.
+    return db.select(
+        CuratedCollectionDeck.collection_id.label('item_id'),
+        func.count(distinct(CuratedCollectionDeck.deck_id)).label('sort_size'),
+    ).select_from(CuratedCollectionDeck).join(
+        Deck, Deck.deck_id == CuratedCollectionDeck.deck_id,
+    ).join(
+        User, User.user_id == Deck.owned_by,
+    ).where(
+        Deck.is_public.is_(True),
+        Deck.is_suspended.is_(False),
+        User.is_active.is_(True),
+    ).group_by(CuratedCollectionDeck.collection_id).subquery()
+
+
+def _deck_search_branch(query_text, user_id, order, tag, hits, sort='relevance'):
     score = (hits.c.score if hits is not None
              else db.cast(db.literal(0.0), db.Float))
     columns = [
@@ -2746,16 +2761,6 @@ def _deck_search_branch(query_text, user_id, order, tag, hits):
         Deck.deck_id.label('item_id'),
         db.literal(0).label('kind_rank'),
         score.label('score'),
-        Deck.sortable.label('sortable'),
-        Deck.slug.label('slug'),
-        Deck.owned_by.label('owned_by'),
-        Deck.description.label('headline'),
-        Deck.detailed_description.label('summary'),
-        Deck.tags.label('tags'),
-        cards.label('size'),
-        ratings.label('rating_count'),
-        average.label('average_rating'),
-        saved.label('saved'),
     ]
     if hits is not None:
         query = db.select(*columns).select_from(hits).join(
@@ -2777,25 +2782,23 @@ def _deck_search_branch(query_text, user_id, order, tag, hits):
     tag_condition = _tag_match_condition(Deck.tags, tag)
     if tag_condition is not None:
         query = query.where(tag_condition)
+    if sort in ('size_desc', 'size_asc'):
+        sizes = _search_size_aggregate(Card.deck_id, Card.card_id)
+        query = query.outerjoin(
+            sizes, sizes.c.item_id == Deck.deck_id,
+        ).add_columns(func.coalesce(sizes.c.sort_size, 0).label('sort_size'))
+    elif sort in ('rating_desc', 'rating_asc'):
+        ratings = _search_rating_aggregate(DeckRating.deck_id, DeckRating.rating)
+        query = query.outerjoin(
+            ratings, ratings.c.item_id == Deck.deck_id,
+        ).add_columns(
+            func.coalesce(ratings.c.sort_count, 0).label('sort_count'),
+            ratings.c.sort_average.label('sort_average'),
+        )
     return query
 
 
-def _quiz_search_branch(query_text, order, tag, hits, user_id=None):
-    questions = db.select(func.count(QuizQuestion.question_id)).where(
-        QuizQuestion.quiz_id == Quiz.quiz_id,
-    ).correlate(Quiz).scalar_subquery()
-    ratings = db.select(func.count(QuizRating.user_id)).where(
-        QuizRating.quiz_id == Quiz.quiz_id,
-    ).correlate(Quiz).scalar_subquery()
-    average = db.select(func.avg(QuizRating.rating)).where(
-        QuizRating.quiz_id == Quiz.quiz_id,
-    ).correlate(Quiz).scalar_subquery()
-    saved = db.literal(False)
-    if user_id is not None:
-        saved = db.select(QuizFavorite.quiz_id).where(
-            QuizFavorite.quiz_id == Quiz.quiz_id,
-            QuizFavorite.user_id == user_id,
-        ).correlate(Quiz).exists()
+def _quiz_search_branch(query_text, order, tag, hits, user_id=None, sort='relevance'):
     score = (hits.c.score if hits is not None
              else db.cast(db.literal(0.0), db.Float))
     columns = [
@@ -2803,16 +2806,6 @@ def _quiz_search_branch(query_text, order, tag, hits, user_id=None):
         Quiz.quiz_id.label('item_id'),
         db.literal(1).label('kind_rank'),
         score.label('score'),
-        db.cast(db.null(), db.Boolean).label('sortable'),
-        Quiz.slug.label('slug'),
-        Quiz.owned_by.label('owned_by'),
-        Quiz.title.label('headline'),
-        Quiz.description.label('summary'),
-        Quiz.tags.label('tags'),
-        questions.label('size'),
-        ratings.label('rating_count'),
-        average.label('average_rating'),
-        saved.label('saved'),
     ]
     if hits is not None:
         query = db.select(*columns).select_from(hits).join(
@@ -2830,38 +2823,30 @@ def _quiz_search_branch(query_text, order, tag, hits, user_id=None):
     tag_condition = _tag_match_condition(Quiz.tags, tag)
     if tag_condition is not None:
         query = query.where(tag_condition)
+    if sort in ('size_desc', 'size_asc'):
+        sizes = _search_size_aggregate(QuizQuestion.quiz_id, QuizQuestion.question_id)
+        query = query.outerjoin(
+            sizes, sizes.c.item_id == Quiz.quiz_id,
+        ).add_columns(func.coalesce(sizes.c.sort_size, 0).label('sort_size'))
+    elif sort in ('rating_desc', 'rating_asc'):
+        ratings = _search_rating_aggregate(QuizRating.quiz_id, QuizRating.rating)
+        query = query.outerjoin(
+            ratings, ratings.c.item_id == Quiz.quiz_id,
+        ).add_columns(
+            func.coalesce(ratings.c.sort_count, 0).label('sort_count'),
+            ratings.c.sort_average.label('sort_average'),
+        )
     return query
 
 
-def _collection_search_branch(query_text, query_tokens, tag):
-    # Count only publicly visible decks that have an active owner.
-    deck_count = _visible_collection_decks().with_only_columns(
-        func.count(distinct(CuratedCollectionDeck.deck_id)),
-    ).scalar_subquery()
-    # Collections keep independent 1-5 star ratings; never average deck stars.
-    rating_count = db.select(func.count(CollectionRating.user_id)).where(
-        CollectionRating.collection_id == CuratedCollection.collection_id,
-    ).correlate(CuratedCollection).scalar_subquery()
-    average_rating = db.select(func.avg(CollectionRating.rating)).where(
-        CollectionRating.collection_id == CuratedCollection.collection_id,
-    ).correlate(CuratedCollection).scalar_subquery()
-
-    query = db.select(
+def _collection_search_branch(query_text, query_tokens, tag, sort='relevance'):
+    columns = [
         db.literal('collection').label('kind'),
         CuratedCollection.collection_id.label('item_id'),
         db.literal(2).label('kind_rank'),
         db.cast(db.literal(0.0), db.Float).label('score'),
-        db.cast(db.null(), db.Boolean).label('sortable'),
-        CuratedCollection.slug.label('slug'),
-        CuratedCollection.owned_by.label('owned_by'),
-        CuratedCollection.title.label('headline'),
-        CuratedCollection.description.label('summary'),
-        CuratedCollection.tags.label('tags'),
-        deck_count.label('size'),
-        rating_count.label('rating_count'),
-        average_rating.label('average_rating'),
-        db.literal(False).label('saved'),
-    ).select_from(CuratedCollection).join(
+    ]
+    query = db.select(*columns).select_from(CuratedCollection).join(
         User, User.user_id == CuratedCollection.owned_by,
     ).where(
         CuratedCollection.is_public.is_(True), User.is_active.is_(True),
@@ -2873,6 +2858,21 @@ def _collection_search_branch(query_text, query_tokens, tag):
     tag_condition = _tag_match_condition(CuratedCollection.tags, tag)
     if tag_condition is not None:
         query = query.where(tag_condition)
+    if sort in ('size_desc', 'size_asc'):
+        sizes = _search_collection_size_aggregate()
+        query = query.outerjoin(
+            sizes, sizes.c.item_id == CuratedCollection.collection_id,
+        ).add_columns(func.coalesce(sizes.c.sort_size, 0).label('sort_size'))
+    elif sort in ('rating_desc', 'rating_asc'):
+        ratings = _search_rating_aggregate(
+            CollectionRating.collection_id, CollectionRating.rating,
+        )
+        query = query.outerjoin(
+            ratings, ratings.c.item_id == CuratedCollection.collection_id,
+        ).add_columns(
+            func.coalesce(ratings.c.sort_count, 0).label('sort_count'),
+            ratings.c.sort_average.label('sort_average'),
+        )
     return query
 
 
@@ -2929,39 +2929,45 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
 
     branches = []
     if 'decks' in kinds:
-        branches.append(_deck_search_branch(query_text, user_id, order, tag, hits))
+        branches.append(
+            _deck_search_branch(query_text, user_id, order, tag, hits, sort)
+        )
     if 'quizzes' in kinds:
-        branches.append(_quiz_search_branch(query_text, order, tag, hits, user_id))
+        branches.append(
+            _quiz_search_branch(query_text, order, tag, hits, user_id, sort)
+        )
     if 'collections' in kinds:
-        branches.append(_collection_search_branch(query_text, query_tokens, tag))
+        branches.append(
+            _collection_search_branch(query_text, query_tokens, tag, sort)
+        )
 
     combined = branches[0].union_all(*branches[1:]) if len(branches) > 1 else branches[0]
     rows = combined.subquery('search_rows')
     if sort == 'rating_desc':
         ordering = (
-            case((rows.c.rating_count > 0, 0), else_=1).asc(),
-            rows.c.average_rating.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+            case((rows.c.sort_count > 0, 0), else_=1).asc(),
+            rows.c.sort_average.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
     elif sort == 'rating_asc':
         ordering = (
-            case((rows.c.rating_count > 0, 0), else_=1).asc(),
-            rows.c.average_rating.asc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+            case((rows.c.sort_count > 0, 0), else_=1).asc(),
+            rows.c.sort_average.asc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
     elif sort == 'size_desc':
         ordering = (
-            rows.c.size.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+            rows.c.sort_size.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
     elif sort == 'size_asc':
         ordering = (
-            rows.c.size.asc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
+            rows.c.sort_size.asc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
     else:
         # Preserve the original FTS score ordering and deck-before-quiz tiebreak.
         ordering = (
             rows.c.score.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
-    # One query ranks, totals, and slices each result type for its own page.
-    numbered = db.select(
+    # Rank and total only the narrow match rows before loading preview metadata.
+    ranked = db.select(
         rows,
         func.row_number().over(
             partition_by=rows.c.kind,
@@ -2978,21 +2984,179 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
         page = _bounded_search_page(section_pages.get(section, 1))
         offset = (page - 1) * limit
         page_conditions.append(and_(
-            numbered.c.kind == row_kind,
+            ranked.c.kind == row_kind,
             or_(
                 and_(
-                    numbered.c.section_row > offset,
-                    numbered.c.section_row <= offset + limit,
+                    ranked.c.section_row > offset,
+                    ranked.c.section_row <= offset + limit,
                 ),
                 # Keep the total available when an out-of-range page has no rows.
-                numbered.c.section_row == 1,
+                ranked.c.section_row == 1,
             ),
         ))
     if not page_conditions:
         return None
-    return db.select(numbered).where(or_(*page_conditions)).order_by(
-        numbered.c.kind_rank.asc(),
-        numbered.c.section_row.asc(),
+    selected = db.select(ranked).where(or_(*page_conditions)).subquery(
+        'search_selected',
+    )
+    return _search_result_statement(selected, user_id, kinds)
+
+
+def _search_result_statement(selected, user_id, kinds):
+    # Attach preview metadata only for the selected page rows, and only for
+    # the result kinds that were actually requested.
+    slug_columns = []
+    owner_columns = []
+    headline_columns = []
+    summary_columns = []
+    tags_columns = []
+    size_pairs = []
+    rating_count_pairs = []
+    average_rating_pairs = []
+
+    if 'decks' in kinds:
+        deck_cards = db.select(func.count(Card.card_id)).where(
+            Card.deck_id == Deck.deck_id,
+        ).correlate(Deck).scalar_subquery()
+        deck_rating_count = db.select(func.count(DeckRating.user_id)).where(
+            DeckRating.deck_id == Deck.deck_id,
+        ).correlate(Deck).scalar_subquery()
+        deck_average_rating = db.select(func.avg(DeckRating.rating)).where(
+            DeckRating.deck_id == Deck.deck_id,
+        ).correlate(Deck).scalar_subquery()
+        slug_columns.append(Deck.slug)
+        owner_columns.append(Deck.owned_by)
+        headline_columns.append(Deck.description)
+        summary_columns.append(Deck.detailed_description)
+        tags_columns.append(Deck.tags)
+        size_pairs.append((selected.c.kind == 'deck', deck_cards))
+        rating_count_pairs.append((selected.c.kind == 'deck', deck_rating_count))
+        average_rating_pairs.append((selected.c.kind == 'deck', deck_average_rating))
+
+    if 'quizzes' in kinds:
+        quiz_questions = db.select(func.count(QuizQuestion.question_id)).where(
+            QuizQuestion.quiz_id == Quiz.quiz_id,
+        ).correlate(Quiz).scalar_subquery()
+        quiz_rating_count = db.select(func.count(QuizRating.user_id)).where(
+            QuizRating.quiz_id == Quiz.quiz_id,
+        ).correlate(Quiz).scalar_subquery()
+        quiz_average_rating = db.select(func.avg(QuizRating.rating)).where(
+            QuizRating.quiz_id == Quiz.quiz_id,
+        ).correlate(Quiz).scalar_subquery()
+        slug_columns.append(Quiz.slug)
+        owner_columns.append(Quiz.owned_by)
+        headline_columns.append(Quiz.title)
+        summary_columns.append(Quiz.description)
+        tags_columns.append(Quiz.tags)
+        size_pairs.append((selected.c.kind == 'quiz', quiz_questions))
+        rating_count_pairs.append((selected.c.kind == 'quiz', quiz_rating_count))
+        average_rating_pairs.append((selected.c.kind == 'quiz', quiz_average_rating))
+
+    if 'collections' in kinds:
+        collection_decks = db.select(
+            func.count(distinct(CuratedCollectionDeck.deck_id)),
+        ).select_from(CuratedCollectionDeck).join(
+            Deck, Deck.deck_id == CuratedCollectionDeck.deck_id,
+        ).join(
+            User, User.user_id == Deck.owned_by,
+        ).where(
+            CuratedCollectionDeck.collection_id == CuratedCollection.collection_id,
+            Deck.is_public.is_(True), Deck.is_suspended.is_(False), User.is_active.is_(True),
+        ).correlate(CuratedCollection).scalar_subquery()
+        collection_rating_count = db.select(func.count(CollectionRating.user_id)).where(
+            CollectionRating.collection_id == CuratedCollection.collection_id,
+        ).correlate(CuratedCollection).scalar_subquery()
+        collection_average_rating = db.select(func.avg(CollectionRating.rating)).where(
+            CollectionRating.collection_id == CuratedCollection.collection_id,
+        ).correlate(CuratedCollection).scalar_subquery()
+        slug_columns.append(CuratedCollection.slug)
+        owner_columns.append(CuratedCollection.owned_by)
+        headline_columns.append(CuratedCollection.title)
+        summary_columns.append(CuratedCollection.description)
+        tags_columns.append(CuratedCollection.tags)
+        size_pairs.append((selected.c.kind == 'collection', collection_decks))
+        rating_count_pairs.append(
+            (selected.c.kind == 'collection', collection_rating_count),
+        )
+        average_rating_pairs.append(
+            (selected.c.kind == 'collection', collection_average_rating),
+        )
+
+    def combined(columns, label):
+        if len(columns) == 1:
+            return columns[0].label(label)
+        return func.coalesce(*columns).label(label)
+
+    def kind_value(pairs):
+        if len(pairs) == 1:
+            return pairs[0][1]
+        return case(*pairs)
+
+    if user_id is not None:
+        saved_conditions = []
+        if 'decks' in kinds:
+            deck_saved = db.select(DeckFavorite.deck_id).where(
+                DeckFavorite.deck_id == Deck.deck_id,
+                DeckFavorite.user_id == user_id,
+            ).correlate(Deck).exists()
+            saved_conditions.append(and_(selected.c.kind == 'deck', deck_saved))
+        if 'quizzes' in kinds:
+            quiz_saved = db.select(QuizFavorite.quiz_id).where(
+                QuizFavorite.quiz_id == Quiz.quiz_id,
+                QuizFavorite.user_id == user_id,
+            ).correlate(Quiz).exists()
+            saved_conditions.append(and_(selected.c.kind == 'quiz', quiz_saved))
+        if not saved_conditions:
+            saved = db.literal(False).label('saved')
+        elif len(saved_conditions) == 1:
+            saved = saved_conditions[0].label('saved')
+        else:
+            saved = or_(*saved_conditions).label('saved')
+    else:
+        saved = db.literal(False).label('saved')
+
+    sortable = (
+        Deck.sortable if 'decks' in kinds else db.cast(db.null(), db.Boolean)
+    ).label('sortable')
+    query = db.select(
+        selected.c.kind,
+        selected.c.item_id,
+        selected.c.kind_rank,
+        selected.c.score,
+        selected.c.section_row,
+        selected.c.section_total,
+        combined(slug_columns, 'slug'),
+        combined(owner_columns, 'owned_by'),
+        combined(headline_columns, 'headline'),
+        combined(summary_columns, 'summary'),
+        combined(tags_columns, 'tags'),
+        sortable,
+        kind_value(size_pairs).label('size'),
+        kind_value(rating_count_pairs).label('rating_count'),
+        kind_value(average_rating_pairs).label('average_rating'),
+        saved,
+    ).select_from(selected)
+    if 'decks' in kinds:
+        query = query.outerjoin(
+            Deck,
+            and_(selected.c.kind == 'deck', Deck.deck_id == selected.c.item_id),
+        )
+    if 'quizzes' in kinds:
+        query = query.outerjoin(
+            Quiz,
+            and_(selected.c.kind == 'quiz', Quiz.quiz_id == selected.c.item_id),
+        )
+    if 'collections' in kinds:
+        query = query.outerjoin(
+            CuratedCollection,
+            and_(
+                selected.c.kind == 'collection',
+                CuratedCollection.collection_id == selected.c.item_id,
+            ),
+        )
+    return query.order_by(
+        selected.c.kind_rank.asc(),
+        selected.c.section_row.asc(),
     )
 
 
