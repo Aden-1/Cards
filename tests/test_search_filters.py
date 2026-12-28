@@ -129,6 +129,7 @@ class SearchFilterTests(CardsTestCase):
                 self.assertEqual(ids, expected_ids[(page - 1) * 2:page * 2])
                 self.assertEqual(result['pagination']['page'], page)
                 self.assertEqual(result['pagination']['per_page'], 2)
+                self.assertEqual(result['pagination']['total'], 6)
                 self.assertEqual(result['pagination']['has_prev'], page > 1)
                 self.assertEqual(result['pagination']['has_next'], page < 3)
                 self.assertEqual(
@@ -209,6 +210,7 @@ class SearchFilterTests(CardsTestCase):
 
             result = search_public_content('visibleterm')
 
+            self.assertEqual(result['totals'], {'decks': 3, 'quizzes': 1, 'collections': 1})
             self.assertEqual(
                 {item['deck_id'] for item in result['decks']},
                 {rated_five.deck_id, rated_three.deck_id, unrated.deck_id},

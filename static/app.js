@@ -559,9 +559,8 @@
 
   function searchFilterSignature(url) {
     const params = [...new URL(url, location.href).searchParams.entries()]
-      .filter(([key, value]) => (
-        !['page', 'deck_page', 'quiz_page', 'collection_page'].includes(key)
-        && !(key === 'page_size' && value === '10')
+      .filter(([key]) => (
+        !['page', 'page_size', 'deck_page', 'quiz_page', 'collection_page'].includes(key)
       ))
       .sort(([keyA, valueA], [keyB, valueB]) => (
         keyA === keyB ? valueA.localeCompare(valueB) : keyA.localeCompare(keyB)

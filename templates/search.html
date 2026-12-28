@@ -34,7 +34,6 @@
 <form class="search-bar fade-in mb-4" action="{{ url_for('search') }}" method="get" role="search" aria-label="Search the public library" data-ajax="page">
     <input id="publicSearchInput" aria-label="Search the public library" class="form-control form-control-lg" data-random-placeholder="search" type="search" name="q" value="{{ query }}" placeholder="Search the public library" enterkeyhint="search" autocomplete="off">
     <button class="btn-primary-surface" type="submit">Search</button>
-    {% if request.args.get('page_size') %}<input type="hidden" name="page_size" value="{{ request.args.get('page_size') }}">{% endif %}
     {# Compact controls stay on the results page and keep their values. #}
     <div class="search-filters" role="group" aria-label="Filter search results">
         <label class="search-filter" for="searchKind">
@@ -96,7 +95,7 @@
     {% if selected_kind in ['all', 'decks'] %}
     <article class="surface p-4 fade-in search-result-section" id="searchDecks" data-search-section="decks" data-search-page="{{ deck_pagination.page }}" aria-labelledby="searchDecksHeading">
         <div class="panel-header mb-3">
-            <div><h2 class="h3 mb-1" id="searchDecksHeading" tabindex="-1">Decks</h2><p class="muted-copy mb-0">{{ decks|length }} result{{ '' if decks|length == 1 else 's' }}</p></div>
+            <div><h2 class="h3 mb-1" id="searchDecksHeading" tabindex="-1">Decks</h2><p class="muted-copy mb-0">{{ deck_total }} deck{{ '' if deck_total == 1 else 's' }} found</p></div>
         </div>
         {% if decks %}
         <div class="public-grid stagger">
@@ -104,6 +103,8 @@
             {{ public_deck_preview(deck, deck) }}
             {% endfor %}
         </div>
+        {% elif deck_total %}
+        <div class="empty-card">No more public decks on this page.</div>
         {% else %}
         <div class="empty-card">No public decks matched <strong>{{ search_text }}</strong>.</div>
         {% endif %}
@@ -113,7 +114,7 @@
     {% if selected_kind in ['all', 'quizzes'] %}
     <article class="surface p-4 fade-in search-result-section" id="searchQuizzes" data-search-section="quizzes" data-search-page="{{ quiz_pagination.page }}" aria-labelledby="searchQuizzesHeading">
         <div class="panel-header mb-3">
-            <div><h2 class="h3 mb-1" id="searchQuizzesHeading" tabindex="-1">Quizzes</h2><p class="muted-copy mb-0">{{ quizzes|length }} result{{ '' if quizzes|length == 1 else 's' }}</p></div>
+            <div><h2 class="h3 mb-1" id="searchQuizzesHeading" tabindex="-1">Quizzes</h2><p class="muted-copy mb-0">{{ quiz_total }} quiz{{ '' if quiz_total == 1 else 'zes' }} found</p></div>
         </div>
         {% if quizzes %}
         <div class="public-grid stagger">
@@ -145,6 +146,8 @@
             {% endcall %}
             {% endfor %}
         </div>
+        {% elif quiz_total %}
+        <div class="empty-card">No more public quizzes on this page.</div>
         {% else %}
         <div class="empty-card">No public quizzes matched <strong>{{ search_text }}</strong>.</div>
         {% endif %}
@@ -154,7 +157,7 @@
     {% if selected_kind in ['all', 'collections'] %}
     <article class="surface p-4 fade-in search-result-section" id="searchCollections" data-search-section="collections" data-search-page="{{ collection_pagination.page }}" aria-labelledby="searchCollectionsHeading">
         <div class="panel-header mb-3">
-            <div><h2 class="h3 mb-1" id="searchCollectionsHeading" tabindex="-1">Collections</h2><p class="muted-copy mb-0">{{ collections|length }} result{{ '' if collections|length == 1 else 's' }}</p></div>
+            <div><h2 class="h3 mb-1" id="searchCollectionsHeading" tabindex="-1">Collections</h2><p class="muted-copy mb-0">{{ collection_total }} collection{{ '' if collection_total == 1 else 's' }} found</p></div>
         </div>
         {% if collections %}
         <div class="public-grid stagger">
@@ -180,6 +183,8 @@
             {% endcall %}
             {% endfor %}
         </div>
+        {% elif collection_total %}
+        <div class="empty-card">No more public collections on this page.</div>
         {% else %}
         <div class="empty-card">No public collections matched <strong>{{ search_text }}</strong>.</div>
         {% endif %}

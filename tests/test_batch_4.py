@@ -378,9 +378,14 @@ class VisualPaginationTests(CardsTestCase):
         search = self.client.get('/search?q=Batch4+SearchDeck')
         self.assertEqual(search.status_code, 200)
         html = search.get_data(as_text=True)
-        # Each matching kind shows its own first ten previews.
-        self.assertEqual(html.count('public-deck-preview-card'), 30)
+        # Each matching kind shows its own first nine previews on the search page.
+        self.assertEqual(html.count('public-deck-preview-card'), 27)
+        self.assertIn('12 decks found', html)
+        self.assertIn('12 quizzes found', html)
+        self.assertIn('12 collections found', html)
         self.assert_bottom_arrows(html, 'Deck result pages')
+        self.assert_bottom_arrows(html, 'Quiz result pages')
+        self.assert_bottom_arrows(html, 'Collection result pages')
         next_search = re.search(r'<a[^>]*rel="next"[^>]*>', html, re.S).group(0)
         self.assertIn('deck_page=2', next_search)
         self.assertIn('q=Batch4', next_search)

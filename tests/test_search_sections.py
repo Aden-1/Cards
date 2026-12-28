@@ -86,7 +86,7 @@ class SearchSectionPaginationTests(CardsTestCase):
         self.assertIsNotNone(link)
         return unescape(re.search(r'href="([^"]+)"', link.group(0)).group(1))
 
-    def test_first_page_shows_ten_of_each_kind_and_only_needed_pagers(self):
+    def test_first_page_shows_nine_of_each_kind_and_only_needed_pagers(self):
         self._seed(decks=20, quizzes=10, collections=5)
 
         response = self.client.get('/search?q=mixedtoken')
@@ -95,11 +95,14 @@ class SearchSectionPaginationTests(CardsTestCase):
         decks = self._section(html, 'decks')
         quizzes = self._section(html, 'quizzes')
         collections = self._section(html, 'collections')
-        self.assertEqual(decks.count('public-deck-preview-card'), 10)
-        self.assertEqual(quizzes.count('public-deck-preview-card'), 10)
+        self.assertEqual(decks.count('public-deck-preview-card'), 9)
+        self.assertEqual(quizzes.count('public-deck-preview-card'), 9)
         self.assertEqual(collections.count('public-deck-preview-card'), 5)
+        self.assertIn('20 decks found', decks)
+        self.assertIn('10 quizzes found', quizzes)
+        self.assertIn('5 collections found', collections)
         self.assertIn('Deck result pages', decks)
-        self.assertNotIn('Quiz result pages', quizzes)
+        self.assertIn('Quiz result pages', quizzes)
         self.assertNotIn('Collection result pages', collections)
         self.assertNotIn('Search result pages', html)
 
@@ -116,15 +119,16 @@ class SearchSectionPaginationTests(CardsTestCase):
         decks_two = self._section(html_two, 'decks')
         quizzes_two = self._section(html_two, 'quizzes')
         collections_two = self._section(html_two, 'collections')
-        self.assertEqual(decks_two.count('public-deck-preview-card'), 10)
-        self.assertEqual(quizzes_two.count('public-deck-preview-card'), 10)
+        self.assertEqual(decks_two.count('public-deck-preview-card'), 9)
+        self.assertEqual(quizzes_two.count('public-deck-preview-card'), 9)
         self.assertEqual(collections_two.count('public-deck-preview-card'), 5)
         self.assertRegex(decks_two, r'data-search-page="2"')
         deck_prev = parse_qs(urlsplit(self._prev_href(decks_two)).query)
         self.assertEqual(deck_prev['deck_page'], ['1'])
         self.assertEqual(deck_prev['quiz_page'], ['1'])
-        self.assertNotIn('rel="next"', decks_two)
-        self.assertNotIn('Quiz result pages', quizzes_two)
+        deck_next = parse_qs(urlsplit(self._next_href(decks_two)).query)
+        self.assertEqual(deck_next['deck_page'], ['3'])
+        self.assertIn('Quiz result pages', quizzes_two)
         self.assertNotIn('Collection result pages', collections_two)
 
     def test_section_pager_preserves_filters_sort_and_other_section_pages(self):
@@ -145,9 +149,12 @@ class SearchSectionPaginationTests(CardsTestCase):
         decks = self._section(html, 'decks')
         quizzes = self._section(html, 'quizzes')
         collections = self._section(html, 'collections')
-        self.assertEqual(decks.count('public-deck-preview-card'), 2)
-        self.assertEqual(quizzes.count('public-deck-preview-card'), 10)
+        self.assertEqual(decks.count('public-deck-preview-card'), 3)
+        self.assertEqual(quizzes.count('public-deck-preview-card'), 9)
         self.assertEqual(collections.count('public-deck-preview-card'), 3)
+        self.assertIn('12 decks found', decks)
+        self.assertIn('11 quizzes found', quizzes)
+        self.assertIn('3 collections found', collections)
 
         quiz_next = parse_qs(urlsplit(self._next_href(quizzes)).query)
         self.assertEqual(quiz_next['q'], ['mixedtoken'])
@@ -166,10 +173,10 @@ class SearchSectionPaginationTests(CardsTestCase):
         self.assertEqual(quiz_page_two.status_code, 200)
         html_two = quiz_page_two.get_data(as_text=True)
         self.assertEqual(
-            self._section(html_two, 'decks').count('public-deck-preview-card'), 2,
+            self._section(html_two, 'decks').count('public-deck-preview-card'), 3,
         )
         self.assertEqual(
-            self._section(html_two, 'quizzes').count('public-deck-preview-card'), 1,
+            self._section(html_two, 'quizzes').count('public-deck-preview-card'), 2,
         )
         self.assertEqual(
             self._section(html_two, 'collections').count('public-deck-preview-card'), 3,
@@ -202,11 +209,11 @@ class SearchSectionPaginationTests(CardsTestCase):
         after_quiz_html = after_quiz.get_data(as_text=True)
         self.assertEqual(
             self._section(after_quiz_html, 'decks').count('public-deck-preview-card'),
-            2,
+            3,
         )
         self.assertEqual(
             self._section(after_quiz_html, 'quizzes').count('public-deck-preview-card'),
-            1,
+            2,
         )
         self.assertEqual(
             self._section(after_quiz_html, 'collections').count('public-deck-preview-card'),
@@ -240,12 +247,16 @@ class SearchSectionPaginationTests(CardsTestCase):
                 event.remove(db.engine, 'before_cursor_execute', record)
 
         self.assertEqual(len(statements), 1, statements)
-        self.assertEqual(len(result['decks']), 10)
-        self.assertEqual(len(result['quizzes']), 10)
+        self.assertIn('COUNT(*) OVER', statements[0].upper())
+        self.assertIn('ROW_NUMBER() OVER', statements[0].upper())
+        self.assertEqual(len(result['decks']), 9)
+        self.assertEqual(len(result['quizzes']), 9)
         self.assertEqual(len(result['collections']), 5)
+        self.assertEqual(result['totals'], {'decks': 20, 'quizzes': 12, 'collections': 5})
         self.assertEqual(result['section_pagination']['decks']['page'], 2)
+        self.assertEqual(result['section_pagination']['decks']['total'], 20)
         self.assertTrue(result['section_pagination']['decks']['has_prev'])
-        self.assertFalse(result['section_pagination']['decks']['has_next'])
+        self.assertTrue(result['section_pagination']['decks']['has_next'])
         self.assertEqual(result['section_pagination']['quizzes']['page'], 1)
         self.assertTrue(result['section_pagination']['quizzes']['has_next'])
         self.assertFalse(result['section_pagination']['collections']['has_next'])
@@ -259,13 +270,68 @@ class SearchSectionPaginationTests(CardsTestCase):
             result = search_public_content(
                 'mixedtoken', deck_page=2, quiz_page=2, collection_page=1,
             )
-        self.assertEqual(len(result['decks']), 2)
-        self.assertEqual(len(result['quizzes']), 1)
+        self.assertEqual(len(result['decks']), 3)
+        self.assertEqual(len(result['quizzes']), 2)
         self.assertEqual(len(result['collections']), 3)
+        self.assertEqual(result['totals'], {'decks': 12, 'quizzes': 11, 'collections': 3})
         self.assertEqual(result['section_pagination']['decks']['page'], 2)
+        self.assertEqual(result['section_pagination']['decks']['total'], 12)
         self.assertTrue(result['section_pagination']['decks']['has_prev'])
         self.assertTrue(result['section_pagination']['quizzes']['has_prev'])
         self.assertFalse(result['section_pagination']['collections']['has_next'])
+
+    def test_totals_use_full_visible_counts_with_singular_and_zero_wording(self):
+        uid = self.user_session('totals-owner')
+        with self.app.app_context():
+            owner = db.session.get(User, uid)
+            self._seed(decks=1, quizzes=1, collections=1, owner=owner)
+            inactive = User(
+                username='totals-inactive', password_hash='not-used', is_active=False,
+            )
+            db.session.add(inactive)
+            db.session.flush()
+            db.session.add_all([
+                Deck(owned_by=uid, description='Mixedtoken private deck', is_public=False),
+                Deck(owned_by=uid, description='Mixedtoken suspended deck', is_public=True, is_suspended=True),
+                Deck(owned_by=inactive.user_id, description='Mixedtoken inactive deck', is_public=True),
+                Quiz(owned_by=uid, title='Mixedtoken private quiz', is_public=False),
+                Quiz(owned_by=inactive.user_id, title='Mixedtoken inactive quiz', is_public=True),
+                CuratedCollection(
+                    owned_by=uid, title='Mixedtoken private collection', is_public=False,
+                ),
+                CuratedCollection(
+                    owned_by=inactive.user_id, title='Mixedtoken inactive collection',
+                    is_public=True,
+                ),
+            ])
+            db.session.commit()
+
+        page = self.client.get('/search?q=mixedtoken').get_data(as_text=True)
+        self.assertIn('1 deck found', self._section(page, 'decks'))
+        self.assertIn('1 quiz found', self._section(page, 'quizzes'))
+        self.assertIn('1 collection found', self._section(page, 'collections'))
+        empty = self.client.get('/search?q=nomatchtoken').get_data(as_text=True)
+        self.assertIn('0 decks found', self._section(empty, 'decks'))
+        self.assertIn('0 quizzes found', self._section(empty, 'quizzes'))
+        self.assertIn('0 collections found', self._section(empty, 'collections'))
+
+    def test_out_of_range_section_page_keeps_total_and_links_to_last_page(self):
+        self._seed(decks=20, quizzes=12, collections=5)
+        response = self.client.get('/search?q=mixedtoken&deck_page=99')
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        decks = self._section(html, 'decks')
+        self.assertIn('20 decks found', decks)
+        self.assertIn('No more public decks on this page.', decks)
+        self.assertEqual(decks.count('public-deck-preview-card'), 0)
+        prev = parse_qs(urlsplit(self._prev_href(decks)).query)
+        self.assertEqual(prev['deck_page'], ['3'])
+        self.assertEqual(
+            self._section(html, 'quizzes').count('public-deck-preview-card'), 9,
+        )
+        self.assertEqual(
+            self._section(html, 'collections').count('public-deck-preview-card'), 5,
+        )
 
     def test_section_markers_and_ajax_support_are_present(self):
         self._seed(decks=12, quizzes=11, collections=3)
@@ -282,12 +348,31 @@ class SearchSectionPaginationTests(CardsTestCase):
             'updateSearchSection',
             'data-search-section',
             'current.replaceWith(nextSection)',
+            'syncSearchSectionPagers',
             'history[historyMode]',
             'window.scrollTo',
             'heading.focus',
             'popstate',
+            'searchFilterSignature(previous) === searchFilterSignature(location.href)',
         ):
             self.assertIn(marker, script)
+        # History matching must ignore the route-ignored page_size query value.
+        self.assertIn(
+            "!['page', 'page_size', 'deck_page', 'quiz_page', 'collection_page'].includes(key)",
+            script,
+        )
+        # The search service defaults to nine per section while explicit limits remain valid.
+        with self.app.app_context():
+            default_search = search_public_content('mixedtoken')
+            wider_search = search_public_content('mixedtoken', limit=11)
+        self.assertEqual(
+            (len(default_search['decks']), len(default_search['quizzes'])),
+            (9, 9),
+        )
+        self.assertEqual(
+            (len(wider_search['decks']), len(wider_search['quizzes'])),
+            (11, 11),
+        )
         css = (ROOT / 'static' / 'search.css').read_text(encoding='utf-8')
         self.assertIn('.search-page .search-result-section', css)
         self.assertIn('scroll-margin-top: 6rem;', css)

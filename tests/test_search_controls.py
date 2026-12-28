@@ -10,7 +10,7 @@ from tests.support import CardsTestCase
 
 def search_results(**overrides):
     pagination = overrides.pop('pagination', {
-        'page': 1, 'per_page': 10, 'has_prev': False, 'has_next': False,
+        'page': 1, 'per_page': 9, 'has_prev': False, 'has_next': False,
         'prev_page': None, 'next_page': None,
     })
     results = {
@@ -92,7 +92,7 @@ class SearchControlsTests(CardsTestCase):
             response = self.client.get('/search?kind=quizzes&sort=rating_desc')
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            '', limit=10, user_id=None,
+            '', limit=9, user_id=None,
             kind='quizzes', order='all', sort='rating_desc', tag='',
             deck_page=1, quiz_page=1, collection_page=1,
         )
@@ -117,7 +117,7 @@ class SearchControlsTests(CardsTestCase):
             )
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            '', limit=10, user_id=None,
+            '', limit=9, user_id=None,
             kind='decks', order='unordered', sort='rating_desc', tag='',
             deck_page=1, quiz_page=1, collection_page=1,
         )
@@ -145,12 +145,23 @@ class SearchControlsTests(CardsTestCase):
             '<option value="ordered" selected>', collections_page,
         )
 
-    def test_filter_form_preserves_page_size(self):
-        with patch('services.search_public_content', return_value=search_results()):
+    def test_legacy_page_size_does_not_override_nine_per_section(self):
+        mocked = search_results(pagination={
+            'page': 1, 'per_page': 9, 'has_prev': False, 'has_next': True,
+            'prev_page': None, 'next_page': 2,
+        })
+        with patch('services.search_public_content', return_value=mocked) as search:
             response = self.client.get('/search?q=plant&page_size=25')
         self.assertEqual(response.status_code, 200)
+        search.assert_called_once_with(
+            'plant', limit=9, user_id=None,
+            kind='all', order='all', sort='relevance', tag='',
+            deck_page=1, quiz_page=1, collection_page=1,
+        )
         page = response.get_data(as_text=True)
-        self.assertIn('<input type="hidden" name="page_size" value="25">', page)
+        self.assertNotIn('<input type="hidden" name="page_size"', page)
+        self.assertNotIn('page_size=25', page)
+        self.assertIn('page_size=9', page)
 
     def test_tag_alone_without_q_starts_search_and_forwards_filters(self):
         mocked = search_results()
@@ -158,7 +169,7 @@ class SearchControlsTests(CardsTestCase):
             response = self.client.get('/search?tag=%20Science%20')
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            '', limit=10, user_id=None,
+            '', limit=9, user_id=None,
             kind='all', order='all', sort='relevance', tag='Science',
             deck_page=1, quiz_page=1, collection_page=1,
         )
@@ -194,14 +205,14 @@ class SearchControlsTests(CardsTestCase):
             followed = self.client.get(response.headers['Location'])
         self.assertEqual(followed.status_code, 200)
         search.assert_called_once_with(
-            'plant', limit=25, user_id=None,
+            'plant', limit=9, user_id=None,
             kind='decks', order='ordered', sort='rating_desc', tag='',
             deck_page=2, quiz_page=2, collection_page=2,
         )
 
     def test_pagination_urls_preserve_query_and_filter_params(self):
         mocked = search_results(pagination={
-            'page': 2, 'per_page': 10, 'has_prev': True, 'has_next': True,
+            'page': 2, 'per_page': 9, 'has_prev': True, 'has_next': True,
             'prev_page': 1, 'next_page': 3,
         })
         with patch('services.search_public_content', return_value=mocked) as search:
@@ -211,7 +222,7 @@ class SearchControlsTests(CardsTestCase):
             )
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            'plant', limit=10, user_id=None,
+            'plant', limit=9, user_id=None,
             kind='decks', order='ordered', sort='rating_desc', tag='Science',
             deck_page=2, quiz_page=2, collection_page=2,
         )

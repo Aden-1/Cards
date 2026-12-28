@@ -611,6 +611,7 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertTrue(second_page["pagination"]["has_prev"])
             self.assertFalse(second_page["pagination"]["has_next"])
             self.assertEqual(first_page["section_pagination"]["decks"]["per_page"], 50)
+            self.assertEqual(first_page["section_pagination"]["decks"]["total"], 60)
             self.assertEqual(second_page["section_pagination"]["decks"]["page"], 2)
             self.assertEqual(
                 [deck["description"] for deck in first_page["decks"][:2]],
@@ -644,6 +645,8 @@ class AccessPerformanceTests(ProductionTestCase):
             finally:
                 event.remove(db.engine, 'before_cursor_execute', record)
             self.assertEqual(len(statements), 1, statements)
+            self.assertIn('COUNT(*) OVER', statements[0].upper())
+            self.assertEqual(results['totals'], {'decks': 1, 'quizzes': 1, 'collections': 0})
             self.assertEqual([q['title'] for q in results['quizzes']], ['Orchid quiz'])
             self.assertEqual(len(results['decks']), 1)
             preview = results['decks'][0]

@@ -3807,7 +3807,8 @@ def search_route():
     # Reuse the homepage's public tag rankings only before a search.
     topics = [] if has_search else get_homepage_public_data()['featured_tags']
     user_id = _current_user_id()
-    limit = _requested_page_size()
+    # Search sections always show at most nine cards; legacy page_size URLs are ignored.
+    limit = 9
     legacy_page = _requested_search_page('page')
     deck_page_number = _requested_search_page('deck_page', legacy_page)
     quiz_page_number = _requested_search_page('quiz_page', legacy_page)
@@ -3827,8 +3828,8 @@ def search_route():
         )
     else:
         empty_page = {
-            'page': 1, 'per_page': limit, 'has_prev': False, 'has_next': False,
-            'prev_page': None, 'next_page': None,
+            'page': 1, 'per_page': limit, 'total': 0, 'has_prev': False,
+            'has_next': False, 'prev_page': None, 'next_page': None,
         }
         results = {
             'decks': [],
@@ -3842,15 +3843,26 @@ def search_route():
                 section: dict(empty_page)
                 for section in ('decks', 'quizzes', 'collections')
             },
+            'totals': {
+                section: 0 for section in ('decks', 'quizzes', 'collections')
+            },
         }
     # Keep independent page keys when a section pager changes only its own page.
     fallback_pagination = results.get('pagination') or {
-        'page': 1, 'per_page': limit, 'has_prev': False, 'has_next': False,
-        'prev_page': None, 'next_page': None,
+        'page': 1, 'per_page': limit, 'total': 0, 'has_prev': False,
+        'has_next': False, 'prev_page': None, 'next_page': None,
     }
     section_pagination = results.get('section_pagination') or {}
     for section in ('decks', 'quizzes', 'collections'):
         section_pagination.setdefault(section, dict(fallback_pagination))
+    section_totals = results.get('totals') or {}
+    for section in ('decks', 'quizzes', 'collections'):
+        if section not in section_totals:
+            section_totals[section] = int(
+                section_pagination[section].get(
+                    'total', len(results.get(section) or []),
+                ) or 0
+            )
     section_pages = {
         section: int(section_pagination[section].get('page') or 1)
         for section in ('decks', 'quizzes', 'collections')
@@ -3899,6 +3911,9 @@ def search_route():
         deck_pagination=section_pagination['decks'],
         quiz_pagination=section_pagination['quizzes'],
         collection_pagination=section_pagination['collections'],
+        deck_total=section_totals['decks'],
+        quiz_total=section_totals['quizzes'],
+        collection_total=section_totals['collections'],
         deck_pager_args=deck_pager_args,
         quiz_pager_args=quiz_pager_args,
         collection_pager_args=collection_pager_args,

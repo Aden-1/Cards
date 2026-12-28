@@ -66,6 +66,7 @@ from ..search_index import install_search_schema
 # current_app only for configuration and logging, so multiple factories can
 # coexist in one process without sharing mutable application state.
 DEFAULT_PAGE_SIZE = 10
+SEARCH_SECTION_PAGE_SIZE = 9
 MAX_PAGE_SIZE = 50
 MAX_SEARCH_PAGE = 100000
 DUE_REVIEW_DECK_PAGE_SIZE = 20
@@ -2894,7 +2895,7 @@ def _search_section_pages(page=1, deck_page=None, quiz_page=None, collection_pag
     }
 
 
-def _slice_search_rows(rows, limit):
+def _slice_search_rows(rows, limit, section_pages):
     grouped = {'decks': [], 'quizzes': [], 'collections': []}
     for row in rows:
         if row.kind == 'deck':
@@ -2905,11 +2906,16 @@ def _slice_search_rows(rows, limit):
             grouped['collections'].append(row)
     page_rows = {}
     has_next = {}
+    totals = {}
     for section, values in grouped.items():
         values.sort(key=lambda row: getattr(row, 'section_row', 0))
-        has_next[section] = len(values) > limit
-        page_rows[section] = values[:limit]
-    return page_rows, has_next
+        totals[section] = int(values[0].section_total or 0) if values else 0
+        offset = (section_pages[section] - 1) * limit
+        page_rows[section] = [
+            row for row in values if row.section_row > offset
+        ][:limit]
+        has_next[section] = bool(totals[section] > offset + limit)
+    return page_rows, has_next, totals
 
 
 def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
@@ -2954,13 +2960,14 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
         ordering = (
             rows.c.score.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
-    # One query ranks and slices each result type independently for its own page.
+    # One query ranks, totals, and slices each result type for its own page.
     numbered = db.select(
         rows,
         func.row_number().over(
             partition_by=rows.c.kind,
             order_by=ordering,
         ).label('section_row'),
+        func.count().over(partition_by=rows.c.kind).label('section_total'),
     ).subquery('search_numbered')
     page_conditions = []
     for section, row_kind in (
@@ -2972,8 +2979,14 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
         offset = (page - 1) * limit
         page_conditions.append(and_(
             numbered.c.kind == row_kind,
-            numbered.c.section_row > offset,
-            numbered.c.section_row <= offset + limit + 1,
+            or_(
+                and_(
+                    numbered.c.section_row > offset,
+                    numbered.c.section_row <= offset + limit,
+                ),
+                # Keep the total available when an out-of-range page has no rows.
+                numbered.c.section_row == 1,
+            ),
         ))
     if not page_conditions:
         return None
@@ -2983,7 +2996,7 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
     )
 
 
-def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=0,
+def _fallback_search_public_content(query_text, limit=SEARCH_SECTION_PAGE_SIZE, offset=0,
                                     *, kind='all', order='all', sort='relevance', tag='',
                                     user_id=None, _rows_only=False, section_pages=None):
     kind, order, sort, tag = _normalize_search_filters(kind, order, sort, tag)
@@ -3003,7 +3016,7 @@ def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=
     rows = public_rows(statement) if statement is not None else []
     if _rows_only:
         return rows
-    page_rows, section_has_next = _slice_search_rows(rows, limit)
+    page_rows, section_has_next, _ = _slice_search_rows(rows, limit, section_pages)
 
     # Keep the legacy direct-call contract for existing internal callers.
     decks, quizzes = [], []
@@ -3207,7 +3220,9 @@ def _enrich_public_deck_community_state(deck_results, user_id=None):
 
 def _empty_search_result(limit, section_pages, query_tokens=None):
     section_pagination = {
-        section: _search_pagination(section_pages[section], limit, False)
+        section: _search_pagination(
+            section_pages[section], limit, False, total=0,
+        )
         for section in ('decks', 'quizzes', 'collections')
     }
     return {
@@ -3217,10 +3232,13 @@ def _empty_search_result(limit, section_pages, query_tokens=None):
         'expanded_tokens': [],
         'pagination': section_pagination['decks'],
         'section_pagination': section_pagination,
+        'totals': {
+            section: 0 for section in ('decks', 'quizzes', 'collections')
+        },
     }
 
 
-def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=None,
+def search_public_content(query_text, limit=SEARCH_SECTION_PAGE_SIZE, page=1, user_id=None,
                           *, kind='all', order='all', sort='relevance', tag='',
                           deck_page=None, quiz_page=None, collection_page=None):
     query_text = (query_text or '').strip()
@@ -3264,9 +3282,14 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
             section_pages=section_pages,
         )
 
-    page_rows, section_has_next = _slice_search_rows(rows, limit)
+    page_rows, section_has_next, totals = _slice_search_rows(
+        rows, limit, section_pages,
+    )
     section_pagination = {
-        section: _search_pagination(section_pages[section], limit, section_has_next[section])
+        section: _search_pagination(
+            section_pages[section], limit, section_has_next[section],
+            total=totals[section],
+        )
         for section in ('decks', 'quizzes', 'collections')
     }
     normalized = _normalize_search_text(query_text) if query_text else ''
@@ -3322,16 +3345,31 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
         'expanded_tokens': [],
         'pagination': section_pagination.get(kind, section_pagination['decks']),
         'section_pagination': section_pagination,
+        'totals': totals,
     }
 
 
-def _search_pagination(page, per_page, has_next):
+def _search_pagination(page, per_page, has_next, total=None):
+    if total is None:
+        has_prev = page > 1
+        prev_page = page - 1 if has_prev else None
+    else:
+        total = int(total or 0)
+        has_prev = bool(page > 1 and total > 0)
+        if not has_prev:
+            prev_page = None
+        elif total:
+            last_page = max(1, (total + per_page - 1) // per_page)
+            prev_page = min(page - 1, last_page)
+        else:
+            prev_page = None
     return {
         'page': page,
         'per_page': per_page,
-        'has_prev': page > 1,
+        'total': int(total) if total is not None else None,
+        'has_prev': has_prev,
         'has_next': has_next,
-        'prev_page': page - 1 if page > 1 else None,
+        'prev_page': prev_page,
         'next_page': page + 1 if has_next else None,
     }
 
