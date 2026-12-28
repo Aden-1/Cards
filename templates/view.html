@@ -167,7 +167,7 @@
         <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
     </div>
     {# Native select stays usable without JavaScript; the script upgrades it to multi-select. #}
-    <form method="get" action="{{ url_for('view') }}" class="section-stack" data-study-dropdown-form data-study-together-url="{{ url_for('study_together') }}" data-max-decks="20">
+    <form method="get" action="{{ url_for('view') }}" class="section-stack" data-study-dropdown-form data-study-together-url="{{ url_for('study_together') }}" data-max-decks="20" data-study-picker-url="{{ url_for('study_deck_options') }}" data-study-picker-page-size="20" data-study-picker-next-page="{{ study_picker_page.next_page if study_picker_page and study_picker_page.next_page else '' }}">
         <div data-study-fallback>
             <label class="form-label" for="deck_id">Deck</label>
             <select class="form-select" id="deck_id" name="deck_id" required>
@@ -185,12 +185,20 @@
                 </button>
                 {# Keep this menu free of Bootstrap's .dropdown-menu class so its keyboard handler cannot intercept checkbox keys. #}
                 <div class="study-dropdown-menu" id="studyDeckMenu" role="group" aria-labelledby="studyDeckLabel" hidden data-study-dropdown-menu>
-                    {% for deck in decks %}
-                    <label class="form-check study-dropdown-option" for="studyDeckOption{{ deck.deck_id }}">
-                        <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeckOption{{ deck.deck_id }}" data-study-url="{{ url_for('view', deck_slug=deck.slug) }}" {% if selected_deck_id == deck.deck_id %}checked{% endif %}>
-                        <span class="form-check-label text-break">{{ deck.description }} <span class="small-muted">({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</span></span>
-                    </label>
-                    {% endfor %}
+                    <div class="study-dropdown-search">
+                        <label class="visually-hidden" for="studyDeckSearch">Search your decks</label>
+                        <input class="form-control study-dropdown-search-input" id="studyDeckSearch" type="search" placeholder="Search decks..." autocomplete="off" data-study-dropdown-search aria-controls="studyDeckOptions">
+                    </div>
+                    <div class="study-dropdown-options" id="studyDeckOptions" data-study-dropdown-options>
+                        {% for deck in decks %}
+                        <label class="form-check study-dropdown-option" for="studyDeckOption{{ deck.deck_id }}" data-study-option>
+                            <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeckOption{{ deck.deck_id }}" data-study-url="{{ url_for('view', deck_slug=deck.slug) }}" data-deck-id="{{ deck.deck_id }}" data-deck-title="{{ deck.description }}" data-deck-count="{{ deck.card_count }}" {% if selected_deck_id == deck.deck_id %}checked{% endif %}>
+                            <span class="form-check-label text-break">{{ deck.description }} <span class="small-muted">({{ deck.card_count }} card{{ '' if deck.card_count == 1 else 's' }})</span></span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p class="small-muted study-dropdown-note" data-study-dropdown-empty hidden>No matching decks.</p>
+                    <button type="button" class="btn-surface study-dropdown-more" data-study-dropdown-more {% if not (study_picker_page and study_picker_page.has_next) %}hidden{% endif %}>Load more decks</button>
                 </div>
             </div>
             {# Keep one live status; the trigger already shows the visible selection count. #}

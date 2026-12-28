@@ -94,6 +94,43 @@
   overflow-wrap: anywhere;
 }
 
+/* Search, load more and result notes stay inside the same dropdown menu. */
+.study-dropdown .study-dropdown-search {
+  margin-bottom: 0.35rem;
+}
+
+.study-dropdown .study-dropdown-search-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--dropdown-item-radius);
+}
+
+.study-dropdown .study-dropdown-options {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.study-dropdown .study-dropdown-note {
+  margin: 0;
+}
+
+.study-dropdown .study-dropdown-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  padding-inline: 0.75rem;
+  text-align: center;
+  white-space: normal;
+}
+
+.study-dropdown .study-dropdown-more[hidden],
+.study-dropdown .study-dropdown-note[hidden] {
+  display: none;
+}
+
 @media (max-width: 430px) {
   .study-dropdown {
     max-width: none;
@@ -102,5 +139,14 @@
   /* Keep the popup above the sticky mobile actions. */
   .study-dropdown .study-dropdown-menu {
     z-index: 1060;
+  }
+
+  /* Keep the search field and pager comfortable on narrow touch screens. */
+  .study-dropdown .study-dropdown-search-input {
+    font-size: 16px;
+  }
+
+  .study-dropdown .study-dropdown-option {
+    padding-block: 0.6rem;
   }
 }

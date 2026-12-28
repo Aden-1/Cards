@@ -235,6 +235,71 @@ def _picker_decks(user_id):
     return _attach_deck_card_counts(rows)
 
 
+STUDY_PICKER_PAGE_SIZE = 20
+STUDY_PICKER_QUERY_MAX_LENGTH = 80
+
+
+def _study_picker_page(user_id, page=1, per_page=STUDY_PICKER_PAGE_SIZE, query=''):
+    """Return one bounded page of owned or collaborator Study deck options."""
+    from .models import Card, Deck, DeckCollaborator
+
+    try:
+        page = max(1, min(int(page or 1), 100000))
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        per_page = max(1, min(int(per_page or STUDY_PICKER_PAGE_SIZE), STUDY_PICKER_PAGE_SIZE))
+    except (TypeError, ValueError):
+        per_page = STUDY_PICKER_PAGE_SIZE
+    query = ' '.join(str(query or '').split())[:STUDY_PICKER_QUERY_MAX_LENGTH]
+
+    # Match collaborators with EXISTS so their rows never duplicate options.
+    collaborator_deck = db.select(DeckCollaborator.deck_id).where(
+        DeckCollaborator.deck_id == Deck.deck_id,
+        DeckCollaborator.user_id == user_id,
+    ).exists()
+    base = db.session.query(
+        Deck.deck_id, Deck.slug, Deck.description,
+    ).filter(
+        Deck.is_suspended.is_(False),
+        db.or_(Deck.owned_by == user_id, collaborator_deck),
+    )
+    if query:
+        # Treat wildcard characters as literal text in the server typeahead.
+        escaped = query.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+        base = base.filter(Deck.description.ilike(f'%{escaped}%', escape='\\'))
+    # Bound the visible page (plus the next-page sentinel) before counting
+    # cards with a correlated scalar subquery, so the whole helper is one query.
+    bounded = base.order_by(Deck.deck_id.asc()).limit(per_page + 1).offset(
+        (page - 1) * per_page,
+    ).subquery()
+    card_count = db.select(db.func.count(Card.card_id)).where(
+        Card.deck_id == bounded.c.deck_id,
+    ).correlate(bounded).scalar_subquery()
+    rows = db.session.query(
+        bounded.c.deck_id,
+        bounded.c.slug,
+        bounded.c.description,
+        card_count.label('card_count'),
+    ).order_by(bounded.c.deck_id.asc()).all()
+    has_next = len(rows) > per_page
+    page_rows = rows[:per_page]
+    items = [{
+        'deck_id': row.deck_id,
+        'slug': row.slug,
+        'description': row.description,
+        'card_count': int(row.card_count or 0),
+    } for row in page_rows]
+    return {
+        'items': items,
+        'page': page,
+        'per_page': per_page,
+        'has_next': has_next,
+        'next_page': page + 1 if has_next else None,
+        'query': query,
+    }
+
+
 def _master_round_state(deck_id, card_ids):
     """Load a compact seen-card bitset bound to the current deck graph."""
     fingerprint = hashlib.sha256(
@@ -574,7 +639,9 @@ def _set_security_headers(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Permissions-Policy'] = 'camera=(), geolocation=(), microphone=()'
-    if private_link or request.endpoint in {'score_quiz', 'save_quiz_answers', 'start_quiz'}:
+    if private_link or request.endpoint in {
+        'score_quiz', 'save_quiz_answers', 'start_quiz', 'study_deck_options',
+    }:
         response.headers['Cache-Control'] = 'no-store, private'
         response.headers.pop('X-Cards-Public', None)
     elif request.endpoint == 'static':
@@ -2674,6 +2741,44 @@ def _mark_stars(cards, user_id):
         card['starred'] = card['card_id'] in starred
 
 
+def study_deck_options():
+    """Return private, bounded Study dropdown pages for paging and typeahead."""
+    user_id = _current_user_id()
+    if not user_id:
+        # JSON auth failures return a (response, status) pair; normalize it
+        # before adding private cache headers.
+        response = current_app.make_response(_login_required_response())
+        response.headers['Cache-Control'] = 'no-store, private'
+        return response
+    page = _int_value(request.args.get('page')) or 1
+    page_size = _int_value(request.args.get('page_size')) or STUDY_PICKER_PAGE_SIZE
+    query = request.args.get('q')
+    if query is None:
+        query = request.args.get('query')
+    page_data = _study_picker_page(user_id, page, page_size, query=query or '')
+    for item in page_data['items']:
+        study_url = url_for('view', deck_slug=item['slug'])
+        item['study_url'] = study_url
+        item['url'] = study_url
+    response = jsonify({
+        'decks': page_data['items'],
+        'query': page_data['query'],
+        'page': page_data['page'],
+        'per_page': page_data['per_page'],
+        'has_next': page_data['has_next'],
+        'next_page': page_data['next_page'],
+        'pagination': {
+            'page': page_data['page'],
+            'per_page': page_data['per_page'],
+            'has_next': page_data['has_next'],
+            'next_page': page_data['next_page'],
+        },
+    })
+    response.headers['Cache-Control'] = 'no-store, private'
+    response.headers.pop('X-Cards-Public', None)
+    return response
+
+
 def study_together():
     from .models import Card, Deck
     from .services.authorization import current_deck_read_filter
@@ -2735,14 +2840,11 @@ def view(deck_slug=None):
     browse_mode = _browse_mode() if not deck_slug else None
     deck_page = None
     decks = []
-    if user_id is not None and not deck_slug:
-        if browse_mode:
-            deck_page = get_user_decks_page(user_id, _requested_page(), LIBRARY_PAGE_SIZE)
-            decks = deck_page['items']
-        else:
-            # The multi-select lists the complete permitted library without cards.
-            decks = _picker_decks(user_id)
-    deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
+    deck_data = []
+    if user_id is not None and not deck_slug and browse_mode:
+        deck_page = get_user_decks_page(user_id, _requested_page(), LIBRARY_PAGE_SIZE)
+        decks = deck_page['items']
+        deck_data = [_deck_summary_payload(deck, user_id) for deck in decks]
 
     # Unlisted links still require a token bound to the exact deck.
     direct = deck_slug and 'share_token' not in request.args
@@ -2762,7 +2864,15 @@ def view(deck_slug=None):
             abort(404)
         selected_deck_id = None
     elif not deck_slug and not browse_mode:
+        # Direct deck selections redirect before the picker loads any options.
         return _practice_redirect(selected_deck_record)
+
+    # Load the bounded dropdown only when the picker actually renders.
+    study_picker_page = None
+    if user_id is not None and not deck_slug and not browse_mode:
+        study_picker_page = _study_picker_page(user_id)
+        decks = study_picker_page['items']
+        deck_data = decks
     deck_data = _include_selected_deck(
         deck_data, selected_deck_record, user_id,
         render_list=bool(user_id is not None and browse_mode),
@@ -2779,7 +2889,7 @@ def view(deck_slug=None):
         'view.html', suggested_decks=_guest_study_decks() if not user_id and not study_deck else [],
         user_id=user_id, decks=deck_data, study_deck=study_deck, can_star=can_star,
         selected_deck_id=selected_deck_id, selected_deck_is_owned=selected_deck_is_owned,
-        deck_page=deck_page, browse_mode=browse_mode,
+        deck_page=deck_page, browse_mode=browse_mode, study_picker_page=study_picker_page,
         **_pagination_context('view'),
     )
 
@@ -5591,6 +5701,8 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/quizzes/<quiz_slug>/take', endpoint='quiz', view_func=quiz_route)
     app.add_url_rule('/cards/<int:card_id>/star', endpoint='set_card_star',
                      view_func=_limit(set_card_star, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/study/decks', endpoint='study_deck_options',
+                     view_func=_limit(study_deck_options, 'api', ['GET']), methods=['GET'])
     app.add_url_rule('/study/together', view_func=study_together)
     app.add_url_rule('/view', endpoint='view', view_func=view)
     app.add_url_rule('/master', endpoint='master', view_func=master, methods=['GET'])

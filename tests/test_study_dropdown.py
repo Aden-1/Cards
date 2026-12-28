@@ -66,6 +66,13 @@ class StudyDropdownTests(CardsTestCase):
         self.assertIn('class="visually-hidden study-dropdown-status"', picker)
         self.assertIn('role="status"', picker)
         self.assertEqual(picker.count('id="studyPickerStatus"'), 1)
+        self.assertIn('data-study-picker-url="/study/decks"', picker)
+        self.assertIn('data-study-dropdown-search', picker)
+        self.assertIn('data-study-dropdown-options', picker)
+        self.assertIn('data-study-dropdown-more', picker)
+        self.assertIn('for="studyDeckSearch"', picker)
+        self.assertIn('id="studyDeckSearch"', picker)
+        self.assertIn('aria-controls="studyDeckOptions"', picker)
         self.assertRegex(page, r'href="/static/study-dropdown\.css\?v=[0-9a-f]{16}"')
         self.assertRegex(
             page,
@@ -78,6 +85,10 @@ class StudyDropdownTests(CardsTestCase):
             'studyTogetherUrl', 'pageshow', 'window.location.assign',
             'getBoundingClientRect', 'innerHeight', 'scrollHeight',
             'style.maxHeight', 'dataset.placement', 'preventScroll',
+            'dataset.studyPickerUrl', 'dataset.studyPickerPageSize',
+            'setTimeout', 'fetch(', 'selectedDecks',
+            'next_page', 'page_size', 'searchInput', 'moreButton',
+            'pagerFocused', 'latestRequest += 1',
         ):
             self.assertIn(marker, script)
         self.assertIn("'/decks/'", script)
@@ -87,6 +98,8 @@ class StudyDropdownTests(CardsTestCase):
         self.assertIn('padding: var(--dropdown-padding);', stylesheet)
         self.assertIn('min-height: 44px;', stylesheet)
         self.assertIn('.study-dropdown-menu[hidden]', stylesheet)
+        self.assertIn('.study-dropdown-search-input', stylesheet)
+        self.assertIn('.study-dropdown-more', stylesheet)
         self.assertNotIn('border-radius: 18px;', stylesheet)
 
     def test_dropdown_only_lists_owned_and_collaborator_decks(self):
@@ -119,7 +132,9 @@ class StudyDropdownTests(CardsTestCase):
             slugs = [deck.slug for deck in decks]
 
         page = self.client.get('/view').get_data(as_text=True)
-        self.assertEqual(page.count('name="deck"'), 21)
+        self.assertEqual(page.count('name="deck"'), 20)
+        self.assertNotIn('Route Deck 20', page)
+        self.assertIn('data-study-picker-next-page="2"', page)
 
         single = self.client.get(f'/decks/{slugs[0]}/study')
         self.assertEqual(single.status_code, 200)
