@@ -2135,7 +2135,8 @@ def _homepage_previews(selection, user_id):
     decks = db.select(
         db.literal('deck').label('kind'), Deck.deck_id.label('item_id'), Deck.slug,
         Deck.description.label('title'), Deck.detailed_description.label('summary'),
-        card_count.label('size'), ratings.label('ratings'), average.label('average'), favorite.label('saved'), Deck.sortable.label('sortable'),
+        card_count.label('size'), ratings.label('ratings'), average.label('average'),
+        favorite.label('saved'), Deck.sortable.label('sortable'), Deck.tags.label('tags'),
     ).outerjoin(DeckRating, DeckRating.deck_id == Deck.deck_id).where(
         Deck.deck_id.in_(selection['decks']), Deck.is_public, Deck.is_featured, ~Deck.is_suspended,
         Deck.owned_by.in_(active),
@@ -2149,16 +2150,25 @@ def _homepage_previews(selection, user_id):
     questions = db.select(func.count()).where(QuizQuestion.quiz_id == Quiz.quiz_id).scalar_subquery()
     quizzes = db.select(
         db.literal('quiz'), Quiz.quiz_id, Quiz.slug, Quiz.title, func.substr(Quiz.description, 1, 180),
-        questions, func.count(QuizRating.user_id), func.avg(QuizRating.rating), saved, db.literal(False),
+        questions, func.count(QuizRating.user_id), func.avg(QuizRating.rating), saved,
+        db.literal(False), Quiz.tags,
     ).outerjoin(QuizRating, QuizRating.quiz_id == Quiz.quiz_id).where(
         Quiz.quiz_id.in_(selection['quizzes']), Quiz.is_public, ~Quiz.is_suspended, Quiz.owned_by.in_(active),
     ).group_by(Quiz.quiz_id)
 
     deck_count = _visible_collection_decks().with_only_columns(func.count()).scalar_subquery()
+    # Collections use their own 1-5 star ratings, independent of deck ratings.
+    collection_ratings = db.select(func.count(CollectionRating.user_id)).where(
+        CollectionRating.collection_id == CuratedCollection.collection_id,
+    ).correlate(CuratedCollection).scalar_subquery()
+    collection_average = db.select(func.avg(CollectionRating.rating)).where(
+        CollectionRating.collection_id == CuratedCollection.collection_id,
+    ).correlate(CuratedCollection).scalar_subquery()
     collections = db.select(
         db.literal('collection'), CuratedCollection.collection_id, CuratedCollection.slug,
         CuratedCollection.title, func.substr(CuratedCollection.description, 1, 180),
-        deck_count, db.null(), db.null(), db.null(), db.literal(False),
+        deck_count, collection_ratings, collection_average, db.literal(False),
+        db.literal(False), CuratedCollection.tags,
     ).where(
         CuratedCollection.collection_id.in_(selection['collections']),
         CuratedCollection.is_public, CuratedCollection.owned_by.in_(active),
@@ -2167,6 +2177,7 @@ def _homepage_previews(selection, user_id):
     tags = db.select(
         db.literal('tag'), db.null(), DeckTag.tag_normalized, func.min(DeckTag.tag_display),
         db.null(), db.null(), db.null(), db.null(), db.null(), db.literal(False),
+        db.cast(db.null(), db.String),
     ).join_from(DeckTag, Deck).where(
         DeckTag.tag_normalized.in_(selection['tags'].keys()), Deck.is_public, ~Deck.is_suspended,
         Deck.owned_by.in_(active),
@@ -2198,14 +2209,18 @@ def get_homepage_public_data(featured_limit=3, tag_limit=5, user_id=None):
             decks[row.item_id] = {
                 'deck_id': row.item_id, 'slug': row.slug, 'description': row.title,
                 'detailed_description': row.summary, 'card_count': previews[row.item_id]['card_count'],
-                'is_featured': True, 'sortable': row.sortable,
+                'is_featured': True, 'sortable': row.sortable, 'tags': row.tags or '',
             }
         elif row.size:
             # An empty quiz or collection can disappear between cache refreshes.
-            item = dict(id=row.item_id, slug=row.slug, title=row.title, description=row.summary, count=row.size)
+            item = dict(
+                id=row.item_id, slug=row.slug, title=row.title, description=row.summary,
+                count=row.size, tags=row.tags or '',
+                rating_count=int(row.ratings or 0),
+                average_rating=round(float(row.average or 0), 1),
+            )
             if row.kind == 'quiz':
-                item.update(rating_count=row.ratings, average_rating=round(float(row.average or 0), 1),
-                            is_favorite=bool(row.saved))
+                item['is_favorite'] = bool(row.saved)
                 quizzes[row.item_id] = item
             else:
                 collections[row.item_id] = item
