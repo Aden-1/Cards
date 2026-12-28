@@ -225,6 +225,22 @@ class CuratedCollectionDeck(db.Model):
     __table_args__ = (CheckConstraint('position > 0', name='ck_curated_collection_position'),)
 
 
+class CollectionRating(db.Model):
+    """One independent star rating per learner and public collection."""
+    user_id = db.Column(db.Integer, db.ForeignKey('user.user_id', ondelete='CASCADE'), primary_key=True)
+    # Look up all ratings for one public collection without scanning every user.
+    collection_id = db.Column(
+        db.Integer,
+        db.ForeignKey('curated_collection.collection_id', ondelete='CASCADE'),
+        primary_key=True,
+        index=True,
+    )
+    rating = db.Column(db.Integer, nullable=False)
+    updated_at = db.Column(db.DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+
+    __table_args__ = (CheckConstraint('rating BETWEEN 1 AND 5', name='ck_collection_rating_range'),)
+
+
 # Card question plus one or more answers.
 class Card(db.Model):
     card_id = db.Column(db.Integer, primary_key=True, autoincrement=True)

@@ -2287,6 +2287,7 @@ def move_collection_deck_route():
 
 
 def public_collection_route(collection_id=None, collection_slug=None):
+    from cards.services.collection_ratings import collection_rating_summary
     from models import CuratedCollection, CuratedCollectionDeck
     from services import get_public_deck_preview_state
 
@@ -2297,7 +2298,8 @@ def public_collection_route(collection_id=None, collection_slug=None):
     ).filter_by(**selection).first_or_404()
     user_id = _current_user_id()
     is_owner = collection.owned_by == user_id
-    if not collection.is_public and not is_owner:
+    # Match discovery: hide inactive creators and private collections from others.
+    if not collection.owner.is_active or (not collection.is_public and not is_owner):
         abort(404)
     if not collection_slug:
         return redirect(url_for('public_collection', collection_slug=collection.slug), code=301)
@@ -2306,6 +2308,10 @@ def public_collection_route(collection_id=None, collection_slug=None):
         if not entry.deck.is_suspended and (entry.deck.is_public or entry.deck.owned_by == user_id)
     ]
     entry_page = _page_items(visible_entries, _requested_page(), _requested_page_size())
+    # Private previews keep a neutral summary and never expose public ratings.
+    rating_summary = {'rating_count': 0, 'average_rating': 0.0, 'my_rating': None}
+    if collection.is_public:
+        rating_summary = collection_rating_summary(collection.collection_id, user_id)
     return render_template(
         'public_collection.html', collection=collection,
         entries=entry_page['items'], study_entries=visible_entries,
@@ -2315,6 +2321,33 @@ def public_collection_route(collection_id=None, collection_slug=None):
             (entry.deck_id for entry in entry_page['items'] if entry.deck.is_public),
             user_id,
         ),
+        **rating_summary,
+    )
+
+
+def rate_collection_route():
+    if not _current_user():
+        return _login_required_response()
+    from cards.services.collection_ratings import rate_public_collection
+
+    data = _request_data()
+    collection_id = _int_value(data.get('collection_id'))
+    rating = _int_value(data.get('rating'))
+    result = rate_public_collection(collection_id, _current_user_id(), rating)
+    if not result:
+        return jsonify({
+            'error': 'A public collection and a rating from 1 to 5 are required.',
+        }), 400
+    if _wants_json():
+        # Return only the fresh totals, matching deck and quiz rating responses.
+        return jsonify(
+            rating=result['rating'],
+            count=result['count'],
+            average=result['average'],
+        )
+    return redirect(
+        request.referrer
+        or url_for('public_collection', collection_slug=result['collection_slug'])
     )
 
 
@@ -5075,6 +5108,7 @@ def register_routes(app, app_limiter=None):
     app.add_url_rule('/collections/decks/add', endpoint='add_collection_deck', view_func=_limit(add_collection_deck_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/collections/decks/remove', endpoint='remove_collection_deck', view_func=_limit(remove_collection_deck_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/collections/decks/move', endpoint='move_collection_deck', view_func=_limit(move_collection_deck_route, 'content_mutation', ['POST']), methods=['POST'])
+    app.add_url_rule('/collections/rate', endpoint='rate_collection', view_func=_limit(rate_collection_route, 'content_mutation', ['POST']), methods=['POST'])
     app.add_url_rule('/healthz', endpoint='healthz', view_func=healthz, methods=['GET'])
     app.add_url_rule('/readyz', endpoint='readyz', view_func=readyz, methods=['GET'])
     app.add_url_rule('/service-worker.js', endpoint='service_worker', view_func=service_worker_route, methods=['GET'])

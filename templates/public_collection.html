@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import controls %}
 {% from "_public_deck_preview.html" import public_deck_preview with context %}
+{% from "_public_rating.html" import public_rating with context %}
 
 {% block title %}Cards | {{ collection.title }}{% endblock %}
 
@@ -33,6 +34,11 @@
         </div>
     </dl>
     <p class="small-muted mb-0">Curated by <a href="{{ url_for('creator_profile', username=collection.owner.username) }}">{{ collection.owner.username }}</a></p>
+    {% if collection.is_public %}
+    <div class="public-deck-row public-deck-facts-row mt-3">
+        {{ public_rating('collection', collection.collection_id) }}
+    </div>
+    {% endif %}
 </section>
 
 <div class="section-stack" data-collection-picker>

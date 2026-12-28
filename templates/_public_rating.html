@@ -11,6 +11,7 @@
 </span>
 {% if current_user %}
 <form method="post" action="{{ url_for('rate_' ~ kind) }}" data-ajax="rating" class="deck-star-rating" aria-label="Rate this {{ kind }} from 1 to 5 stars">
+    <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
     <input type="hidden" name="{{ kind }}_id" value="{{ item_id }}">
     <span class="small-muted rating-prompt">Your rating</span>
     <span class="star-button-group" role="group" aria-label="Choose a {{ kind }} rating">
