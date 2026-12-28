@@ -96,7 +96,7 @@ class Batch8NavThemeTests(CardsTestCase):
         self.assertEqual(response.mimetype, 'image/svg+xml')
         self.assertIn(b'<svg', response.data)
 
-    def test_prepaint_theme_script_respects_saved_and_system_preferences(self):
+    def test_prepaint_theme_script_keeps_guest_default_light_before_paint(self):
         home = self.client.get('/')
         self.assertEqual(home.status_code, 200)
         page = home.get_data(as_text=True)
@@ -107,32 +107,32 @@ class Batch8NavThemeTests(CardsTestCase):
         theme_script = page.index("localStorage.getItem('cards-theme')")
         bootstrap_css = page.index('bootstrap.min.css')
         self.assertLess(theme_script, bootstrap_css)
-        self.assertIn("window.matchMedia('(prefers-color-scheme: dark)')", page)
+        self.assertNotIn('prefers-color-scheme', page[:bootstrap_css])
         self.assertIn('validTheme(userTheme)', page)
         self.assertIn("setAttribute('data-theme'", page)
         self.assertIn('var authenticated = false;', page)
+        self.assertIn("theme = savedTheme() || 'light';", page)
+        # Signed-in account preferences win, then an explicit guest choice, then dark.
+        self.assertIn("theme = validTheme(userTheme) || savedTheme() || 'dark';", page)
 
         css = (ROOT / 'static' / 'app.css').read_text(encoding='utf-8')
         self.assertIn('color-scheme: dark;', css)
         self.assertIn('color-scheme: light;', css)
 
         app_js = (ROOT / 'static' / 'app.js').read_text(encoding='utf-8')
-        self.assertIn("prefers-color-scheme: dark", app_js)
+        self.assertNotIn('prefers-color-scheme', app_js)
         self.assertIn("accountTheme || guestTheme || 'dark'", app_js)
-        self.assertIn("guestTheme || (prefersDark ? 'dark' : 'light')", app_js)
+        self.assertIn("guestTheme || 'light'", app_js)
 
-    def test_prepaint_theme_keeps_system_fallback_when_storage_is_blocked(self):
+    def test_prepaint_theme_defaults_guest_light_when_storage_is_blocked(self):
         page = self.client.get('/').get_data(as_text=True)
         before_css = page[:page.index('bootstrap.min.css')]
 
         self.assertIn('function savedTheme()', before_css)
-        self.assertIn('function prefersDarkTheme()', before_css)
+        self.assertNotIn('prefersDarkTheme', before_css)
         self.assertIn("localStorage.getItem('cards-theme')", before_css)
-        self.assertIn("window.matchMedia('(prefers-color-scheme: dark)')", before_css)
-        self.assertRegex(
-            before_css,
-            r"theme = savedTheme\(\) \|\| \(prefersDarkTheme\(\) \? 'dark' : 'light'\);",
-        )
+        self.assertNotIn('matchMedia', before_css)
+        self.assertRegex(before_css, r"theme = savedTheme\(\) \|\| 'light';")
 
     def test_authenticated_light_theme_is_available_before_paint(self):
         user_id = self.user_session('batch8_light_user')

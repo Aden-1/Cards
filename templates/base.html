@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#111827">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="manifest" href="{{ asset_url('manifest.webmanifest') }}">
-    {# Resolve the saved/account/system theme before stylesheets paint; a nonced
+    {# Resolve the saved/account theme before stylesheets paint; a nonced
        inline script stays CSP-safe and avoids another render-blocking request. #}
     <script nonce="{{ csp_nonce }}">
     (function () {
@@ -22,23 +22,16 @@
         try {
           return validTheme(localStorage.getItem('cards-theme') || '');
         } catch (error) {
-          // Privacy modes can block storage without discarding system preference.
+          // Privacy modes can block storage; fall back to the light default.
           return '';
-        }
-      }
-      function prefersDarkTheme() {
-        try {
-          return typeof window.matchMedia === 'function'
-            && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        } catch (error) {
-          return false;
         }
       }
       var theme;
       if (authenticated) {
         theme = validTheme(userTheme) || savedTheme() || 'dark';
       } else {
-        theme = savedTheme() || (prefersDarkTheme() ? 'dark' : 'light');
+        // Guests default light unless they explicitly saved a valid preference.
+        theme = savedTheme() || 'light';
       }
       document.documentElement.setAttribute('data-theme', theme);
     })();

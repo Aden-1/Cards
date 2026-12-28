@@ -15,16 +15,9 @@
   const validTheme = (value) => (value === 'dark' || value === 'light' ? value : '');
   const accountTheme = validTheme(userTheme);
   const guestTheme = validTheme(savedTheme);
-  let prefersDark = false;
-  try {
-    prefersDark = typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  } catch (error) {
-    // Fall back to the light default if the browser cannot answer the query.
-  }
   const initialTheme = isAuthenticated
     ? (accountTheme || guestTheme || 'dark')
-    : (guestTheme || (prefersDark ? 'dark' : 'light'));
+    : (guestTheme || 'light');
   root.setAttribute('data-theme', initialTheme);
 
   function updateThemeButton(theme) {
