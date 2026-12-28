@@ -944,7 +944,9 @@ def service_worker_route():
         'vendor/bootstrap/bootstrap.min.css', 'vendor/bootstrap/bootstrap.bundle.min.js',
     )]
     manifest = json.dumps(assets)
-    optional = json.dumps([asset_url('quiz.js'), asset_url('practice.js')])
+    optional = json.dumps([
+        asset_url('quiz.js'), asset_url('quiz-launcher.js'), asset_url('practice.js'),
+    ])
     version = hashlib.sha256((manifest + optional).encode()).hexdigest()[:16]
     header = (
         f'const CORE_ASSETS = {manifest};\n'
