@@ -3900,3 +3900,37 @@ main[data-page="search"] .public-deck-preview-actions > form > button {
     grid-column: 1 / -1;
   }
 }
+
+/* Shared disclosure chevrons for Mastery/Match options, exam prep,
+   deck snapshot, statistics disclosure, and the quiz pool filter. */
+main[data-page="master"] details > summary,
+main[data-page="match"] details > summary,
+main[data-page="statistics"] details > summary,
+main[data-page="quiz"] details.quiz-optional-filter > summary {
+  /* Reserve inline space without changing the summary's existing child layout. */
+  position: relative;
+  padding-right: 1.75rem;
+}
+
+main[data-page="master"] details > summary::after,
+main[data-page="match"] details > summary::after,
+main[data-page="statistics"] details > summary::after,
+main[data-page="quiz"] details.quiz-optional-filter > summary::after {
+  content: "";
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-50%) rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+main[data-page="master"] details[open] > summary::after,
+main[data-page="match"] details[open] > summary::after,
+main[data-page="statistics"] details[open] > summary::after,
+main[data-page="quiz"] details.quiz-optional-filter[open] > summary::after {
+  transform: translateY(-50%) rotate(225deg);
+}
