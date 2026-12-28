@@ -551,6 +551,129 @@
     }
   }
 
+  const SEARCH_SECTION_PARAMS = {
+    decks: 'deck_page',
+    quizzes: 'quiz_page',
+    collections: 'collection_page',
+  };
+
+  function searchFilterSignature(url) {
+    const params = [...new URL(url, location.href).searchParams.entries()]
+      .filter(([key, value]) => (
+        !['page', 'deck_page', 'quiz_page', 'collection_page'].includes(key)
+        && !(key === 'page_size' && value === '10')
+      ))
+      .sort(([keyA, valueA], [keyB, valueB]) => (
+        keyA === keyB ? valueA.localeCompare(valueB) : keyA.localeCompare(keyB)
+      ));
+    return JSON.stringify(params);
+  }
+
+  function searchSectionPageFromUrl(url, sectionName) {
+    const parsed = new URL(url, location.href);
+    const raw = parsed.searchParams.get(SEARCH_SECTION_PARAMS[sectionName])
+      || parsed.searchParams.get('page') || '1';
+    const page = Number(raw);
+    return Number.isInteger(page) && page > 0 ? page : 1;
+  }
+
+  // Keep untouched section pagers pointing at the current page tuple after a section swap.
+  function syncSearchSectionPagers(main, nextMain, replacedSection) {
+    main.querySelectorAll('[data-search-section]').forEach((section) => {
+      if (section.dataset.searchSection === replacedSection) return;
+      const nextSection = nextMain.querySelector(
+        `[data-search-section="${section.dataset.searchSection}"]`
+      );
+      if (!nextSection) return;
+      const nextLinks = [...nextSection.querySelectorAll('nav.pagination-nav a[href]')];
+      section.querySelectorAll('nav.pagination-nav a[href]').forEach((link) => {
+        const rel = link.getAttribute('rel');
+        const nextLink = rel && nextLinks.find(
+          (candidate) => candidate.getAttribute('rel') === rel
+        );
+        if (nextLink) link.setAttribute('href', nextLink.getAttribute('href'));
+      });
+    });
+  }
+
+  // Swap only the clicked search section so filters, other pages and scroll stay useful.
+  async function updateSearchSection(url, sectionName, historyMode = 'pushState', restoreScroll = null) {
+    const main = document.querySelector('main');
+    if (!main || main.dataset.page !== 'search') {
+      window.location.assign(url);
+      return;
+    }
+    if (main.hasAttribute('aria-busy')) {
+      window.cardsApp.showToast('Please wait for the current change to finish.', 'info');
+      return;
+    }
+    const current = main.querySelector(`[data-search-section="${sectionName}"]`);
+    if (!current) {
+      window.location.assign(url);
+      return;
+    }
+    main.setAttribute('aria-busy', 'true');
+    const scrollPosition = window.scrollY;
+    try {
+      const response = await fetch(url, {
+        headers: {Accept: 'text/html'}, mode: 'same-origin', cache: 'no-store'
+      });
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const nextMain = doc.querySelector('main');
+      const destination = new URL(response.url);
+      const notice = destination.searchParams.get('notice');
+      if (!response.ok || destination.searchParams.get('level') === 'error') {
+        throw new Error(notice || doc.querySelector('.alert-danger')?.textContent.trim() ||
+          'Could not load the requested results. Check your connection and try again.');
+      }
+      if (!nextMain || nextMain.dataset.page !== 'search' ||
+          !!nextMain.dataset.token !== !!main.dataset.token) {
+        throw new Error('Your session may have changed. Check your sign-in before continuing.');
+      }
+      const nextSection = nextMain.querySelector(`[data-search-section="${sectionName}"]`);
+      if (!nextSection) {
+        throw new Error('The requested result section is no longer available.');
+      }
+      clearError('navigation');
+      current.replaceWith(nextSection);
+      syncSearchSectionPagers(main, nextMain, sectionName);
+      main.dataset.token = window.cardsCsrfToken = nextMain.dataset.token || window.cardsCsrfToken;
+      document.querySelectorAll('input[name=csrf_token]').forEach(field => {
+        field.value = window.cardsCsrfToken;
+      });
+      document.title = doc.title;
+      destination.searchParams.delete('notice');
+      destination.searchParams.delete('level');
+      if (historyMode) {
+        history[historyMode](
+          {searchSection: sectionName, scrollY: scrollPosition}, '', destination
+        );
+      }
+      main.dataset.currentUrl = location.href;
+      const navSearch = document.getElementById('navSearchInput');
+      if (navSearch) navSearch.value = destination.searchParams.get('q') || '';
+      enhanceRichText(nextSection);
+      bindForms(nextSection);
+      document.dispatchEvent(new Event('cardsUpdated'));
+      window.scrollTo({
+        top: Number.isFinite(restoreScroll) ? restoreScroll : scrollPosition,
+        behavior: 'instant',
+      });
+      const heading = nextSection.querySelector('h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll: true});
+        if (heading.matches(':focus-visible')) {
+          heading.scrollIntoView({block: 'start', behavior: 'instant'});
+        }
+      }
+    } catch (error) {
+      showError(error.message || 'Could not load the requested results.', 'navigation');
+    } finally {
+      main.removeAttribute('aria-busy');
+    }
+  }
+
   // Delegation also works for forms inserted by a search or editor update.
   document.addEventListener('submit', async event => {
     const form = event.target;
@@ -811,6 +934,12 @@
         const url = new URL(link.href);
         if (url.origin !== location.origin || url.pathname !== location.pathname ||
             url.searchParams.has('format') || url.search === location.search) return;
+        if (main.dataset.page === 'search' && link.closest('[data-search-section] nav.pagination-nav')) {
+          event.preventDefault();
+          const section = link.closest('[data-search-section]');
+          void updateSearchSection(url, section.dataset.searchSection, 'pushState');
+          return;
+        }
         if (main.querySelector('[data-dirty]') && !confirm('Leave this editor with unsaved changes?')) {
           event.preventDefault();
           return;
@@ -818,7 +947,7 @@
         event.preventDefault();
         navigate(url, 'pushState');
       });
-      window.addEventListener('popstate', () => {
+      window.addEventListener('popstate', event => {
         // Jumping to a section of the same editor should leave drafts in place.
         const previous = new URL(main.dataset.currentUrl);
         if (previous.pathname === location.pathname && previous.search === location.search &&
@@ -830,6 +959,20 @@
         if (main.querySelector('[data-dirty]') && !confirm('Leave this editor with unsaved changes?')) {
           history.pushState({}, '', main.dataset.currentUrl);
           return;
+        }
+        if (main.dataset.page === 'search' &&
+            searchFilterSignature(previous) === searchFilterSignature(location.href)) {
+          const changed = [...main.querySelectorAll('[data-search-section]')]
+            .map(section => section.dataset.searchSection)
+            .filter(sectionName => {
+              const section = main.querySelector(`[data-search-section="${sectionName}"]`);
+              return Number(section.dataset.searchPage) !== searchSectionPageFromUrl(location.href, sectionName);
+            });
+          if (changed.length === 1) {
+            const restore = Number.isFinite(event.state?.scrollY) ? event.state.scrollY : null;
+            void updateSearchSection(location.href, changed[0], null, restore);
+            return;
+          }
         }
         navigate(location.href, null);
       });

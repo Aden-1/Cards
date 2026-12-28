@@ -9,6 +9,10 @@ from tests.support import CardsTestCase
 
 
 def search_results(**overrides):
+    pagination = overrides.pop('pagination', {
+        'page': 1, 'per_page': 10, 'has_prev': False, 'has_next': False,
+        'prev_page': None, 'next_page': None,
+    })
     results = {
         'decks': [],
         'quizzes': [],
@@ -16,9 +20,10 @@ def search_results(**overrides):
         'has_exact_match': True,
         'query_tokens': ['plant'],
         'expanded_tokens': [],
-        'pagination': {
-            'page': 1, 'per_page': 10, 'has_prev': False, 'has_next': False,
-            'prev_page': None, 'next_page': None,
+        'pagination': pagination,
+        'section_pagination': {
+            section: dict(pagination)
+            for section in ('decks', 'quizzes', 'collections')
         },
     }
     results.update(overrides)
@@ -87,8 +92,9 @@ class SearchControlsTests(CardsTestCase):
             response = self.client.get('/search?kind=quizzes&sort=rating_desc')
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            '', page=1, limit=10, user_id=None,
+            '', limit=10, user_id=None,
             kind='quizzes', order='all', sort='rating_desc', tag='',
+            deck_page=1, quiz_page=1, collection_page=1,
         )
         page = response.get_data(as_text=True)
         self.assertIn('Showing filtered public library results.', page)
@@ -111,8 +117,9 @@ class SearchControlsTests(CardsTestCase):
             )
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            '', page=1, limit=10, user_id=None,
+            '', limit=10, user_id=None,
             kind='decks', order='unordered', sort='rating_desc', tag='',
+            deck_page=1, quiz_page=1, collection_page=1,
         )
         page = response.get_data(as_text=True)
         order_select = re.search(
@@ -151,8 +158,9 @@ class SearchControlsTests(CardsTestCase):
             response = self.client.get('/search?tag=%20Science%20')
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            '', page=1, limit=10, user_id=None,
+            '', limit=10, user_id=None,
             kind='all', order='all', sort='relevance', tag='Science',
+            deck_page=1, quiz_page=1, collection_page=1,
         )
         page = response.get_data(as_text=True)
         self.assertIn('Showing results tagged <strong>Science</strong>', page)
@@ -186,8 +194,9 @@ class SearchControlsTests(CardsTestCase):
             followed = self.client.get(response.headers['Location'])
         self.assertEqual(followed.status_code, 200)
         search.assert_called_once_with(
-            'plant', page=2, limit=25, user_id=None,
+            'plant', limit=25, user_id=None,
             kind='decks', order='ordered', sort='rating_desc', tag='',
+            deck_page=2, quiz_page=2, collection_page=2,
         )
 
     def test_pagination_urls_preserve_query_and_filter_params(self):
@@ -197,19 +206,25 @@ class SearchControlsTests(CardsTestCase):
         })
         with patch('services.search_public_content', return_value=mocked) as search:
             response = self.client.get(
-                '/search?q=plant&kind=decks&order=ordered&sort=rating_desc&tag=Science&page=2'
+                '/search?q=plant&kind=decks&order=ordered&sort=rating_desc'
+                '&tag=Science&deck_page=2&quiz_page=2&collection_page=2'
             )
         self.assertEqual(response.status_code, 200)
         search.assert_called_once_with(
-            'plant', page=2, limit=10, user_id=None,
+            'plant', limit=10, user_id=None,
             kind='decks', order='ordered', sort='rating_desc', tag='Science',
+            deck_page=2, quiz_page=2, collection_page=2,
         )
         page = response.get_data(as_text=True)
         next_link = html.unescape(re.search(r'<a[^>]*rel="next"[^>]*>', page).group(0))
-        for part in ('q=plant', 'kind=decks', 'order=ordered', 'sort=rating_desc', 'tag=Science', 'page=3'):
+        for part in (
+            'q=plant', 'kind=decks', 'order=ordered', 'sort=rating_desc',
+            'tag=Science', 'deck_page=3', 'quiz_page=2', 'collection_page=2',
+        ):
             self.assertIn(part, next_link)
+        self.assertNotIn('page=3', next_link.replace('deck_page=3', ''))
         prev_link = html.unescape(re.search(r'<a[^>]*rel="prev"[^>]*>', page).group(0))
-        self.assertIn('page=1', prev_link)
+        self.assertIn('deck_page=1', prev_link)
 
     def test_deck_quiz_and_collection_cards_show_public_details_and_links(self):
         mocked = search_results(

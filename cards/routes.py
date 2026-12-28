@@ -101,6 +101,12 @@ def _requested_page_size():
     return min(50, max(1, _int_value(request.args.get('page_size')) or 10))
 
 
+def _requested_search_page(name, fallback=1):
+    """Bound one result section's page independently from the others."""
+    page = _int_value(request.args.get(name)) or fallback
+    return min(max(1, page), 100000)
+
+
 def _pagination_context(endpoint):
     """Preserve the current selection/search term while changing only page."""
     values = request.args.to_dict(flat=True)
@@ -3781,7 +3787,10 @@ def search_route():
         # A tag filter accepts one tag; drop only it and keep the other search controls.
         search_params = {
             key: request.args[key]
-            for key in ('q', 'kind', 'order', 'sort', 'page', 'page_size')
+            for key in (
+                'q', 'kind', 'order', 'sort', 'page', 'page_size',
+                'deck_page', 'quiz_page', 'collection_page',
+            )
             if key in request.args
         }
         return redirect(url_for(
@@ -3798,23 +3807,79 @@ def search_route():
     # Reuse the homepage's public tag rankings only before a search.
     topics = [] if has_search else get_homepage_public_data()['featured_tags']
     user_id = _current_user_id()
-    results = search_public_content(
-        query,
-        page=_requested_page(),
-        limit=_requested_page_size(),
-        user_id=user_id,
-        kind=kind,
-        order=order,
-        sort=sort,
-        tag=tag,
-    ) if has_search else {
-        'decks': [],
-        'quizzes': [],
-        'collections': [],
-        'has_exact_match': False,
-        'query_tokens': [],
-        'expanded_tokens': [],
-        'pagination': {'page': _requested_page(), 'per_page': _requested_page_size(), 'has_prev': False, 'has_next': False, 'prev_page': None, 'next_page': None},
+    limit = _requested_page_size()
+    legacy_page = _requested_search_page('page')
+    deck_page_number = _requested_search_page('deck_page', legacy_page)
+    quiz_page_number = _requested_search_page('quiz_page', legacy_page)
+    collection_page_number = _requested_search_page('collection_page', legacy_page)
+    if has_search:
+        results = search_public_content(
+            query,
+            limit=limit,
+            user_id=user_id,
+            kind=kind,
+            order=order,
+            sort=sort,
+            tag=tag,
+            deck_page=deck_page_number,
+            quiz_page=quiz_page_number,
+            collection_page=collection_page_number,
+        )
+    else:
+        empty_page = {
+            'page': 1, 'per_page': limit, 'has_prev': False, 'has_next': False,
+            'prev_page': None, 'next_page': None,
+        }
+        results = {
+            'decks': [],
+            'quizzes': [],
+            'collections': [],
+            'has_exact_match': False,
+            'query_tokens': [],
+            'expanded_tokens': [],
+            'pagination': dict(empty_page),
+            'section_pagination': {
+                section: dict(empty_page)
+                for section in ('decks', 'quizzes', 'collections')
+            },
+        }
+    # Keep independent page keys when a section pager changes only its own page.
+    fallback_pagination = results.get('pagination') or {
+        'page': 1, 'per_page': limit, 'has_prev': False, 'has_next': False,
+        'prev_page': None, 'next_page': None,
+    }
+    section_pagination = results.get('section_pagination') or {}
+    for section in ('decks', 'quizzes', 'collections'):
+        section_pagination.setdefault(section, dict(fallback_pagination))
+    section_pages = {
+        section: int(section_pagination[section].get('page') or 1)
+        for section in ('decks', 'quizzes', 'collections')
+    }
+    search_filter_args = {}
+    if query or 'q' in request.args:
+        search_filter_args['q'] = query
+    if tag or 'tag' in request.args:
+        search_filter_args['tag'] = tag
+    if kind != 'all' or 'kind' in request.args:
+        search_filter_args['kind'] = kind
+    if order != 'all' or 'order' in request.args:
+        search_filter_args['order'] = order
+    if sort != 'relevance' or 'sort' in request.args:
+        search_filter_args['sort'] = sort
+    deck_pager_args = {
+        **search_filter_args,
+        'quiz_page': section_pages['quizzes'],
+        'collection_page': section_pages['collections'],
+    }
+    quiz_pager_args = {
+        **search_filter_args,
+        'deck_page': section_pages['decks'],
+        'collection_page': section_pages['collections'],
+    }
+    collection_pager_args = {
+        **search_filter_args,
+        'deck_page': section_pages['decks'],
+        'quiz_page': section_pages['quizzes'],
     }
 
     return render_template(
@@ -3831,8 +3896,12 @@ def search_route():
         has_exact_match=results['has_exact_match'],
         query_tokens=results['query_tokens'],
         expanded_tokens=results['expanded_tokens'],
-        pagination=results['pagination'],
-        **_pagination_context('search'),
+        deck_pagination=section_pagination['decks'],
+        quiz_pagination=section_pagination['quizzes'],
+        collection_pagination=section_pagination['collections'],
+        deck_pager_args=deck_pager_args,
+        quiz_pager_args=quiz_pager_args,
+        collection_pager_args=collection_pager_args,
     )
 
 

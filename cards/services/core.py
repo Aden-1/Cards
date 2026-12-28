@@ -67,6 +67,7 @@ from ..search_index import install_search_schema
 # coexist in one process without sharing mutable application state.
 DEFAULT_PAGE_SIZE = 10
 MAX_PAGE_SIZE = 50
+MAX_SEARCH_PAGE = 100000
 DUE_REVIEW_DECK_PAGE_SIZE = 20
 
 
@@ -2874,8 +2875,45 @@ def _collection_search_branch(query_text, query_tokens, tag):
     return query
 
 
-def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit, offset,
-                            kind, order, sort, tag, *, use_fts):
+def _bounded_search_page(value, fallback=1):
+    try:
+        page = int(value)
+    except (TypeError, ValueError):
+        page = fallback
+    return min(max(1, page), MAX_SEARCH_PAGE)
+
+
+def _search_section_pages(page=1, deck_page=None, quiz_page=None, collection_page=None):
+    fallback = _bounded_search_page(page)
+    return {
+        'decks': _bounded_search_page(deck_page if deck_page is not None else fallback),
+        'quizzes': _bounded_search_page(quiz_page if quiz_page is not None else fallback),
+        'collections': _bounded_search_page(
+            collection_page if collection_page is not None else fallback,
+        ),
+    }
+
+
+def _slice_search_rows(rows, limit):
+    grouped = {'decks': [], 'quizzes': [], 'collections': []}
+    for row in rows:
+        if row.kind == 'deck':
+            grouped['decks'].append(row)
+        elif row.kind == 'quiz':
+            grouped['quizzes'].append(row)
+        else:
+            grouped['collections'].append(row)
+    page_rows = {}
+    has_next = {}
+    for section, values in grouped.items():
+        values.sort(key=lambda row: getattr(row, 'section_row', 0))
+        has_next[section] = len(values) > limit
+        page_rows[section] = values[:limit]
+    return page_rows, has_next
+
+
+def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
+                            kind, order, sort, tag, section_pages, *, use_fts):
     kinds = _selected_search_kinds(kind, order)
     if not kinds:
         return None
@@ -2916,50 +2954,78 @@ def _build_search_statement(query_text, fts_query, query_tokens, user_id, limit,
         ordering = (
             rows.c.score.desc(), rows.c.kind_rank.asc(), rows.c.item_id.asc(),
         )
-    return db.select(rows).order_by(*ordering).limit(limit + 1).offset(offset)
+    # One query ranks and slices each result type independently for its own page.
+    numbered = db.select(
+        rows,
+        func.row_number().over(
+            partition_by=rows.c.kind,
+            order_by=ordering,
+        ).label('section_row'),
+    ).subquery('search_numbered')
+    page_conditions = []
+    for section, row_kind in (
+        ('decks', 'deck'), ('quizzes', 'quiz'), ('collections', 'collection'),
+    ):
+        if section not in kinds:
+            continue
+        page = _bounded_search_page(section_pages.get(section, 1))
+        offset = (page - 1) * limit
+        page_conditions.append(and_(
+            numbered.c.kind == row_kind,
+            numbered.c.section_row > offset,
+            numbered.c.section_row <= offset + limit + 1,
+        ))
+    if not page_conditions:
+        return None
+    return db.select(numbered).where(or_(*page_conditions)).order_by(
+        numbered.c.kind_rank.asc(),
+        numbered.c.section_row.asc(),
+    )
 
 
 def _fallback_search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, offset=0,
                                     *, kind='all', order='all', sort='relevance', tag='',
-                                    user_id=None, _rows_only=False):
+                                    user_id=None, _rows_only=False, section_pages=None):
     kind, order, sort, tag = _normalize_search_filters(kind, order, sort, tag)
+    _, limit = _bounded_page(1, limit)
+    if section_pages is None:
+        try:
+            offset = max(0, int(offset))
+        except (TypeError, ValueError):
+            offset = 0
+        section_pages = _search_section_pages((offset // limit) + 1)
     query_text = (query_text or '').strip()
     query_tokens = _tokenize_search_text(query_text) if query_text else []
     statement = _build_search_statement(
-        query_text, '', query_tokens, user_id, limit, offset,
-        kind, order, sort, tag, use_fts=False,
+        query_text, '', query_tokens, user_id, limit,
+        kind, order, sort, tag, section_pages, use_fts=False,
     )
-    if statement is None:
-        rows, has_next = [], False
-    else:
-        fetched = public_rows(statement)
-        has_next = len(fetched) > limit
-        rows = fetched[:limit]
+    rows = public_rows(statement) if statement is not None else []
     if _rows_only:
-        return rows, has_next
+        return rows
+    page_rows, section_has_next = _slice_search_rows(rows, limit)
 
     # Keep the legacy direct-call contract for existing internal callers.
     decks, quizzes = [], []
-    for row in rows:
-        if row.kind == 'deck':
-            decks.append(SimpleNamespace(
-                deck_id=row.item_id, slug=row.slug, owned_by=row.owned_by,
-                description=row.headline, detailed_description=row.summary,
-                tags=row.tags, sortable=bool(row.sortable), is_public=True,
-                card_count=int(row.size or 0),
-                rating_count=int(row.rating_count or 0),
-                average_rating=round(float(row.average_rating or 0), 1),
-            ))
-        elif row.kind == 'quiz':
-            quizzes.append(SimpleNamespace(
-                quiz_id=row.item_id, slug=row.slug, owned_by=row.owned_by,
-                title=row.headline, description=row.summary, tags=row.tags,
-                is_public=True, question_count=int(row.size or 0),
-                rating_count=int(row.rating_count or 0),
-                average_rating=round(float(row.average_rating or 0), 1),
-                is_favorite=bool(row.saved),
-            ))
-    return decks, quizzes, has_next
+    for row in page_rows['decks']:
+        decks.append(SimpleNamespace(
+            deck_id=row.item_id, slug=row.slug, owned_by=row.owned_by,
+            description=row.headline, detailed_description=row.summary,
+            tags=row.tags, sortable=bool(row.sortable), is_public=True,
+            card_count=int(row.size or 0),
+            rating_count=int(row.rating_count or 0),
+            average_rating=round(float(row.average_rating or 0), 1),
+        ))
+    for row in page_rows['quizzes']:
+        quizzes.append(SimpleNamespace(
+            quiz_id=row.item_id, slug=row.slug, owned_by=row.owned_by,
+            title=row.headline, description=row.summary, tags=row.tags,
+            is_public=True, question_count=int(row.size or 0),
+            rating_count=int(row.rating_count or 0),
+            average_rating=round(float(row.average_rating or 0), 1),
+            is_favorite=bool(row.saved),
+        ))
+    return decks, quizzes, any(section_has_next.values())
 
 
 def _public_deck_favorite_ids(deck_ids, user_id):
@@ -3139,100 +3205,113 @@ def _enrich_public_deck_community_state(deck_results, user_id=None):
         }))
 
 
-def _empty_search_result(page, limit, query_tokens=None):
+def _empty_search_result(limit, section_pages, query_tokens=None):
+    section_pagination = {
+        section: _search_pagination(section_pages[section], limit, False)
+        for section in ('decks', 'quizzes', 'collections')
+    }
     return {
         'decks': [], 'quizzes': [], 'collections': [],
         'has_exact_match': False,
         'query_tokens': query_tokens or [],
         'expanded_tokens': [],
-        'pagination': _search_pagination(page, limit, False),
+        'pagination': section_pagination['decks'],
+        'section_pagination': section_pagination,
     }
 
 
 def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=None,
-                          *, kind='all', order='all', sort='relevance', tag=''):
+                          *, kind='all', order='all', sort='relevance', tag='',
+                          deck_page=None, quiz_page=None, collection_page=None):
     query_text = (query_text or '').strip()
-    page, limit = _bounded_page(page, limit)
-    offset = (page - 1) * limit
+    _, limit = _bounded_page(1, limit)
+    section_pages = _search_section_pages(
+        page, deck_page=deck_page, quiz_page=quiz_page,
+        collection_page=collection_page,
+    )
     kind, order, sort, tag = _normalize_search_filters(kind, order, sort, tag)
 
     # A tag or any non-default filter can start a search without query text.
     has_filters = kind != 'all' or order != 'all' or sort != 'relevance'
     if not query_text and not tag and not has_filters:
-        return _empty_search_result(page, limit)
+        return _empty_search_result(limit, section_pages)
     if query_text:
         fts_query, query_tokens = _build_fts_query(query_text)
         if not query_tokens:
-            return _empty_search_result(page, limit)
+            return _empty_search_result(limit, section_pages)
     else:
         fts_query, query_tokens = '', []
     if not _selected_search_kinds(kind, order):
-        return _empty_search_result(page, limit, query_tokens)
+        return _empty_search_result(limit, section_pages, query_tokens)
 
     deck_results, quiz_results, collection_results = [], [], []
     has_exact_match = False
     fallback = False
     try:
         statement = _build_search_statement(
-            query_text, fts_query, query_tokens, user_id, limit, offset,
-            kind, order, sort, tag, use_fts=bool(query_text),
+            query_text, fts_query, query_tokens, user_id, limit,
+            kind, order, sort, tag, section_pages, use_fts=bool(query_text),
         )
-        rows = public_rows(statement)
+        rows = public_rows(statement) if statement is not None else []
     except Exception as exc:
         db.session.rollback()
         current_app.logger.warning('public_search_query_failed: %s', type(exc).__name__)
         # Fall back to simple LIKE search if FTS fails.
         fallback = True
-        rows, has_next = _fallback_search_public_content(
-            query_text, limit=limit, offset=offset, user_id=user_id,
+        rows = _fallback_search_public_content(
+            query_text, limit=limit, user_id=user_id,
             kind=kind, order=order, sort=sort, tag=tag, _rows_only=True,
+            section_pages=section_pages,
         )
 
-    if not fallback:
-        has_next = len(rows) > limit
-    page_rows = list(rows[:limit])
+    page_rows, section_has_next = _slice_search_rows(rows, limit)
+    section_pagination = {
+        section: _search_pagination(section_pages[section], limit, section_has_next[section])
+        for section in ('decks', 'quizzes', 'collections')
+    }
     normalized = _normalize_search_text(query_text) if query_text else ''
-    for row in page_rows:
-        if normalized and normalized in _normalize_search_text(row.headline or ''):
-            has_exact_match = True
-        item = {
-            'slug': row.slug, 'owned_by': row.owned_by,
-            'is_owned': user_id is not None and user_id == row.owned_by,
-            'tags': row.tags, 'is_public': True,
-            'score': round(float(row.score or 0), 4),
-            'match_reasons': ['fallback match'] if fallback else [],
-        }
-        if row.kind == 'deck':
-            item.update(
-                deck_id=row.item_id, description=row.headline,
-                detailed_description=row.summary, sortable=bool(row.sortable),
-            )
-            item.update(_preview_values(
-                row.size, row.rating_count, row.average_rating, row.saved,
-            ))
-            deck_results.append(item)
-        elif row.kind == 'quiz':
-            item.update(
-                quiz_id=row.item_id, title=row.headline, description=row.summary,
-                question_count=int(row.size or 0),
-                rating_count=int(row.rating_count or 0),
-                average_rating=round(float(row.average_rating or 0), 1),
-                is_favorite=bool(row.saved),
-            )
-            quiz_results.append(item)
-        else:
-            collection_results.append({
-                'collection_id': row.item_id,
-                'slug': row.slug,
-                'title': row.headline,
-                'description': row.summary,
-                'tags': row.tags,
-                'deck_count': int(row.size or 0),
-                'average_rating': round(float(row.average_rating or 0), 1),
-                'rating_count': int(row.rating_count or 0),
-            })
+    for section in ('decks', 'quizzes', 'collections'):
+        for row in page_rows[section]:
+            if normalized and normalized in _normalize_search_text(row.headline or ''):
+                has_exact_match = True
+            item = {
+                'slug': row.slug, 'owned_by': row.owned_by,
+                'is_owned': user_id is not None and user_id == row.owned_by,
+                'tags': row.tags, 'is_public': True,
+                'score': round(float(row.score or 0), 4),
+                'match_reasons': ['fallback match'] if fallback else [],
+            }
+            if row.kind == 'deck':
+                item.update(
+                    deck_id=row.item_id, description=row.headline,
+                    detailed_description=row.summary, sortable=bool(row.sortable),
+                )
+                item.update(_preview_values(
+                    row.size, row.rating_count, row.average_rating, row.saved,
+                ))
+                deck_results.append(item)
+            elif row.kind == 'quiz':
+                item.update(
+                    quiz_id=row.item_id, title=row.headline, description=row.summary,
+                    question_count=int(row.size or 0),
+                    rating_count=int(row.rating_count or 0),
+                    average_rating=round(float(row.average_rating or 0), 1),
+                    is_favorite=bool(row.saved),
+                )
+                quiz_results.append(item)
+            else:
+                collection_results.append({
+                    'collection_id': row.item_id,
+                    'slug': row.slug,
+                    'title': row.headline,
+                    'description': row.summary,
+                    'tags': row.tags,
+                    'deck_count': int(row.size or 0),
+                    'average_rating': round(float(row.average_rating or 0), 1),
+                    'rating_count': int(row.rating_count or 0),
+                })
     if fallback:
-        has_exact_match = bool(page_rows)
+        has_exact_match = any(section_rows for section_rows in page_rows.values())
 
     return {
         'decks': deck_results,
@@ -3241,7 +3320,8 @@ def search_public_content(query_text, limit=DEFAULT_PAGE_SIZE, page=1, user_id=N
         'has_exact_match': has_exact_match,
         'query_tokens': query_tokens,
         'expanded_tokens': [],
-        'pagination': _search_pagination(page, limit, has_next),
+        'pagination': section_pagination.get(kind, section_pagination['decks']),
+        'section_pagination': section_pagination,
     }
 
 

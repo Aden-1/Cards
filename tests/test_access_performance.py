@@ -610,6 +610,8 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertEqual(len(second_page["decks"]), 10)
             self.assertTrue(second_page["pagination"]["has_prev"])
             self.assertFalse(second_page["pagination"]["has_next"])
+            self.assertEqual(first_page["section_pagination"]["decks"]["per_page"], 50)
+            self.assertEqual(second_page["section_pagination"]["decks"]["page"], 2)
             self.assertEqual(
                 [deck["description"] for deck in first_page["decks"][:2]],
                 ["Fallback topic 000", "Fallback topic 001"],
@@ -647,12 +649,13 @@ class AccessPerformanceTests(ProductionTestCase):
             preview = results['decks'][0]
             self.assertTrue(preview['is_favorite'])
             self.assertEqual((preview['average_rating'], preview['card_count']), (4, 1))
-            # Paging uses one shared ranking and never mixes in a viewer's bookmark.
+            # Section paging uses one shared ranking and never mixes in the viewer's bookmark.
             first = cards_app.search_public_content('Orchid', limit=1)
-            second = cards_app.search_public_content('Orchid', limit=1, page=2)
-            self.assertTrue(first['pagination']['has_next'])
-            self.assertFalse(second['pagination']['has_next'])
-            self.assertFalse((first['decks'] + second['decks'])[0]['is_favorite'])
+            second = cards_app.search_public_content('Orchid', limit=1, deck_page=2)
+            self.assertFalse(first['section_pagination']['decks']['has_next'])
+            self.assertEqual(second['decks'], [])
+            self.assertEqual([q['title'] for q in second['quizzes']], ['Orchid quiz'])
+            self.assertFalse(first['decks'][0]['is_favorite'])
 
     def test_zero_result_search_does_not_rebuild_or_write(self):
         with cards_app.app.app_context():

@@ -162,3 +162,22 @@
     display: inline;
   }
 }
+
+/* Independent section pagination: keep the replaced section anchored below the sticky header. */
+.search-page .search-result-section {
+  min-width: 0;
+  scroll-margin-top: 6rem;
+}
+
+.search-page .search-result-section h2 {
+  scroll-margin-top: 6rem;
+}
+
+.search-page .search-result-section h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.search-page .search-result-section > .pagination-nav {
+  margin-top: 1rem;
+}
