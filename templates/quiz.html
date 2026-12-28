@@ -22,23 +22,33 @@
 </div>
 {% endmacro %}
 
-{# Timer keeps the seconds contract; JS enhances it with minute steppers, native input is the fallback. #}
+{# Timer keeps the seconds contract; JS enhances it with minute steppers and preset dropdown. #}
 {% macro timer_field(field_id) %}
-<fieldset class="quiz-launch-field quiz-timer" data-quiz-timer data-min-minutes="1" data-max-minutes="30">
+<fieldset class="quiz-launch-field quiz-timer" data-quiz-timer data-min-minutes="1" data-max-minutes="120">
     <legend class="form-label">Timer</legend>
     <div class="quiz-timer-native" data-timer-fallback>
-        <input class="form-control" id="{{ field_id }}" name="time_limit_seconds" type="number" min="0" max="1800" step="60" value="0" inputmode="numeric" aria-label="Timer in seconds (0 means untimed)" aria-describedby="{{ field_id }}_native_help">
-        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_native_help">Seconds in 1-minute steps; 0 means untimed (60–1800 seconds).</p>
+        <input class="form-control" id="{{ field_id }}" name="time_limit_seconds" type="number" min="0" max="7200" step="60" value="0" inputmode="numeric" aria-label="Timer in seconds (0 means untimed)" aria-describedby="{{ field_id }}_native_help">
+        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_native_help">Maximum 120 minutes.</p>
     </div>
     <div class="quiz-timer-enhanced" data-timer-enhanced hidden>
         <div class="quiz-timer-controls" role="group" aria-label="Timer length" aria-describedby="{{ field_id }}_help">
             <button class="btn-surface quiz-timer-step" type="button" data-timer-step="-1" aria-label="Decrease timer by 1 minute">−</button>
-            <input class="form-control quiz-timer-input" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" data-timer-minutes aria-label="Timer in minutes (0 means untimed)" aria-describedby="{{ field_id }}_help">
+            <input class="form-control quiz-timer-input" type="number" inputmode="numeric" min="0" max="120" step="1" value="0" data-timer-minutes aria-label="Timer in minutes (0 means untimed)" aria-describedby="{{ field_id }}_help">
             <button class="btn-surface quiz-timer-step" type="button" data-timer-step="1" aria-label="Increase timer by 1 minute">+</button>
         </div>
         <input type="hidden" value="0" data-timer-seconds>
-        <output class="quiz-timer-output" data-timer-display aria-live="polite">No timer</output>
-        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_help">Type minutes or use − or +. 0 means untimed; timed quizzes run 1–30 minutes.</p>
+        <div class="quiz-timer-presets" data-timer-presets>
+            <button class="quiz-timer-toggle" type="button" id="{{ field_id }}_timer_toggle" data-timer-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="{{ field_id }}_timer_menu" aria-describedby="{{ field_id }}_help">
+                <span class="visually-hidden">Timer: </span><span data-timer-display aria-live="polite">No timer</span><span class="quiz-timer-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="quiz-timer-menu" id="{{ field_id }}_timer_menu" role="listbox" aria-label="Timer presets" data-timer-menu hidden>
+                <button class="quiz-timer-option" type="button" role="option" aria-selected="true" data-timer-preset="0">No timer</button>
+                {% for minutes in (1, 5, 10, 15, 30, 60, 90, 120) %}
+                <button class="quiz-timer-option" type="button" role="option" aria-selected="false" data-timer-preset="{{ minutes }}">{{ minutes }} minute{{ '' if minutes == 1 else 's' }}</button>
+                {% endfor %}
+            </div>
+        </div>
+        <p class="small-muted quiz-launch-help mb-0" id="{{ field_id }}_help">Maximum 120 minutes.</p>
     </div>
 </fieldset>
 {% endmacro %}
