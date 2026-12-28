@@ -11,7 +11,6 @@
 {% block content %}
 {# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
-    <span class="page-kicker">Manage</span>
     <h1 class="page-title">{{ {'new': 'Create a quiz', 'edit': 'Edit quiz'}.get(page_mode, 'My quizzes') }}</h1>
     <nav class="toolbar-row" aria-label="Manage quizzes">
         {% if page_mode == 'list' %}
@@ -24,7 +23,7 @@
 <section class="section-stack fade-in">
     {% if page_mode == 'list' %}
     <article class="surface p-4" id="quizzes-section">
-        <div class="panel-header mb-3"><div><span class="page-kicker">Library</span><h2 class="h3 mb-1">Your custom quizzes</h2><p class="muted-copy mb-0">{{ quizzes|length }} quiz{% if quizzes|length != 1 %}zes{% endif %} on this page</p></div></div>
+        <div class="panel-header mb-3"><div><h2 class="h3 mb-1">Your custom quizzes</h2><p class="muted-copy mb-0">{{ quizzes|length }} quiz{% if quizzes|length != 1 %}zes{% endif %} on this page</p></div></div>
         {% if quizzes %}
         <div class="deck-grid stagger">
             {% for q in quizzes %}
@@ -76,7 +75,7 @@
     </article>
     {% elif page_mode == 'new' %}
     <article class="editor-card">
-        <div class="panel-header mb-3"><div><span class="page-kicker">New Quiz</span><h2 class="h3 mb-1">Create a custom quiz</h2></div></div>
+        <div class="panel-header mb-3"><div><h2 class="h3 mb-1">Create a custom quiz</h2></div></div>
         <form method="post" action="{{ url_for('create_custom_quiz') }}" class="section-stack track-unsaved-form">
             <input type="hidden" name="csrf_token" value="{{ ensure_csrf_token() }}">
             <div><label class="form-label" for="title">Quiz Title</label><input class="form-control" type="text" id="title" name="title" required placeholder="e.g., SAT Grammar Lightning Check"></div>

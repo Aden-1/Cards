@@ -84,6 +84,69 @@ class HomeHeroSearchAndGuidesTests(CardsTestCase):
         self.assertIn('main details > summary', mobile_css)
         self.assertIn('min-height: 44px;', self.rule_mobile(mobile_css))
 
+    def template(self, name):
+        return (ROOT / 'templates' / name).read_text(encoding='utf-8')
+
+    def test_redundant_page_kickers_are_removed_without_changing_content(self):
+        search = self.client.get('/search').get_data(as_text=True)
+        self.assertNotIn('<span class="page-kicker">Search Library</span>', search)
+        self.assertIn('<h1 class="page-title">Search the public library</h1>', search)
+
+        home = self.client.get('/').get_data(as_text=True)
+        self.assertNotIn('<span class="page-kicker">Featured', home)
+        for section in ('decks', 'quizzes', 'collections'):
+            self.assertIn(f'Explore {section} from the community.', home)
+        for metric in ('Create', 'Discover', 'Practice'):
+            self.assertIn(f'<span class="metric-value">{metric}</span>', home)
+        self.assertIn('<a class="btn-surface home-cta" href="/search">Search Library</a>', home)
+
+        removed = {
+            'edit.html': ('Manage', 'Library', 'New Deck', 'Import'),
+            'edit_quiz.html': ('Manage', 'Library', 'New Quiz'),
+            'collections.html': ('New',),
+            'guides.html': ('Help',),
+            'dashboard.html': ('Learning Dashboard',),
+            'login.html': ('Account Access', 'Welcome Back'),
+            'register.html': ('Join', 'Create Your Space'),
+            'forgot_password.html': ('Account Recovery',),
+            'reset_password.html': ('Secure Reset', 'New Password'),
+            'quiz.html': ('Quiz Launcher', 'Deck Source', 'Custom Source'),
+            'quiz_history.html': ('Learning Analytics',),
+            'saved_decks.html': ('Personal Library',),
+            'saved_quizzes.html': ('Personal Library',),
+            'statistics.html': ('Your dashboard',),
+            'view.html': ('Deck selection',),
+        }
+        for name, labels in removed.items():
+            source = self.template(name)
+            for label in labels:
+                with self.subTest(template=name, label=label):
+                    self.assertNotIn(f'<span class="page-kicker">{label}</span>', source)
+
+        kept = {
+            'collections.html': ('Manage',),
+            'account.html': ('Account', 'Recovery', 'Security', 'Danger Zone', 'Study preferences'),
+            'edit.html': ('Editing',),
+            'edit_quiz.html': ('Editing',),
+            'dashboard.html': ('Recommended next', 'All caught up', 'Start learning', 'Deck health'),
+            'email_verification.html': ('Email verification',),
+            'forgot_password.html': ('Recovery Email',),
+            'import_preview.html': ('Import preview',),
+            'library.html': ('Public library',),
+            'match.html': ('Matching Game',),
+            'master.html': ('Mastery Mode', 'Deck Snapshot'),
+            'quiz.html': ('Practice quiz',),
+            'review_queue.html': ('Scheduled Practice',),
+            'reorder.html': ('Order Game',),
+            'two_factor_challenge.html': ('Two-factor authentication',),
+            'view.html': ('Public library', 'Adaptive Session'),
+        }
+        for name, labels in kept.items():
+            source = self.template(name)
+            for label in labels:
+                with self.subTest(template=name, kept=label):
+                    self.assertIn(f'<span class="page-kicker">{label}</span>', source)
+
     def rule_mobile(self, css):
         start = css.index('main details > summary')
         return css[start:css.index('}', start)]

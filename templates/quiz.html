@@ -102,7 +102,6 @@
 </section>
 {% else %}
 <section class="{{ 'visually-hidden' if quiz_data else 'page-intro' }}">
-    <span class="page-kicker">Quiz Launcher</span>
     <h1 class="page-title">Turn decks and custom quizzes into scored practice.</h1>
     <p class="page-description">Generate a quiz from a deck or open one of your saved custom quizzes without leaving the current interface.</p>
 </section>
@@ -119,7 +118,6 @@
 {% else %}
 <section class="editor-grid quiz-picker-grid fade-in">
     <article class="editor-card">
-        <span class="page-kicker">Deck Source</span>
         <h2 class="h3 mb-3">Generate from a deck</h2>
         {% if current_user %}
         <form method="post" action="{{ url_for('start_quiz') }}" class="section-stack">
@@ -153,7 +151,6 @@
         {% endif %}
     </article>
     <article class="editor-card">
-        <span class="page-kicker">Custom Source</span>
         <h2 class="h3 mb-3">Open a custom quiz</h2>
         {% if current_user %}
         <form method="post" action="{{ url_for('start_quiz') }}" class="section-stack">

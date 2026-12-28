@@ -11,7 +11,6 @@
 {% block content %}
 {# The list, creation form and editor have independent URLs and history. #}
 <section class="page-intro">
-    <span class="page-kicker">Manage</span>
     <h1 class="page-title">{{ {'new': 'Create a deck', 'edit': 'Edit deck', 'import': 'Import a deck'}.get(page_mode, 'My decks') }}</h1>
     <nav class="toolbar-row" aria-label="Manage decks">
         {% if page_mode == 'list' %}
@@ -27,7 +26,6 @@
     <article class="surface p-4" id="decks-section">
         <div class="panel-header mb-3">
             <div>
-                <span class="page-kicker">Library</span>
                 <h2 class="h3 mb-1">Your decks</h2>
                 <p class="muted-copy mb-0">{{ decks|length }} deck{{ '' if decks|length == 1 else 's' }} on this page</p>
             </div>
@@ -90,7 +88,6 @@
         <article class="editor-card" id="deck-create">
             <div class="panel-header mb-3">
                 <div>
-                    <span class="page-kicker">New Deck</span>
                     <h2 class="h3 mb-1">Create from scratch</h2>
                 </div>
             </div>
@@ -120,7 +117,6 @@
         <article class="editor-card" id="deck-import">
             <div class="panel-header mb-3">
                 <div>
-                    <span class="page-kicker">Import</span>
                     <h2 class="h3 mb-1">Import a study deck</h2>
                 </div>
             </div>
