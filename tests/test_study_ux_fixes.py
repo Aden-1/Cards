@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from models import CardMasteryProgress, db
+from models import CardMasteryProgress, Deck, db
 from services import add_card, create_deck, record_mastery_rating
 from tests.support import CardsTestCase
 
@@ -69,10 +69,11 @@ class StudyUxTests(CardsTestCase):
         self.assertIn('aria-live="polite"', guest_page)
         self.assertNotIn('Strategy <span', guest_page)
 
-    def test_due_now_titles_are_not_clipped_by_the_bulk_action(self):
-        long_title = 'DueTitle' + ('X' * 160)
+    def test_due_decks_use_compact_rows_and_keep_review_all(self):
+        long_title = 'DueDeck' + ('X' * 160)
         with self.app.app_context():
-            card = add_card(self.deck_id, long_title, ['Answer'])
+            card = add_card(self.deck_id, 'Scheduled card', ['Answer'])
+            db.session.get(Deck, self.deck_id).description = long_title
             record_mastery_rating(self.owner, self.deck_id, card.card_id, 'dont_know')
             CardMasteryProgress.query.filter_by(user_id=self.owner, card_id=card.card_id).update({
                 CardMasteryProgress.next_review_at: (
@@ -83,18 +84,23 @@ class StudyUxTests(CardsTestCase):
 
         page = self.client.get(f'/decks/{self.deck_slug}/master').get_data(as_text=True)
         self.assertEqual(page.count('id="masteryStrategyHelp"'), 1)
-        self.assertIn('class="small-muted due-review-link"', page)
-        self.assertIn('class="due-review-deck"', page)
-        self.assertIn('class="due-review-question"', page)
+        self.assertIn('Decks Due for Review', page)
+        self.assertNotIn('Due now', page)
+        self.assertIn('class="due-deck-link"', page)
+        self.assertIn('class="due-deck-name"', page)
         self.assertIn(long_title, page)
+        self.assertIn('class="due-deck-count">1 due</span>', page)
+        self.assertIn(f'href="/decks/{self.deck_slug}/master?strategy=spaced"', page)
         self.assertIn('class="due-review-action"', page)
         self.assertIn('Review all due cards', page)
-        self.assertLess(page.index('due-review-question'), page.index('due-review-action'))
+        self.assertEqual(page.count('Review all due cards'), 1)
+        self.assertLess(page.index('due-deck-link'), page.index('due-review-action'))
 
         css = (Path(__file__).resolve().parent.parent / 'static' / 'app.css').read_text(
             encoding='utf-8'
         )
-        self.assertIn('.due-review-link', css)
+        self.assertIn('.due-deck-list', css)
+        self.assertIn('grid-template-columns: repeat(2, minmax(0, 1fr));', css)
         self.assertIn('overflow-wrap: anywhere', css)
         self.assertIn('.strategy-help', css)
 

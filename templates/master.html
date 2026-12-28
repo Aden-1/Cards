@@ -130,20 +130,49 @@
 </section>
 {% endif %}
 {% endif %}
-{% if due_reviews %}
-{# Keep scheduled reviews in their own section, separate from the picker or game. #}
-<article class="surface p-3 mt-3 due-reviews picker-shell" aria-label="Due now">
-    <span class="page-kicker">Due now</span>
-    <h3 class="h5 mb-2 due-reviews-heading">{{ due_reviews|length }} scheduled review{{ '' if due_reviews|length == 1 else 's' }}</h3>
-    <div class="section-stack due-review-list">
-        {% for progress in due_reviews %}
-        <a class="small-muted due-review-link" href="{{ url_for('master', deck_slug=progress.card.deck.slug, strategy='spaced') }}">
-            <span class="due-review-deck">{{ progress.card.deck.description }}</span>
-            <span class="due-review-question">{{ progress.card.question }}</span>
-        </a>
+{% if due_decks %}
+{# Group scheduled reviews by deck so learners can reopen spaced Mastery directly. #}
+<article class="due-decks surface p-3 mt-3 picker-shell" aria-labelledby="dueDecksHeading">
+    <h2 class="h5 mb-2 due-decks-heading" id="dueDecksHeading">Decks Due for Review</h2>
+    <ul class="due-deck-list">
+        {% for due_deck in due_decks %}
+        <li>
+            <a class="due-deck-link" href="{{ url_for('master', deck_slug=due_deck.slug, strategy='spaced') }}">
+                <span class="due-deck-name">{{ due_deck.description }}</span>
+                <span class="due-deck-count">{{ due_deck.due_count }} due</span>
+                <span class="visually-hidden">Review in Mastery</span>
+            </a>
+        </li>
         {% endfor %}
-    </div>
-    {# Keep the bulk action outside the title list so long titles never clip behind it. #}
+    </ul>
+    {# First page carries 20 rows for desktop; mobile hides rows 11+ and uses a size-10 next page. #}
+    {% set due_has_mobile_next = due_page and due_page.page == 1 and due_page.per_page == 20 and due_decks|length > 10 %}
+    {% set due_pager_visible = due_page and (due_page.has_prev or due_page.has_next or due_has_mobile_next) %}
+    {% if due_pager_visible %}
+    <nav class="mt-3 pagination-nav due-deck-pager{{ ' due-deck-pager--mobile-only' if due_has_mobile_next and not due_page.has_prev and not due_page.has_next else '' }}" aria-label="Due deck pages">
+        <div class="toolbar-row">
+            {% if due_page.has_prev %}
+            <a class="btn-surface" href="{{ url_for(pagination_endpoint, due_page=due_page.prev_page, due_size=due_page.per_page, **due_pager_args) }}" rel="prev" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></a>
+            {% else %}
+            <span class="btn-surface pagination-disabled" role="link" aria-disabled="true" aria-label="Previous page" title="Previous page"><span aria-hidden="true">←</span></span>
+            {% endif %}
+            <span class="small-muted" aria-live="polite">Page {{ due_page.page }}</span>
+            {% if due_has_mobile_next %}
+            {% if due_page.has_next %}
+            <a class="btn-surface due-deck-next-desktop" href="{{ url_for(pagination_endpoint, due_page=due_page.next_page, due_size=due_page.per_page, **due_pager_args) }}" rel="next" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></a>
+            {% else %}
+            <span class="btn-surface pagination-disabled due-deck-next-desktop" role="link" aria-disabled="true" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></span>
+            {% endif %}
+            <a class="btn-surface due-deck-next-mobile" href="{{ url_for(pagination_endpoint, due_page=2, due_size=10, **due_pager_args) }}" rel="next" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></a>
+            {% elif due_page.has_next %}
+            <a class="btn-surface" href="{{ url_for(pagination_endpoint, due_page=due_page.next_page, due_size=due_page.per_page, **due_pager_args) }}" rel="next" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></a>
+            {% else %}
+            <span class="btn-surface pagination-disabled" role="link" aria-disabled="true" aria-label="Next page" title="Next page"><span aria-hidden="true">→</span></span>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+    {# Keep the bulk action separate from the deck rows and their pager. #}
     <div class="due-review-action">
         <a class="btn-primary-surface" href="{{ url_for('review_queue', restart=1) }}">Review all due cards</a>
     </div>

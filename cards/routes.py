@@ -60,6 +60,43 @@ def _requested_page():
     return max(1, _int_value(request.args.get('page')) or 1)
 
 
+def _requested_due_page():
+    """Keep due-deck paging independent from the main picker page."""
+    page = max(1, _int_value(request.args.get('due_page')) or 1)
+    # Bound offsets so extreme page values stay inside SQL integer limits.
+    return min(page, 100000)
+
+
+def _requested_due_size():
+    """Accept only the mobile and desktop two-column due page sizes."""
+    due_size = _int_value(request.args.get('due_size'))
+    return due_size if due_size in (10, 20) else 20
+
+
+def _due_pager_args(*, browse_mode=None, allowed_strategies=(), selected_deck_id=None):
+    """Copy only safe master query context into due-deck pager links."""
+    args = {}
+    if browse_mode:
+        args['browse'] = browse_mode
+    strategy = (request.args.get('strategy') or '').strip().lower()
+    if strategy in allowed_strategies:
+        args['strategy'] = strategy
+    page = _int_value(request.args.get('page'))
+    if page:
+        args['page'] = page
+    page_size = _int_value(request.args.get('page_size'))
+    if page_size and page_size <= 50:
+        args['page_size'] = page_size
+    deck_slug = ''
+    if request.endpoint == 'master' and request.view_args:
+        deck_slug = (request.view_args.get('deck_slug') or '').strip()
+    if deck_slug:
+        args['deck_slug'] = deck_slug
+    elif selected_deck_id:
+        args['deck_id'] = selected_deck_id
+    return args
+
+
 def _requested_page_size():
     return min(50, max(1, _int_value(request.args.get('page_size')) or 10))
 
@@ -2843,7 +2880,7 @@ def reorder(deck_slug=None):
 # Mastery mode page (spaced repetition-style practice).
 @login_required
 def master(deck_slug=None):
-    from services import get_due_review_cards, mastery_payload, get_mastery_strategy_catalog, get_user_decks_page, normalize_mastery_strategy
+    from services import get_due_review_decks, mastery_payload, get_mastery_strategy_catalog, get_user_decks_page, normalize_mastery_strategy
 
     user = _current_user()
     user_id = user.user_id if user else None
@@ -2864,6 +2901,7 @@ def master(deck_slug=None):
     )
 
     selected_deck_sortable = bool(selected_deck_record and selected_deck_record.sortable)
+    mastery_strategy_catalog = get_mastery_strategy_catalog()
     requested_strategy = request.args.get('strategy')
     selected_strategy = normalize_mastery_strategy(
         requested_strategy or (user.mastery_strategy_preference if user else None),
@@ -2909,6 +2947,16 @@ def master(deck_slug=None):
         session.pop('master_seen_cards', None)
         session.pop('master_round_state', None)
 
+    due_page = get_due_review_decks(
+        user_id, _requested_due_page(), per_page=_requested_due_size(),
+    )
+    due_pager_args = _due_pager_args(
+        browse_mode=browse_mode,
+        allowed_strategies={
+            strategy['value'] for strategy in mastery_strategy_catalog
+        },
+        selected_deck_id=selected_deck_id,
+    )
     return render_template(
         'master.html',
         user_id=user_id,
@@ -2919,8 +2967,10 @@ def master(deck_slug=None):
         selected_master_card=selected_master_card,
         round_restarted=round_restarted,
         selected_strategy=selected_strategy,
-        mastery_strategy_catalog=get_mastery_strategy_catalog(),
-        due_reviews=get_due_review_cards(user_id, limit=5),
+        mastery_strategy_catalog=mastery_strategy_catalog,
+        due_decks=due_page['items'],
+        due_page=due_page,
+        due_pager_args=due_pager_args,
         deck_page=deck_page,
         browse_mode=browse_mode,
         **_pagination_context('master'),

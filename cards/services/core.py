@@ -67,6 +67,7 @@ from ..search_index import install_search_schema
 # coexist in one process without sharing mutable application state.
 DEFAULT_PAGE_SIZE = 10
 MAX_PAGE_SIZE = 50
+DUE_REVIEW_DECK_PAGE_SIZE = 20
 
 
 def _legacy_override(name, implementation):
@@ -4171,6 +4172,51 @@ def get_due_review_cards(user_id, limit=50):
         CardMasteryProgress.next_review_at.isnot(None),
         CardMasteryProgress.next_review_at <= now,
     ).order_by(CardMasteryProgress.next_review_at.asc(), CardMasteryProgress.progress_id.asc()).limit(limit).all()
+
+
+def get_due_review_decks(user_id, page=1, per_page=DUE_REVIEW_DECK_PAGE_SIZE):
+    """Page one SQL row per readable deck with cards currently due."""
+    try:
+        per_page = max(1, min(int(per_page), DUE_REVIEW_DECK_PAGE_SIZE))
+    except (TypeError, ValueError):
+        per_page = DUE_REVIEW_DECK_PAGE_SIZE
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    due_decks = db.session.query(
+        Deck.deck_id.label('deck_id'),
+        Deck.slug.label('slug'),
+        Deck.description.label('description'),
+        func.count(CardMasteryProgress.card_id).label('due_count'),
+    ).select_from(Deck).join(
+        Card, Card.deck_id == Deck.deck_id,
+    ).join(
+        CardMasteryProgress, and_(
+            CardMasteryProgress.card_id == Card.card_id,
+            CardMasteryProgress.user_id == user_id,
+        ),
+    ).filter(
+        current_deck_read_filter(user_id),
+        CardMasteryProgress.next_review_at.isnot(None),
+        CardMasteryProgress.next_review_at <= now,
+    ).group_by(
+        Deck.deck_id, Deck.slug, Deck.description,
+    ).order_by(
+        # Earliest due wins; deck_id keeps ties stable across pages.
+        func.min(CardMasteryProgress.next_review_at).asc(),
+        Deck.deck_id.asc(),
+    )
+
+    def payloads(rows):
+        return [
+            {
+                'deck_id': row.deck_id,
+                'slug': row.slug,
+                'description': row.description,
+                'due_count': int(row.due_count or 0),
+            }
+            for row in rows
+        ]
+
+    return _page_rows(due_decks, payloads, page, per_page)
 
 
 def reset_mastery_progress(user_id, deck_id):
