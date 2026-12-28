@@ -91,7 +91,20 @@ class LearningSpacingTests(unittest.TestCase):
         self.assertNotIn('.quiz-timer-step', section)
 
     def test_coarse_tablet_summary_touch_targets_are_44px(self):
-        section = self.section('/* Coarse-pointer tablets:')
+        marker = APP_CSS.index('/* Coarse-pointer tablets:')
+        media_start = APP_CSS.index('@media (pointer: coarse) {', marker)
+        depth = 0
+        media_end = None
+        for index in range(media_start, len(APP_CSS)):
+            if APP_CSS[index] == '{':
+                depth += 1
+            elif APP_CSS[index] == '}':
+                depth -= 1
+                if depth == 0:
+                    media_end = index + 1
+                    break
+        self.assertIsNotNone(media_end, 'Coarse-pointer media block must close.')
+        section = APP_CSS[media_start:media_end]
         self.assertIn('@media (pointer: coarse)', section)
         for selector in (
             'main[data-page="master"] details > summary',
