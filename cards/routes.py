@@ -4804,7 +4804,7 @@ def start_quiz_route():
         if not is_valid_quiz_time_limit(time_limit_seconds):
             return render_template(
                 'quiz.html', **context, quiz_data=None, attempt_token=None,
-                quiz_error='Choose a timer from 1 to 30 minutes in 1-minute steps.',
+                quiz_error='Choose a timer from 1 to 120 minutes in 1-minute steps.',
             ), 400
 
     if context['selected_deck_id']:

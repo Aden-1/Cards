@@ -89,10 +89,12 @@ MAX_IMPORT_ANSWERS_PER_CARD = 10
 MAX_QUIZ_OPTIONS_PER_QUESTION = 5
 MAX_QUIZ_POOL_LENGTH = 80
 MAX_QUIZ_EXPLANATION_LENGTH = 5000
-# Timed quizzes accept whole minutes between 1 and 30 minutes.
+# Timed quizzes accept whole minutes between 1 and 120 minutes.
 QUIZ_TIME_LIMIT_MIN_SECONDS = 60
-QUIZ_TIME_LIMIT_MAX_SECONDS = 1800
+QUIZ_TIME_LIMIT_MAX_SECONDS = 7200
 QUIZ_TIME_LIMIT_STEP_SECONDS = 60
+# Keep timed attempts briefly after their deadline so the final save or timeout score can commit.
+QUIZ_ATTEMPT_DEADLINE_GRACE_SECONDS = 300
 MAX_IMPORT_RAW_TEXT_BYTES = 2 * 1024 * 1024
 MAX_COLLECTION_DECKS = 100
 MAX_BULK_CARD_ACTION = 100
@@ -4229,10 +4231,33 @@ def reset_mastery_progress(user_id, deck_id):
     return deleted_rows
 
 
-def _quiz_attempt_cutoff(max_age_seconds=None):
+def _quiz_attempt_retention_window(now=None, max_age_seconds=None):
+    now = _quiz_now() if now is None else now
     if max_age_seconds is None:
         max_age_seconds = current_app.config['QUIZ_ATTEMPT_MAX_AGE_SECONDS']
-    return _quiz_now() - timedelta(seconds=max_age_seconds)
+    return (
+        now - timedelta(seconds=max_age_seconds),
+        now - timedelta(seconds=QUIZ_ATTEMPT_DEADLINE_GRACE_SECONDS),
+    )
+
+
+def _quiz_attempt_retained_filter(now=None, max_age_seconds=None):
+    created_cutoff, deadline_cutoff = _quiz_attempt_retention_window(now, max_age_seconds)
+    return or_(
+        QuizAttempt.created_at >= created_cutoff,
+        and_(
+            QuizAttempt.deadline_at.isnot(None),
+            QuizAttempt.deadline_at >= deadline_cutoff,
+        ),
+    )
+
+
+def _quiz_attempt_is_retained(attempt, now=None, max_age_seconds=None):
+    created_cutoff, deadline_cutoff = _quiz_attempt_retention_window(now, max_age_seconds)
+    if attempt.created_at >= created_cutoff:
+        return True
+    deadline = _quiz_deadline(attempt)
+    return bool(deadline and deadline >= deadline_cutoff)
 
 
 def _quiz_now():
@@ -4279,9 +4304,9 @@ def _bounded_quiz_answers(answers):
 
 
 def delete_expired_quiz_attempts(max_age_seconds=None):
-    cutoff = _quiz_attempt_cutoff(max_age_seconds=max_age_seconds)
+    now = _quiz_now()
     deleted_rows = QuizAttempt.query.filter(
-        QuizAttempt.created_at < cutoff
+        ~_quiz_attempt_retained_filter(now=now, max_age_seconds=max_age_seconds)
     ).delete(synchronize_session=False)
     db.session.commit()
     return deleted_rows
@@ -4320,7 +4345,7 @@ def create_quiz_attempt(
         except (TypeError, ValueError) as exc:
             raise ValueError('Time limit must be a whole number of seconds.') from exc
         if not is_valid_quiz_time_limit(time_limit_seconds):
-            raise ValueError('Time limit must be 1 to 30 minutes in 1-minute steps.')
+            raise ValueError('Time limit must be 1 to 120 minutes in 1-minute steps.')
     if source_type is not None:
         if source_type not in ('deck', 'custom') or not source_id or not source_title:
             raise ValueError('Quiz source metadata is invalid.')
@@ -4328,8 +4353,10 @@ def create_quiz_attempt(
             'Quiz source title', source_title, 255, required=True,
         )
 
-    cutoff = _quiz_attempt_cutoff()
-    QuizAttempt.query.filter(QuizAttempt.created_at < cutoff).delete(synchronize_session=False)
+    now = _quiz_now()
+    QuizAttempt.query.filter(
+        ~_quiz_attempt_retained_filter(now=now)
+    ).delete(synchronize_session=False)
 
     if user_id is not None:
         owner_query = QuizAttempt.query.filter(QuizAttempt.user_id == user_id)
@@ -4380,7 +4407,6 @@ def create_quiz_attempt(
         }
         for question in quiz_questions
     ]
-    now = _quiz_now()
     attempt = QuizAttempt(
         attempt_token=secrets.token_urlsafe(32),
         user_id=user_id,
@@ -4419,7 +4445,7 @@ def get_quiz_attempt_state(attempt_token, user_id, session_id):
     attempt = QuizAttempt.query.filter(owner_filter).first()
     if not attempt:
         return None
-    if attempt.created_at < _quiz_attempt_cutoff():
+    if not _quiz_attempt_is_retained(attempt):
         db.session.delete(attempt)
         db.session.commit()
         return None
@@ -4448,7 +4474,7 @@ def save_quiz_answers(attempt_token, user_id, session_id, answers):
             update(QuizAttempt).where(
                 owner_filter,
                 QuizAttempt.finalized_at.is_(None),
-                QuizAttempt.created_at >= _quiz_attempt_cutoff(),
+                _quiz_attempt_retained_filter(now=now),
                 or_(QuizAttempt.deadline_at.is_(None), QuizAttempt.deadline_at > now),
             ).values(saved_answers_json=json.dumps(bounded)).execution_options(
                 synchronize_session=False,
@@ -4485,7 +4511,7 @@ def score_quiz_attempt(attempt_token, user_id, session_id, submitted_answers):
             update(QuizAttempt).where(
                 owner_filter,
                 QuizAttempt.finalized_at.is_(None),
-                QuizAttempt.created_at >= _quiz_attempt_cutoff(),
+                _quiz_attempt_retained_filter(now=accepted_at),
             ).values(finalized_at=accepted_at).execution_options(
                 synchronize_session=False,
             )
