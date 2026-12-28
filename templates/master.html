@@ -92,7 +92,7 @@
 {% else %}
 {# Before play: visible dropdown selection, or the separate visual deck library. #}
 {% if browse_mode %}
-{{ deck_library(decks, 'master', 'Start Mastery', selected_deck_id, selected_strategy, 'All decks', 'Choose a study deck for spaced repetition style review.', 'No decks available yet.', url_for('master', strategy=selected_strategy), pager=deck_page, pager_params={'browse': 'decks', 'strategy': selected_strategy, 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks', 'strategy': selected_strategy}, label='decks') }}
+{{ deck_library(decks, 'master', 'Start Mastery', selected_deck_id, selected_strategy, 'All decks', 'No decks available yet.', url_for('master', strategy=selected_strategy), pager=deck_page, pager_params={'browse': 'decks', 'strategy': selected_strategy, 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks', 'strategy': selected_strategy}, label='decks') }}
 {% else %}
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
     <div class="panel-header">

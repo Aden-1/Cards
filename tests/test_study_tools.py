@@ -70,7 +70,9 @@ class StudyToolsTests(CardsTestCase):
         with self.app.app_context():
             deck = create_deck(self.owner, 'Cities', is_public=True)
             add_card(deck.deck_id, 'Capital', ['Paris'])
-        self.assertIn(b'Study multiple decks', self.client.get('/view').data)
+        view_page = self.client.get('/view').data
+        self.assertIn(b'data-study-dropdown-form', view_page)
+        self.assertNotIn(b'Study multiple decks here or in the visual library', view_page)
         path = '/study/together?deck=cities&deck=ocean&deck=ocean'
         guest = self.app.test_client()
         page = guest.get(path)

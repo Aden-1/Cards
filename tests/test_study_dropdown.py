@@ -40,7 +40,8 @@ class StudyDropdownTests(CardsTestCase):
         self.assertIn('id="deck_id"', page)
         self.assertIn('Start Studying', page)
         self.assertIn('View all decks', page)
-        self.assertIn('Study multiple decks here or in the visual library for multi-deck sessions.', page)
+        self.assertNotIn('Study multiple decks here or in the visual library for multi-deck sessions.', page)
+        self.assertNotIn('Select up to 20 decks to study together.', page)
         self.assertIn(f'data-study-url="/decks/{slugs[-1]}/study"', page)
 
     def test_dropdown_uses_accessible_rounded_controls_and_versioned_assets(self):

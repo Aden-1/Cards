@@ -22,6 +22,64 @@ class VisualPaginationTests(CardsTestCase):
         start = html.index(start_marker)
         return html[start:html.index(end_marker, start)]
 
+    def test_visual_libraries_remove_kicker_and_redundant_copy(self):
+        owner = self.user_session('batch4-clean-copy')
+        with self.app.app_context():
+            create_deck(owner, 'Browse Copy Deck', is_public=True, sortable=True)
+            db.session.add(Quiz(
+                owned_by=owner, title='Browse Copy Quiz', is_public=False,
+            ))
+            db.session.commit()
+
+        browse_pages = {}
+        for path in (
+            '/view?browse=decks',
+            '/master?browse=decks',
+            '/match?browse=decks',
+            '/reorder?browse=decks',
+            '/quiz?browse=decks',
+            '/quiz?browse=quizzes',
+        ):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            browse_pages[path] = response.get_data(as_text=True)
+
+        removed_copy = (
+            'Visual library',
+            'Study multiple decks: select up to 20 decks',
+            'Choose a deck to generate a scored quiz.',
+            'Choose a saved custom quiz to start.',
+            'Choose a deck for the matching game.',
+            'Choose an ordered deck to rebuild its original sequence.',
+            'Browse one quiz source at a time and start a quiz from its preview.',
+        )
+        for path, html in browse_pages.items():
+            with self.subTest(path=path):
+                for text in removed_copy:
+                    self.assertNotIn(text, html)
+
+        self.assertIn('All decks', browse_pages['/view?browse=decks'])
+        self.assertIn('id="studyPickerForm"', browse_pages['/view?browse=decks'])
+        self.assertIn('name="deck"', browse_pages['/view?browse=decks'])
+        self.assertIn('All custom quizzes', browse_pages['/quiz?browse=quizzes'])
+
+        view = self.client.get('/view').get_data(as_text=True)
+        self.assertNotIn('Start with one deck or mix several into the same session.', view)
+        self.assertNotIn('Select up to 20 decks to study together.', view)
+        self.assertNotIn(
+            'Study multiple decks here or in the visual library for multi-deck sessions.',
+            view,
+        )
+        self.assertIn('Start Studying', view)
+        self.assertIn('View all decks', view)
+        self.assertIn('name="deck"', view)
+
+        quiz = self.client.get('/quiz').get_data(as_text=True)
+        self.assertIn('View all decks', quiz)
+        self.assertIn('View all quizzes', quiz)
+        self.assertIn('id="deck_quiz_source"', quiz)
+        self.assertIn('id="custom_quiz_source"', quiz)
+
     def assert_bottom_arrows(self, html, label, next_page=True, prev_page=False):
         nav = re.search(
             rf'<nav[^>]*aria-label="{re.escape(label)}"[^>]*>.*?</nav>',

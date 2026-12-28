@@ -59,7 +59,7 @@
 {% else %}
 {# Before play: visible dropdown selection, or the separate visual deck library. #}
 {% if current_user and browse_mode %}
-{{ deck_library(decks, 'reorder', 'Memorize Order', selected_deck_id, none, 'Ordered decks', 'Choose an ordered deck to rebuild its original sequence.', 'You do not have any ordered decks yet.', url_for('reorder'), pager=deck_page, pager_params={'browse': 'decks', 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks'}, label='decks') }}
+{{ deck_library(decks, 'reorder', 'Memorize Order', selected_deck_id, none, 'Ordered decks', 'You do not have any ordered decks yet.', url_for('reorder'), pager=deck_page, pager_params={'browse': 'decks', 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks'}, label='decks') }}
 {% else %}
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
     <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your ordered decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div></div>

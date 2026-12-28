@@ -63,9 +63,7 @@
 {% set ready = selected_source and not quiz_data and not quiz_error and not browse_mode %}
 {% if browse_mode %}
 <section class="page-intro">
-    <span class="page-kicker">Visual library</span>
     <h1 class="page-title">{{ 'Deck quizzes' if browse_mode == 'decks' else 'Custom quizzes' }}</h1>
-    <p class="page-description">Browse one quiz source at a time and start a quiz from its preview.</p>
 </section>
 {% elif ready %}
 <section class="page-intro">

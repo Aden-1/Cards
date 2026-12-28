@@ -20,13 +20,11 @@
 {% endmacro %}
 
 {# Shared visual deck library for Master, Match and Reorder. #}
-{% macro deck_library(decks, endpoint, action_label='Start', selected_id=None, strategy=None, title='All decks', subtitle='Choose a deck to start.', empty_message='No decks available yet.', back_url=None, other_url=None, other_label=None, pager=None, pager_params=None, label='Decks') %}
+{% macro deck_library(decks, endpoint, action_label='Start', selected_id=None, strategy=None, title='All decks', empty_message='No decks available yet.', back_url=None, other_url=None, other_label=None, pager=None, pager_params=None, label='Decks') %}
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="pickerLibraryTitle">
     <div class="panel-header">
         <div>
-            <span class="page-kicker">Visual library</span>
-            <h2 class="h4 mt-1 mb-1" id="pickerLibraryTitle">{{ title }}</h2>
-            <p class="muted-copy mb-0">{{ subtitle }}</p>
+            <h2 class="h4 mb-1" id="pickerLibraryTitle">{{ title }}</h2>
         </div>
         {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
     </div>
@@ -78,9 +76,7 @@
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="studyLibraryTitle">
     <div class="panel-header">
         <div>
-            <span class="page-kicker">Visual library</span>
-            <h2 class="h4 mt-1 mb-1" id="studyLibraryTitle">All decks</h2>
-            <p class="muted-copy mb-0">Study multiple decks: select up to 20 decks for a multi-deck session (1,000 cards total).</p>
+            <h2 class="h4 mb-1" id="studyLibraryTitle">All decks</h2>
         </div>
         {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
     </div>
@@ -138,9 +134,7 @@
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="quizDeckLibraryTitle">
     <div class="panel-header">
         <div>
-            <span class="page-kicker">Visual library</span>
-            <h2 class="h4 mt-1 mb-1" id="quizDeckLibraryTitle">All decks</h2>
-            <p class="muted-copy mb-0">Choose a deck to generate a scored quiz.</p>
+            <h2 class="h4 mb-1" id="quizDeckLibraryTitle">All decks</h2>
         </div>
         {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
     </div>
@@ -191,9 +185,7 @@
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-labelledby="quizSourceLibraryTitle">
     <div class="panel-header">
         <div>
-            <span class="page-kicker">Visual library</span>
-            <h2 class="h4 mt-1 mb-1" id="quizSourceLibraryTitle">All custom quizzes</h2>
-            <p class="muted-copy mb-0">Choose a saved custom quiz to start.</p>
+            <h2 class="h4 mb-1" id="quizSourceLibraryTitle">All custom quizzes</h2>
         </div>
         {% if back_url %}<a class="btn-surface visual-picker-link" href="{{ back_url }}">&larr; Back to picker</a>{% endif %}
     </div>

@@ -164,7 +164,6 @@
         <div>
             <span class="page-kicker">Deck selection</span>
             <h2 class="h4 mt-2 mb-1" id="studyPickerHeading">Choose decks to study</h2>
-            <p class="muted-copy mb-0">Start with one deck or mix several into the same session.</p>
         </div>
         <a class="btn-surface" href="{{ url_for('edit') }}">Manage Decks</a>
     </div>
@@ -187,7 +186,6 @@
                 </button>
                 {# Keep this menu free of Bootstrap's .dropdown-menu class so its keyboard handler cannot intercept checkbox keys. #}
                 <div class="study-dropdown-menu" id="studyDeckMenu" role="group" aria-labelledby="studyDeckLabel" hidden data-study-dropdown-menu>
-                    <p class="small-muted study-dropdown-note mb-1">Select up to 20 decks to study together.</p>
                     {% for deck in decks %}
                     <label class="form-check study-dropdown-option" for="studyDeckOption{{ deck.deck_id }}">
                         <input class="form-check-input" type="checkbox" name="deck" value="{{ deck.slug }}" id="studyDeckOption{{ deck.deck_id }}" data-study-url="{{ url_for('view', deck_slug=deck.slug) }}" {% if selected_deck_id == deck.deck_id %}checked{% endif %}>
@@ -204,7 +202,6 @@
             <a class="btn-surface visual-picker-link" href="{{ url_for('view', browse='decks') }}">View all decks</a>
         </div>
     </form>
-    <p class="small-muted mb-0">Study multiple decks here or in the visual library for multi-deck sessions.</p>
     {{ controls(deck_page, pagination_endpoint, pagination_args) }}
 </section>
 {% elif current_user %}

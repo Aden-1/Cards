@@ -159,7 +159,7 @@ class SearchDeckActionsTests(CardsTestCase):
         self.user_session('search-actions-label-user')
         reorder_library = self.client.get('/reorder?browse=decks').get_data(as_text=True)
         self.assertIn('Ordered decks', reorder_library)
-        self.assertIn('Choose an ordered deck', reorder_library)
+        self.assertNotIn('Choose an ordered deck to rebuild its original sequence.', reorder_library)
         self.assertIn('You do not have any ordered decks yet.', reorder_library)
         self.assertNotIn('Sorted decks', reorder_library)
 

@@ -86,7 +86,7 @@
 {% else %}
 {# Before play: visible dropdown selection, or the separate visual deck library. #}
 {% if current_user and browse_mode %}
-{{ deck_library(decks, 'match', 'Start Match', selected_deck_id, selected_strategy, 'All decks', 'Choose a deck for the matching game.', 'No decks available yet.', url_for('match', strategy=selected_strategy), pager=deck_page, pager_params={'browse': 'decks', 'strategy': selected_strategy, 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks', 'strategy': selected_strategy}, label='decks') }}
+{{ deck_library(decks, 'match', 'Start Match', selected_deck_id, selected_strategy, 'All decks', 'No decks available yet.', url_for('match', strategy=selected_strategy), pager=deck_page, pager_params={'browse': 'decks', 'strategy': selected_strategy, 'deck_id': selected_deck_id} if selected_deck_id else {'browse': 'decks', 'strategy': selected_strategy}, label='decks') }}
 {% else %}
 <section class="surface p-3 p-md-4 fade-in picker-shell" aria-label="Deck selection">
     <div class="panel-header"><div><h2 class="h4 mb-1">Choose Deck</h2><p class="muted-copy mb-0">{% if current_user %}Your decks{% else %}Find a public deck through search or open a direct link.{% endif %}</p></div></div>

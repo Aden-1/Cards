@@ -28,18 +28,18 @@ class PickerLibraryTests(CardsTestCase):
             db.session.commit()
             return [quiz.quiz_id for quiz in quizzes]
 
-    def test_default_pickers_keep_dropdowns_links_and_study_note(self):
+    def test_default_pickers_keep_dropdowns_links_and_multiselect(self):
         uid = self.user_session('picker_defaults')
         self._decks(uid, 1)
         self._quizzes(uid, 1)
 
         view = self.client.get('/view').get_data(as_text=True)
         self.assertIn('id="deck_id"', view)
+        self.assertIn('name="deck"', view)
         self.assertIn('Start Studying', view)
         self.assertIn('View all decks', view)
-        self.assertIn('Study multiple decks', view)
-        self.assertIn('multi-deck', view)
         self.assertIn('visual-picker-link', view)
+        self.assertNotIn('Study multiple decks here or in the visual library', view)
         self.assertNotIn('class="visual-picker', view)
         self.assertNotIn('Choose a deck</summary>', view)
 
