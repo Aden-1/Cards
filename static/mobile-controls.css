@@ -153,4 +153,24 @@
     width: 1.25rem;
     height: 1.25rem;
   }
+
+  /* Quiz editor option inputs and correct-answer checkbox rows. */
+  main[data-page="edit_quiz_route"] .input-group-sm > .form-control,
+  main[data-page="edit_quiz_route"] .input-group-sm > .static-only-tick {
+    min-height: 44px;
+  }
+
+  main[data-page="edit_quiz_route"] .static-only-tick {
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  main[data-page="edit_quiz_route"] .static-only-tick .form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    float: none;
+  }
 }
