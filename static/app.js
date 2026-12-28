@@ -745,22 +745,24 @@
     });
   }
 
-  // A tab left open across a five-minute boundary needs only the new featured rows.
-  // Never interrupt a focused control, change a draft or mix different sessions.
+  // A tab left open across a fifteen-minute boundary needs only the new featured rows.
+  // Hidden tabs wait until visible again; focused controls, drafts and other sessions stay untouched.
   function scheduleFeatured(main) {
     const section = main.querySelector('#homepageFeatured');
     if (!section) return;
     const deadline = Number(section.dataset.until) * 1000;
-    const idle = () => !document.hidden && !section.contains(document.activeElement)
+    const idle = () => !document.hidden
+      && !section.contains(document.activeElement)
       && !section.querySelector('[aria-busy=true]');
 
     async function refresh() {
-      if (document.hidden) {
-        document.addEventListener('visibilitychange', refresh, { once: true });
-        return;
-      }
       if (!idle()) {
-        setTimeout(refresh, 10000);
+        // Wait for a hidden tab to become visible before fetching.
+        if (document.hidden) {
+          document.addEventListener('visibilitychange', refresh, { once: true });
+        } else {
+          setTimeout(refresh, 10000);
+        }
         return;
       }
       try {
@@ -780,7 +782,7 @@
       }
       setTimeout(refresh, 60000);
     }
-    setTimeout(refresh, Math.max(1000, Math.min(300000, deadline - Date.now() + 500)));
+    setTimeout(refresh, Math.max(1000, Math.min(900000, deadline - Date.now() + 500)));
   }
 
   document.addEventListener('DOMContentLoaded', function () {

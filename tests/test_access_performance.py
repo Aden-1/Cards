@@ -2,6 +2,8 @@
 
 # The shared fixture intentionally exports the production test dependency surface.
 # ruff: noqa: F403, F405
+from pathlib import Path
+
 from tests.production_support import *
 from models import CuratedCollection, CuratedCollectionDeck, DeckFavorite, DeckRating, QuizFavorite, QuizRating
 
@@ -350,7 +352,7 @@ class AccessPerformanceTests(ProductionTestCase):
             self.assertIn('aria-label="Deck pages"', response_text)
             self.assertIn("Previous page", response_text)
 
-    def test_five_minute_homepage_rotation_wraps_and_skips_inactive_creators(self):
+    def test_fifteen_minute_homepage_rotation_wraps_and_skips_inactive_creators(self):
         from cards.services.core import _load_homepage_selection
 
         with cards_app.app.app_context():
@@ -380,12 +382,13 @@ class AccessPerformanceTests(ProductionTestCase):
                 db.session.add_all([deck, quiz, collection])
             db.session.commit()
 
-            # A five-minute boundary invalidates even an unexpired selection.
-            with mock.patch('cards.services.core.time.time', return_value=1499):
+            # A fifteen-minute boundary invalidates even an unexpired selection.
+            with mock.patch('cards.services.core.time.time', return_value=899):
                 first = cards_app.get_homepage_public_data()
-                self.assertEqual(first['featured_until'], 1500)
-            with mock.patch('cards.services.core.time.time', return_value=1500):
+                self.assertEqual(first['featured_until'], 900)
+            with mock.patch('cards.services.core.time.time', return_value=900):
                 second = cards_app.get_homepage_public_data()
+                self.assertEqual(second['featured_until'], 1800)
                 for key in ('featured_decks', 'featured_quizzes', 'featured_collections'):
                     before = {item['slug'] for item in first[key]}
                     after = {item['slug'] for item in second[key]}
@@ -393,10 +396,58 @@ class AccessPerformanceTests(ProductionTestCase):
                     self.assertEqual(len(after), 3)
                     self.assertTrue(before.isdisjoint(after))
                 page = self.client.get('/')
+                self.assertIn(b'data-until="1800"', page.data)
                 self.assertEqual(page.data.count(b'public-deck-preview-card'), 9)
                 self.assertLess(page.data.index(b'featuredDecks'), page.data.index(b'featuredQuizzes'))
                 self.assertLess(page.data.index(b'featuredQuizzes'), page.data.index(b'featuredCollections'))
                 self.assertEqual(app.extensions['performance'].samples['index'][-1].queries, 1)
+
+    def test_homepage_cache_respects_shorter_configured_ttl_before_slot_boundary(self):
+        app = cards_app.app
+        self.addCleanup(app.extensions.pop, 'cards_homepage', None)
+        with app.app_context(), mock.patch.dict(app.config, HOMEPAGE_CACHE_SECONDS=120):
+            owner = cards_app.create_user('homepage_short_cache', 'password12345')
+            db.session.add(Deck(
+                owned_by=owner.user_id, description='First', is_public=True, is_featured=True,
+            ))
+            db.session.commit()
+
+            with mock.patch('cards.services.core.time.time', return_value=100), \
+                    mock.patch('cards.services.core.time.monotonic', return_value=1000):
+                first = cards_app.get_homepage_public_data(featured_limit=3, tag_limit=0)
+                self.assertEqual(first['featured_until'], 900)
+                self.assertEqual([item['description'] for item in first['featured_decks']], ['First'])
+
+            db.session.add(Deck(
+                owned_by=owner.user_id, description='Second', is_public=True, is_featured=True,
+            ))
+            db.session.commit()
+            with mock.patch('cards.services.core.time.time', return_value=100), \
+                    mock.patch('cards.services.core.time.monotonic', return_value=1119):
+                cached = cards_app.get_homepage_public_data(featured_limit=3, tag_limit=0)
+                self.assertEqual([item['description'] for item in cached['featured_decks']], ['First'])
+            with mock.patch('cards.services.core.time.time', return_value=100), \
+                    mock.patch('cards.services.core.time.monotonic', return_value=1120):
+                refreshed = cards_app.get_homepage_public_data(featured_limit=3, tag_limit=0)
+                self.assertEqual(
+                    {item['description'] for item in refreshed['featured_decks']},
+                    {'First', 'Second'},
+                )
+
+    def test_open_homepage_tab_waits_for_visibility_before_refreshing_featured_rows(self):
+        script = (
+            Path(__file__).resolve().parents[1] / 'static' / 'app.js'
+        ).read_text(encoding='utf-8')
+        start = script.index('function scheduleFeatured(main)')
+        end = script.index('\n  document.addEventListener(', start)
+        refresh = script[start:end]
+
+        self.assertIn('!section.contains(document.activeElement)', refresh)
+        self.assertIn("next.dataset.until !== section.dataset.until", refresh)
+        self.assertIn("doc.querySelector('main')?.dataset.token === main.dataset.token", refresh)
+        self.assertIn('Math.min(900000, deadline - Date.now() + 500)', refresh)
+        self.assertIn('visibilitychange', refresh)
+        self.assertIn('if (document.hidden)', refresh)
 
     def test_cached_quizzes_and_collections_recheck_publication_and_bookmarks(self):
         app = cards_app.app

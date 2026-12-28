@@ -2037,12 +2037,12 @@ def _replace_deck_tags(deck, tags):
         db.session.add(DeckTag(deck_id=deck.deck_id, tag_normalized=normalized, tag_display=display))
 
 
-# Use the same UTC time slot for all workers and all three featured sections.
-FEATURED_INTERVAL = 300
+# Use the same 15-minute UTC time slot for all workers and all three featured sections.
+FEATURED_INTERVAL = 900
 
 
 def _homepage_selection(featured_limit, tag_limit, slot):
-    """Cache only the five-minute rotation and tag rankings, never rendered content."""
+    """Cache only the fifteen-minute rotation and tag rankings, never rendered content."""
     ttl = current_app.config['HOMEPAGE_CACHE_SECONDS']
     key = (featured_limit, tag_limit, slot)
     if ttl <= 0:
