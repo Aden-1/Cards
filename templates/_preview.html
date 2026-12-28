@@ -69,7 +69,7 @@
 </div>
 {% endmacro %}
 
-{% macro preview_tags(tags) %}
+{% macro preview_tags(tags, links=True) %}
 {% set tag_list = [] %}
 {% for raw_tag in ((tags or '')|string).split(',') %}
 {% set tag = raw_tag.strip() %}
@@ -79,14 +79,23 @@
 <div class="public-deck-preview-row public-deck-preview-tags">
     <span class="public-deck-preview-tags-label small-muted">Tags:</span>
     <div class="card-rail">
-        {% for tag in tag_list %}<a class="tag-chip" href="{{ url_for('search', tag=tag) }}">{{ tag }}</a>{% endfor %}
+        {% for tag in tag_list %}
+        {% if links %}<a class="tag-chip" href="{{ url_for('search', tag=tag) }}">{{ tag }}</a>
+        {% else %}<span class="tag-chip">{{ tag }}</span>{% endif %}
+        {% endfor %}
     </div>
 </div>
 {% endif %}
 {% endmacro %}
 
-{% macro preview_card(title, path, tags=None, rating_count=0, average_rating=0.0, size=0, size_singular='item', size_plural='items', description='', description_fallback='No description has been added yet.', badges=None, rating_label='Rating', bookmark_kind=None, bookmark_id=None, is_favorite=False, bookmark_ajax=None) %}
-<article class="public-card public-deck-preview-card">
+{% macro preview_actions() %}
+<div class="public-deck-preview-row public-deck-preview-actions flex-wrap">
+    {{ caller() }}
+</div>
+{% endmacro %}
+
+{% macro preview_card(title, path, tags=None, rating_count=0, average_rating=0.0, size=0, size_singular='item', size_plural='items', description='', description_fallback='No description has been added yet.', badges=None, rating_label='Rating', bookmark_kind=None, bookmark_id=None, is_favorite=False, bookmark_ajax=None, card_class='public-card public-deck-preview-card', picker_preview=False, tags_linked=True) %}
+<article class="{{ card_class }}"{% if picker_preview %} data-picker-preview{% endif %}>
     <div class="public-deck-preview-row public-deck-preview-heading">
         <div class="public-deck-preview-title-group">
             {% if bookmark_kind %}{{ preview_bookmark(bookmark_kind, bookmark_id, is_favorite, bookmark_ajax) }}{% endif %}
@@ -99,7 +108,7 @@
         {{ preview_size(size, size_singular, size_plural) }}
     </div>
     {{ preview_description(description, description_fallback) }}
-    {{ preview_tags(tags) }}
+    {{ preview_tags(tags, tags_linked) }}
     {% if caller is defined %}{{ caller() }}{% endif %}
 </article>
 {% endmacro %}

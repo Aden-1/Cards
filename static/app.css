@@ -4459,3 +4459,35 @@ main[data-page="edit_quiz_route"] #quiz-sharing .quiz-sharing-body > :last-child
     gap: 0.35rem 0.5rem;
   }
 }
+
+/* Reuse the shared preview shell in management lists, creator profiles,
+   the public library, dashboard deck cards, and picker cards. */
+.public-deck-preview-card {
+  min-width: 0;
+}
+
+.public-deck-preview-card .public-deck-preview-description p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+main[data-page="dashboard"] .dashboard-preview-progress {
+  display: grid;
+  gap: 0.55rem;
+}
+
+main[data-page="dashboard"] .dashboard-preview-progress .muted-copy {
+  overflow-wrap: anywhere;
+}
+
+/* Picker and management grids keep compact cards while preserving shared spacing. */
+main:is([data-page="edit"], [data-page="edit_quiz_route"], [data-page="collections"])
+  .public-deck-preview-actions > .deck-actions {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .public-deck-preview-actions > .deck-actions > :only-child {
+    grid-column: 1 / -1;
+  }
+}
