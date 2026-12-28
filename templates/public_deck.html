@@ -5,6 +5,11 @@
 
 {% block title %}Cards | Public Deck{% endblock %}
 
+{% block head %}
+{# Scoped to the public/shared preview grid; enhances desktop to twenty cards. #}
+<link href="{{ asset_url('deck-grid.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 <section class="page-intro">
     <span class="page-kicker">{{ 'Unlisted Deck Preview' if is_unlisted else 'Public Deck Preview' }}</span>
@@ -99,10 +104,16 @@
         </div>
     </article>
 
-    <article class="surface p-4">
+    <article class="surface p-4 public-deck-cards">
         <div class="panel-header mb-3"><h2 class="h3 mb-0">Cards</h2></div>
         {% if deck.cards %}
-        <div class="public-preview-list stagger">
+        <div class="public-preview-list stagger public-deck-grid"
+             data-deck-grid
+             data-total-cards="{{ card_grid.total_cards }}"
+             data-server-page="{{ card_page.page }}"
+             data-server-page-size="{{ card_page.per_page }}"
+             data-desktop-page-size="{{ card_grid.desktop_page_size }}"
+             data-explicit-page-size="{{ 'true' if request.args.get('page_size') else 'false' }}">
             {% for card in cards %}
             <article class="card-editor-item">
                 <div class="card-item-question"><strong>{{ (card_page.page - 1) * card_page.per_page + loop.index }}.</strong> <span data-rich-text>{{ card.question }}</span></div>
@@ -112,7 +123,26 @@
             </article>
             {% endfor %}
         </div>
-        {{ controls(card_page, card_pagination_endpoint, card_pagination_args, 'Deck card pages') }}
+        {% if card_desktop_prefetch %}
+        {# Inert extra cards for desktop twenty-card pages; no-JS ignores them. #}
+        <template data-deck-grid-desktop-extra>
+            {% for card in card_desktop_prefetch %}
+            <article class="card-editor-item">
+                <div class="card-item-question"><strong>{{ card_page.per_page + loop.index }}.</strong> <span data-rich-text>{{ card.question }}</span></div>
+                <div class="answer-list mt-3">
+                    {% for answer in card.answers %}<div class="answer-row"><span class="answer-row-text" data-rich-text>{{ answer.answer }}</span></div>{% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </template>
+        {% endif %}
+        {# No-JS pagination stays first and visible; desktop JS swaps to twenty-card links. #}
+        <div data-deck-grid-pagination="default">
+            {{ controls(card_page, card_pagination_endpoint, card_pagination_args, 'Deck card pages') }}
+        </div>
+        <div data-deck-grid-pagination="desktop" hidden>
+            {{ controls(card_desktop_page, card_pagination_endpoint, card_pagination_args, 'Deck card pages') }}
+        </div>
         {% else %}
         <div class="empty-card">This deck has no cards yet.</div>
         {% endif %}
@@ -122,4 +152,8 @@
 {% if deck.is_public and current_user and deck.owned_by != user_id %}
 {{ report_dialog('deck', deck.deck_id, deck.description) }}
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}" src="{{ asset_url('deck-grid.js') }}" fetchpriority="low" defer></script>
 {% endblock %}

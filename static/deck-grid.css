@@ -1,0 +1,24 @@
+/* Public and shared deck preview card grid only. One column on phones,
+   two columns of ten rows (up to twenty cards) on large screens. */
+
+.public-deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+.public-deck-grid > .card-editor-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 992px) {
+  .public-deck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The no-JS pagination stays visible; JS reveals the twenty-card controls. */
+.public-deck-cards [data-deck-grid-pagination][hidden] {
+  display: none;
+}

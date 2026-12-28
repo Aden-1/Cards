@@ -3830,9 +3830,44 @@ def _public_deck_card_context(deck):
         endpoint, params = 'public_deck', {'deck_id': deck.deck_id}
     else:
         endpoint, params = 'public_deck_detail', {'deck_slug': deck_url_slug(deck)}
+    total_cards = card_page.get('total', len(ordered_cards))
+    # The server keeps its ten-card page for no-JS visitors. Desktop JS uses
+    # these matching twenty-card links to fill two columns without a reload.
+    desktop_page_size = 20
+    # The first page also carries the next ten cards in an inert template so
+    # desktop enhancement needs no second request. Explicit page sizes are left
+    # untouched, and no extra database query is needed here.
+    desktop_prefetch = []
+    if (
+        card_page['page'] == 1
+        and card_page['per_page'] < desktop_page_size
+        and not request.args.get('page_size')
+    ):
+        desktop_prefetch = ordered_cards[
+            card_page['per_page']:desktop_page_size
+        ]
+    desktop_page_number = card_page['page']
+    desktop_has_prev = desktop_page_number > 1
+    desktop_has_next = desktop_page_number * desktop_page_size < total_cards
+    desktop_card_page = {
+        'items': [],
+        'page': desktop_page_number,
+        'per_page': desktop_page_size,
+        'has_prev': desktop_has_prev,
+        'has_next': desktop_has_next,
+        'prev_page': desktop_page_number - 1 if desktop_has_prev else None,
+        'next_page': desktop_page_number + 1 if desktop_has_next else None,
+        'total': total_cards,
+    }
     return {
         'cards': card_page['items'], 'card_page': card_page,
+        'card_desktop_prefetch': desktop_prefetch,
         'card_pagination_endpoint': endpoint, 'card_pagination_args': params,
+        'card_desktop_page': desktop_card_page,
+        'card_grid': {
+            'desktop_page_size': desktop_page_size,
+            'total_cards': total_cards,
+        },
     }
 
 
